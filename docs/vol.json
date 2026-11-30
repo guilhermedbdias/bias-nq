@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-27T13:16:09.585758+00:00",
- "ref": "2026-11-25",
- "spot": 26100.2,
- "vxn": 38.5,
- "vxn_pct": 100,
+ "updated": "2026-11-30T13:19:13.419313+00:00",
+ "ref": "2026-11-27",
+ "spot": 26765.0,
+ "vxn": 33.3,
+ "vxn_pct": 96,
  "estado": {
   "compressao": false,
   "ontem_expansao": false,
@@ -11,19 +11,19 @@
  },
  "base_exp": 14.4,
  "cenario": {
-  "n": 598,
-  "p": 15.1,
-  "vs": 0.7,
+  "n": 599,
+  "p": 15.0,
+  "vs": 0.6,
   "se": 1.5,
-  "range_med": 2.3
+  "range_med": 2.31
  },
  "label": "Normal (sem sinal claro)",
- "range_base": 1.69,
- "range_pts": 600,
- "sigma_pts": 633,
+ "range_base": 1.7,
+ "range_pts": 618,
+ "sigma_pts": 562,
  "marginais": [
   {
-   "n": 299,
+   "n": 298,
    "p": 5.0,
    "vs": -9.4,
    "se": 1.3,
@@ -41,7 +41,7 @@
    "ativo": false
   },
   {
-   "n": 877,
+   "n": 878,
    "p": 18.9,
    "vs": 4.5,
    "se": 1.3,
@@ -50,9 +50,9 @@
    "ativo": true
   },
   {
-   "n": 818,
+   "n": 816,
    "p": 8.9,
-   "vs": -5.5,
+   "vs": -5.4,
    "se": 1.0,
    "range_med": 1.27,
    "cond": "VXN baixo (percentil ≤ 33%)",
