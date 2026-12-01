@@ -74,32 +74,6 @@ def m_vp():
     return sc, f"VAH {vah:.0f} / POC {poc:.0f} / VAL {val:.0f} (20 dias)"
 
 
-def m_eq():
-    d, tol = closed.tail(30), 0.0015
-
-    def clusters(v):
-        return [(v[i] + v[j]) / 2 for i in range(len(v)) for j in range(i + 1, len(v))
-                if abs(v[i] - v[j]) / v[i] < tol]
-    eqh = [x for x in clusters(d.High.values) if x > spot]
-    eql = [x for x in clusters(d.Low.values) if x < spot]
-    dh = min(eqh) - spot if eqh else None
-    dl = spot - max(eql) if eql else None
-    if dh is not None and (dl is None or dh < dl):
-        return 50, "equal highs mais perto, acima"
-    if dl is not None:
-        return -50, "equal lows mais perto, abaixo"
-    return 0, "sem equal highs/lows próximos"
-
-
-def m_fund():
-    up = 0
-    names = ["NVDA", "MSFT", "AAPL", "AMZN", "META", "GOOGL"]
-    for t in names:
-        c = hist(t, "6mo")["Close"]
-        up += int(c.iloc[-1] > c.rolling(50).mean().iloc[-1])
-    return (up / len(names) - 0.5) * 200, f"{up}/6 big techs acima da média de 50 dias"
-
-
 def chg(t):
     c = hist(t, "1mo")["Close"]
     return (c.iloc[-1] / c.iloc[-6] - 1) * 100
@@ -248,34 +222,80 @@ def m_amd():
     return clip(pts), "; ".join(notes) + f". PDH {pdh:.0f} PDL {pdl:.0f}" + (f" PWH {pwh:.0f} PWL {pwl:.0f}" if pwh else "")
 
 
-MODS = [("amd", "AMD / DOL (plano)", 15, m_amd), ("eq", "EQH / EQL", 6, m_eq), ("fund", "Fundamentals", 4, m_fund),
-        ("vp", "Volume Profile", 8, m_vp), ("candles", "Daily Candles", 10, m_candles),
-        ("pat", "Known Patterns", 4, None), ("pct", "Percentis", 20, m_pct),
-        ("trend", "Trends", 15, m_trend), ("bet", "Betting Markets", 8, None),
-        ("macro", "Macro Economics", 15, m_macro), ("season", "Seasonality", 10, m_season)]
+def swings(d, n=2):
+    H, L = d["High"].values, d["Low"].values
+    sh = [i for i in range(n, len(d) - n) if H[i] == max(H[i - n:i + n + 1])]
+    sl = [i for i in range(n, len(d) - n) if L[i] == min(L[i - n:i + n + 1])]
+    return sh, sl
 
-mods, total = [], 0
-for k, name, w, f in MODS:
-    if f is None:
-        sc, note = 0, "sem fonte automática"
+
+def m_struct():
+    """Manipulação / estrutura protegida (do teu documento), em dados diários."""
+    d = closed.tail(45).reset_index(drop=True)
+    sh, sl = swings(d)
+    pl, ph, wl, wh = [], [], [], []   # protegidos / fracos (não protegidos)
+    for i in sl:                       # lows: ainda não tirados
+        lvl = float(d["Low"].iloc[i])
+        if float(d["Low"].iloc[i + 1:].min()) < lvl:
+            continue
+        pr = [j for j in sh if j < i]
+        bos = bool(pr) and bool((d["Close"].iloc[i + 1:] > float(d["High"].iloc[pr[-1]])).any())
+        (pl if bos else wl).append(lvl)
+    for i in sh:                       # highs: ainda não tirados
+        lvl = float(d["High"].iloc[i])
+        if float(d["High"].iloc[i + 1:].max()) > lvl:
+            continue
+        pr = [j for j in sl if j < i]
+        bos = bool(pr) and bool((d["Close"].iloc[i + 1:] < float(d["Low"].iloc[pr[-1]])).any())
+        (ph if bos else wh).append(lvl)
+    pts, notes = 0, []
+    plb = [x for x in pl if x < spot]
+    pha = [x for x in ph if x > spot]
+    if plb and not pha:
+        pts += 25
+        notes.append(f"low protegido (BOS feito) abaixo: {max(plb):.0f}")
+    elif pha and not plb:
+        pts -= 25
+        notes.append(f"high protegido (BOS feito) acima: {min(pha):.0f}")
+    elif plb and pha:
+        notes.append("há lows e highs protegidos (range)")
     else:
-        try:
-            sc, note = f()
-        except Exception as e:
-            sc, note = 0, "erro: " + str(e)[:80]
-    sc = round(clip(sc))
-    c = round(sc / 100 * w)
-    total += c
-    mods.append({"k": k, "name": name, "weight": w, "score": sc, "contrib": c, "note": note})
-
-total = round(total * 100 / sum(w for _, _, w, _ in MODS))
-up = round(clip(50 + total * 0.72, 5, 95))
-label = ("Muito bearish" if total <= -40 else "Bearish" if total <= -10 else
-         "Muito bullish" if total >= 40 else "Bullish" if total >= 10 else "Neutro")
-out = {"updated": datetime.now(timezone.utc).isoformat(), "spot": round(spot, 1),
-       "prev": round(prev, 1), "total": total, "label": label, "up": up,
-       "levels": LEVELS, "modules": mods}
-os.makedirs("docs", exist_ok=True)
-with open("docs/data.json", "w") as fh:
-    json.dump(out, fh, ensure_ascii=False, indent=1)
-print(label, total)
+        notes.append("sem estrutura protegida clara")
+    wlb = [x for x in wl if x < spot]
+    wha = [x for x in wh if x > spot]
+    dl = spot - max(wlb) if wlb else None
+    dh = min(wha) - spot if wha else None
+    if dl is not None and (dh is None or dl < dh):
+        notes.append(f"estrutura fraca mais perto abaixo ({max(wlb):.0f}): manipulação tende a ir para baixo")
+    elif dh is not None:
+        notes.append(f"estrutura fraca mais perto acima ({min(wha):.0f}): manipulação tende a ir para cima")
+    # ciclos AMD múltiplos (últimos 5 dias): varreu e fechou de volta
+    t = closed.tail(6)
+    bull = bear = 0
+    for k in range(1, len(t)):
+        r, p = t.iloc[k], t.iloc[k - 1]
+        if r.Low < p.Low and r.Close > p.Low:
+            bull += 1
+        if r.High > p.High and r.Close < p.High:
+            bear += 1
+    pts += clip((bull - bear) * 15, -30, 30)
+    notes.append(f"últimos 5 dias: {bull} ciclos de alta, {bear} de baixa")
+    # ontem: manipulação protegida ou não
+    r, p = closed.iloc[-1], closed.iloc[-2]
+    if r.Low < p.Low and r.Close > p.Low:
+        pts += 20
+        notes.append("ontem varreu o low e fechou acima (manipulação protegida)")
+    elif r.High > p.High and r.Close < p.High:
+        pts -= 20
+        notes.append("ontem varreu o high e fechou abaixo (manipulação protegida)")
+    elif r.Low < p.Low and r.Close < p.Low:
+        pts -= 10
+        notes.append("ontem fechou abaixo do low anterior (não protegido)")
+    elif r.High > p.High and r.Close > p.High:
+        pts += 10
+        notes.append("ontem fechou acima do high anterior (não protegido)")
+    # semana: OHLC semanal
+    iso = closed.index.isocalendar()
+    key = iso["year"].astype(int) * 100 + iso["week"].astype(int)
+    ti = TODAY.isocalendar()
+    cur = int(ti[0])
