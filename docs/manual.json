@@ -1,0 +1,9 @@
+{
+  "_ajuda": "Plano B quando a fonte automática falha. Atualiza 'asof' (AAAA-MM-DD) quando mudares um valor. 'override' força um fator: {\"score\": 1, \"reason\": \"...\"}.",
+  "aaii":  {"asof": "2026-11-11", "bull": 30.8, "neut": 17.8, "bear": 51.4},
+  "fed":   {"asof": "2026-11-19", "hike": 92, "hold": 3, "cut": 0},
+  "labor_release": "2026-12-04",
+  "cpi":   {"asof": "2026-10-31", "mom": [0.3, 0.3, 0.3]},
+  "cot":   null,
+  "override": {}
+}
