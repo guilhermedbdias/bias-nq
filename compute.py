@@ -1,218 +1,667 @@
-<!DOCTYPE html>
-<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NQ Hub</title>
-<script src="sync.js"></script>
-<style>
-:root{--bg:#0d1014;--surf:#151a21;--surf2:#1b212a;--line:#252c37;--tx:#e8ebf0;--mut:#8b93a1;--hi:#f0b429;--bull:#2fbf71;--bear:#e5484d}
-@media (prefers-color-scheme:light){:root{--bg:#f3f4f7;--surf:#fff;--surf2:#f6f7f9;--line:#dfe2e8;--tx:#14181f;--mut:#6a7280;--hi:#b7791f;--bull:#168a4f;--bear:#cc2f34}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top{max-width:980px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.logo{font-weight:700;letter-spacing:-.01em;font-size:17px}.logo span{color:var(--hi)}
-.goal{color:var(--mut);font-size:13px}
-nav{max-width:980px;margin:0 auto;display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto}
-nav a{padding:8px 14px;border-radius:10px 10px 0 0;color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
-nav a.on{color:var(--tx);border-color:var(--hi);font-weight:600}
-main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;overflow-x:auto}
-.grid .card{margin:0}
-h1{font-size:22px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
-h2{font-size:13px;margin:0 0 10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.big{font-size:34px;font-weight:600;margin:2px 0;letter-spacing:-.02em}
-.n{color:var(--mut);font-size:13px}.sub{color:var(--mut);margin:4px 0 10px}
-.meter{position:relative;height:10px;border-radius:99px;background:var(--surf2);border:1px solid var(--line);margin:12px 0 6px}
-.meter i{position:absolute;top:0;bottom:0;border-radius:99px}.meter b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
-.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
-.row{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row small{grid-column:1/-1;color:var(--mut);font-size:12px;margin-top:-4px}
-.t{position:relative;height:6px;background:var(--surf2);border-radius:99px;border:1px solid var(--line)}
-.t .d{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
-.t:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
-output{text-align:right;font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:500;border-top:0;font-size:13px}
-.on td:first-child{color:var(--hi);font-weight:600}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
-.kv:first-of-type{border-top:0}.kv span:last-child{text-align:right}
-.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--surf2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
-.chk{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;align-items:flex-start}
-.chk:first-of-type{border-top:0}
-.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--hi);flex:none}
-.chk.done span{color:var(--mut);text-decoration:line-through}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-button,select,textarea,input[type=text]{font:inherit;color:var(--tx);background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
-button{cursor:pointer;font-weight:600}
-button.sel.go{background:var(--bull);border-color:var(--bull);color:#fff}
-button.sel.no{background:var(--bear);border-color:var(--bear);color:#fff}
-textarea{width:100%;min-height:70px;resize:vertical}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-.bar{height:8px;background:var(--surf2);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
-.bar i{display:block;height:100%;background:var(--hi)}
-a.lnk{color:var(--hi);text-decoration:none}
-.warn{border-color:var(--hi)}
-@media(max-width:520px){.row{grid-template-columns:110px 1fr 40px}.big{font-size:28px}}
-</style></head><body>
-<header><div class="top"><div class="logo">NQ <span>Hub</span></div><div class="goal">10K até fevereiro · disciplina, plano e journal</div></div>
-<nav id="nav"></nav></header>
-<main id="app"><p class="n">A carregar…</p></main>
-<script>
-var TABS=[['hoje','Hoje'],['bias','Bias'],['vol','Volatilidade'],['amd','AMD'],['plano','Plano'],['testes','Testes']];
-function J(u){return fetch(u+'?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
-function col(v){return v>0?'var(--bull)':v<0?'var(--bear)':'var(--mut)'}
-function sg(v){return (v>0?'+':v<0?'−':'')+Math.abs(v)}
-function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-function none(t){return '<section class="card"><p class="n">Ainda não há dados ('+t+'). Corre o workflow correspondente em Actions.</p></section>'}
-function when(d){return '<p class="n">Atualizado: '+new Date(d.updated).toLocaleString('pt-PT')+'</p>'}
-function meter(total){var w=Math.abs(total)/2,l=total<0?50-w:50;return '<div class="meter"><i style="left:'+l+'%;width:'+w+'%;background:'+col(total)+'"></i><b></b></div><div class="ends"><span>Bearish −100</span><span>0</span><span>+100 Bullish</span></div>'}
-function pr(b){if(!b||b.p==null)return '<span class="n">n='+(b?b.n:0)+' (pouco)</span>';var s=b.vs>0?'+':'';return b.p+'% (n='+b.n+') ['+s+b.vs+(Math.abs(b.vs)>2*b.se?' *':'')+']'}
-var NM={A:'Acumulação',M:'Manipulação',D:'Distribuição',O:'Outro'};
-function topAMD(d){
-  var x=(d.dias||[]).filter(function(y){return y.status!=='fechado'&&y.status!=='sem sessão'})[0];
-  if(!x)return null;var c=x.cond||x.base,top=null;
-  ['A','M','D','O'].forEach(function(t){if(top===null||c[t]>top.v)top={t:t,v:c[t]}});
-  var base=x.base,diff=x.cond?top.v-base[top.t]:0;
-  return {dia:x.nome,tipo:top.t,v:top.v,claro:!!x.cond&&Math.abs(diff)>3,ctx:x.contexto}}
+import json, math, os
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+import numpy as np
+import pandas as pd
+import yfinance as yf
 
-/* ---------- HOJE ---------- */
-function vHoje(b,v,a){
-  var h='<h1>Hoje</h1><p class="n">Resumo dos painéis. É contexto para o teu plano, não uma previsão.</p><div class="grid">';
-  h+='<section class="card"><h2>Bias</h2>'+(b?'<p class="big" style="color:'+col(b.total)+'">'+b.label+'</p><p class="sub">Score '+sg(b.total)+'</p>'+meter(b.total)+'<p style="margin:12px 0 0"><a class="lnk" href="#bias">ver módulos →</a></p>':'<p class="n">sem dados</p>')+'</section>';
-  h+='<section class="card"><h2>Vai mexer-se muito?</h2>'+(v?'<p class="big">'+esc(v.label)+'</p><p class="sub">'+(v.cenario.p!=null?'Em cenários iguais: expansão '+v.cenario.p+'% (base '+v.base_exp+'%)':'Poucos dias parecidos')+'</p><p class="n">Movimento ±1σ pelo VXN ≈ '+v.sigma_pts+' pts</p><p style="margin:12px 0 0"><a class="lnk" href="#vol">ver detalhe →</a></p>':'<p class="n">sem dados</p>')+'</section>';
-  var t=a?topAMD(a):null;
-  h+='<section class="card"><h2>AMD</h2>'+(a?(t?'<p class="big">'+(t.claro?NM[t.tipo]:'Sem sinal claro')+'</p><p class="sub">'+t.dia+' · tendência HTF: '+a.htf+'</p><p class="n">'+(t.claro?'Mais provável neste contexto ('+t.v+'%)':'Nenhum tipo se destaca da base')+'</p>':'<p class="n">Sem sessão hoje.</p>')+'<p style="margin:12px 0 0"><a class="lnk" href="#amd">ver detalhe →</a></p>':'<p class="n">sem dados</p>')+'</section>';
-  h+='</div>';
-  if(b){
-    var m=b.modules.filter(function(x){return x.k==='amd'||x.k==='struct'});
-    m.forEach(function(x){h+='<section class="card"><h2>'+x.name+' · '+sg(x.contrib)+'</h2><p style="margin:0">'+esc(x.note)+'</p></section>'});
-    var L=b.levels||{};
-    if(L.p5)h+='<section class="card"><h2>Percentis de hoje (NQ)</h2><div class="kv"><span>P5 / P25</span><span>'+L.p5+' / '+L.p25+'</span></div><div class="kv"><span>P50 (mediana)</span><span>'+L.p50+'</span></div><div class="kv"><span>P75 / P95</span><span>'+L.p75+' / '+L.p95+'</span></div><div class="kv"><span>Fecho de ontem · preço usado</span><span>'+b.prev+' · '+b.spot+'</span></div></section>'}
-  var p=loadPlan();var done=Object.keys(p.c||{}).filter(function(k){return p.c[k]}).length;
-  h+='<section class="card warn"><h2>O teu plano de hoje</h2><div class="kv"><span>Checklist</span><span>'+done+' / '+CHK_TOTAL+'</span></div><div class="kv"><span>O teu bias</span><span>'+(p.bias||'por definir')+'</span></div><div class="kv"><span>Decisão</span><span>'+(p.dec||'por decidir')+'</span></div><p style="margin:12px 0 0"><a class="lnk" href="#plano">abrir o plano →</a></p></section>';
-  h+='<p class="n">Ferramenta de leitura, não é aconselhamento financeiro. Os testes mostraram que o bias de direção não tem vantagem provada.</p>';
-  return h}
 
-/* ---------- BIAS ---------- */
-function stars(q){return q>=5?'★★★':q>=3?'★★':'★'}
-function lvCell(x,up){if(!x)return '<span class="n">–</span>';return (up?'▲ ':'▼ ')+Math.round(x.mid)+' <span class="n">('+(up?'+':'−')+Math.round(x.dist)+' pts)</span> '+stars(x.q)}
-function lvReact(r){if(!r||!r.n)return '<span class="n">sem toques</span>';if(r.through==null)return '<span class="n">n='+r.n+', sem desfecho claro</span>';return 'atravessou '+r.through+'% · rejeitou '+r.reject+'% <span class="n">(n='+r.n+')</span>'}
-function lvnCard(L){
-  if(!L)return '';var h='<section class="card"><h2>LVN targets e reação às anteriores</h2><table><tr><th>TF</th><th>Acima do preço</th><th>Abaixo do preço</th><th>Ao tocar numa LVN (últimas 200 candles)</th></tr>';
-  ['4h','1h','15m'].forEach(function(t){var x=L[t];h+='<tr><td>'+t+'</td>'+(x?'<td>'+lvCell(x.up,true)+'</td><td>'+lvCell(x.dn,false)+'</td><td>'+lvReact(x.react)+'</td>':'<td colspan="3" class="n">sem dados</td>')+'</tr>'});
-  return h+'</table><p class="n" style="margin:10px 0 0">LVN = zona de pouco volume entre dois blocos do perfil de 200 candles. ★ = qualidade do vale. "Atravessou" = 5 candles depois do primeiro toque o preço fechou do outro lado da zona; "rejeitou" = fechou do mesmo lado de onde veio. Poucos casos dizem pouco.</p></section>'}
-function vBias(d){
-  if(!d)return none('data.json');
-  var h='<h1>Bias</h1><section class="card"><p class="big" style="color:'+col(d.total)+'">'+d.label+'</p><p class="sub">Score '+sg(d.total)+' · valor do modelo '+d.up+'% alta, '+(100-d.up)+'% baixa (mapa linear, não é probabilidade calibrada)</p>'+meter(d.total)+'</section>';
-  h+=lvnCard(d.lvn);
-  h+='<section class="card"><h2>Contribuição por módulo</h2>';
-  d.modules.forEach(function(m){h+='<div class="row"><span>'+m.name+'</span><div class="t"><span class="d" style="left:'+(50+m.score/2)+'%;background:'+col(m.score)+'"></span></div><output style="color:'+col(m.contrib)+'">'+sg(m.contrib)+'</output><small>'+esc(m.note)+'</small></div>'});
-  h+='</section>'+when(d);return h}
+def hist(t, period):
+    d = yf.download(t, period=period, interval="1d", auto_adjust=True, progress=False)
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    d = d.dropna(subset=["Close"])
+    d.index = pd.to_datetime(d.index).tz_localize(None)
+    return d
 
-/* ---------- VOL ---------- */
-function vVol(d){
-  if(!d)return none('vol.json');var c=d.cenario;
-  var h='<h1>Hoje vai mexer-se muito?</h1><section class="card"><p class="big">'+esc(d.label)+'</p><p class="sub">'+(c.p!=null?'Em cenários iguais a este o NQ teve um dia de expansão em '+c.p+'% das vezes (base: '+d.base_exp+'%), em '+c.n+' dias.':'Há poucos dias parecidos no histórico para dar um número.')+'</p></section>';
-  h+='<section class="card"><h2>Estado de hoje (dados até '+d.ref+')</h2>';
-  h+='<div class="kv"><span>Compressão (dias calmos recentes)</span><span>'+(d.estado.compressao?'sim':'não')+'</span></div>';
-  h+='<div class="kv"><span>Ontem foi dia de expansão</span><span>'+(d.estado.ontem_expansao?'sim':'não')+'</span></div>';
-  h+='<div class="kv"><span>VXN</span><span>'+d.vxn+' (percentil '+d.vxn_pct+'%, '+d.estado.vxn+')</span></div>';
-  h+='<div class="kv"><span>Range esperado nestes cenários (mediana)</span><span>'+(c.range_med!=null?c.range_med+'% ≈ '+d.range_pts+' pts':'–')+'</span></div>';
-  h+='<div class="kv"><span>Range mediano em qualquer dia</span><span>'+d.range_base+'%</span></div>';
-  h+='<div class="kv"><span>Movimento esperado pelo VXN (±1σ)</span><span>≈ '+d.sigma_pts+' pts</span></div></section>';
-  h+='<section class="card"><h2>Cada sinal, isolado</h2><table><tr><th>Condição</th><th>Expansão a seguir</th></tr>';
-  d.marginais.forEach(function(m){h+='<tr class="'+(m.ativo?'on':'')+'"><td>'+esc(m.cond)+(m.ativo?' (ativo hoje)':'')+'</td><td>'+pr(m)+'</td></tr>'});
-  h+='</table></section><p class="n">Expansão = range do dia ≥ 1,5x a média dos últimos 20 dias. [ ] = diferença face a todos os dias; * = mais de 2 erros-padrão. Não inclui calendário (FOMC, CPI, NFP, resultados): confirma à parte.</p>'+when(d);return h}
 
-/* ---------- AMD ---------- */
-function cell(c,t){if(!c)return '–';var v=c[t+'_vs'],s=v>0?'+':'';return c[t]+'% ['+s+v+(c[t+'_star']?' *':'')+']'}
-function dayAMD(d){
-  var h='<section class="card"><h2>'+d.nome+' '+d.data+' · '+d.status+'</h2>';
-  if(d.status==='fechado')return h+'<p style="margin:0">Foi um dia de <b>'+NM[d.tipo]+'</b>'+(d.lado?' ('+d.lado+')':'')+'.</p></section>';
-  if(d.status==='sem sessão')return h+'<p class="n" style="margin:0">Sem sessão.</p></section>';
-  var b=d.base,c=d.cond,top=null;
-  ['A','M','D','O'].forEach(function(t){var x=c?c[t]:b[t];if(top===null||x>top.v)top={t:t,v:x}});
-  h+='<p class="n">Contexto: '+esc(d.contexto)+(c?' (n='+c.n+')':' (poucos dias parecidos, só a base)')+'</p>';
-  h+='<table><tr><th>Tipo</th><th>Base (n='+b.n+')</th><th>Neste contexto [vs base]</th></tr>';
-  ['A','M','D','O'].forEach(function(t){h+='<tr class="'+(top.t===t?'on':'')+'"><td>'+NM[t]+'</td><td>'+b[t]+'%</td><td>'+cell(c,t)+'</td></tr>'});
-  h+='</table>';var x=c||b;
-  if(x.d_alta!=null||x.m_max!=null)h+='<p class="n">'+(x.d_alta!=null?'Em distribuição, '+x.d_alta+'% fecham em alta. ':'')+(x.m_max!=null?'Em manipulação, '+x.m_max+'% varrem o máximo do dia anterior.':'')+'</p>';
-  return h+'</section>'}
-function vAMD(d){
-  if(!d)return none('amd.json');
-  var h='<h1>Acumulação, manipulação ou distribuição?</h1><p class="n">Regras objetivas sobre o diário do NQ. Dados até '+d.ref+'.</p>';
-  h+='<section class="card"><h2>HTF (diário)</h2><p style="margin:0">Tendência: <b>'+d.htf+'</b>. Último dia fechado: <b>'+NM[d.ultimo_tipo]+'</b>'+(d.ultimo_lado?' ('+d.ultimo_lado+')':'')+'.</p></section>';
-  d.dias.forEach(function(x){h+=dayAMD(x)});
-  var l=d.ltf;
-  h+='<section class="card"><h2>LTF (hoje, intradiário)</h2>'+(l?'<p class="n">Ásia (00–06 UTC): '+l.asia_low+' – '+l.asia_high+'. Londres (06–12 UTC): '+l.lon_low+' – '+l.lon_high+'. Último: '+l.ultimo+'.</p><p style="margin:0">'+esc(l.leitura)+'</p>':'<p class="n" style="margin:0">Sem dados intradiários (fim de semana ou feriado).</p>')+'</section>';
-  h+='<p class="n">Definições aproximadas: Acumulação = dia dentro do range anterior ou com pouco range. Manipulação = varre o máximo/mínimo anterior e fecha de volta dentro. Distribuição = fecha fora do range anterior, range normal/grande, fecho perto de um extremo. Não há prova de que o padrão se repita.</p>'+when(d);return h}
+def clip(x, a=-100, b=100):
+    return float(max(a, min(b, x)))
 
-/* ---------- PLANO ---------- */
-var CHK=[
- ['TDA (top-down)',['HTF AMD definido (alta ou baixa)','DOL principal identificada','LTF AMD identificado','OB de alta probabilidade (feito por manipulação, tira estrutura, boa reação)','Limit colocado; à espera do entry trigger / OB chain']],
- ['Checklist final',['Bias HTF claro e narrativa do dia definida','Estrutura AMD percebida; estrutura clara tirada','Protegido / não protegido marcado, sempre com AMD presente','BOS visto nos ciclos AMD e IDM','Liquidez identificada; IDM + BOS + POI alinhados','OTE marcado (onde o mercado rejeita)','Entry trigger definido (SMT, order block) e VWAP tocado ou não','SVP/PVP: VAH e VAL rejeitam? o POC segura o preço?','Há SMT com o ES?','Atenção a fake IDM (só tirou o low e enganou)','Nunca operar no meio do range, sempre numa extremidade']]];
-var CHK_TOTAL=CHK.reduce(function(s,g){return s+g[1].length},0);
-function todayKey(){var d=new Date();return 'plano-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function loadPlan(){try{return JSON.parse(localStorage.getItem(todayKey()))||{c:{}}}catch(e){return {c:{}}}}
-function savePlan(p){try{localStorage.setItem(todayKey(),JSON.stringify(p))}catch(e){}}
-function vPlano(b){
-  var p=loadPlan();p.c=p.c||{};
-  var done=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
-  var h='<h1>Plano de hoje</h1><p class="n">'+new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})+'. Fica guardado neste browser; para o Notion usa "Copiar resumo".</p>';
-  h+='<section class="card"><h2>A tua leitura</h2><label>O meu bias</label><div class="btns" id="bb">';
-  ['Alta','Baixa','Neutro'].forEach(function(x){h+='<button data-b="'+x+'" class="'+(p.bias===x?'sel '+(x==='Alta'?'go':x==='Baixa'?'no':''):'')+'">'+x+'</button>'});
-  h+='</div>'+(b?'<p class="n">Painel: '+b.label+' ('+sg(b.total)+')</p>':'')+
-   '<label>DOL principal</label><input type="text" id="dol" style="width:100%" value="'+esc(p.dol||'')+'" placeholder="ex.: PDL, EQL, OB 4H…">'+
-   '<label>O que quero que aconteça</label><textarea id="que">'+esc(p.que||'')+'</textarea>'+
-   '<label>Notas / POI (OB, IDM, BOS)</label><textarea id="nota">'+esc(p.nota||'')+'</textarea></section>';
-  h+='<section class="card"><h2>Checklist · <span id="cnt">'+done+' / '+CHK_TOTAL+'</span></h2><div class="bar"><i id="pb" style="width:'+(done/CHK_TOTAL*100)+'%"></i></div>';
-  CHK.forEach(function(g,gi){h+='<p class="n" style="margin:12px 0 2px"><b>'+g[0]+'</b></p>';g[1].forEach(function(t,i){var k=gi+'-'+i;h+='<label class="chk'+(p.c[k]?' done':'')+'" style="margin:0;color:var(--tx);font-size:15px"><input type="checkbox" data-k="'+k+'"'+(p.c[k]?' checked':'')+'><span>'+t+'</span></label>'})});
-  h+='</section><section class="card warn"><h2>Decisão de hoje</h2><div class="btns" id="dd"><button data-d="TRADE" class="'+(p.dec==='TRADE'?'sel go':'')+'">TRADE</button><button data-d="NO TRADE" class="'+(p.dec==='NO TRADE'?'sel no':'')+'">NO TRADE</button></div><p class="n">A decisão é tua. Se a checklist não está completa ou o preço está no meio do range, a tua própria regra diz NO TRADE.</p><p><button id="cp">Copiar resumo</button> <span class="n" id="ok"></span></p></section>';
-  setTimeout(function(){
-    function upd(){savePlan(p);var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;var e=document.getElementById('cnt');if(e){e.textContent=n+' / '+CHK_TOTAL;document.getElementById('pb').style.width=(n/CHK_TOTAL*100)+'%'}}
-    document.querySelectorAll('input[data-k]').forEach(function(el){el.onchange=function(){p.c[el.dataset.k]=el.checked;el.parentNode.classList.toggle('done',el.checked);upd()}});
-    document.querySelectorAll('#bb button').forEach(function(el){el.onclick=function(){p.bias=el.dataset.b;upd();route()}});
-    document.querySelectorAll('#dd button').forEach(function(el){el.onclick=function(){p.dec=el.dataset.d;upd();route()}});
-    ['dol','que','nota'].forEach(function(id){var e=document.getElementById(id);e.oninput=function(){p[id]=e.value;upd()}});
-    document.getElementById('cp').onclick=function(){
-      var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
-      var t='Plano '+new Date().toLocaleDateString('pt-PT')+'\nO meu bias: '+(p.bias||'-')+(b?' (painel: '+b.label+' '+sg(b.total)+')':'')+'\nDOL: '+(p.dol||'-')+'\nO que quero que aconteça: '+(p.que||'-')+'\nNotas: '+(p.nota||'-')+'\nChecklist: '+n+'/'+CHK_TOTAL+'\nDecisão: '+(p.dec||'-');
-      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById('ok').textContent='copiado'}).catch(function(){document.getElementById('ok').textContent='não deu para copiar'})}
-  },0);
-  return h}
 
-/* ---------- TESTES ---------- */
-function ab(b){if(!b||b.win==null)return '<span class="n">n='+(b?b.n:0)+' (pouco)</span>';var s=b.vs_base>0?'+':'';return b.win+'% (n='+b.n+') ['+s+b.vs_base+(Math.abs(b.vs_base)>2*b.se?' *':'')+']'}
-function vTestes(a,e,bt){
-  var h='<h1>Testes: o bias e os sinais valem alguma coisa?</h1><p class="n">Resumo honesto: o bias de direção não mostrou vantagem provada (nada passou de 2 erros-padrão e os resultados trocam entre metades do histórico). [ ] = diferença face ao acaso; * = mais de 2 erros-padrão.</p>';
-  if(bt){h+='<section class="card"><h2>Backtest ('+bt.inicio+' a '+bt.fim+')</h2><p class="n">Base: sobe no dia seguinte em '+bt.tudo.base.sobe_pct+'% dos dias.</p><table><tr><th>Score</th><th>Dias</th><th>Subiu depois (%)</th></tr>';
-    bt.tudo.faixas.forEach(function(f){h+='<tr><td>'+f.faixa+'</td><td>'+f.dias+'</td><td>'+f.sobe_pct+'</td></tr>'});h+='</table></section>'}
-  if(a){var cp=a.tudo.completo;h+='<section class="card"><h2>Ablação ('+a.tudo.dias+' dias)</h2><p class="n">Completo → bull '+ab(cp.bull)+' | bear '+ab(cp.bear)+'</p><table><tr><th>Módulo</th><th>Só ele: bull</th><th>Só ele: bear</th><th>Sem ele</th></tr>';
-    a.tudo.modulos.forEach(function(m){if(!m.testavel){h+='<tr><td>'+m.nome+'</td><td colspan="3" class="n">sem dados</td></tr>';return}h+='<tr><td>'+m.nome+'</td><td>'+ab(m.so.bull)+'</td><td>'+ab(m.so.bear)+'</td><td>'+ab(m.sem.comb)+'</td></tr>'});h+='</table></section>'}
-  if(e){h+='<section class="card"><h2>Expansão (base '+e.tudo.base_exp+'%)</h2><table><tr><th>Condição hoje</th><th>Expansão amanhã</th></tr>';
-    e.tudo.linhas.forEach(function(l){h+='<tr><td>'+esc(l.cond)+'</td><td>'+pr(l.exp)+'</td></tr>'});h+='</table></section>'}
-  if(!a&&!e&&!bt)h+=none('backtest/ablation/expansion');
-  return h+'<p class="n">Páginas completas: <a class="lnk" href="backtest.html">backtest</a> · <a class="lnk" href="ablation.html">ablação</a> · <a class="lnk" href="expansion.html">expansão</a>.</p>'}
+TODAY = datetime.now(ZoneInfo("America/New_York")).date()
+nq = hist("NQ=F", "2y")
+closed = nq[nq.index.date < TODAY]          # só barras já fechadas
+spot = float(nq["Close"].iloc[-1])           # preço mais recente
+prev = float(closed["Close"].iloc[-1])       # fecho de ontem
+LEVELS = {}
 
-/* ---------- ROUTER ---------- */
-var cache={};
-function get(k,u){if(cache[k]&&Date.now()-cache[k].t<60000)return Promise.resolve(cache[k].v);return J(u).then(function(v){cache[k]={t:Date.now(),v:v};return v})}
-function route(){
-  var r=(location.hash||'#hoje').slice(1);if(!TABS.some(function(t){return t[0]===r}))r='hoje';
-  document.getElementById('nav').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'" class="'+(t[0]===r?'on':'')+'">'+t[1]+'</a>'}).join('')+'<a href="journal.html">Journal</a><a href="gamma.html">Gamma</a><a href="levels.html">Níveis</a><a href="tv.html">TradingView</a>';
-  var app=document.getElementById('app');
-  var P=function(a){return Promise.all(a)};
-  var out;
-  if(r==='hoje')out=P([get('b','data.json'),get('v','vol.json'),get('a','amd.json')]).then(function(x){return vHoje(x[0],x[1],x[2])});
-  else if(r==='bias')out=get('b','data.json').then(vBias);
-  else if(r==='vol')out=get('v','vol.json').then(vVol);
-  else if(r==='amd')out=get('a','amd.json').then(vAMD);
-  else if(r==='plano')out=get('b','data.json').then(vPlano);
-  else out=P([get('ab','ablation.json'),get('ex','expansion.json'),get('bt','backtest.json')]).then(function(x){return vTestes(x[0],x[1],x[2])});
-  out.then(function(h){app.innerHTML=h;window.scrollTo(0,0)}).catch(function(e){app.innerHTML='<p class="n">Erro a mostrar esta página.</p>'})}
-window.addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){cache={};if((location.hash||'#hoje')!=='#plano')route()}});
-route();
-</script></body></html>
+
+def m_pct():
+    vxn = float(hist("^VXN", "10d")["Close"].iloc[-1])
+    sd = prev * vxn / 100 / math.sqrt(252)
+    z = [-1.645, -0.674, 0, 0.674, 1.645]
+    xs = [prev + k * sd for k in z]
+    for name, v in zip(["p5", "p25", "p50", "p75", "p95"], xs):
+        LEVELS[name] = round(v, 1)
+    if spot <= xs[0]:
+        pct = 2
+    elif spot >= xs[-1]:
+        pct = 98
+    else:
+        pct = float(np.interp(spot, xs, [5, 25, 50, 75, 95]))
+    return (50 - pct) * 1.8, f"preço no percentil {pct:.0f} (VXN {vxn:.1f})"
+
+
+def m_trend():
+    c = closed["Close"]
+    s20, s50 = c.rolling(20).mean().iloc[-1], c.rolling(50).mean().iloc[-1]
+    pts = [spot > s20, spot > s50, s20 > s50, c.iloc[-1] > c.iloc[-6]]
+    return sum(25 if p else -25 for p in pts), f"{sum(pts)}/4 condições de alta"
+
+
+def m_candles():
+    r, p = closed.iloc[-1], closed.iloc[-2]
+    rng = r.High - r.Low
+    pos = (r.Close - r.Low) / rng if rng > 0 else 0.5
+    sc = (pos - 0.5) * 100 + (25 if r.Close > p.High else -25 if r.Close < p.Low else 0)
+    return sc, f"fechou a {pos*100:.0f}% do range de ontem"
+
+
+def m_vp():
+    d = closed.tail(20)
+    tp = ((d.High + d.Low + d.Close) / 3).values
+    h, edges = np.histogram(tp, bins=30, weights=d.Volume.values)
+    poc = (edges[:-1] + edges[1:])[h.argmax()] / 2
+    idx, cum = [], 0
+    for i in np.argsort(h)[::-1]:
+        idx.append(i)
+        cum += h[i]
+        if cum >= 0.7 * h.sum():
+            break
+    vah, val = edges[max(idx) + 1], edges[min(idx)]
+    sc = (50 if spot > vah else -50 if spot < val else 0) + (25 if spot > poc else -25)
+    return sc, f"VAH {vah:.0f} / POC {poc:.0f} / VAL {val:.0f} (20 dias)"
+
+
+def chg(t):
+    c = hist(t, "1mo")["Close"]
+    return (c.iloc[-1] / c.iloc[-6] - 1) * 100
+
+
+def m_macro():
+    tnx, dxy, vix = chg("^TNX"), chg("DX-Y.NYB"), chg("^VIX")
+    sc = -clip(tnx * 3, -35, 35) - clip(dxy * 10, -30, 30) - clip(vix * 1.5, -35, 35)
+    return sc, f"5d: yield10 {tnx:+.1f}%, dólar {dxy:+.1f}%, VIX {vix:+.1f}%"
+
+
+def m_season():
+    r = hist("^NDX", "10y")["Close"].pct_change().dropna()
+    r = r[r.index.date < TODAY]
+    x = r[r.index.dayofweek == TODAY.weekday()]
+    t = x.mean() / (x.std() / math.sqrt(len(x)))
+    return clip(t * 15, -30, 30), f"média deste dia da semana: {x.mean()*100:+.2f}%"
+
+
+TODAY_UTC = datetime.now(timezone.utc).date()
+
+
+def hist_h(t):
+    d = yf.download(t, period="10d", interval="1h", auto_adjust=True, progress=False)
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    d = d.dropna(subset=["Close"])
+    d.index = d.index.tz_convert("UTC")
+    return d
+
+
+def sess(d):
+    x = d[d.index.date == TODAY_UTC]
+    a = x[(x.index.hour >= 0) & (x.index.hour < 6)]      # Ásia (00-06 UTC)
+    l = x[(x.index.hour >= 6) & (x.index.hour < 12)]     # Londres (06-12 UTC)
+    return x, a, l
+
+
+def m_amd():
+    """Bias do teu plano (AMD / PO3 / DOL) com o que dá para calcular sozinho."""
+    pts, notes = 0, []
+    c = closed["Close"]
+    s20, s50 = c.rolling(20).mean().iloc[-1], c.rolling(50).mean().iloc[-1]
+    if spot > s50 and s20 > s50:
+        pts += 25
+        notes.append("HTF em alta")
+    elif spot < s50 and s20 < s50:
+        pts -= 25
+        notes.append("HTF em baixa")
+    else:
+        notes.append("HTF misto")
+    pdh, pdl = float(closed["High"].iloc[-1]), float(closed["Low"].iloc[-1])
+    iso = closed.index.isocalendar()
+    key = iso["year"].astype(int) * 100 + iso["week"].astype(int)
+    ti = TODAY.isocalendar()
+    cur = int(ti[0]) * 100 + int(ti[1])
+    older = key[key < cur]
+    pwh = pwl = None
+    if len(older):
+        pw = closed[key == older.iloc[-1]]
+        pwh, pwl = float(pw["High"].max()), float(pw["Low"].min())
+    cw = closed[key == cur]
+    x = None
+    try:
+        x, a, l = sess(hist_h("NQ=F"))
+        if len(a) < 3 or len(l) < 1:
+            x = None
+    except Exception:
+        x = None
+    px, dh, dl = spot, spot, spot
+    if x is not None:
+        px, dh, dl = float(x["Close"].iloc[-1]), float(x["High"].max()), float(x["Low"].min())
+        ah, al = float(a["High"].max()), float(a["Low"].min())
+        lh, ll = float(l["High"].max()), float(l["Low"].min())
+        sh, sl = lh > ah, ll < al
+        if sl and not sh:
+            if px > al:
+                pts += 25
+                notes.append("Londres varreu mínimos da Ásia e recuperou (manipulação em baixa)")
+            else:
+                pts -= 15
+                notes.append("Londres rompeu mínimos da Ásia e ficou abaixo")
+        elif sh and not sl:
+            if px < ah:
+                pts -= 25
+                notes.append("Londres varreu máximos da Ásia e recuou (manipulação em alta)")
+            else:
+                pts += 15
+                notes.append("Londres rompeu máximos da Ásia e ficou acima")
+        elif sh and sl:
+            notes.append("Londres varreu os dois lados da Ásia")
+        else:
+            notes.append("Londres dentro da Ásia (acumulação em curso)")
+        if dh > pdh and px < pdh:
+            pts -= 25
+            notes.append("varreu PDH e recuou")
+        if dl < pdl and px > pdl:
+            pts += 25
+            notes.append("varreu PDL e recuperou")
+        tp = (x["High"] + x["Low"] + x["Close"]) / 3
+        if float(x["Volume"].sum()) > 0:
+            vw = float((tp * x["Volume"]).sum() / x["Volume"].sum())
+            pts += 10 if px > vw else -10
+            notes.append(f"{'acima' if px > vw else 'abaixo'} do VWAP ({vw:.0f})")
+        try:
+            ex, ea, el = sess(hist_h("ES=F"))
+            if sl and len(el) and float(el["Low"].min()) >= float(ea["Low"].min()):
+                pts += 15
+                notes.append("SMT em alta com o ES")
+            if sh and len(el) and float(el["High"].max()) <= float(ea["High"].max()):
+                pts -= 15
+                notes.append("SMT em baixa com o ES")
+        except Exception:
+            pass
+    else:
+        notes.append("sem dados intradiários hoje")
+    wk_hi = max(float(cw["High"].max()) if len(cw) else dh, dh)
+    wk_lo = min(float(cw["Low"].min()) if len(cw) else dl, dl)
+    up, dn = {}, {}
+    for k, v, hi, lo in [("PDH", pdh, dh, dl), ("PDL", pdl, dh, dl), ("PWH", pwh, wk_hi, wk_lo), ("PWL", pwl, wk_hi, wk_lo)]:
+        if v is None:
+            continue
+        if v > px and hi < v:
+            up[k] = v
+        if v < px and lo > v:
+            dn[k] = v
+    ka = min(up, key=lambda k: up[k] - px) if up else None
+    kb = min(dn, key=lambda k: px - dn[k]) if dn else None
+    if ka and kb:
+        toward_up = (up[ka] - px) < (px - dn[kb])
+    else:
+        toward_up = bool(ka)
+    if ka or kb:
+        pts += 15 if toward_up else -15
+        k = ka if toward_up else kb
+        v = up[k] if toward_up else dn[k]
+        notes.append(f"DOL mais próximo: {k} {v:.0f}")
+    if pdh > pdl:
+        pos = (px - pdl) / (pdh - pdl)
+        if 0.35 <= pos <= 0.65:
+            notes.append("preço no meio do range de ontem: zona de NO TRADE")
+        elif pos < 0 or pos > 1:
+            notes.append("preço fora do range de ontem")
+    if TODAY.weekday() in (1, 2):
+        notes.append("terça/quarta: janela típica de manipulação e do high/low da semana")
+    return clip(pts), "; ".join(notes) + f". PDH {pdh:.0f} PDL {pdl:.0f}" + (f" PWH {pwh:.0f} PWL {pwl:.0f}" if pwh else "")
+
+
+def swings(d, n=2):
+    H, L = d["High"].values, d["Low"].values
+    sh = [i for i in range(n, len(d) - n) if H[i] == max(H[i - n:i + n + 1])]
+    sl = [i for i in range(n, len(d) - n) if L[i] == min(L[i - n:i + n + 1])]
+    return sh, sl
+
+
+def m_struct():
+    """Manipulação / estrutura protegida (do teu documento), em dados diários."""
+    d = closed.tail(45).reset_index(drop=True)
+    sh, sl = swings(d)
+    pl, ph, wl, wh = [], [], [], []   # protegidos / fracos (não protegidos)
+    for i in sl:                       # lows: ainda não tirados
+        lvl = float(d["Low"].iloc[i])
+        if float(d["Low"].iloc[i + 1:].min()) < lvl:
+            continue
+        pr = [j for j in sh if j < i]
+        bos = bool(pr) and bool((d["Close"].iloc[i + 1:] > float(d["High"].iloc[pr[-1]])).any())
+        (pl if bos else wl).append(lvl)
+    for i in sh:                       # highs: ainda não tirados
+        lvl = float(d["High"].iloc[i])
+        if float(d["High"].iloc[i + 1:].max()) > lvl:
+            continue
+        pr = [j for j in sl if j < i]
+        bos = bool(pr) and bool((d["Close"].iloc[i + 1:] < float(d["Low"].iloc[pr[-1]])).any())
+        (ph if bos else wh).append(lvl)
+    pts, notes = 0, []
+    plb = [x for x in pl if x < spot]
+    pha = [x for x in ph if x > spot]
+    if plb and not pha:
+        pts += 25
+        notes.append(f"low protegido (BOS feito) abaixo: {max(plb):.0f}")
+    elif pha and not plb:
+        pts -= 25
+        notes.append(f"high protegido (BOS feito) acima: {min(pha):.0f}")
+    elif plb and pha:
+        notes.append("há lows e highs protegidos (range)")
+    else:
+        notes.append("sem estrutura protegida clara")
+    wlb = [x for x in wl if x < spot]
+    wha = [x for x in wh if x > spot]
+    dl = spot - max(wlb) if wlb else None
+    dh = min(wha) - spot if wha else None
+    if dl is not None and (dh is None or dl < dh):
+        notes.append(f"estrutura fraca mais perto abaixo ({max(wlb):.0f}): manipulação tende a ir para baixo")
+    elif dh is not None:
+        notes.append(f"estrutura fraca mais perto acima ({min(wha):.0f}): manipulação tende a ir para cima")
+    # ciclos AMD múltiplos (últimos 5 dias): varreu e fechou de volta
+    t = closed.tail(6)
+    bull = bear = 0
+    for k in range(1, len(t)):
+        r, p = t.iloc[k], t.iloc[k - 1]
+        if r.Low < p.Low and r.Close > p.Low:
+            bull += 1
+        if r.High > p.High and r.Close < p.High:
+            bear += 1
+    pts += clip((bull - bear) * 15, -30, 30)
+    notes.append(f"últimos 5 dias: {bull} ciclos de alta, {bear} de baixa")
+    # ontem: manipulação protegida ou não
+    r, p = closed.iloc[-1], closed.iloc[-2]
+    if r.Low < p.Low and r.Close > p.Low:
+        pts += 20
+        notes.append("ontem varreu o low e fechou acima (manipulação protegida)")
+    elif r.High > p.High and r.Close < p.High:
+        pts -= 20
+        notes.append("ontem varreu o high e fechou abaixo (manipulação protegida)")
+    elif r.Low < p.Low and r.Close < p.Low:
+        pts -= 10
+        notes.append("ontem fechou abaixo do low anterior (não protegido)")
+    elif r.High > p.High and r.Close > p.High:
+        pts += 10
+        notes.append("ontem fechou acima do high anterior (não protegido)")
+    # semana: OHLC semanal
+    iso = closed.index.isocalendar()
+    key = iso["year"].astype(int) * 100 + iso["week"].astype(int)
+    ti = TODAY.isocalendar()
+    cur = int(ti[0]) * 100 + int(ti[1])
+    ks = sorted(set(key[key < cur]))
+    if len(ks) >= 2:
+        w1, w0 = closed[key == ks[-1]], closed[key == ks[-2]]
+        l1, h1, c1 = float(w1["Low"].min()), float(w1["High"].max()), float(w1["Close"].iloc[-1])
+        l0, h0 = float(w0["Low"].min()), float(w0["High"].max())
+        if l1 < l0 and c1 > l0:
+            pts += 20
+            notes.append("semana passada varreu o low semanal e fechou acima")
+        elif h1 > h0 and c1 < h0:
+            pts -= 20
+            notes.append("semana passada varreu o high semanal e fechou abaixo")
+        else:
+            notes.append("sem varrimento semanal")
+    return clip(pts), "; ".join(notes)
+
+
+# ---------- HTF: Volume Profile de 200 candles e divergências RSI ----------
+_CACHE = {}
+STEP = 10  # pontos por nível de preço no perfil
+HOR = 10   # candles depois do sinal para ver se a divergência foi respeitada
+
+
+def intraday(interval, period):
+    key = (interval, period)
+    if key not in _CACHE:
+        d = yf.download("NQ=F", period=period, interval=interval, auto_adjust=True, progress=False)
+        if isinstance(d.columns, pd.MultiIndex):
+            d.columns = d.columns.get_level_values(0)
+        d = d.dropna(subset=["Close"])
+        d.index = d.index.tz_convert("America/New_York")
+        _CACHE[key] = d
+    return _CACHE[key]
+
+
+def tf_data(tf):
+    """candles fechadas de 15m, 1h ou 4h (a última, ainda a formar-se, fica de fora)."""
+    if tf == "15m":
+        d = intraday("15m", "59d")
+    else:
+        d = intraday("1h", "180d")
+        if tf == "4h":
+            d = d.resample("4h", origin="start_day", offset="18h").agg(
+                {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna(subset=["Close"])
+    return d.iloc[:-1]
+
+
+def vprofile(d):
+    vol = {}
+    for h, l, v in zip(d["High"].values, d["Low"].values, d["Volume"].values):
+        if not (v > 0) or np.isnan(h) or np.isnan(l):
+            continue
+        lo, hi = int(np.floor(l / STEP)), int(np.floor(h / STEP))
+        n = hi - lo + 1
+        for b in range(lo, hi + 1):
+            vol[b] = vol.get(b, 0.0) + v / n
+    return vol
+
+
+def vp_levels(d):
+    """devolve (poc, vah, val) do perfil de volume das candles em d (value area de 70%)."""
+    vol = vprofile(d)
+    if not vol:
+        return None
+    tot = sum(vol.values())
+    poc = max(vol, key=vol.get)
+    lo = hi = poc
+    acc = vol[poc]
+    for _ in range(2000):
+        if acc >= 0.7 * tot:
+            break
+        ups = [k for k in vol if k > hi]
+        dns = [k for k in vol if k < lo]
+        if not ups and not dns:
+            break
+        nu = min(ups) if ups else None
+        nd = max(dns) if dns else None
+        if nd is None or (nu is not None and (vol[nu] >= vol[nd] if nu - hi == 1 and lo - nd == 1 else nu - hi <= lo - nd)):
+            hi = nu
+            acc += vol[nu]
+        else:
+            lo = nd
+            acc += vol[nd]
+    return poc * STEP + STEP / 2, hi * STEP + STEP, lo * STEP
+
+
+def touch(H, L, C, i, lvl):
+    """None = não tocou; True = respeitou (fechou do mesmo lado de onde veio); False = rompeu."""
+    pc = C[i - 1]
+    if pc == lvl or not (L[i] <= lvl <= H[i]):
+        return None
+    return (pc > lvl and C[i] >= lvl) or (pc < lvl and C[i] <= lvl)
+
+
+def vp_respect(d, n=200):
+    """Nas últimas n candles, com o perfil das 200 anteriores a cada candle: quantas vezes cada nível foi respeitado."""
+    H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+    res = {"POC": [0, 0], "VAH": [0, 0], "VAL": [0, 0]}
+    for i in range(max(n, len(d) - n), len(d)):
+        lv = vp_levels(d.iloc[i - n:i])
+        if lv is None:
+            continue
+        for name, lvl in zip(("POC", "VAH", "VAL"), lv):
+            t = touch(H, L, C, i, lvl)
+            if t is not None:
+                res[name][0] += 1
+                res[name][1] += int(t)
+    return res
+
+
+def m_vp200():
+    sc_all, notes = [], []
+    for tf in ("1h", "4h"):
+        d = tf_data(tf)
+        if len(d) < 220:
+            notes.append(f"{tf}: poucos dados")
+            continue
+        cur = vp_levels(d.tail(200))
+        poc, vah, val = cur
+        sc = (50 if spot > vah else -50 if spot < val else 0) + (25 if spot > poc else -25)
+        sc_all.append(sc)
+        pos = "acima da VA" if spot > vah else "abaixo da VA" if spot < val else "dentro da VA"
+        st = vp_respect(d)
+        rs = ", ".join(f"{k} {v[1] * 100 // v[0]}% (n={v[0]})" if v[0] else f"{k} sem toques" for k, v in st.items())
+        H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+        last = []
+        for name, lvl in zip(("POC", "VAH", "VAL"), cur):
+            t = touch(H, L, C, len(d) - 1, lvl)
+            if t is not None:
+                last.append(f"{name} tocado na última candle e {'respeitado' if t else 'rompido'}")
+        notes.append(f"{tf}: VAH {vah:.0f} / POC {poc:.0f} / VAL {val:.0f}, preço {pos}; respeitados nas últimas 200: {rs}" + (f"; {'; '.join(last)}" if last else ""))
+    if not sc_all:
+        raise ValueError("sem dados 1h/4h")
+    return sum(sc_all) / len(sc_all), " | ".join(notes)
+
+
+def rsi(c, n=14):
+    dl = c.diff()
+    au = dl.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    ad = (-dl.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + au / ad.replace(0, np.nan))
+
+
+def divergences(d, n=3, look=200, gap=60):
+    """divergências regulares preço vs RSI (como no CVD): máximo mais alto com RSI mais baixo = baixa; mínimo mais baixo com RSI mais alto = alta."""
+    r = rsi(d["Close"]).values
+    H, L = d["High"].values, d["Low"].values
+    N = len(d)
+    rng = range(max(n, N - look), N - n)
+    ph = [i for i in rng if H[i] == max(H[i - n:i + n + 1]) and not np.isnan(r[i])]
+    pl = [i for i in rng if L[i] == min(L[i - n:i + n + 1]) and not np.isnan(r[i])]
+    out = []
+    for a, b in zip(ph, ph[1:]):
+        if b - a <= gap and H[b] > H[a] and r[b] < r[a]:
+            out.append(("baixa", a, b, b + n))
+    for a, b in zip(pl, pl[1:]):
+        if b - a <= gap and L[b] < L[a] and r[b] > r[a]:
+            out.append(("alta", a, b, b + n))
+    return out, r
+
+
+def m_rsi():
+    W = {"15m": 20, "1h": 30, "4h": 40}
+    total, notes = 0, []
+    for tf in ("15m", "1h", "4h"):
+        d = tf_data(tf)
+        if len(d) < 60:
+            notes.append(f"{tf}: poucos dados")
+            continue
+        divs, r = divergences(d)
+        H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+        N = len(d)
+        n_ok = n_tot = 0
+        for kind, a, b, s in divs:
+            if s + HOR < N:
+                n_tot += 1
+                n_ok += int(C[s + HOR] > C[s] if kind == "alta" else C[s + HOR] < C[s])
+        rate = n_ok / n_tot if n_tot else None
+        act = []
+        for kind, a, b, s in divs:
+            if s >= N - 13:
+                dead = (L[s:].min() < L[b]) if kind == "alta" else (H[s:].max() > H[b])
+                if not dead:
+                    act.append((kind, b, s))
+        hist = f"histórico: {n_ok * 100 // n_tot}% respeitadas (n={n_tot}, {HOR} candles depois)" if n_tot else "histórico: sem casos"
+        if act:
+            kind, b, s = act[-1]
+            f = 0.5 if (rate is not None and n_tot >= 5 and rate < 0.5) else 1
+            total += (W[tf] if kind == "alta" else -W[tf]) * f
+            notes.append(f"{tf}: divergência de {kind} ativa (há {N - 1 - s} candles; preço {'novo mínimo' if kind == 'alta' else 'novo máximo'}, RSI {'mais alto' if kind == 'alta' else 'mais baixo'}), RSI {r[-1]:.0f}; {hist}")
+        else:
+            notes.append(f"{tf}: sem divergência ativa, RSI {r[-1]:.0f}; {hist}")
+    return clip(total), " | ".join(notes)
+
+
+# ---------- LVNs (zonas de pouco volume) como targets ----------
+LVN_OUT = {}
+REACT_H = 5   # candles depois do primeiro toque para ver se atravessou ou rejeitou
+
+
+def lvn_zones(d, rows=100, w=4, depth=0.55, pmin=2.0, top=4):
+    """LVNs do perfil de volume das candles em d: vales entre blocos de volume. Devolve [(lo, hi, qualidade)]."""
+    hs, ls, vs = d["High"].values, d["Low"].values, d["Volume"].values
+    hi, lo = float(np.nanmax(hs)), float(np.nanmin(ls))
+    step = (hi - lo) / rows
+    if not step > 0:
+        return []
+    vol = np.zeros(rows)
+    for h, l, v in zip(hs, ls, vs):
+        if np.isnan(h) or np.isnan(l) or not v > 0:
+            continue
+        b0 = min(rows - 1, max(0, int((l - lo) // step)))
+        b1 = min(rows - 1, max(0, int((h - lo) // step)))
+        vol[b0:b1 + 1] += v / (b1 - b0 + 1)
+    sm = np.array([(vol[max(i - 1, 0)] + 2 * vol[i] + vol[min(i + 1, rows - 1)]) / 4 for i in range(rows)])
+    avg = sm.mean()
+    pw = max(w * 3, int(rows / 6))
+    cand = []
+    for i in range(1, rows - 1):
+        v = sm[i]
+        if v > avg * depth:
+            continue
+        if any(sm[j] < v for j in range(max(0, i - w), min(rows - 1, i + w) + 1)):
+            continue
+        lp = sm[max(0, i - pw):i].max()
+        rp = sm[i + 1:min(rows - 1, i + pw) + 1].max()
+        prom = min(lp, rp) / max(v, avg * 0.02)
+        if prom < pmin:
+            continue
+        thr = v + 0.5 * (avg * depth - v)
+        z0 = i
+        for j in range(i - 1, max(0, i - w) - 1, -1):
+            if sm[j] <= thr:
+                z0 = j
+            else:
+                break
+        z1 = i
+        for j in range(i + 1, min(rows - 1, i + w) + 1):
+            if sm[j] <= thr:
+                z1 = j
+            else:
+                break
+        cand.append([lo + z0 * step, lo + (z1 + 1) * step, prom, i])
+    out = []
+    for _ in range(top):
+        b = max(cand, key=lambda x: x[2], default=None)
+        if not b or b[2] <= 0:
+            break
+        out.append((b[0], b[1], b[2]))
+        pi = b[3]
+        for x in cand:
+            if abs(x[3] - pi) <= 2 * w:
+                x[2] = 0
+    return out
+
+
+def lvn_react(d, n=200):
+    """Reação às LVNs anteriores: com as LVNs das 200 candles anteriores a cada candle, vê o que o preço fez depois do primeiro toque."""
+    H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+    N = len(d)
+    thr_n = through = reject = 0
+    last = {}
+    for i in range(max(n, N - n), N - REACT_H):
+        for z0, z1, q in lvn_zones(d.iloc[i - n:i]):
+            if not (L[i] <= z1 and H[i] >= z0):
+                continue
+            pc = C[i - 1]
+            if z0 <= pc <= z1:
+                continue
+            key = round((z0 + z1) / 2 / 10)
+            if i - last.get(key, -99) <= REACT_H:
+                last[key] = i
+                continue
+            last[key] = i
+            side = 1 if pc > z1 else -1
+            fc = C[i + REACT_H]
+            if side == 1:
+                if fc < z0:
+                    through += 1
+                elif fc > z1:
+                    reject += 1
+            else:
+                if fc > z1:
+                    through += 1
+                elif fc < z0:
+                    reject += 1
+            thr_n += 1
+    dec = through + reject
+    return {"n": int(thr_n), "through": int(through * 100 // dec) if dec else None,
+            "reject": int(reject * 100 // dec) if dec else None}
+
+
+def m_lvn():
+    W = {"15m": 15, "1h": 25, "4h": 35}
+    total, notes = 0.0, []
+    for tf in ("15m", "1h", "4h"):
+        d = tf_data(tf)
+        if len(d) < 220:
+            notes.append(f"{tf}: poucos dados")
+            continue
+        zs = lvn_zones(d.tail(200))
+        ups, dns = [], []
+        for lo, hi, q in zs:
+            mid = (lo + hi) / 2
+            item = {"mid": round(mid, 1), "lo": round(lo, 1), "hi": round(hi, 1), "dist": round(abs(mid - spot), 1), "q": round(float(q), 1)}
+            (ups if mid > spot else dns).append(item)
+        up = min(ups, key=lambda x: x["dist"]) if ups else None
+        dn = min(dns, key=lambda x: x["dist"]) if dns else None
+        re = lvn_react(d)
+        LVN_OUT[tf] = {"up": up, "dn": dn, "react": re}
+        tgt = None
+        if up and dn:
+            tgt = up if up["dist"] < dn["dist"] else dn
+        else:
+            tgt = up or dn
+        if tgt:
+            f = 0.5 if (re["n"] >= 5 and re["through"] is not None and re["through"] < 40) else 1
+            total += (W[tf] if tgt is up else -W[tf]) * f
+        txt = f"{tf}: " + (f"▲ {up['mid']:.0f} (+{up['dist']:.0f})" if up else "sem LVN acima") + " / " + (f"▼ {dn['mid']:.0f} (−{dn['dist']:.0f})" if dn else "sem LVN abaixo")
+        if re["n"]:
+            txt += f"; no passado, ao tocar numa LVN: atravessou {re['through']}% / rejeitou {re['reject']}% (n={re['n']})" if re["through"] is not None else f"; {re['n']} toques sem desfecho claro"
+        notes.append(txt)
+    return clip(total), " | ".join(notes)
+
+
+MODS = [("amd", "AMD / DOL (plano)", 15, m_amd), ("struct", "Manipulação / estrutura", 15, m_struct),
+        ("vp", "Volume Profile", 8, m_vp), ("candles", "Daily Candles", 10, m_candles),
+        ("pat", "Known Patterns", 4, None), ("pct", "Percentis", 20, m_pct),
+        ("trend", "Trends", 15, m_trend), ("bet", "Betting Markets", 8, None),
+        ("macro", "Macro Economics", 15, m_macro), ("season", "Seasonality", 10, m_season),
+        ("vp200", "Volume Profile 200c (1h e 4h)", 8, m_vp200), ("rsi", "RSI divergências (15m, 1h, 4h)", 8, m_rsi),
+        ("lvn", "LVN targets (15m, 1h, 4h)", 10, m_lvn)]
+
+mods, total = [], 0
+for k, name, w, f in MODS:
+    if f is None:
+        sc, note = 0, "sem fonte automática"
+    else:
+        try:
+            sc, note = f()
+        except Exception as e:
+            sc, note = 0, "erro: " + str(e)[:80]
+    sc = round(clip(sc))
+    c = round(sc / 100 * w)
+    total += c
+    mods.append({"k": k, "name": name, "weight": w, "score": sc, "contrib": c, "note": note})
+
+total = round(total * 100 / sum(w for _, _, w, _ in MODS))
+up = round(clip(50 + total * 0.72, 5, 95))
+label = ("Muito bearish" if total <= -40 else "Bearish" if total <= -10 else
+         "Muito bullish" if total >= 40 else "Bullish" if total >= 10 else "Neutro")
+out = {"updated": datetime.now(timezone.utc).isoformat(), "spot": round(spot, 1),
+       "prev": round(prev, 1), "total": total, "label": label, "up": up,
+       "levels": LEVELS, "lvn": LVN_OUT, "modules": mods}
+os.makedirs("docs", exist_ok=True)
+with open("docs/data.json", "w") as fh:
+    def _j(o):
+        try:
+            import numpy as _n
+            if isinstance(o, _n.integer): return int(o)
+            if isinstance(o, _n.floating): return None if _n.isnan(o) else float(o)
+            if isinstance(o, _n.bool_): return bool(o)
+            if isinstance(o, _n.ndarray): return o.tolist()
+        except Exception: pass
+        return str(o)
+    json.dump(out, fh, ensure_ascii=False, indent=1, default=_j)
+print(label, total)
