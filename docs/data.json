@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-01T18:14:43.251027+00:00",
- "spot": 27480.8,
+ "updated": "2026-12-01T18:20:56.569718+00:00",
+ "spot": 27479.5,
  "prev": 27100.5,
- "total": 1,
+ "total": 0,
  "label": "Neutro",
- "up": 51,
+ "up": 50,
  "levels": {
   "p5": 26245.1,
   "p25": 26750.0,
@@ -19,7 +19,7 @@
     "mid": 26845.5,
     "lo": 26799.1,
     "hi": 26891.9,
-    "dist": 635.3,
+    "dist": 634.0,
     "q": 12.2
    },
    "react": {
@@ -33,7 +33,7 @@
     "mid": 27580.5,
     "lo": 27523.2,
     "hi": 27637.7,
-    "dist": 99.7,
+    "dist": 101.0,
     "q": 2.7
    },
    "dn": null,
@@ -48,14 +48,14 @@
     "mid": 28969.1,
     "lo": 28939.5,
     "hi": 28998.7,
-    "dist": 1488.4,
+    "dist": 1489.6,
     "q": 3.3
    },
    "dn": null,
    "react": {
     "n": 15,
-    "through": 40,
-    "reject": 60
+    "through": 36,
+    "reject": 63
    }
   }
  },
@@ -157,7 +157,7 @@
     "asof": "2026-11-30"
    }
   ],
-  "updated": "2026-12-01T18:14:43.250794+00:00"
+  "updated": "2026-12-01T18:20:56.569229+00:00"
  },
  "modules": [
   {
@@ -166,7 +166,7 @@
    "weight": 15,
    "score": -15,
    "contrib": -2,
-   "note": "HTF em baixa; Londres rompeu máximos da Ásia e ficou acima; acima do VWAP (27331); DOL mais próximo: PDL 26768; preço fora do range de ontem; terça/quarta: janela típica de manipulação e do high/low da semana. PDH 27240 PDL 26768 PWH 27137 PWL 25028"
+   "note": "HTF em baixa; Londres rompeu máximos da Ásia e ficou acima; acima do VWAP (27332); DOL mais próximo: PDL 26768; preço fora do range de ontem; terça/quarta: janela típica de manipulação e do high/low da semana. PDH 27240 PDL 26768 PWH 27137 PWL 25028"
   },
   {
    "k": "struct",
@@ -230,7 +230,7 @@
    "weight": 15,
    "score": 23,
    "contrib": 3,
-   "note": "5d: yield10 +2.7%, dólar +0.4%, VIX -25.6%"
+   "note": "5d: yield10 +2.7%, dólar +0.3%, VIX -25.6%"
   },
   {
    "k": "season",
@@ -254,15 +254,15 @@
    "weight": 8,
    "score": 0,
    "contrib": 0,
-   "note": "15m: sem divergência ativa, RSI 60; histórico: 37% respeitadas (n=8, 10 candles depois) | 1h: sem divergência ativa, RSI 66; histórico: 50% respeitadas (n=2, 10 candles depois) | 4h: sem divergência ativa, RSI 65; histórico: 25% respeitadas (n=4, 10 candles depois)"
+   "note": "15m: sem divergência ativa, RSI 60; histórico: 44% respeitadas (n=9, 10 candles depois) | 1h: sem divergência ativa, RSI 66; histórico: 50% respeitadas (n=2, 10 candles depois) | 4h: sem divergência ativa, RSI 65; histórico: 25% respeitadas (n=4, 10 candles depois)"
   },
   {
    "k": "lvn",
    "name": "LVN targets (15m, 1h, 4h)",
    "weight": 10,
-   "score": 45,
-   "contrib": 4,
-   "note": "15m: sem LVN acima / ▼ 26846 (−635); no passado, ao tocar numa LVN: atravessou 50% / rejeitou 50% (n=7) | 1h: ▲ 27580 (+100) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 63% / rejeitou 36% (n=12) | 4h: ▲ 28969 (+1488) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 40% / rejeitou 60% (n=15)"
+   "score": 28,
+   "contrib": 3,
+   "note": "15m: sem LVN acima / ▼ 26846 (−634); no passado, ao tocar numa LVN: atravessou 50% / rejeitou 50% (n=7) | 1h: ▲ 27580 (+101) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 63% / rejeitou 36% (n=12) | 4h: ▲ 28969 (+1490) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 36% / rejeitou 63% (n=15)"
   }
  ]
 }
