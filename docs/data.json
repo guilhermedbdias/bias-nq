@@ -1,25 +1,25 @@
 {
- "updated": "2026-11-30T13:04:07.257833+00:00",
- "spot": 27032.2,
- "prev": 26765.0,
+ "updated": "2026-12-01T13:57:45.800179+00:00",
+ "spot": 27236.2,
+ "prev": 27100.5,
  "total": -16,
  "label": "Bearish",
  "up": 38,
  "levels": {
-  "p5": 25840.3,
-  "p25": 26386.1,
-  "p50": 26765.0,
-  "p75": 27143.9,
-  "p95": 27689.7
+  "p5": 26245.1,
+  "p25": 26750.0,
+  "p50": 27100.5,
+  "p75": 27451.0,
+  "p95": 27955.9
  },
  "modules": [
   {
    "k": "amd",
    "name": "AMD / DOL (plano)",
    "weight": 15,
-   "score": -55,
-   "contrib": -8,
-   "note": "HTF em baixa; Londres varreu máximos da Ásia e recuou (manipulação em alta); acima do VWAP (27030); DOL mais próximo: PDH 26869; preço fora do range de ontem. PDH 26869 PDL 25998 PWH 27137 PWL 25028"
+   "score": -80,
+   "contrib": -12,
+   "note": "HTF em baixa; Londres varreu máximos da Ásia e recuou (manipulação em alta); varreu PDH e recuou; acima do VWAP (27215); DOL mais próximo: PDL 26768; terça/quarta: janela típica de manipulação e do high/low da semana. PDH 27240 PDL 26768 PWH 27137 PWL 25028"
   },
   {
    "k": "eq",
@@ -33,9 +33,9 @@
    "k": "fund",
    "name": "Fundamentals",
    "weight": 4,
-   "score": -67,
-   "contrib": -3,
-   "note": "1/6 big techs acima da média de 50 dias"
+   "score": -33,
+   "contrib": -1,
+   "note": "2/6 big techs acima da média de 50 dias"
   },
   {
    "k": "vp",
@@ -43,15 +43,15 @@
    "weight": 8,
    "score": -25,
    "contrib": -2,
-   "note": "VAH 28649 / POC 28392 / VAL 25569 (20 dias)"
+   "note": "VAH 28384 / POC 28337 / VAL 25569 (20 dias)"
   },
   {
    "k": "candles",
    "name": "Daily Candles",
    "weight": 10,
-   "score": 63,
-   "contrib": 6,
-   "note": "fechou a 88% do range de ontem"
+   "score": 46,
+   "contrib": 5,
+   "note": "fechou a 71% do range de ontem"
   },
   {
    "k": "pat",
@@ -65,9 +65,9 @@
    "k": "pct",
    "name": "Percentis",
    "weight": 20,
-   "score": -32,
-   "contrib": -6,
-   "note": "preço no percentil 68 (VXN 33.3)"
+   "score": -17,
+   "contrib": -3,
+   "note": "preço no percentil 60 (VXN 30.5)"
   },
   {
    "k": "trend",
@@ -89,17 +89,17 @@
    "k": "macro",
    "name": "Macro Economics",
    "weight": 15,
-   "score": 19,
-   "contrib": 3,
-   "note": "5d: yield10 -2.3%, dólar +0.5%, VIX -11.2%"
+   "score": 24,
+   "contrib": 4,
+   "note": "5d: yield10 +1.7%, dólar +0.1%, VIX -20.1%"
   },
   {
    "k": "season",
    "name": "Seasonality",
    "weight": 10,
-   "score": 30,
-   "contrib": 3,
-   "note": "média deste dia da semana: +0.16%"
+   "score": 23,
+   "contrib": 2,
+   "note": "média deste dia da semana: +0.09%"
   }
  ]
 }
