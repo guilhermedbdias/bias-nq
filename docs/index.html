@@ -54,6 +54,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .bar i{display:block;height:100%;background:var(--hi)}
 a.lnk{color:var(--hi);text-decoration:none}
 .warn{border-color:var(--hi)}
+.pn{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}.pn:first-of-type{border-top:0}.pn b{font-weight:600}.pn small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.45}.pill{min-width:38px;text-align:center;padding:2px 10px;border-radius:99px;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surf2)}.pill.p{color:var(--bull);border-color:var(--bull)}.pill.m{color:var(--bear);border-color:var(--bear)}.src{font-size:11px;color:var(--mut);margin-left:6px;font-weight:400}.sl{position:relative;height:12px;border-radius:99px;margin:16px 0 6px;background:linear-gradient(90deg,var(--bear),var(--surf2) 50%,var(--bull));border:1px solid var(--line)}.sl i{position:absolute;top:-4px;width:6px;height:18px;border-radius:3px;background:var(--tx);margin-left:-3px}
 @media(max-width:520px){.row{grid-template-columns:110px 1fr 40px}.big{font-size:28px}}
 </style></head><body>
 <header><div class="top"><div class="logo">NQ <span>Hub</span></div><div class="goal">10K até fevereiro · disciplina, plano e journal</div></div>
@@ -80,7 +81,7 @@ function topAMD(d){
 /* ---------- HOJE ---------- */
 function vHoje(b,v,a){
   var h='<h1>Hoje</h1><p class="n">Resumo dos painéis. É contexto para o teu plano, não uma previsão.</p><div class="grid">';
-  h+='<section class="card"><h2>Bias</h2>'+(b?'<p class="big" style="color:'+col(b.total)+'">'+b.label+'</p><p class="sub">Score '+sg(b.total)+'</p>'+meter(b.total)+'<p style="margin:12px 0 0"><a class="lnk" href="#bias">ver módulos →</a></p>':'<p class="n">sem dados</p>')+'</section>';
+  h+='<section class="card"><h2>Bias</h2>'+(b?'<p class="big" style="color:'+col(b.total)+'">'+b.label+'</p><p class="sub">Score '+sg(b.total)+(b.panel&&b.panel.factors?' · painel: '+esc(b.panel.label)+' ('+sg(b.panel.score)+'/'+b.panel.n+')':'')+'</p>'+meter(b.total)+'<p style="margin:12px 0 0"><a class="lnk" href="#bias">ver módulos →</a></p>':'<p class="n">sem dados</p>')+'</section>';
   h+='<section class="card"><h2>Vai mexer-se muito?</h2>'+(v?'<p class="big">'+esc(v.label)+'</p><p class="sub">'+(v.cenario.p!=null?'Em cenários iguais: expansão '+v.cenario.p+'% (base '+v.base_exp+'%)':'Poucos dias parecidos')+'</p><p class="n">Movimento ±1σ pelo VXN ≈ '+v.sigma_pts+' pts</p><p style="margin:12px 0 0"><a class="lnk" href="#vol">ver detalhe →</a></p>':'<p class="n">sem dados</p>')+'</section>';
   var t=a?topAMD(a):null;
   h+='<section class="card"><h2>AMD</h2>'+(a?(t?'<p class="big">'+(t.claro?NM[t.tipo]:'Sem sinal claro')+'</p><p class="sub">'+t.dia+' · tendência HTF: '+a.htf+'</p><p class="n">'+(t.claro?'Mais provável neste contexto ('+t.v+'%)':'Nenhum tipo se destaca da base')+'</p>':'<p class="n">Sem sessão hoje.</p>')+'<p style="margin:12px 0 0"><a class="lnk" href="#amd">ver detalhe →</a></p>':'<p class="n">sem dados</p>')+'</section>';
@@ -96,9 +97,29 @@ function vHoje(b,v,a){
   return h}
 
 /* ---------- BIAS ---------- */
+function stars(q){return q>=5?'★★★':q>=3?'★★':'★'}
+function lvCell(x,up){if(!x)return '<span class="n">–</span>';return (up?'▲ ':'▼ ')+Math.round(x.mid)+' <span class="n">('+(up?'+':'−')+Math.round(x.dist)+' pts)</span> '+stars(x.q)}
+function lvReact(r){if(!r||!r.n)return '<span class="n">sem toques</span>';if(r.through==null)return '<span class="n">n='+r.n+', sem desfecho claro</span>';return 'atravessou '+r.through+'% · rejeitou '+r.reject+'% <span class="n">(n='+r.n+')</span>'}
+function lvnCard(L){
+  if(!L)return '';var h='<section class="card"><h2>LVN targets e reação às anteriores</h2><table><tr><th>TF</th><th>Acima do preço</th><th>Abaixo do preço</th><th>Ao tocar numa LVN (últimas 200 candles)</th></tr>';
+  ['4h','1h','15m'].forEach(function(t){var x=L[t];h+='<tr><td>'+t+'</td>'+(x?'<td>'+lvCell(x.up,true)+'</td><td>'+lvCell(x.dn,false)+'</td><td>'+lvReact(x.react)+'</td>':'<td colspan="3" class="n">sem dados</td>')+'</tr>'});
+  return h+'</table><p class="n" style="margin:10px 0 0">LVN = zona de pouco volume entre dois blocos do perfil de 200 candles. ★ = qualidade do vale. "Atravessou" = 5 candles depois do primeiro toque o preço fechou do outro lado da zona; "rejeitou" = fechou do mesmo lado de onde veio. Poucos casos dizem pouco.</p></section>'}
+function panelCard(p){
+  if(!p||p.error||!p.factors)return '<section class="card warn"><h2>Painel de 11 fatores</h2><p class="n">Sem dados ainda'+(p&&p.error?' ('+esc(p.error)+')':'')+'. Corre o workflow em Actions.</p></section>';
+  var n=p.n,pos=50+p.score/n*50,c=col(p.score);
+  var h='<section class="card"><h2>Bias geral · Nasdaq-100 futuros (NQ)</h2><p class="big" style="color:'+c+'">'+esc(p.label)+' <span style="font-size:20px">('+sg(p.score)+' de '+n+')</span></p>';
+  h+='<div class="sl"><i style="left:'+pos+'%"></i></div><div class="ends"><span>Bearish −'+n+'</span><span>0</span><span>+'+n+' Bullish</span></div>';
+  h+='<p class="n" style="margin:10px 0 0">Cada fator vale +1, 0 ou −1, com o mesmo peso. '+p.bull+' a favor, '+p.bear+' contra, '+p.neutral+' neutros.'+(p.sem_dados?' <b style="color:var(--hi)">'+p.sem_dados+' sem dados ou desatualizados.</b>':'')+'</p></section>';
+  h+='<section class="card"><h2>Os '+n+' fatores</h2>';
+  p.factors.forEach(function(f){var k=f.score>0?'p':f.score<0?'m':'';
+    var tag=f.src==='auto'?'':'<span class="src">'+(f.src==='manual'?'· manual':'· '+esc(f.src))+'</span>';
+    h+='<div class="pn"><b>'+esc(f.name)+tag+'</b><span class="pill '+k+'">'+sg(f.score)+'</span><small>'+esc(f.reason)+'</small></div>'});
+  h+='</section><p class="n">Isto é contexto, não previsão: o painel não tem edge provado. O histórico diário fica em docs/panel_hist.json para medires depois se acerta. Fatores manuais editam-se em docs/manual.json.</p>';
+  return h}
 function vBias(d){
   if(!d)return none('data.json');
-  var h='<h1>Bias</h1><section class="card"><p class="big" style="color:'+col(d.total)+'">'+d.label+'</p><p class="sub">Score '+sg(d.total)+' · valor do modelo '+d.up+'% alta, '+(100-d.up)+'% baixa (mapa linear, não é probabilidade calibrada)</p>'+meter(d.total)+'</section>';
+  var h='<h1>Bias</h1>'+panelCard(d.panel)+'<section class="card"><h2>Modelo por módulos (AMD, estrutura, VP, RSI, LVN…)</h2><p class="big" style="color:'+col(d.total)+'">'+d.label+'</p><p class="sub">Score '+sg(d.total)+' · valor do modelo '+d.up+'% alta, '+(100-d.up)+'% baixa (mapa linear, não é probabilidade calibrada)</p>'+meter(d.total)+'</section>';
+  h+=lvnCard(d.lvn);
   h+='<section class="card"><h2>Contribuição por módulo</h2>';
   d.modules.forEach(function(m){h+='<div class="row"><span>'+m.name+'</span><div class="t"><span class="d" style="left:'+(50+m.score/2)+'%;background:'+col(m.score)+'"></span></div><output style="color:'+col(m.contrib)+'">'+sg(m.contrib)+'</output><small>'+esc(m.note)+'</small></div>'});
   h+='</section>'+when(d);return h}
