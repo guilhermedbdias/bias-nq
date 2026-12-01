@@ -298,4 +298,230 @@ def m_struct():
     iso = closed.index.isocalendar()
     key = iso["year"].astype(int) * 100 + iso["week"].astype(int)
     ti = TODAY.isocalendar()
-    cur = int(ti[0])
+    cur = int(ti[0]) * 100 + int(ti[1])
+    ks = sorted(set(key[key < cur]))
+    if len(ks) >= 2:
+        w1, w0 = closed[key == ks[-1]], closed[key == ks[-2]]
+        l1, h1, c1 = float(w1["Low"].min()), float(w1["High"].max()), float(w1["Close"].iloc[-1])
+        l0, h0 = float(w0["Low"].min()), float(w0["High"].max())
+        if l1 < l0 and c1 > l0:
+            pts += 20
+            notes.append("semana passada varreu o low semanal e fechou acima")
+        elif h1 > h0 and c1 < h0:
+            pts -= 20
+            notes.append("semana passada varreu o high semanal e fechou abaixo")
+        else:
+            notes.append("sem varrimento semanal")
+    return clip(pts), "; ".join(notes)
+
+
+# ---------- HTF: Volume Profile de 200 candles e divergências RSI ----------
+_CACHE = {}
+STEP = 10  # pontos por nível de preço no perfil
+HOR = 10   # candles depois do sinal para ver se a divergência foi respeitada
+
+
+def intraday(interval, period):
+    key = (interval, period)
+    if key not in _CACHE:
+        d = yf.download("NQ=F", period=period, interval=interval, auto_adjust=True, progress=False)
+        if isinstance(d.columns, pd.MultiIndex):
+            d.columns = d.columns.get_level_values(0)
+        d = d.dropna(subset=["Close"])
+        d.index = d.index.tz_convert("America/New_York")
+        _CACHE[key] = d
+    return _CACHE[key]
+
+
+def tf_data(tf):
+    """candles fechadas de 15m, 1h ou 4h (a última, ainda a formar-se, fica de fora)."""
+    if tf == "15m":
+        d = intraday("15m", "59d")
+    else:
+        d = intraday("1h", "180d")
+        if tf == "4h":
+            d = d.resample("4h", origin="start_day", offset="18h").agg(
+                {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna(subset=["Close"])
+    return d.iloc[:-1]
+
+
+def vprofile(d):
+    vol = {}
+    for h, l, v in zip(d["High"].values, d["Low"].values, d["Volume"].values):
+        if not (v > 0) or np.isnan(h) or np.isnan(l):
+            continue
+        lo, hi = int(np.floor(l / STEP)), int(np.floor(h / STEP))
+        n = hi - lo + 1
+        for b in range(lo, hi + 1):
+            vol[b] = vol.get(b, 0.0) + v / n
+    return vol
+
+
+def vp_levels(d):
+    """devolve (poc, vah, val) do perfil de volume das candles em d (value area de 70%)."""
+    vol = vprofile(d)
+    if not vol:
+        return None
+    tot = sum(vol.values())
+    poc = max(vol, key=vol.get)
+    lo = hi = poc
+    acc = vol[poc]
+    for _ in range(2000):
+        if acc >= 0.7 * tot:
+            break
+        ups = [k for k in vol if k > hi]
+        dns = [k for k in vol if k < lo]
+        if not ups and not dns:
+            break
+        nu = min(ups) if ups else None
+        nd = max(dns) if dns else None
+        if nd is None or (nu is not None and (vol[nu] >= vol[nd] if nu - hi == 1 and lo - nd == 1 else nu - hi <= lo - nd)):
+            hi = nu
+            acc += vol[nu]
+        else:
+            lo = nd
+            acc += vol[nd]
+    return poc * STEP + STEP / 2, hi * STEP + STEP, lo * STEP
+
+
+def touch(H, L, C, i, lvl):
+    """None = não tocou; True = respeitou (fechou do mesmo lado de onde veio); False = rompeu."""
+    pc = C[i - 1]
+    if pc == lvl or not (L[i] <= lvl <= H[i]):
+        return None
+    return (pc > lvl and C[i] >= lvl) or (pc < lvl and C[i] <= lvl)
+
+
+def vp_respect(d, n=200):
+    """Nas últimas n candles, com o perfil das 200 anteriores a cada candle: quantas vezes cada nível foi respeitado."""
+    H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+    res = {"POC": [0, 0], "VAH": [0, 0], "VAL": [0, 0]}
+    for i in range(max(n, len(d) - n), len(d)):
+        lv = vp_levels(d.iloc[i - n:i])
+        if lv is None:
+            continue
+        for name, lvl in zip(("POC", "VAH", "VAL"), lv):
+            t = touch(H, L, C, i, lvl)
+            if t is not None:
+                res[name][0] += 1
+                res[name][1] += int(t)
+    return res
+
+
+def m_vp200():
+    sc_all, notes = [], []
+    for tf in ("1h", "4h"):
+        d = tf_data(tf)
+        if len(d) < 220:
+            notes.append(f"{tf}: poucos dados")
+            continue
+        cur = vp_levels(d.tail(200))
+        poc, vah, val = cur
+        sc = (50 if spot > vah else -50 if spot < val else 0) + (25 if spot > poc else -25)
+        sc_all.append(sc)
+        pos = "acima da VA" if spot > vah else "abaixo da VA" if spot < val else "dentro da VA"
+        st = vp_respect(d)
+        rs = ", ".join(f"{k} {v[1] * 100 // v[0]}% (n={v[0]})" if v[0] else f"{k} sem toques" for k, v in st.items())
+        H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+        last = []
+        for name, lvl in zip(("POC", "VAH", "VAL"), cur):
+            t = touch(H, L, C, len(d) - 1, lvl)
+            if t is not None:
+                last.append(f"{name} tocado na última candle e {'respeitado' if t else 'rompido'}")
+        notes.append(f"{tf}: VAH {vah:.0f} / POC {poc:.0f} / VAL {val:.0f}, preço {pos}; respeitados nas últimas 200: {rs}" + (f"; {'; '.join(last)}" if last else ""))
+    if not sc_all:
+        raise ValueError("sem dados 1h/4h")
+    return sum(sc_all) / len(sc_all), " | ".join(notes)
+
+
+def rsi(c, n=14):
+    dl = c.diff()
+    au = dl.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    ad = (-dl.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + au / ad.replace(0, np.nan))
+
+
+def divergences(d, n=3, look=200, gap=60):
+    """divergências regulares preço vs RSI (como no CVD): máximo mais alto com RSI mais baixo = baixa; mínimo mais baixo com RSI mais alto = alta."""
+    r = rsi(d["Close"]).values
+    H, L = d["High"].values, d["Low"].values
+    N = len(d)
+    rng = range(max(n, N - look), N - n)
+    ph = [i for i in rng if H[i] == max(H[i - n:i + n + 1]) and not np.isnan(r[i])]
+    pl = [i for i in rng if L[i] == min(L[i - n:i + n + 1]) and not np.isnan(r[i])]
+    out = []
+    for a, b in zip(ph, ph[1:]):
+        if b - a <= gap and H[b] > H[a] and r[b] < r[a]:
+            out.append(("baixa", a, b, b + n))
+    for a, b in zip(pl, pl[1:]):
+        if b - a <= gap and L[b] < L[a] and r[b] > r[a]:
+            out.append(("alta", a, b, b + n))
+    return out, r
+
+
+def m_rsi():
+    W = {"15m": 20, "1h": 30, "4h": 40}
+    total, notes = 0, []
+    for tf in ("15m", "1h", "4h"):
+        d = tf_data(tf)
+        if len(d) < 60:
+            notes.append(f"{tf}: poucos dados")
+            continue
+        divs, r = divergences(d)
+        H, L, C = d["High"].values, d["Low"].values, d["Close"].values
+        N = len(d)
+        n_ok = n_tot = 0
+        for kind, a, b, s in divs:
+            if s + HOR < N:
+                n_tot += 1
+                n_ok += int(C[s + HOR] > C[s] if kind == "alta" else C[s + HOR] < C[s])
+        rate = n_ok / n_tot if n_tot else None
+        act = []
+        for kind, a, b, s in divs:
+            if s >= N - 13:
+                dead = (L[s:].min() < L[b]) if kind == "alta" else (H[s:].max() > H[b])
+                if not dead:
+                    act.append((kind, b, s))
+        hist = f"histórico: {n_ok * 100 // n_tot}% respeitadas (n={n_tot}, {HOR} candles depois)" if n_tot else "histórico: sem casos"
+        if act:
+            kind, b, s = act[-1]
+            f = 0.5 if (rate is not None and n_tot >= 5 and rate < 0.5) else 1
+            total += (W[tf] if kind == "alta" else -W[tf]) * f
+            notes.append(f"{tf}: divergência de {kind} ativa (há {N - 1 - s} candles; preço {'novo mínimo' if kind == 'alta' else 'novo máximo'}, RSI {'mais alto' if kind == 'alta' else 'mais baixo'}), RSI {r[-1]:.0f}; {hist}")
+        else:
+            notes.append(f"{tf}: sem divergência ativa, RSI {r[-1]:.0f}; {hist}")
+    return clip(total), " | ".join(notes)
+
+
+MODS = [("amd", "AMD / DOL (plano)", 15, m_amd), ("struct", "Manipulação / estrutura", 15, m_struct),
+        ("vp", "Volume Profile", 8, m_vp), ("candles", "Daily Candles", 10, m_candles),
+        ("pat", "Known Patterns", 4, None), ("pct", "Percentis", 20, m_pct),
+        ("trend", "Trends", 15, m_trend), ("bet", "Betting Markets", 8, None),
+        ("macro", "Macro Economics", 15, m_macro), ("season", "Seasonality", 10, m_season),
+        ("vp200", "Volume Profile 200c (1h e 4h)", 8, m_vp200), ("rsi", "RSI divergências (15m, 1h, 4h)", 8, m_rsi)]
+
+mods, total = [], 0
+for k, name, w, f in MODS:
+    if f is None:
+        sc, note = 0, "sem fonte automática"
+    else:
+        try:
+            sc, note = f()
+        except Exception as e:
+            sc, note = 0, "erro: " + str(e)[:80]
+    sc = round(clip(sc))
+    c = round(sc / 100 * w)
+    total += c
+    mods.append({"k": k, "name": name, "weight": w, "score": sc, "contrib": c, "note": note})
+
+total = round(total * 100 / sum(w for _, _, w, _ in MODS))
+up = round(clip(50 + total * 0.72, 5, 95))
+label = ("Muito bearish" if total <= -40 else "Bearish" if total <= -10 else
+         "Muito bullish" if total >= 40 else "Bullish" if total >= 10 else "Neutro")
+out = {"updated": datetime.now(timezone.utc).isoformat(), "spot": round(spot, 1),
+       "prev": round(prev, 1), "total": total, "label": label, "up": up,
+       "levels": LEVELS, "modules": mods}
+os.makedirs("docs", exist_ok=True)
+with open("docs/data.json", "w") as fh:
+    json.dump(out, fh, ensure_ascii=False, indent=1)
+print(label, total)
