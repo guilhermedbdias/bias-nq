@@ -649,9 +649,14 @@ total = round(total * 100 / sum(w for _, _, w, _ in MODS))
 up = round(clip(50 + total * 0.72, 5, 95))
 label = ("Muito bearish" if total <= -40 else "Bearish" if total <= -10 else
          "Muito bullish" if total >= 40 else "Bullish" if total >= 10 else "Neutro")
+try:
+    import panel
+    PANEL = panel.build(spot)
+except Exception as e:
+    PANEL = {"error": str(e)[:120]}
 out = {"updated": datetime.now(timezone.utc).isoformat(), "spot": round(spot, 1),
        "prev": round(prev, 1), "total": total, "label": label, "up": up,
-       "levels": LEVELS, "lvn": LVN_OUT, "modules": mods}
+       "levels": LEVELS, "lvn": LVN_OUT, "panel": PANEL, "modules": mods}
 os.makedirs("docs", exist_ok=True)
 with open("docs/data.json", "w") as fh:
     def _j(o):
