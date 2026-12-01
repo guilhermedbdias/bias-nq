@@ -1,19 +1,74 @@
 {
- "updated": "2026-11-30T14:51:05.894935+00:00",
- "last": 27027.5,
+ "updated": "2026-12-01T15:50:55.217154+00:00",
+ "last": 27343.0,
  "active": true,
  "info": {
-  "prev_date": "2026-11-27"
+  "prev_date": "2026-11-30"
  },
  "levels": [
   {
+   "name": "Máx. de hoje",
+   "price": 27439.25,
+   "group": "session"
+  },
+  {
+   "name": "Opening range máx.",
+   "price": 27439.25,
+   "group": "session"
+  },
+  {
+   "name": "IB máx.",
+   "price": 27439.25,
+   "group": "session"
+  },
+  {
    "name": "Máx. overnight",
-   "price": 27166.25,
+   "price": 27421.75,
    "group": "session"
   },
   {
    "name": "Londres máx.",
-   "price": 27166.25,
+   "price": 27421.75,
+   "group": "session"
+  },
+  {
+   "name": "Ásia máx.",
+   "price": 27317.5,
+   "group": "session"
+  },
+  {
+   "name": "VWAP (hoje)",
+   "price": 27262.16,
+   "group": "profile"
+  },
+  {
+   "name": "Máx. sessão anterior (PDH)",
+   "price": 27239.5,
+   "group": "prior"
+  },
+  {
+   "name": "VAH (5 sessões)",
+   "price": 27210.0,
+   "group": "profile"
+  },
+  {
+   "name": "VAH (sessão anterior)",
+   "price": 27170.0,
+   "group": "profile"
+  },
+  {
+   "name": "Mín. de hoje",
+   "price": 27140.5,
+   "group": "session"
+  },
+  {
+   "name": "Opening range mín.",
+   "price": 27140.5,
+   "group": "session"
+  },
+  {
+   "name": "IB mín.",
+   "price": 27140.5,
    "group": "session"
   },
   {
@@ -22,103 +77,58 @@
    "group": "week"
   },
   {
-   "name": "Ásia máx.",
-   "price": 27120.0,
-   "group": "session"
-  },
-  {
-   "name": "Máx. de hoje",
-   "price": 27100.0,
-   "group": "session"
-  },
-  {
-   "name": "Opening range máx.",
-   "price": 27100.0,
-   "group": "session"
-  },
-  {
-   "name": "VWAP (hoje)",
-   "price": 27019.13,
-   "group": "profile"
-  },
-  {
-   "name": "VAH (5 sessões)",
-   "price": 26960.0,
-   "group": "profile"
-  },
-  {
-   "name": "Londres mín.",
-   "price": 26948.0,
-   "group": "session"
-  },
-  {
-   "name": "Mín. de hoje",
-   "price": 26929.75,
-   "group": "session"
-  },
-  {
-   "name": "Opening range mín.",
-   "price": 26929.75,
-   "group": "session"
-  },
-  {
-   "name": "Ásia mín.",
-   "price": 26906.5,
-   "group": "session"
-  },
-  {
-   "name": "Máx. sessão anterior (PDH)",
-   "price": 26816.0,
-   "group": "prior"
-  },
-  {
-   "name": "Fecho sessão anterior",
-   "price": 26793.0,
-   "group": "prior"
-  },
-  {
-   "name": "Mín. overnight",
-   "price": 26782.75,
-   "group": "session"
-  },
-  {
-   "name": "VAH (sessão anterior)",
-   "price": 26690.0,
+   "name": "POC (sessão anterior)",
+   "price": 27135.0,
    "group": "profile"
   },
   {
    "name": "IB anterior máx.",
-   "price": 26589.25,
+   "price": 27100.0,
    "group": "session"
   },
   {
-   "name": "POC (sessão anterior)",
-   "price": 26575.0,
-   "group": "profile"
-  },
-  {
-   "name": "VAL (sessão anterior)",
-   "price": 26340.0,
-   "group": "profile"
-  },
-  {
-   "name": "POC (5 sessões)",
-   "price": 26285.0,
-   "group": "profile"
-  },
-  {
-   "name": "Mín. sessão anterior (PDL)",
-   "price": 26208.5,
+   "name": "Fecho sessão anterior",
+   "price": 27082.25,
    "group": "prior"
   },
   {
-   "name": "IB anterior mín.",
-   "price": 26208.5,
+   "name": "Londres mín.",
+   "price": 27040.75,
    "group": "session"
   },
   {
+   "name": "Ásia mín.",
+   "price": 27040.0,
+   "group": "session"
+  },
+  {
+   "name": "Mín. overnight",
+   "price": 27022.5,
+   "group": "session"
+  },
+  {
+   "name": "VAL (sessão anterior)",
+   "price": 26990.0,
+   "group": "profile"
+  },
+  {
+   "name": "IB anterior mín.",
+   "price": 26902.0,
+   "group": "session"
+  },
+  {
+   "name": "Mín. sessão anterior (PDL)",
+   "price": 26892.75,
+   "group": "prior"
+  },
+  {
+   "name": "POC (5 sessões)",
+   "price": 26835.0,
+   "group": "profile"
+  },
+  {
    "name": "VAL (5 sessões)",
-   "price": 25630.0,
+   "price": 26100.0,
    "group": "profile"
   },
   {
@@ -130,244 +140,144 @@
  "step": 10,
  "buckets": [
   {
-   "p": 26220,
-   "v": 3602
+   "p": 26890,
+   "v": 950
   },
   {
-   "p": 26230,
-   "v": 3602
+   "p": 26900,
+   "v": 1915
   },
   {
-   "p": 26240,
-   "v": 4548
+   "p": 26910,
+   "v": 3508
   },
   {
-   "p": 26250,
-   "v": 7217
+   "p": 26920,
+   "v": 5966
   },
   {
-   "p": 26260,
-   "v": 7217
+   "p": 26930,
+   "v": 7210
   },
   {
-   "p": 26270,
-   "v": 8074
+   "p": 26940,
+   "v": 9552
   },
   {
-   "p": 26280,
-   "v": 9433
+   "p": 26950,
+   "v": 10796
   },
   {
-   "p": 26290,
-   "v": 7751
+   "p": 26960,
+   "v": 14208
   },
   {
-   "p": 26300,
-   "v": 7751
+   "p": 26970,
+   "v": 18876
   },
   {
-   "p": 26310,
-   "v": 7751
+   "p": 26980,
+   "v": 21124
   },
   {
-   "p": 26320,
-   "v": 7751
+   "p": 26990,
+   "v": 22489
   },
   {
-   "p": 26330,
-   "v": 8648
+   "p": 27000,
+   "v": 23629
   },
   {
-   "p": 26340,
-   "v": 10646
+   "p": 27010,
+   "v": 23362
   },
   {
-   "p": 26350,
-   "v": 8238
+   "p": 27020,
+   "v": 23371
   },
   {
-   "p": 26360,
-   "v": 6196
+   "p": 27030,
+   "v": 23117
   },
   {
-   "p": 26370,
-   "v": 6176
+   "p": 27040,
+   "v": 19841
   },
   {
-   "p": 26380,
-   "v": 6176
+   "p": 27050,
+   "v": 16039
   },
   {
-   "p": 26390,
-   "v": 7654
+   "p": 27060,
+   "v": 13568
   },
   {
-   "p": 26400,
-   "v": 6797
+   "p": 27070,
+   "v": 16951
   },
   {
-   "p": 26410,
-   "v": 6797
+   "p": 27080,
+   "v": 19042
   },
   {
-   "p": 26420,
-   "v": 6797
+   "p": 27090,
+   "v": 19306
   },
   {
-   "p": 26430,
-   "v": 6152
+   "p": 27100,
+   "v": 20228
   },
   {
-   "p": 26440,
-   "v": 5001
+   "p": 27110,
+   "v": 22582
   },
   {
-   "p": 26450,
-   "v": 1559
+   "p": 27120,
+   "v": 23575
   },
   {
-   "p": 26460,
-   "v": 1559
+   "p": 27130,
+   "v": 25782
   },
   {
-   "p": 26470,
-   "v": 1559
+   "p": 27140,
+   "v": 23864
   },
   {
-   "p": 26480,
-   "v": 1559
+   "p": 27150,
+   "v": 17659
   },
   {
-   "p": 26490,
-   "v": 1559
+   "p": 27160,
+   "v": 14912
   },
   {
-   "p": 26500,
-   "v": 3992
+   "p": 27170,
+   "v": 12300
   },
   {
-   "p": 26510,
-   "v": 5192
+   "p": 27180,
+   "v": 11484
   },
   {
-   "p": 26520,
-   "v": 9093
+   "p": 27190,
+   "v": 6688
   },
   {
-   "p": 26530,
-   "v": 10943
+   "p": 27200,
+   "v": 5439
   },
   {
-   "p": 26540,
-   "v": 11860
+   "p": 27210,
+   "v": 3980
   },
   {
-   "p": 26550,
-   "v": 11342
+   "p": 27220,
+   "v": 3487
   },
   {
-   "p": 26560,
-   "v": 10676
-  },
-  {
-   "p": 26570,
-   "v": 12592
-  },
-  {
-   "p": 26580,
-   "v": 11435
-  },
-  {
-   "p": 26590,
-   "v": 9247
-  },
-  {
-   "p": 26600,
-   "v": 9485
-  },
-  {
-   "p": 26610,
-   "v": 11123
-  },
-  {
-   "p": 26620,
-   "v": 9868
-  },
-  {
-   "p": 26630,
-   "v": 8762
-  },
-  {
-   "p": 26640,
-   "v": 5971
-  },
-  {
-   "p": 26650,
-   "v": 4742
-  },
-  {
-   "p": 26660,
-   "v": 2739
-  },
-  {
-   "p": 26670,
-   "v": 2089
-  },
-  {
-   "p": 26680,
-   "v": 2089
-  },
-  {
-   "p": 26690,
-   "v": 1527
-  },
-  {
-   "p": 26700,
-   "v": 731
-  },
-  {
-   "p": 26710,
-   "v": 731
-  },
-  {
-   "p": 26720,
-   "v": 731
-  },
-  {
-   "p": 26730,
-   "v": 731
-  },
-  {
-   "p": 26740,
-   "v": 731
-  },
-  {
-   "p": 26750,
-   "v": 731
-  },
-  {
-   "p": 26760,
-   "v": 731
-  },
-  {
-   "p": 26770,
-   "v": 731
-  },
-  {
-   "p": 26780,
-   "v": 731
-  },
-  {
-   "p": 26790,
-   "v": 731
-  },
-  {
-   "p": 26800,
-   "v": 731
-  },
-  {
-   "p": 26810,
-   "v": 731
+   "p": 27230,
+   "v": 2498
   }
  ]
 }
