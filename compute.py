@@ -623,13 +623,62 @@ def m_lvn():
     return clip(total), " | ".join(notes)
 
 
+
+# ---------- Daily Open: manipulação abaixo/acima do open do dia ----------
+DOPEN_TOL = 5   # pontos de tolerância para contar como varrido
+
+
+def m_dopen():
+    """Open do dia = abertura da sessão CME (18:00 NY). Regra do teu plano: o primeiro lado em que o preço sai do open é a
+    manipulação; se depois volta e passa para o outro lado, a manipulação está feita e o mercado tende a ir nesse sentido."""
+    d = intraday("15m", "59d")
+    day = (d.index - pd.Timedelta(hours=18)).normalize()
+    x = d[day == day[-1]]
+    if len(x) < 4:
+        raise ValueError("sem sessão de hoje")
+    op = float(x["Open"].iloc[0])
+    H, L, C = x["High"].values, x["Low"].values, x["Close"].values
+    lo, hi, px = float(L.min()), float(H.max()), float(C[-1])
+    side = 0
+    for h, l, c in zip(H, L, C):
+        dn_, up_ = l < op - DOPEN_TOL, h > op + DOPEN_TOL
+        if dn_ and up_:
+            side = -1 if c < op else 1
+            break
+        if dn_:
+            side = -1
+            break
+        if up_:
+            side = 1
+            break
+    pos = "acima" if px > op else "abaixo"
+    if side == 0:
+        sc, t = 0, "ainda não saiu do open"
+    elif side == -1:
+        if px > op + DOPEN_TOL:
+            sc, t = 70, "varreu primeiro abaixo do open e passou para cima: manipulação em baixa feita, tende a subir"
+        elif px < op - DOPEN_TOL:
+            sc, t = -30, "saiu para baixo do open e continua abaixo: ainda sem manipulação feita"
+        else:
+            sc, t = 0, "voltou ao open depois de sair para baixo: a decidir"
+    else:
+        if px < op - DOPEN_TOL:
+            sc, t = -70, "varreu primeiro acima do open e passou para baixo: manipulação em alta feita, tende a descer"
+        elif px > op + DOPEN_TOL:
+            sc, t = 30, "saiu para cima do open e continua acima: ainda sem manipulação feita"
+        else:
+            sc, t = 0, "voltou ao open depois de sair para cima: a decidir"
+    return sc, f"open do dia {op:.0f}: {t}. Mínimo {lo:.0f} ({lo - op:+.0f}), máximo {hi:.0f} ({hi - op:+.0f}); preço {px:.0f} {pos} do open ({px - op:+.0f})"
+
+
 MODS = [("amd", "AMD / DOL (plano)", 15, m_amd), ("struct", "Manipulação / estrutura", 15, m_struct),
         ("vp", "Volume Profile", 8, m_vp), ("candles", "Daily Candles", 10, m_candles),
         ("pat", "Known Patterns", 4, None), ("pct", "Percentis", 20, m_pct),
         ("trend", "Trends", 15, m_trend), ("bet", "Betting Markets", 8, None),
         ("macro", "Macro Economics", 15, m_macro), ("season", "Seasonality", 10, m_season),
         ("vp200", "Volume Profile 200c (1h e 4h)", 8, m_vp200), ("rsi", "RSI divergências (15m, 1h, 4h)", 8, m_rsi),
-        ("lvn", "LVN targets (15m, 1h, 4h)", 10, m_lvn)]
+        ("lvn", "LVN targets (15m, 1h, 4h)", 10, m_lvn),
+        ("dopen", "Daily Open (manipulação do dia)", 12, m_dopen)]
 
 mods, total = [], 0
 for k, name, w, f in MODS:
