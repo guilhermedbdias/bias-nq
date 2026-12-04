@@ -80,6 +80,11 @@ function day(k){return D.days[k]||(D.days[k]={trades:[],photos:[],review:''})}
 var FIRMS=['My Funded Futures','Tradeify','Topstep','Apex','Lucid','Take Profit Trader','Alpha Futures','FundingTicks','Bulenox','Outra'];
 function tm(t){return Math.max(1,+t.mult||1)}
 function tp(t){return (+t.pnl||0)*tm(t)}
+function tPts(t){var a=parseFloat(t.entry),b=parseFloat(t.exit);if(isNaN(a)||isNaN(b))return null;return Math.round((t.dir==='Short'?a-b:b-a)*100)/100}
+function tMin(t){if(!t.hora||!t.hora2)return null;var a=t.hora.split(':'),b=t.hora2.split(':'),d=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(isNaN(d))return null;if(d<0)d+=1440;return d}
+function fDur(m){if(m===null)return '';return m>=60?Math.floor(m/60)+'h'+(m%60?(' '+m%60+'min'):''):m+' min'}
+function tRR(t){var p=tPts(t),sl=parseFloat(t.sl);if(p===null||!sl||sl<=0)return null;return Math.round(p/sl*100)/100}
+function metHtml(t){var p=tPts(t),r=tRR(t),d=tMin(t),o=[];if(p!==null)o.push('<span class="tag" style="color:var(--'+(p>=0?'bull':'bear')+')">'+(p>0?'+':'')+p+' pts</span>');if(t.sl)o.push('<span class="tag">SL '+esc(t.sl)+' pts</span>');if(r!==null)o.push('<span class="tag">RR '+(r>0?'+':'')+r+'R</span>');if(d!==null)o.push('<span class="tag">⏱ '+fDur(d)+'</span>');return o.join('')}
 function acct(t){return (t.firm||'Sem firma')+(t.phase?' · '+t.phase:'')}
 function lastGet(){try{return JSON.parse(localStorage.getItem('nqj-last'))||{}}catch(e){return {}}}
 function tsum(x){return x.trades.reduce(function(s,t){return s+tp(t)},0)}
@@ -125,23 +130,25 @@ function vCal(){
 /* ---- dia ---- */
 function vTrade(t,k){
   var p=tp(t),m=tm(t);
-  return '<div class="tr"><div class="hd"><div><b>'+esc(t.hora||'')+' '+esc(t.dir||'')+'</b> '+(t.qty?esc(t.qty)+' '+esc(t.inst||'')+' ':'')+(t.entry?'· '+esc(t.entry)+' → '+esc(t.exit):'')+'<br>'+(t.firm?'<span class="tag" style="color:var(--hi);border-color:var(--hi)">'+esc(t.firm)+'</span>':'')+(t.phase?'<span class="tag">'+esc(t.phase)+'</span>':'')+(m>1?'<span class="tag">×'+m+' contas</span>':'')+(t.grade?'<span class="tag">Qualidade '+esc(t.grade)+'</span>':'')+(t.tf?'<span class="tag">POI '+esc(t.tf)+'</span>':'')+'</div><div style="text-align:right"><b class="'+cls(p)+'" style="font-size:18px">'+money(p)+'</b>'+(m>1?'<br><span class="n">'+money(+t.pnl||0)+' × '+m+'</span>':'')+'<br><button class="sm" data-et="'+t.id+'">editar</button> <button class="sm" data-dup="'+t.id+'" title="Copiar para outra firma/conta">duplicar</button></div></div>'+(t.setup?'<p style="margin:8px 0 0"><b>Setup:</b> '+esc(t.setup)+'</p>':'')+(t.notes?'<p style="margin:6px 0 0" class="n">'+esc(t.notes)+'</p>':'')+phHtml(t.photos,0)+'</div>'}
+  return '<div class="tr"><div class="hd"><div><b>'+esc(t.hora||'')+' '+esc(t.dir||'')+'</b> '+(t.qty?esc(t.qty)+' '+esc(t.inst||'')+' ':'')+(t.entry?'· '+esc(t.entry)+' → '+esc(t.exit):'')+'<br>'+(t.firm?'<span class="tag" style="color:var(--hi);border-color:var(--hi)">'+esc(t.firm)+'</span>':'')+(t.phase?'<span class="tag">'+esc(t.phase)+'</span>':'')+(m>1?'<span class="tag">×'+m+' contas</span>':'')+(t.grade?'<span class="tag">Qualidade '+esc(t.grade)+'</span>':'')+(t.tf?'<span class="tag">POI '+esc(t.tf)+'</span>':'')+metHtml(t)+'</div><div style="text-align:right"><b class="'+cls(p)+'" style="font-size:18px">'+money(p)+'</b>'+(m>1?'<br><span class="n">'+money(+t.pnl||0)+' × '+m+'</span>':'')+'<br><button class="sm" data-et="'+t.id+'">editar</button> <button class="sm" data-dup="'+t.id+'" title="Copiar para outra firma/conta">duplicar</button></div></div>'+(t.setup?'<p style="margin:8px 0 0"><b>Setup:</b> '+esc(t.setup)+'</p>':'')+(t.notes?'<p style="margin:6px 0 0" class="n">'+esc(t.notes)+'</p>':'')+phHtml(t.photos,0)+'</div>'}
 function fTrade(t){
   var o=function(a,v){return a.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')};
   return '<div class="tr" id="tf"><div class="f">'+
    '<div><label>Hora</label><input id="f_hora" type="time" value="'+esc(t.hora)+'"></div>'+
+   '<div><label>Hora de saída</label><input id="f_hora2" type="time" value="'+esc(t.hora2)+'"></div>'+
    '<div><label>Direção</label><select id="f_dir">'+o(['Long','Short'],t.dir||'Long')+'</select></div>'+
    '<div><label>Instrumento</label><select id="f_inst">'+o(['NQ','MNQ'],t.inst||'NQ')+'</select></div>'+
    '<div><label>Contratos</label><input id="f_qty" type="number" step="1" value="'+esc(t.qty)+'"></div>'+
    '<div><label>Entrada</label><input id="f_entry" type="number" step="0.25" value="'+esc(t.entry)+'"></div>'+
    '<div><label>Saída</label><input id="f_exit" type="number" step="0.25" value="'+esc(t.exit)+'"></div>'+
+   '<div><label>Stop loss (pontos)</label><input id="f_sl" type="number" step="0.25" min="0" value="'+esc(t.sl)+'" placeholder="ex.: 20"></div>'+
    '<div><label>PnL por conta ($) – calcula sozinho, podes mudar</label><input id="f_pnl" type="number" step="0.01" value="'+esc(t.pnl)+'"></div>'+
    '<div><label>Firma (prop firm)</label><input id="f_firm" type="text" list="firms" value="'+esc(t.firm)+'" placeholder="ex.: Tradeify"><datalist id="firms">'+FIRMS.map(function(x){return '<option value="'+x+'">'}).join('')+'</datalist></div>'+
    '<div><label>Tipo de conta</label><select id="f_phase"><option value="">–</option>'+o(['Eval','Funded'],t.phase)+'</select></div>'+
    '<div><label>Nº de contas (×)</label><select id="f_mult">'+[1,2,3,4,5,6,8,10].map(function(n){return '<option value="'+n+'"'+(tm(t)===n?' selected':'')+'>×'+n+'</option>'}).join('')+'</select></div>'+
    '<div><label>Qualidade</label><select id="f_grade"><option value="">–</option>'+o(GR,t.grade)+'</select></div>'+
    '<div><label>TF do POI</label><select id="f_tf"><option value="">–</option>'+o(TF,t.tf)+'</select></div></div>'+
-   '<p id="f_tot" style="margin:10px 0 0;font-weight:600"></p>'+
+   '<p id="f_met" class="n" style="margin:10px 0 0"></p><p id="f_tot" style="margin:6px 0 0;font-weight:600"></p>'+
    '<label style="margin-top:10px">Setup (OB, IDM, BOS, trigger…)</label><input id="f_setup" type="text" value="'+esc(t.setup)+'">'+
    '<label style="margin-top:10px">Notas (o que correu bem / mal)</label><textarea id="f_notes">'+esc(t.notes)+'</textarea>'+
    '<label style="margin-top:10px">Fotos da trade</label><input id="f_ph" type="file" accept="image/*" multiple>'+phHtml(t.photos,'t')+
@@ -169,7 +176,7 @@ function render(){
   fillImgs();window.scrollTo(0,y);wire()}
 function g(id){return document.getElementById(id)}
 function val(id){var e=g(id);return e?e.value:''}
-function updTot(){var e=g('f_tot');if(!e)return;var p=+val('f_pnl')||0,m=+val('f_mult')||1;e.innerHTML=m>1?'Total das '+m+' contas: <span class="'+cls(p*m)+'">'+money(p*m)+'</span> <span class="n">('+money(p)+' × '+m+')</span>':'Total: <span class="'+cls(p)+'">'+money(p)+'</span>'}
+function updTot(){var m0=g('f_met');if(m0){var T={hora:val('f_hora'),hora2:val('f_hora2'),dir:val('f_dir'),entry:val('f_entry'),exit:val('f_exit'),sl:val('f_sl')},pp=tPts(T),rr=tRR(T),dd=tMin(T),a=[];if(pp!==null)a.push((pp>0?'+':'')+pp+' pts');if(rr!==null)a.push('RR '+(rr>0?'+':'')+rr+'R');if(dd!==null)a.push('duração '+fDur(dd));m0.textContent=a.join(' · ')}var e=g('f_tot');if(!e)return;var p=+val('f_pnl')||0,m=+val('f_mult')||1;e.innerHTML=m>1?'Total das '+m+' contas: <span class="'+cls(p*m)+'">'+money(p*m)+'</span> <span class="n">('+money(p)+' × '+m+')</span>':'Total: <span class="'+cls(p)+'">'+money(p)+'</span>'}
 function calc(){var a=+val('f_entry'),b=+val('f_exit'),q=+val('f_qty');if(!a||!b||!q){updTot();return}var pts=val('f_dir')==='Long'?b-a:a-b;g('f_pnl').value=(Math.round(pts*q*(val('f_inst')==='MNQ'?2:20)*100)/100);updTot()}
 function wire(){
   g('pv').onclick=function(){S.m--;if(S.m<0){S.m=11;S.y--}render()};
@@ -193,12 +200,12 @@ function wire(){
   if(S.edit){
     if(!TMP||TMP.id!==S.edit){var t0=x.trades.filter(function(z){return z.id===S.edit})[0];TMP=t0?JSON.parse(JSON.stringify(t0)):{id:S.edit,photos:[]}}
     ['f_entry','f_exit','f_qty','f_dir','f_inst'].forEach(function(i){g(i).oninput=g(i).onchange=calc});
-    ['f_pnl','f_mult'].forEach(function(i){g(i).oninput=g(i).onchange=updTot});updTot();
+    ['f_pnl','f_mult','f_sl','f_hora','f_hora2'].forEach(function(i){g(i).oninput=g(i).onchange=updTot});updTot();
     g('tc').onclick=function(){S.edit=null;TMP=null;render()};
     var td=g('td');if(td)td.onclick=function(){if(!confirm('Apagar a trade?'))return;x.trades=x.trades.filter(function(z){return z.id!==TMP.id});save();S.edit=null;TMP=null;render()};
     g('ts').onclick=function(){
       addPhotos(g('f_ph').files).then(function(ids){
-        var o={id:TMP.id,hora:val('f_hora'),dir:val('f_dir'),inst:val('f_inst'),qty:val('f_qty'),entry:val('f_entry'),exit:val('f_exit'),pnl:val('f_pnl')||0,firm:val('f_firm').trim(),phase:val('f_phase'),mult:+val('f_mult')||1,grade:val('f_grade'),tf:val('f_tf'),setup:val('f_setup'),notes:val('f_notes'),photos:(TMP.photos||[]).concat(ids)};
+        var o={id:TMP.id,hora:val('f_hora'),hora2:val('f_hora2'),sl:val('f_sl'),dir:val('f_dir'),inst:val('f_inst'),qty:val('f_qty'),entry:val('f_entry'),exit:val('f_exit'),pnl:val('f_pnl')||0,firm:val('f_firm').trim(),phase:val('f_phase'),mult:+val('f_mult')||1,grade:val('f_grade'),tf:val('f_tf'),setup:val('f_setup'),notes:val('f_notes'),photos:(TMP.photos||[]).concat(ids)};
         var i=x.trades.findIndex(function(z){return z.id===o.id});if(i>=0)x.trades[i]=o;else x.trades.push(o);
         x.trades.sort(function(a,b){return (a.hora||'').localeCompare(b.hora||'')});save();try{localStorage.setItem('nqj-last',JSON.stringify({firm:o.firm,phase:o.phase,mult:o.mult}))}catch(e){}S.edit=null;TMP=null;render()})}}
 }
