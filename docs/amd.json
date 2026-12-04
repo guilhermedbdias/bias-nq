@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-03T14:44:52.765570+00:00",
- "ref": "2026-12-02",
+ "updated": "2026-12-04T13:43:37.571366+00:00",
+ "ref": "2026-12-03",
  "ultimo_tipo": "A",
  "ultimo_lado": "",
  "htf": "baixa",
@@ -20,20 +20,20 @@
     "m_max": 41
    },
    "cond": {
-    "n": 128,
-    "A": 28.9,
-    "M": 26.6,
-    "D": 25.8,
-    "O": 18.8,
+    "n": 129,
+    "A": 29.5,
+    "M": 26.4,
+    "D": 25.6,
+    "O": 18.6,
     "d_alta": 52,
     "m_max": 35,
-    "A_vs": 1.0,
+    "A_vs": 1.6,
     "A_star": false,
-    "M_vs": -7.4,
+    "M_vs": -7.6,
     "M_star": false,
-    "D_vs": 3.5,
+    "D_vs": 3.3,
     "D_star": false,
-    "O_vs": 3.0,
+    "O_vs": 2.8,
     "O_star": false
    }
   },
@@ -103,12 +103,12 @@
   }
  ],
  "ltf": {
-  "asia_high": 27610.8,
-  "asia_low": 27204.0,
-  "lon_high": 27560.0,
-  "lon_low": 27087.8,
-  "ultimo": 27151.0,
-  "leitura": "Londres rompeu os mínimos da Ásia e ficou abaixo: possível distribuição em baixa."
+  "asia_high": 27737.0,
+  "asia_low": 26931.2,
+  "lon_high": 27187.2,
+  "lon_low": 26942.5,
+  "ultimo": 27153.0,
+  "leitura": "Londres ainda dentro do intervalo asiático: acumulação em curso."
  },
- "n_hist": 2466
+ "n_hist": 2467
 }
