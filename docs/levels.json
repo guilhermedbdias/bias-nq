@@ -1,114 +1,99 @@
 {
- "updated": "2026-12-03T16:06:09.612624+00:00",
- "last": 27578.0,
+ "updated": "2026-12-04T14:49:14.357130+00:00",
+ "last": 27202.0,
  "active": true,
  "info": {
-  "prev_date": "2026-12-02"
+  "prev_date": "2026-12-03"
  },
  "levels": [
   {
+   "name": "Máx. sessão anterior (PDH)",
+   "price": 27792.75,
+   "group": "prior"
+  },
+  {
+   "name": "VAH (sessão anterior)",
+   "price": 27760.0,
+   "group": "profile"
+  },
+  {
    "name": "VAH (5 sessões)",
-   "price": 27620.0,
+   "price": 27750.0,
    "group": "profile"
   },
   {
    "name": "Máx. overnight",
-   "price": 27610.75,
+   "price": 27737.0,
    "group": "session"
   },
   {
    "name": "Ásia máx.",
-   "price": 27610.75,
+   "price": 27737.0,
    "group": "session"
   },
   {
-   "name": "Máx. de hoje",
-   "price": 27597.0,
-   "group": "session"
+   "name": "Fecho sessão anterior",
+   "price": 27652.25,
+   "group": "prior"
   },
   {
-   "name": "Londres máx.",
-   "price": 27560.0,
-   "group": "session"
+   "name": "POC (sessão anterior)",
+   "price": 27595.0,
+   "group": "profile"
   },
   {
-   "name": "IB máx.",
+   "name": "IB anterior máx.",
    "price": 27556.25,
    "group": "session"
   },
   {
-   "name": "Máx. sessão anterior (PDH)",
-   "price": 27553.0,
-   "group": "prior"
-  },
-  {
-   "name": "IB anterior máx.",
-   "price": 27553.0,
-   "group": "session"
-  },
-  {
-   "name": "VAH (sessão anterior)",
-   "price": 27530.0,
-   "group": "profile"
-  },
-  {
-   "name": "Opening range máx.",
-   "price": 27527.0,
-   "group": "session"
-  },
-  {
-   "name": "POC (sessão anterior)",
-   "price": 27495.0,
+   "name": "VAL (sessão anterior)",
+   "price": 27490.0,
    "group": "profile"
   },
   {
    "name": "POC (5 sessões)",
-   "price": 27495.0,
+   "price": 27485.0,
    "group": "profile"
   },
   {
-   "name": "VWAP (hoje)",
-   "price": 27460.36,
-   "group": "profile"
-  },
-  {
-   "name": "Fecho sessão anterior",
-   "price": 27414.75,
-   "group": "prior"
-  },
-  {
-   "name": "VAL (sessão anterior)",
-   "price": 27360.0,
-   "group": "profile"
-  },
-  {
-   "name": "Mín. de hoje",
-   "price": 27295.25,
+   "name": "Máx. de hoje",
+   "price": 27306.75,
    "group": "session"
   },
   {
-   "name": "Opening range mín.",
-   "price": 27295.25,
-   "group": "session"
-  },
-  {
-   "name": "IB mín.",
-   "price": 27295.25,
+   "name": "Opening range máx.",
+   "price": 27306.75,
    "group": "session"
   },
   {
    "name": "Mín. sessão anterior (PDL)",
-   "price": 27239.0,
+   "price": 27295.25,
    "group": "prior"
   },
   {
    "name": "IB anterior mín.",
-   "price": 27239.0,
+   "price": 27295.25,
    "group": "session"
   },
   {
-   "name": "Ásia mín.",
-   "price": 27204.0,
+   "name": "VWAP (hoje)",
+   "price": 27233.42,
+   "group": "profile"
+  },
+  {
+   "name": "Londres máx.",
+   "price": 27187.25,
+   "group": "session"
+  },
+  {
+   "name": "Mín. de hoje",
+   "price": 27146.25,
+   "group": "session"
+  },
+  {
+   "name": "Opening range mín.",
+   "price": 27146.25,
    "group": "session"
   },
   {
@@ -117,19 +102,24 @@
    "group": "week"
   },
   {
+   "name": "VAL (5 sessões)",
+   "price": 27110.0,
+   "group": "profile"
+  },
+  {
    "name": "Londres mín.",
-   "price": 27087.75,
+   "price": 26942.5,
    "group": "session"
   },
   {
    "name": "Mín. overnight",
-   "price": 27012.0,
+   "price": 26931.25,
    "group": "session"
   },
   {
-   "name": "VAL (5 sessões)",
-   "price": 26070.0,
-   "group": "profile"
+   "name": "Ásia mín.",
+   "price": 26931.25,
+   "group": "session"
   },
   {
    "name": "Mín. semana anterior (PWL)",
@@ -140,136 +130,208 @@
  "step": 10,
  "buckets": [
   {
-   "p": 27230,
-   "v": 1760
-  },
-  {
-   "p": 27240,
-   "v": 1760
-  },
-  {
-   "p": 27250,
-   "v": 2703
-  },
-  {
-   "p": 27260,
-   "v": 2703
-  },
-  {
-   "p": 27270,
-   "v": 4157
-  },
-  {
-   "p": 27280,
-   "v": 5031
-  },
-  {
    "p": 27290,
-   "v": 8505
+   "v": 2459
   },
   {
    "p": 27300,
-   "v": 11364
+   "v": 2459
   },
   {
    "p": 27310,
-   "v": 13139
+   "v": 2459
   },
   {
    "p": 27320,
-   "v": 13139
+   "v": 2459
   },
   {
    "p": 27330,
-   "v": 15675
+   "v": 2459
   },
   {
    "p": 27340,
-   "v": 14455
+   "v": 2459
   },
   {
    "p": 27350,
-   "v": 14455
+   "v": 2459
   },
   {
    "p": 27360,
-   "v": 16243
+   "v": 4455
   },
   {
    "p": 27370,
-   "v": 16607
+   "v": 8123
   },
   {
    "p": 27380,
-   "v": 16694
+   "v": 8123
   },
   {
    "p": 27390,
-   "v": 20193
+   "v": 5664
   },
   {
    "p": 27400,
-   "v": 22207
+   "v": 6949
   },
   {
    "p": 27410,
-   "v": 19606
+   "v": 6949
   },
   {
    "p": 27420,
-   "v": 18934
+   "v": 11671
   },
   {
    "p": 27430,
-   "v": 16777
+   "v": 13330
   },
   {
    "p": 27440,
-   "v": 15978
+   "v": 16340
   },
   {
    "p": 27450,
-   "v": 15834
+   "v": 16291
   },
   {
    "p": 27460,
-   "v": 14425
+   "v": 12765
   },
   {
    "p": 27470,
-   "v": 13869
+   "v": 12765
   },
   {
    "p": 27480,
-   "v": 21810
+   "v": 12765
   },
   {
    "p": 27490,
-   "v": 28180
+   "v": 9233
   },
   {
    "p": 27500,
-   "v": 24501
+   "v": 10529
   },
   {
    "p": 27510,
-   "v": 18786
+   "v": 10529
   },
   {
    "p": 27520,
-   "v": 14318
+   "v": 10785
   },
   {
    "p": 27530,
-   "v": 7323
+   "v": 7775
   },
   {
    "p": 27540,
-   "v": 4225
+   "v": 7288
   },
   {
    "p": 27550,
-   "v": 981
+   "v": 6696
+  },
+  {
+   "p": 27560,
+   "v": 7173
+  },
+  {
+   "p": 27570,
+   "v": 11907
+  },
+  {
+   "p": 27580,
+   "v": 19069
+  },
+  {
+   "p": 27590,
+   "v": 21400
+  },
+  {
+   "p": 27600,
+   "v": 20419
+  },
+  {
+   "p": 27610,
+   "v": 20925
+  },
+  {
+   "p": 27620,
+   "v": 18066
+  },
+  {
+   "p": 27630,
+   "v": 18659
+  },
+  {
+   "p": 27640,
+   "v": 16241
+  },
+  {
+   "p": 27650,
+   "v": 16081
+  },
+  {
+   "p": 27660,
+   "v": 15257
+  },
+  {
+   "p": 27670,
+   "v": 12818
+  },
+  {
+   "p": 27680,
+   "v": 13337
+  },
+  {
+   "p": 27690,
+   "v": 13429
+  },
+  {
+   "p": 27700,
+   "v": 18142
+  },
+  {
+   "p": 27710,
+   "v": 20436
+  },
+  {
+   "p": 27720,
+   "v": 19570
+  },
+  {
+   "p": 27730,
+   "v": 16725
+  },
+  {
+   "p": 27740,
+   "v": 12117
+  },
+  {
+   "p": 27750,
+   "v": 8744
+  },
+  {
+   "p": 27760,
+   "v": 4873
+  },
+  {
+   "p": 27770,
+   "v": 2626
+  },
+  {
+   "p": 27780,
+   "v": 1058
+  },
+  {
+   "p": 27790,
+   "v": 1058
   }
  ]
 }
