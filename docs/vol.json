@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-03T14:11:46.821044+00:00",
- "ref": "2026-12-02",
- "spot": 27415.0,
+ "updated": "2026-12-04T13:22:47.377364+00:00",
+ "ref": "2026-12-03",
+ "spot": 27656.5,
  "vxn": 26.5,
- "vxn_pct": 68,
+ "vxn_pct": 67,
  "estado": {
   "compressao": true,
   "ontem_expansao": false,
@@ -11,19 +11,19 @@
  },
  "base_exp": 14.3,
  "cenario": {
-  "n": 92,
-  "p": 3.3,
-  "vs": -11.0,
-  "se": 1.9,
-  "range_med": 2.15
+  "n": 93,
+  "p": 3.2,
+  "vs": -11.1,
+  "se": 1.8,
+  "range_med": 2.16
  },
  "label": "Abaixo do normal",
  "range_base": 1.7,
- "range_pts": 589,
- "sigma_pts": 457,
+ "range_pts": 597,
+ "sigma_pts": 461,
  "marginais": [
   {
-   "n": 298,
+   "n": 299,
    "p": 5.0,
    "vs": -9.3,
    "se": 1.3,
@@ -41,11 +41,11 @@
    "ativo": false
   },
   {
-   "n": 880,
-   "p": 18.8,
+   "n": 881,
+   "p": 18.7,
    "vs": 4.4,
    "se": 1.3,
-   "range_med": 2.35,
+   "range_med": 2.36,
    "cond": "VXN alto (percentil ≥ 67%)",
    "ativo": true
   },
