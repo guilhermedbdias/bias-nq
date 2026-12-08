@@ -1,47 +1,22 @@
 {
- "updated": "2026-12-07T13:46:09.517177+00:00",
- "ref": "2026-12-04",
- "ultimo_tipo": "O",
+ "updated": "2026-12-08T13:42:40.392830+00:00",
+ "ref": "2026-12-07",
+ "ultimo_tipo": "A",
  "ultimo_lado": "",
  "htf": "baixa",
  "dias": [
   {
    "nome": "Segunda",
    "data": "07/12",
-   "status": "hoje",
-   "contexto": "dia anterior = O, HTF baixa",
-   "base": {
-    "n": 462,
-    "A": 27.9,
-    "M": 34.0,
-    "D": 22.3,
-    "O": 15.8,
-    "d_alta": 58,
-    "m_max": 41
-   },
-   "cond": {
-    "n": 81,
-    "A": 29.6,
-    "M": 37.0,
-    "D": 23.5,
-    "O": 9.9,
-    "d_alta": null,
-    "m_max": 50,
-    "A_vs": 1.7,
-    "A_star": false,
-    "M_vs": 3.0,
-    "M_star": false,
-    "D_vs": 1.2,
-    "D_star": false,
-    "O_vs": -5.9,
-    "O_star": false
-   }
+   "status": "fechado",
+   "tipo": "A",
+   "lado": ""
   },
   {
    "nome": "Terça",
    "data": "08/12",
-   "status": "previsto",
-   "contexto": "HTF baixa (depende do que acontecer antes)",
+   "status": "hoje",
+   "contexto": "dia anterior = A, HTF baixa",
    "base": {
     "n": 507,
     "A": 24.9,
@@ -52,20 +27,20 @@
     "m_max": 50
    },
    "cond": {
-    "n": 99,
-    "A": 32.3,
-    "M": 31.3,
-    "D": 20.2,
-    "O": 16.2,
-    "d_alta": 60,
-    "m_max": 42,
-    "A_vs": 7.4,
+    "n": 130,
+    "A": 29.2,
+    "M": 26.2,
+    "D": 25.4,
+    "O": 19.2,
+    "d_alta": 52,
+    "m_max": 35,
+    "A_vs": 4.3,
     "A_star": false,
-    "M_vs": -5.6,
-    "M_star": false,
-    "D_vs": -0.9,
+    "M_vs": -10.7,
+    "M_star": true,
+    "D_vs": 4.3,
     "D_star": false,
-    "O_vs": -1.0,
+    "O_vs": 2.0,
     "O_star": false
    }
   },
@@ -103,12 +78,12 @@
   }
  ],
  "ltf": {
-  "asia_high": 27089.0,
-  "asia_low": 26621.5,
-  "lon_high": 26952.2,
-  "lon_low": 26690.2,
-  "ultimo": 26836.5,
-  "leitura": "Londres ainda dentro do intervalo asiático: acumulação em curso."
+  "asia_high": 26705.0,
+  "asia_low": 26411.8,
+  "lon_high": 26742.5,
+  "lon_low": 26585.0,
+  "ultimo": 26694.0,
+  "leitura": "Londres varreu os máximos da Ásia e recuou: possível manipulação em alta."
  },
  "n_hist": 2466
 }
