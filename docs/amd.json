@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08T13:42:40.392830+00:00",
- "ref": "2026-12-07",
+ "updated": "2026-12-09T14:09:35.840921+00:00",
+ "ref": "2026-12-08",
  "ultimo_tipo": "A",
  "ultimo_lado": "",
  "htf": "baixa",
@@ -15,40 +15,15 @@
   {
    "nome": "Terça",
    "data": "08/12",
-   "status": "hoje",
-   "contexto": "dia anterior = A, HTF baixa",
-   "base": {
-    "n": 507,
-    "A": 24.9,
-    "M": 36.9,
-    "D": 21.1,
-    "O": 17.2,
-    "d_alta": 56,
-    "m_max": 50
-   },
-   "cond": {
-    "n": 130,
-    "A": 29.2,
-    "M": 26.2,
-    "D": 25.4,
-    "O": 19.2,
-    "d_alta": 52,
-    "m_max": 35,
-    "A_vs": 4.3,
-    "A_star": false,
-    "M_vs": -10.7,
-    "M_star": true,
-    "D_vs": 4.3,
-    "D_star": false,
-    "O_vs": 2.0,
-    "O_star": false
-   }
+   "status": "fechado",
+   "tipo": "A",
+   "lado": ""
   },
   {
    "nome": "Quarta",
    "data": "09/12",
-   "status": "previsto",
-   "contexto": "HTF baixa (depende do que acontecer antes)",
+   "status": "hoje",
+   "contexto": "dia anterior = A, HTF baixa",
    "base": {
     "n": 504,
     "A": 22.8,
@@ -59,31 +34,31 @@
     "m_max": 47
    },
    "cond": {
-    "n": 100,
-    "A": 24.0,
-    "M": 35.0,
-    "D": 30.0,
-    "O": 11.0,
-    "d_alta": 53,
-    "m_max": 46,
-    "A_vs": 1.2,
+    "n": 131,
+    "A": 29.8,
+    "M": 26.0,
+    "D": 25.2,
+    "O": 19.1,
+    "d_alta": 52,
+    "m_max": 35,
+    "A_vs": 7.0,
     "A_star": false,
-    "M_vs": -5.3,
-    "M_star": false,
-    "D_vs": 5.8,
+    "M_vs": -14.3,
+    "M_star": true,
+    "D_vs": 1.0,
     "D_star": false,
-    "O_vs": -1.7,
+    "O_vs": 6.4,
     "O_star": false
    }
   }
  ],
  "ltf": {
-  "asia_high": 26705.0,
-  "asia_low": 26411.8,
-  "lon_high": 26742.5,
-  "lon_low": 26585.0,
-  "ultimo": 26694.0,
-  "leitura": "Londres varreu os máximos da Ásia e recuou: possível manipulação em alta."
+  "asia_high": 26688.2,
+  "asia_low": 26385.8,
+  "lon_high": 26528.0,
+  "lon_low": 26393.8,
+  "ultimo": 26439.5,
+  "leitura": "Londres ainda dentro do intervalo asiático: acumulação em curso."
  },
  "n_hist": 2466
 }
