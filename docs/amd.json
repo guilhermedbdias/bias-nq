@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-10T14:16:03.419462+00:00",
- "ref": "2026-12-09",
- "ultimo_tipo": "O",
- "ultimo_lado": "",
+ "updated": "2026-12-11T14:03:12.937118+00:00",
+ "ref": "2026-12-10",
+ "ultimo_tipo": "D",
+ "ultimo_lado": "baixa",
  "htf": "baixa",
  "dias": [
   {
    "nome": "Segunda",
    "data": "14/12",
    "status": "previsto",
-   "contexto": "dia anterior = O, HTF baixa",
+   "contexto": "dia anterior = D, HTF baixa",
    "base": {
     "n": 463,
     "A": 28.1,
@@ -20,20 +20,20 @@
     "m_max": 41
    },
    "cond": {
-    "n": 82,
-    "A": 30.5,
-    "M": 36.6,
-    "D": 23.2,
-    "O": 9.8,
-    "d_alta": null,
-    "m_max": 50,
-    "A_vs": 2.4,
+    "n": 120,
+    "A": 23.3,
+    "M": 42.5,
+    "D": 21.7,
+    "O": 12.5,
+    "d_alta": 38,
+    "m_max": 31,
+    "A_vs": -4.8,
     "A_star": false,
-    "M_vs": 2.7,
+    "M_vs": 8.6,
     "M_star": false,
-    "D_vs": 1.0,
+    "D_vs": -0.5,
     "D_star": false,
-    "O_vs": -6.0,
+    "O_vs": -3.3,
     "O_star": false
    }
   },
@@ -103,12 +103,12 @@
   }
  ],
  "ltf": {
-  "asia_high": 27023.8,
-  "asia_low": 26323.8,
-  "lon_high": 26768.8,
-  "lon_low": 26486.8,
-  "ultimo": 26664.2,
-  "leitura": "Londres ainda dentro do intervalo asiático: acumulação em curso."
+  "asia_high": 25933.2,
+  "asia_low": 25724.8,
+  "lon_high": 26198.8,
+  "lon_low": 25638.2,
+  "ultimo": 26181.5,
+  "leitura": "Londres varreu os dois lados do intervalo asiático."
  },
- "n_hist": 2466
+ "n_hist": 2467
 }
