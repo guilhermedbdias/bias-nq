@@ -1,43 +1,61 @@
 {
- "updated": "2026-12-10T13:35:10.380347+00:00",
- "spot": 26719.0,
- "prev": 26884.2,
- "total": -1,
- "label": "Neutro",
- "up": 49,
+ "updated": "2026-12-11T13:23:33.457776+00:00",
+ "spot": 26061.0,
+ "prev": 26015.0,
+ "total": -22,
+ "label": "Bearish",
+ "up": 34,
  "levels": {
-  "p5": 26080.0,
-  "p25": 26554.7,
-  "p50": 26884.2,
-  "p75": 27213.8,
-  "p95": 27688.5
+  "p5": 25094.7,
+  "p25": 25637.9,
+  "p50": 26015.0,
+  "p75": 26392.1,
+  "p95": 26935.3
  },
  "lvn": {
   "15m": {
-   "up": null,
-   "dn": null,
+   "up": {
+    "mid": 26227.4,
+    "lo": 26192.0,
+    "hi": 26262.9,
+    "dist": 166.4,
+    "q": 9.7
+   },
+   "dn": {
+    "mid": 25929.3,
+    "lo": 25879.6,
+    "hi": 25979.0,
+    "dist": 131.7,
+    "q": 2.2
+   },
    "react": {
-    "n": 6,
-    "through": 0,
-    "reject": 100
+    "n": 1,
+    "through": 100,
+    "reject": 0
    }
   },
   "1h": {
-   "up": null,
+   "up": {
+    "mid": 26263.1,
+    "lo": 26198.4,
+    "hi": 26327.7,
+    "dist": 202.1,
+    "q": 3.8
+   },
    "dn": null,
    "react": {
-    "n": 8,
+    "n": 9,
     "through": 0,
     "reject": 100
    }
   },
   "4h": {
    "up": {
-    "mid": 28955.6,
+    "mid": 28981.7,
     "lo": 28929.6,
-    "hi": 28981.7,
-    "dist": 2236.6,
-    "q": 2.9
+    "hi": 29033.7,
+    "dist": 2920.7,
+    "q": 3.1
    },
    "dn": null,
    "react": {
@@ -48,37 +66,37 @@
   }
  },
  "panel": {
-  "score": -5,
+  "score": -7,
   "n": 11,
-  "label": "bearish",
-  "bull": 1,
-  "bear": 6,
+  "label": "Muito bearish",
+  "bull": 0,
+  "bear": 7,
   "neutral": 4,
   "sem_dados": 1,
   "factors": [
    {
     "k": "vol",
     "name": "Contexto de volatilidade",
-    "score": 1,
-    "reason": "VIX 21.0, pico 30d 35.9 (-41%), 5d +14%: volatilidade a normalizar depois do pico.",
+    "score": -1,
+    "reason": "VIX 26.2, pico 30d 35.9 (-27%), 5d +21%: medo elevado ou a subir depressa.",
     "src": "auto",
-    "asof": "2026-12-10"
+    "asof": "2026-12-11"
    },
    {
     "k": "price",
     "name": "Preço NQ",
     "score": -1,
-    "reason": "2d +0.0%, 5d -3.4%, abaixo da média de 20d (26,956): abaixo da média de 20 dias e a cair.",
+    "reason": "2d -3.1%, 5d -3.3%, abaixo da média de 20d (26,805): abaixo da média de 20 dias e a cair.",
     "src": "auto",
-    "asof": "2026-12-10"
+    "asof": "2026-12-11"
    },
    {
     "k": "trend",
     "name": "Tendência diária (HTF)",
     "score": -1,
-    "reason": "máximos e mínimos mais baixos (20d vs 20d anteriores); preço abaixo das médias de 50 (28,536) e 200 dias (28,321).",
+    "reason": "máximos e mínimos mais baixos (20d vs 20d anteriores); preço abaixo das médias de 50 (28,428) e 200 dias (28,322).",
     "src": "auto",
-    "asof": "2026-12-10"
+    "asof": "2026-12-11"
    },
    {
     "k": "aaii",
@@ -92,7 +110,7 @@
     "k": "season",
     "name": "Sazonalidade",
     "score": -1,
-    "reason": "Nasdaq-100 em dezembro: média -0.1%, positivo 50% das vezes (26 anos): mês historicamente fraco.",
+    "reason": "Nasdaq-100 em dezembro: média -0.2%, positivo 50% das vezes (26 anos): mês historicamente fraco.",
     "src": "auto",
     "asof": null
    },
@@ -100,9 +118,9 @@
     "k": "rates",
     "name": "Taxas (10Y)",
     "score": -1,
-    "reason": "10Y em 4.94% (-5 pb em 20 dias): yield alta pesa em tecnologia.",
+    "reason": "10Y em 4.93% (-7 pb em 20 dias): yield alta pesa em tecnologia.",
     "src": "auto",
-    "asof": "2026-12-09"
+    "asof": "2026-12-10"
    },
    {
     "k": "cpi",
@@ -140,45 +158,45 @@
     "k": "vxn",
     "name": "Medo do Nasdaq (VXN)",
     "score": 0,
-    "reason": "VXN 28.9 vs VIX 21.0 (rácio 1.37), VXN 5d +9%: prémio de medo tech normal/elevado, sem extremo.",
+    "reason": "VXN 34.1 vs VIX 26.2 (rácio 1.30), VXN 5d +29%: prémio de medo tech normal/elevado, sem extremo.",
     "src": "auto",
-    "asof": "2026-12-09"
+    "asof": "2026-12-10"
    }
   ],
-  "updated": "2026-12-10T13:35:10.379795+00:00"
+  "updated": "2026-12-11T13:23:33.457146+00:00"
  },
  "modules": [
   {
    "k": "amd",
    "name": "AMD / DOL (plano)",
    "weight": 15,
-   "score": 0,
-   "contrib": 0,
-   "note": "HTF em baixa; Londres dentro da Ásia (acumulação em curso); acima do VWAP (26612); DOL mais próximo: PDH 27050; preço no meio do range de ontem: zona de NO TRADE. PDH 27050 PDL 26310 PWH 27793 PWL 26768"
+   "score": 25,
+   "contrib": 4,
+   "note": "HTF em baixa; Londres varreu os dois lados da Ásia; varreu PDL e recuperou; acima do VWAP (25884); DOL mais próximo: PDH 27058. PDH 27058 PDL 25882 PWH 27793 PWL 26768"
   },
   {
    "k": "struct",
    "name": "Manipulação / estrutura",
    "weight": 15,
-   "score": 5,
-   "contrib": 1,
-   "note": "high protegido (BOS feito) acima: 27838; estrutura fraca mais perto acima (27793): manipulação tende a ir para cima; últimos 5 dias: 2 ciclos de alta, 0 de baixa; ontem varreu o low e fechou acima (manipulação protegida); semana passada varreu o high semanal e fechou abaixo"
+   "score": -65,
+   "contrib": -10,
+   "note": "high protegido (BOS feito) acima: 27838; estrutura fraca mais perto abaixo (25028): manipulação tende a ir para baixo; últimos 5 dias: 1 ciclos de alta, 1 de baixa; ontem varreu o high e fechou abaixo (manipulação protegida); semana passada varreu o high semanal e fechou abaixo"
   },
   {
    "k": "vp",
    "name": "Volume Profile",
    "weight": 8,
-   "score": 25,
-   "contrib": 2,
-   "note": "VAH 28350 / POC 26450 / VAL 25569 (20 dias)"
+   "score": -25,
+   "contrib": -2,
+   "note": "VAH 27608 / POC 26450 / VAL 25569 (20 dias)"
   },
   {
    "k": "candles",
    "name": "Daily Candles",
    "weight": 10,
-   "score": 53,
-   "contrib": 5,
-   "note": "fechou a 78% do range de ontem"
+   "score": -64,
+   "contrib": -6,
+   "note": "fechou a 11% do range de ontem"
   },
   {
    "k": "pat",
@@ -192,9 +210,9 @@
    "k": "pct",
    "name": "Percentis",
    "weight": 20,
-   "score": 23,
-   "contrib": 5,
-   "note": "preço no percentil 37 (VXN 28.9)"
+   "score": -5,
+   "contrib": -1,
+   "note": "preço no percentil 53 (VXN 34.1)"
   },
   {
    "k": "trend",
@@ -216,49 +234,49 @@
    "k": "macro",
    "name": "Macro Economics",
    "weight": 15,
-   "score": -11,
-   "contrib": -2,
-   "note": "5d: yield10 -2.7%, dólar -0.2%, VIX +14.0%"
+   "score": -25,
+   "contrib": -4,
+   "note": "5d: yield10 -2.9%, dólar +0.3%, VIX +20.8%"
   },
   {
    "k": "season",
    "name": "Seasonality",
    "weight": 10,
-   "score": -1,
+   "score": 2,
    "contrib": 0,
-   "note": "média deste dia da semana: -0.00%"
+   "note": "média deste dia da semana: +0.01%"
   },
   {
    "k": "vp200",
    "name": "Volume Profile 200c (1h e 4h)",
    "weight": 8,
-   "score": -25,
-   "contrib": -2,
-   "note": "1h: VAH 27620 / POC 27085 / VAL 26690, preço dentro da VA; respeitados nas últimas 200: POC 52% (n=21), VAH 52% (n=21), VAL 70% (n=20) | 4h: VAH 28640 / POC 27255 / VAL 26270, preço dentro da VA; respeitados nas últimas 200: POC 40% (n=5), VAH sem toques, VAL 48% (n=27)"
+   "score": -75,
+   "contrib": -6,
+   "note": "1h: VAH 27410 / POC 26645 / VAL 26410, preço abaixo da VA; respeitados nas últimas 200: POC 47% (n=17), VAH 52% (n=21), VAL 66% (n=24) | 4h: VAH 28510 / POC 27255 / VAL 26190, preço abaixo da VA; respeitados nas últimas 200: POC 40% (n=5), VAH sem toques, VAL 44% (n=29)"
   },
   {
    "k": "rsi",
    "name": "RSI divergências (15m, 1h, 4h)",
    "weight": 8,
-   "score": 70,
-   "contrib": 6,
-   "note": "15m: sem divergência ativa, RSI 59; histórico: 50% respeitadas (n=8, 10 candles depois) | 1h: divergência de alta ativa (há 11 candles; preço novo mínimo, RSI mais alto), RSI 51; histórico: 50% respeitadas (n=4, 10 candles depois) | 4h: divergência de alta ativa (há 0 candles; preço novo mínimo, RSI mais alto), RSI 46; histórico: 25% respeitadas (n=4, 10 candles depois)"
+   "score": -10,
+   "contrib": -1,
+   "note": "15m: sem divergência ativa, RSI 60; histórico: 33% respeitadas (n=3, 10 candles depois) | 1h: divergência de alta ativa (há 1 candles; preço novo mínimo, RSI mais alto), RSI 49; histórico: 66% respeitadas (n=3, 10 candles depois) | 4h: divergência de baixa ativa (há 5 candles; preço novo máximo, RSI mais baixo), RSI 34; histórico: 25% respeitadas (n=4, 10 candles depois)"
   },
   {
    "k": "lvn",
    "name": "LVN targets (15m, 1h, 4h)",
    "weight": 10,
-   "score": 18,
+   "score": 15,
    "contrib": 2,
-   "note": "15m: sem LVN acima / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 0% / rejeitou 100% (n=6) | 1h: sem LVN acima / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 0% / rejeitou 100% (n=8) | 4h: ▲ 28956 (+2237) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 33% / rejeitou 66% (n=10)"
+   "note": "15m: ▲ 26227 (+166) / ▼ 25929 (−132); no passado, ao tocar numa LVN: atravessou 100% / rejeitou 0% (n=1) | 1h: ▲ 26263 (+202) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 0% / rejeitou 100% (n=9) | 4h: ▲ 28982 (+2921) / sem LVN abaixo; no passado, ao tocar numa LVN: atravessou 33% / rejeitou 66% (n=10)"
   },
   {
    "k": "dopen",
    "name": "Daily Open (manipulação do dia)",
    "weight": 12,
-   "score": -30,
-   "contrib": -4,
-   "note": "open do dia 27016: saiu para baixo do open e continua abaixo: ainda sem manipulação feita. Mínimo 26324 (-692), máximo 27058 (+42); preço 26717 abaixo do open (-299)"
+   "score": 30,
+   "contrib": 4,
+   "note": "open do dia 25942: saiu para cima do open e continua acima: ainda sem manipulação feita. Mínimo 25638 (-304), máximo 26199 (+257); preço 26060 acima do open (+118)"
   }
  ]
 }
