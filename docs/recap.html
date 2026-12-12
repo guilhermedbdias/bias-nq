@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQ Hub · Weekly Recap</title>
+<style>
+:root{--bg:#0d1014;--surf:#151a21;--surf2:#1b212a;--line:#252c37;--tx:#e8ebf0;--mut:#8b93a1;--hi:#f0b429;--bull:#2fbf71;--bear:#e5484d}
+@media (prefers-color-scheme:light){:root{--bg:#f3f4f7;--surf:#fff;--surf2:#f6f7f9;--line:#dfe2e8;--tx:#14181f;--mut:#6a7280;--hi:#b7791f;--bull:#168a4f;--bear:#cc2f34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{max-width:980px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.logo{font-weight:700;font-size:17px}.logo span{color:var(--hi)}.goal{color:var(--mut);font-size:13px}
+nav{max-width:980px;margin:0 auto;display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto}
+nav a{padding:8px 14px;color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a.on{color:var(--tx);border-color:var(--hi);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px;font-weight:600}
+h2{font-size:13px;margin:0 0 10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.n{color:var(--mut);font-size:13px}
+.up{color:var(--bull)}.dn{color:var(--bear)}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.wk b{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mut)}
+button,select,textarea,input{font:inherit;color:var(--tx);background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--hi);border-color:var(--hi);color:#000}
+button.dg{color:var(--bear)}button.sm{padding:4px 10px;font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:10px}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 3px}
+textarea{width:100%;min-height:84px;resize:vertical}input,select{width:100%}
+.sec{border-left:4px solid var(--line);padding-left:12px;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec h3{margin:0;font-size:17px}.sec.ny{border-color:#e5484d}.sec.as{border-color:#3aa0e8}.sec.lo{border-color:#f0b429}
+.tr{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--surf)}
+.tr .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.tr h4{margin:0;font-size:16px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mut);margin:4px 4px 0 0}
+.tag.l{color:var(--bull);border-color:var(--bull)}.tag.s{color:var(--bear);border-color:var(--bear)}
+.blk{margin-top:10px}.blk b{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.blk p{margin:0;white-space:pre-wrap}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ph img{width:150px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.ph .w{position:relative}.ph .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:6px;padding:0 6px;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surf2);cursor:pointer;font-size:13px;color:var(--mut)}
+.chip.on{color:#000;background:var(--hi);border-color:var(--hi);font-weight:600}
+.empty{color:var(--mut);font-size:14px;padding:10px 0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#lb img{max-width:96vw;max-height:94vh;border-radius:8px}
+</style></head><body>
+<header><div class="top"><div class="logo">NQ <span>Hub</span></div><div class="goal">10K até fevereiro · disciplina, plano e journal</div></div>
+<nav><a href="index.html#hoje">Hoje</a><a href="index.html#bias">Bias</a><a href="index.html#vol">Volatilidade</a><a href="index.html#amd">AMD</a><a href="index.html#plano">Plano</a><a href="index.html#testes">Testes</a><a href="journal.html">Journal</a><a class="on" href="recap.html">Recap</a><a href="gamma.html">Gamma</a><a href="levels.html">Níveis</a><a href="tv.html">TradingView</a></nav></header>
+<main id="app"></main><div id="lb"><img id="lbi"></div>
+<script>
+var SES=[['ny','NY AM'],['as','Ásia'],['lo','Londres']];
+var MODELS=['Rejeição (9:30)','IDM POI','Order flow','Primeiro FVG','Turtle soup','RBOS M3/M5 + M1','Counter AMD','Outro'];
+var MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+/* ---- dados ---- */
+function load(){try{return JSON.parse(localStorage.getItem('nqr'))||{weeks:{}}}catch(e){return {weeks:{}}}}
+var D=load();function save(){try{localStorage.setItem('nqr',JSON.stringify(D))}catch(e){alert('Sem espaço para guardar.')}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function g(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---- semanas (segunda a domingo) ---- */
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+function wkey(m){return m.getFullYear()+'-'+('0'+(m.getMonth()+1)).slice(-2)+'-'+('0'+m.getDate()).slice(-2)}
+function wlabel(m){var e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);return m.getDate()+' '+MESES[m.getMonth()]+' – '+e.getDate()+' '+MESES[e.getMonth()]+' '+e.getFullYear()}
+var S={mon:monday(new Date()),f:'all',edit:null};
+var TMP=null;
+function week(k){return D.weeks[k]||(D.weeks[k]={trades:[],resumo:'',licoes:'',foco:''})}
+/* ---- fotos (IndexedDB) ---- */
+var DBP=new Promise(function(res,rej){try{var q=indexedDB.open('nqr-photos',1);q.onupgradeneeded=function(){q.result.createObjectStore('p')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej()}}catch(e){rej()}});
+function dbp(mode,fn){return DBP.then(function(db){return new Promise(function(res,rej){var t=db.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=function(){res(r&&r.result)};t.onerror=function(){rej()}})})}
+function shrink(f){return new Promise(function(res){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b||f)},'image/jpeg',.85)};im.onerror=function(){res(f)};im.src=u})}
+function addPhotos(files){return Promise.all(Array.prototype.map.call(files,function(f){var id=uid();return shrink(f).then(function(b){return dbp('readwrite',function(s){return s.put(b,id)})}).then(function(){return id})}))}
+function delPhoto(id){return dbp('readwrite',function(s){return s.delete(id)})}
+function fillImgs(){document.querySelectorAll('img[data-p]').forEach(function(im){if(im.src)return;dbp('readonly',function(s){return s.get(im.dataset.p)}).then(function(b){if(b)im.src=URL.createObjectURL(b)}).catch(function(){})})}
+function phHtml(ids,own){return '<div class="ph">'+(ids||[]).map(function(id){return '<div class="w"><img data-p="'+id+'" alt="">'+(own?'<button class="x" data-delph="'+id+'">×</button>':'')+'</div>'}).join('')+'</div>'}
+/* ---- números ---- */
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n}
+function fr(r){return r==null?'–':(r>0?'+':'')+(Math.round(r*100)/100)+'R'}
+/* ---- vista ---- */
+function trView(t){
+  var h='<div class="tr"><div class="hd"><div><h4>'+esc(t.titulo||'Trade sem título')+'</h4>';
+  h+='<span class="tag">'+esc(t.dia||'')+(t.hora?' · '+esc(t.hora):'')+'</span>';
+  if(t.dir)h+='<span class="tag '+(t.dir==='Long'?'l':'s')+'">'+t.dir+'</span>';
+  if(t.modelo)h+='<span class="tag">'+esc(t.modelo)+'</span>';
+  if(t.nota)h+='<span class="tag">Nota '+esc(t.nota)+'</span>';
+  var r=num(t.rr);if(r!=null)h+='<span class="tag '+(r>=0?'l':'s')+'">'+fr(r)+'</span>';
+  h+='</div><div class="btns"><button class="sm" data-ed="'+t.id+'">Editar</button><button class="sm dg" data-rm="'+t.id+'">Apagar</button></div></div>';
+  [['Contexto (narrativa, HTF, AMD, o que já tinha acontecido)',t.ctx],['O que vi / porque gostei da trade',t.porque],['Entrada · stop · alvo',t.plano],['Como correu (gestão, o que o preço fez)',t.correu],['Lição / o que repetir',t.licao]].forEach(function(b){if(b[1])h+='<div class="blk"><b>'+b[0]+'</b><p>'+esc(b[1])+'</p></div>'});
+  if(t.link)h+='<div class="blk"><b>Gráfico</b><p><a href="'+esc(t.link)+'" target="_blank" rel="noopener" style="color:var(--hi)">'+esc(t.link)+'</a></p></div>';
+  if((t.photos||[]).length)h+=phHtml(t.photos,null);
+  return h+'</div>'}
+function opts(arr,v){return arr.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')}
+function fTrade(t){
+  var days=[];for(var i=0;i<7;i++){var d=new Date(S.mon.getFullYear(),S.mon.getMonth(),S.mon.getDate()+i);days.push(DOW[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()])}
+  var h='<section class="card" id="tf"><h2>'+(week(wkey(S.mon)).trades.some(function(z){return z.id===t.id})?'Editar trade':'Nova trade')+'</h2>';
+  h+='<div class="f"><div><label>Sessão em que apanhei a trade</label><select id="t_ses">'+SES.map(function(s){return '<option value="'+s[0]+'"'+(t.ses===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>';
+  h+='<div><label>Dia</label><select id="t_dia">'+opts(days,t.dia)+'</select></div>';
+  h+='<div><label>Hora (NY ou Lisboa, como preferires)</label><input id="t_hora" value="'+esc(t.hora||'')+'" placeholder="09:34"></div>';
+  h+='<div><label>Direção</label><select id="t_dir"><option value="">–</option>'+opts(['Long','Short'],t.dir)+'</select></div>';
+  h+='<div><label>Modelo de entrada</label><select id="t_mod"><option value="">–</option>'+opts(MODELS,t.modelo)+'</select></div>';
+  h+='<div><label>Resultado (R)</label><input id="t_rr" value="'+esc(t.rr||'')+'" placeholder="ex. 8,5 ou -1"></div>';
+  h+='<div><label>Nota da trade</label><select id="t_nota"><option value="">–</option>'+opts(['A+','A','B+','B','C'],t.nota)+'</select></div></div>';
+  h+='<label>Título (resume numa frase)</label><input id="t_tit" value="'+esc(t.titulo||'')+'" placeholder="Ex.: Rejeição no OB M5 depois de induzir o high da Londres">';
+  h+='<label style="margin-top:10px">Contexto: narrativa, HTF, AMD, o que já tinha acontecido</label><textarea id="t_ctx" placeholder="Ex.: Londres tomou o high da Ásia, estou bearish para o NY AM, draw = low da Ásia.">'+esc(t.ctx||'')+'</textarea>';
+  h+='<label style="margin-top:10px">O que vi / porque gostei da trade (a explicação)</label><textarea id="t_por" placeholder="Ex.: inducement com velas vetor às 9:30 num OB M15, vela de confirmação bearish, entrei no pavio da vela seguinte.">'+esc(t.porque||'')+'</textarea>';
+  h+='<label style="margin-top:10px">Entrada · stop · alvo</label><textarea id="t_pl" placeholder="Ex.: entrada 21 450, stop 21 465 (15 pts), alvo buildup low 21 330.">'+esc(t.plano||'')+'</textarea>';
+  h+='<label style="margin-top:10px">Como correu (gestão, o que o preço fez)</label><textarea id="t_co">'+esc(t.correu||'')+'</textarea>';
+  h+='<label style="margin-top:10px">Lição / o que repetir</label><textarea id="t_li">'+esc(t.licao||'')+'</textarea>';
+  h+='<label style="margin-top:10px">Link do gráfico (TradingView, opcional)</label><input id="t_lk" value="'+esc(t.link||'')+'" placeholder="https://www.tradingview.com/x/...">';
+  h+='<label style="margin-top:10px">Imagens do exemplo (screenshots)</label><input id="t_ph" type="file" accept="image/*" multiple>'+phHtml(t.photos,'t');
+  h+='<div class="btns" style="margin-top:14px"><button class="pri" id="t_ok">Guardar trade</button><button id="t_no">Cancelar</button></div></section>';
+  return h}
+function render(){
+  var k=wkey(S.mon),w=week(k),T=w.trades;
+  var n=T.length,rs=T.map(function(t){return num(t.rr)}).filter(function(v){return v!=null});
+  var tot=rs.reduce(function(a,b){return a+b},0);
+  var h='<div class="wk"><div class="btns"><button id="pv">←</button><b>'+wlabel(S.mon)+'</b><button id="nx">→</button><button id="hj" class="sm">Esta semana</button></div>';
+  h+='<div class="btns"><button id="ex" class="sm">Exportar</button><button id="im" class="sm">Importar</button><input id="imf" type="file" accept="application/json" style="display:none"></div></div>';
+  h+='<section class="card"><div class="stats"><div class="stat"><b>'+n+'</b><span>trades guardadas</span></div><div class="stat"><b class="'+(tot>0?'up':tot<0?'dn':'')+'">'+(rs.length?fr(tot):'–')+'</b><span>soma dos R</span></div>';
+  SES.forEach(function(s){var c=T.filter(function(t){return t.ses===s[0]}).length;h+='<div class="stat"><b>'+c+'</b><span>'+s[1]+'</span></div>'});
+  h+='</div></section>';
+  h+='<section class="card"><h2>Resumo da semana</h2><label>Como foi a semana (mercado, narrativa, o que dominou)</label><textarea id="rs">'+esc(w.resumo)+'</textarea><label style="margin-top:10px">Lições e o que repetir</label><textarea id="ls">'+esc(w.licoes)+'</textarea><label style="margin-top:10px">Foco para a próxima semana</label><textarea id="fc">'+esc(w.foco)+'</textarea></section>';
+  h+='<div class="btns" style="margin-bottom:12px"><button class="pri" id="nt">+ Nova trade</button></div>';
+  if(S.edit&&!T.some(function(z){return z.id===S.edit}))h+=fTrade(TMP||{id:S.edit,photos:[],ses:'ny'});
+  h+='<div class="chips"><span class="chip'+(S.f==='all'?' on':'')+'" data-f="all">Todas</span>'+SES.map(function(s){return '<span class="chip'+(S.f===s[0]?' on':'')+'" data-f="'+s[0]+'">'+s[1]+'</span>'}).join('')+'</div>';
+  SES.forEach(function(s){
+    if(S.f!=='all'&&S.f!==s[0])return;
+    var L=T.filter(function(t){return t.ses===s[0]});
+    h+='<div class="sec '+s[0]+'"><h3>'+s[1]+'</h3><span class="n">'+L.length+(L.length===1?' trade':' trades')+'</span></div>';
+    if(!L.length)h+='<div class="empty">Sem trades nesta sessão.</div>';
+    L.forEach(function(t){h+=(S.edit===t.id)?fTrade(TMP||t):trView(t)})});
+  g('app').innerHTML=h;fillImgs();wire()}
+function wire(){
+  var k=wkey(S.mon),w=week(k);
+  g('pv').onclick=function(){S.mon=new Date(S.mon.getFullYear(),S.mon.getMonth(),S.mon.getDate()-7);S.edit=null;TMP=null;render()};
+  g('nx').onclick=function(){S.mon=new Date(S.mon.getFullYear(),S.mon.getMonth(),S.mon.getDate()+7);S.edit=null;TMP=null;render()};
+  g('hj').onclick=function(){S.mon=monday(new Date());S.edit=null;TMP=null;render()};
+  ['rs','ls','fc'].forEach(function(id){g(id).oninput=function(){w.resumo=g('rs').value;w.licoes=g('ls').value;w.foco=g('fc').value;save()}});
+  g('nt').onclick=function(){TMP={id:uid(),photos:[],ses:S.f!=='all'?S.f:'ny'};S.edit=TMP.id;render();var f=g('tf');if(f)f.scrollIntoView({behavior:'smooth'})};
+  document.querySelectorAll('[data-f]').forEach(function(e){e.onclick=function(){S.f=e.dataset.f;render()}});
+  document.querySelectorAll('[data-ed]').forEach(function(e){e.onclick=function(){var t=w.trades.filter(function(z){return z.id===e.dataset.ed})[0];if(!t)return;TMP=JSON.parse(JSON.stringify(t));S.edit=t.id;render();var f=g('tf');if(f)f.scrollIntoView({behavior:'smooth'})}});
+  document.querySelectorAll('[data-rm]').forEach(function(e){e.onclick=function(){if(!confirm('Apagar esta trade?'))return;var t=w.trades.filter(function(z){return z.id===e.dataset.rm})[0];if(t)(t.photos||[]).forEach(delPhoto);w.trades=w.trades.filter(function(z){return z.id!==e.dataset.rm});save();render()}});
+  document.querySelectorAll('img[data-p]').forEach(function(im){im.onclick=function(){if(!im.src)return;g('lbi').src=im.src;g('lb').style.display='flex'}});
+  document.querySelectorAll('[data-delph]').forEach(function(e){e.onclick=function(){var id=e.dataset.delph;TMP=TMP||{id:S.edit,photos:[]};TMP.photos=(TMP.photos||[]).filter(function(z){return z!==id});delPhoto(id);keep();render()}});
+  if(g('t_ph'))g('t_ph').onchange=function(){keep();addPhotos(g('t_ph').files).then(function(ids){TMP.photos=(TMP.photos||[]).concat(ids);render()})};
+  if(g('t_no'))g('t_no').onclick=function(){S.edit=null;TMP=null;render()};
+  if(g('t_ok'))g('t_ok').onclick=function(){keep();var t=TMP;t.titulo=t.titulo||'';var i=w.trades.map(function(z){return z.id}).indexOf(t.id);if(i<0)w.trades.push(t);else w.trades[i]=t;save();S.edit=null;TMP=null;render()};
+  g('ex').onclick=function(){
+    var ids=[];Object.keys(D.weeks).forEach(function(kk){D.weeks[kk].trades.forEach(function(t){ids=ids.concat(t.photos||[])})});
+    Promise.all(ids.map(function(id){return dbp('readonly',function(s){return s.get(id)}).then(function(b){if(!b)return null;return new Promise(function(r){var fr=new FileReader();fr.onload=function(){r([id,fr.result])};fr.readAsDataURL(b)})}).catch(function(){return null})})).then(function(ph){
+      var o={v:1,weeks:D.weeks,photos:ph.filter(Boolean)};var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='nq-recap-'+new Date().toISOString().slice(0,10)+'.json';a.click()})};
+  g('im').onclick=function(){g('imf').click()};
+  g('imf').onchange=function(){var f=g('imf').files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o.weeks)throw 0;if(!confirm('Importar vai juntar estas semanas às que já tens. Continuar?'))return;
+    Object.keys(o.weeks).forEach(function(kk){var ow=o.weeks[kk],cur=week(kk);if(!cur.resumo)cur.resumo=ow.resumo||'';if(!cur.licoes)cur.licoes=ow.licoes||'';if(!cur.foco)cur.foco=ow.foco||'';var have=cur.trades.map(function(z){return z.id});(ow.trades||[]).forEach(function(t){if(have.indexOf(t.id)<0)cur.trades.push(t)})});save();
+    Promise.all((o.photos||[]).map(function(p){return fetch(p[1]).then(function(r){return r.blob()}).then(function(b){return dbp('readwrite',function(s){return s.put(b,p[0])})})})).then(render)}catch(e){alert('Ficheiro inválido.')}};r.readAsText(f)}}
+function keep(){if(!g('t_ses'))return;TMP=TMP||{id:S.edit,photos:[]};TMP.ses=g('t_ses').value;TMP.dia=g('t_dia').value;TMP.hora=g('t_hora').value;TMP.dir=g('t_dir').value;TMP.modelo=g('t_mod').value;TMP.rr=g('t_rr').value;TMP.nota=g('t_nota').value;TMP.titulo=g('t_tit').value;TMP.ctx=g('t_ctx').value;TMP.porque=g('t_por').value;TMP.plano=g('t_pl').value;TMP.correu=g('t_co').value;TMP.licao=g('t_li').value;TMP.link=g('t_lk').value}
+g('lb').onclick=function(){g('lb').style.display='none'};
+render();
+</script></body></html>
