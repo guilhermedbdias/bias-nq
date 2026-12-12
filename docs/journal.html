@@ -61,7 +61,7 @@ svg{display:block;width:100%;height:90px}
 @media(max-width:560px){.day{min-height:58px;padding:4px}.day .m{display:none}.day .p{font-size:11px}}
 </style></head><body>
 <header><div class="top"><div class="logo">NQ <span>Hub</span></div><div class="goal">10K até fevereiro · disciplina, plano e journal</div></div>
-<nav><a href="index.html#hoje">Hoje</a><a href="index.html#bias">Bias</a><a href="index.html#vol">Volatilidade</a><a href="index.html#amd">AMD</a><a href="index.html#plano">Plano</a><a href="index.html#testes">Testes</a><a class="on" href="journal.html">Journal</a><a href="gamma.html">Gamma</a><a href="levels.html">Níveis</a><a href="tv.html">TradingView</a></nav></header>
+<nav><a href="index.html#hoje">Hoje</a><a href="index.html#bias">Bias</a><a href="index.html#vol">Volatilidade</a><a href="index.html#amd">AMD</a><a href="index.html#plano">Plano</a><a href="index.html#testes">Testes</a><a class="on" href="journal.html">Journal</a><a href="recap.html">Recap</a><a href="gamma.html">Gamma</a><a href="levels.html">Níveis</a><a href="tv.html">TradingView</a></nav></header>
 <main id="app"></main><div id="lb"><img id="lbi"></div>
 <script>
 var CHK=[['TDA (top-down)',['HTF AMD definido (alta ou baixa)','DOL principal identificada','LTF AMD identificado','OB de alta probabilidade (feito por manipulação, tira estrutura, boa reação)','Limit colocado; à espera do entry trigger / OB chain']],['Checklist final',['Bias HTF claro e narrativa do dia definida','Estrutura AMD percebida; estrutura clara tirada','Protegido / não protegido marcado, sempre com AMD presente','BOS visto nos ciclos AMD e IDM','Liquidez identificada; IDM + BOS + POI alinhados','OTE marcado (onde o mercado rejeita)','Entry trigger definido (SMT, order block) e VWAP tocado ou não','SVP/PVP: VAH e VAL rejeitam? o POC segura o preço?','Há SMT com o ES?','Atenção a fake IDM (só tirou o low e enganou)','Nunca operar no meio do range, sempre numa extremidade']]];
@@ -119,7 +119,7 @@ function vCal(){
   var st=monthStats(),first=new Date(S.y,S.m,1),off=(first.getDay()+6)%7,nd=new Date(S.y,S.m+1,0).getDate(),tk=dk(now.getFullYear(),now.getMonth(),now.getDate());
   var h='<h1>Journal</h1><p class="n">Clica num dia para ver o PnL, as trades, as fotos e a checklist.</p><section class="card"><div class="stats">'+
    '<div class="stat"><b class="'+cls(st.tot)+'">'+money(st.tot)+'</b><span>PnL do mês</span></div>'+
-   '<div class="stat"><b>'+(st.rr===null?'–':fRR(st.rr).replace('RR ',''))+'</b><span>RR do mês</span></div>'+
+   '<div class="stat"><b>'+(st.rr===null?'–':fRR(st.rr).replace('RR ','')) +'</b><span>RR do mês</span></div>'+
    '<div class="stat"><b>'+st.days+'</b><span>dias com trades'+(st.days?' ('+Math.round(st.gd/st.days*100)+'% verdes)':'')+'</span></div>'+
    '<div class="stat"><b>'+st.nt+'</b><span>trades'+(st.nt?' ('+Math.round(st.w/st.nt*100)+'% ganhas)':'')+'</span></div>'+
    '<div class="stat"><b class="up">'+(st.best==null?'–':money(st.best))+'</b><span>melhor dia</span></div>'+
@@ -179,7 +179,7 @@ function render(){
   fillImgs();window.scrollTo(0,y);wire()}
 function g(id){return document.getElementById(id)}
 function val(id){var e=g(id);return e?e.value:''}
-function updTot(){var m0=g('f_met');if(m0){var T={hora:val('f_hora'),hora2:val('f_hora2'),dir:val('f_dir'),entry:val('f_entry'),exit:val('f_exit'),sl:val('f_sl'),qty:val('f_qty'),pnl:val('f_pnl'),inst:val('f_inst')},pp=tPts(T),rr=tRR(T),dd=tMin(T),a=[];if(pp!==null)a.push((pp>0?'+':'')+pp+' pts');if(rr!==null)a.push('RR '+(rr>0?'+':'')+rr+'R');if(dd!==null)a.push('duração '+fDur(dd));m0.textContent=a.join(' · ')}var e=g('f_tot');if(!e)return;var p=+val('f_pnl')||0,m=+val('f_mult')||1;e.innerHTML=m>1?'Total das '+m+' contas: <span class="'+cls(p*m)+'">'+money(p*m)+'</span> <span class="n">('+money(p)+' × '+m+')</span>':'Total: <span class="'+cls(p)+'">'+money(p)+'</span>'}
+function updTot(){var m0=g('f_met');if(m0){var T={hora:val('f_hora'),hora2:val('f_hora2'),dir:val('f_dir'),entry:val('f_entry'),exit:val('f_exit'),sl:val('f_sl')},pp=tPts(T),rr=tRR(T),dd=tMin(T),a=[];if(pp!==null)a.push((pp>0?'+':'')+pp+' pts');if(rr!==null)a.push('RR '+(rr>0?'+':'')+rr+'R');if(dd!==null)a.push('duração '+fDur(dd));m0.textContent=a.join(' · ')}var e=g('f_tot');if(!e)return;var p=+val('f_pnl')||0,m=+val('f_mult')||1;e.innerHTML=m>1?'Total das '+m+' contas: <span class="'+cls(p*m)+'">'+money(p*m)+'</span> <span class="n">('+money(p)+' × '+m+')</span>':'Total: <span class="'+cls(p)+'">'+money(p)+'</span>'}
 function calc(){var a=+val('f_entry'),b=+val('f_exit'),q=+val('f_qty');if(!a||!b||!q){updTot();return}var pts=val('f_dir')==='Long'?b-a:a-b;g('f_pnl').value=(Math.round(pts*q*(val('f_inst')==='MNQ'?2:20)*100)/100);updTot()}
 function wire(){
   g('pv').onclick=function(){S.m--;if(S.m<0){S.m=11;S.y--}render()};
