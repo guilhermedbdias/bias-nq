@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-11T13:37:08.551442+00:00",
- "ref": "2026-12-10",
- "spot": 26015.0,
- "vxn": 34.1,
- "vxn_pct": 97,
+ "updated": "2026-12-14T13:55:18.889414+00:00",
+ "ref": "2026-12-11",
+ "spot": 26322.5,
+ "vxn": 31.0,
+ "vxn_pct": 93,
  "estado": {
   "compressao": false,
   "ontem_expansao": false,
@@ -15,12 +15,12 @@
   "p": 15.0,
   "vs": 0.8,
   "se": 1.5,
-  "range_med": 2.3
+  "range_med": 2.31
  },
  "label": "Normal (sem sinal claro)",
  "range_base": 1.7,
- "range_pts": 598,
- "sigma_pts": 559,
+ "range_pts": 608,
+ "sigma_pts": 514,
  "marginais": [
   {
    "n": 303,
