@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-11T14:03:12.937118+00:00",
- "ref": "2026-12-10",
- "ultimo_tipo": "D",
- "ultimo_lado": "baixa",
+ "updated": "2026-12-14T14:19:37.038717+00:00",
+ "ref": "2026-12-11",
+ "ultimo_tipo": "M",
+ "ultimo_lado": "min",
  "htf": "baixa",
  "dias": [
   {
    "nome": "Segunda",
    "data": "14/12",
-   "status": "previsto",
-   "contexto": "dia anterior = D, HTF baixa",
+   "status": "hoje",
+   "contexto": "dia anterior = M, HTF baixa",
    "base": {
     "n": 463,
     "A": 28.1,
@@ -20,20 +20,20 @@
     "m_max": 41
    },
    "cond": {
-    "n": 120,
-    "A": 23.3,
-    "M": 42.5,
-    "D": 21.7,
-    "O": 12.5,
-    "d_alta": 38,
-    "m_max": 31,
-    "A_vs": -4.8,
+    "n": 167,
+    "A": 28.1,
+    "M": 26.9,
+    "D": 25.7,
+    "O": 19.2,
+    "d_alta": 47,
+    "m_max": 40,
+    "A_vs": 0.0,
     "A_star": false,
-    "M_vs": 8.6,
-    "M_star": false,
-    "D_vs": -0.5,
+    "M_vs": -7.0,
+    "M_star": true,
+    "D_vs": 3.5,
     "D_star": false,
-    "O_vs": -3.3,
+    "O_vs": 3.4,
     "O_star": false
    }
   },
@@ -103,12 +103,12 @@
   }
  ],
  "ltf": {
-  "asia_high": 25933.2,
-  "asia_low": 25724.8,
-  "lon_high": 26198.8,
-  "lon_low": 25638.2,
-  "ultimo": 26181.5,
+  "asia_high": 26537.0,
+  "asia_low": 26331.0,
+  "lon_high": 26560.0,
+  "lon_low": 26247.2,
+  "ultimo": 26367.2,
   "leitura": "Londres varreu os dois lados do intervalo asiático."
  },
- "n_hist": 2467
+ "n_hist": 2466
 }
