@@ -1,64 +1,114 @@
 {
- "updated": "2026-12-16T13:22:03.602791+00:00",
- "ref": "2026-12-15",
- "ultimo_tipo": "A",
+ "updated": "2026-12-17T13:20:55.255781+00:00",
+ "ref": "2026-12-16",
+ "ultimo_tipo": "M",
  "ultimo_lado": "",
  "htf": "baixa",
  "dias": [
   {
    "nome": "Segunda",
-   "data": "14/12",
-   "status": "fechado",
-   "tipo": "M",
-   "lado": "max"
+   "data": "21/12",
+   "status": "previsto",
+   "contexto": "dia anterior = M, HTF baixa",
+   "base": {
+    "n": 463,
+    "A": 27.9,
+    "M": 34.1,
+    "D": 22.2,
+    "O": 15.8,
+    "d_alta": 58,
+    "m_max": 42
+   },
+   "cond": {
+    "n": 169,
+    "A": 28.4,
+    "M": 27.2,
+    "D": 25.4,
+    "O": 18.9,
+    "d_alta": 47,
+    "m_max": 41,
+    "A_vs": 0.5,
+    "A_star": false,
+    "M_vs": -6.9,
+    "M_star": true,
+    "D_vs": 3.2,
+    "D_star": false,
+    "O_vs": 3.1,
+    "O_star": false
+   }
   },
   {
    "nome": "Terça",
-   "data": "15/12",
-   "status": "fechado",
-   "tipo": "A",
-   "lado": ""
+   "data": "22/12",
+   "status": "previsto",
+   "contexto": "HTF baixa (depende do que acontecer antes)",
+   "base": {
+    "n": 507,
+    "A": 25.2,
+    "M": 36.7,
+    "D": 21.1,
+    "O": 17.0,
+    "d_alta": 56,
+    "m_max": 51
+   },
+   "cond": {
+    "n": 101,
+    "A": 33.7,
+    "M": 30.7,
+    "D": 19.8,
+    "O": 15.8,
+    "d_alta": 60,
+    "m_max": 42,
+    "A_vs": 8.5,
+    "A_star": false,
+    "M_vs": -6.0,
+    "M_star": false,
+    "D_vs": -1.3,
+    "D_star": false,
+    "O_vs": -1.2,
+    "O_star": false
+   }
   },
   {
    "nome": "Quarta",
-   "data": "16/12",
-   "status": "hoje",
-   "contexto": "dia anterior = A, HTF baixa",
+   "data": "23/12",
+   "status": "previsto",
+   "contexto": "HTF baixa (depende do que acontecer antes)",
    "base": {
     "n": 504,
     "A": 22.8,
-    "M": 40.1,
-    "D": 24.2,
+    "M": 40.3,
+    "D": 24.0,
     "O": 12.9,
-    "d_alta": 57,
-    "m_max": 47
+    "d_alta": 56,
+    "m_max": 46
    },
    "cond": {
-    "n": 132,
-    "A": 29.5,
-    "M": 25.8,
-    "D": 25.0,
-    "O": 19.7,
-    "d_alta": 52,
-    "m_max": 35,
-    "A_vs": 6.7,
+    "n": 102,
+    "A": 23.5,
+    "M": 35.3,
+    "D": 29.4,
+    "O": 11.8,
+    "d_alta": 53,
+    "m_max": 44,
+    "A_vs": 0.7,
     "A_star": false,
-    "M_vs": -14.3,
-    "M_star": true,
-    "D_vs": 0.8,
+    "M_vs": -5.0,
+    "M_star": false,
+    "D_vs": 5.4,
     "D_star": false,
-    "O_vs": 6.8,
+    "O_vs": -1.1,
     "O_star": false
    }
   }
  ],
  "ltf": {
-  "asia_high": 26363.0,
-  "asia_low": 25811.5,
-  "lon_high": 26345.0,
-  "lon_low": 26209.8,
-  "ultimo": 26291.8,
-  "leitura": "Londres ainda dentro do intervalo asiático: acumulação em curso."
+  "asia_high": 26833.5,
+  "asia_low": 26500.5,
+  "lon_high": 27054.0,
+  "lon_low": 26803.2,
+  "ultimo": 27030.0,
+  "leitura": "Londres rompeu os máximos da Ásia e ficou acima: possível distribuição em alta."
  },
  "n_hist": 2466
 }
