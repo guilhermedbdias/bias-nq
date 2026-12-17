@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-16T12:53:07.358465+00:00",
- "ref": "2026-12-15",
- "spot": 25748.5,
- "vxn": 31.7,
- "vxn_pct": 93,
+ "updated": "2026-12-17T12:51:43.410228+00:00",
+ "ref": "2026-12-16",
+ "spot": 26249.0,
+ "vxn": 30.5,
+ "vxn_pct": 89,
  "estado": {
   "compressao": false,
   "ontem_expansao": false,
@@ -11,7 +11,7 @@
  },
  "base_exp": 14.2,
  "cenario": {
-  "n": 604,
+  "n": 605,
   "p": 14.9,
   "vs": 0.7,
   "se": 1.4,
@@ -19,8 +19,8 @@
  },
  "label": "Normal (sem sinal claro)",
  "range_base": 1.7,
- "range_pts": 595,
- "sigma_pts": 514,
+ "range_pts": 606,
+ "sigma_pts": 504,
  "marginais": [
   {
    "n": 303,
@@ -41,7 +41,7 @@
    "ativo": false
   },
   {
-   "n": 883,
+   "n": 884,
    "p": 18.3,
    "vs": 4.2,
    "se": 1.3,
@@ -50,7 +50,7 @@
    "ativo": true
   },
   {
-   "n": 813,
+   "n": 812,
    "p": 9.0,
    "vs": -5.2,
    "se": 1.0,
