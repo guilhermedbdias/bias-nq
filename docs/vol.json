@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-17T12:51:43.410228+00:00",
- "ref": "2026-12-16",
- "spot": 26249.0,
- "vxn": 30.5,
- "vxn_pct": 89,
+ "updated": "2026-12-18T12:51:52.590915+00:00",
+ "ref": "2026-12-17",
+ "spot": 27385.8,
+ "vxn": 27.1,
+ "vxn_pct": 68,
  "estado": {
   "compressao": false,
   "ontem_expansao": false,
@@ -11,7 +11,7 @@
  },
  "base_exp": 14.2,
  "cenario": {
-  "n": 605,
+  "n": 606,
   "p": 14.9,
   "vs": 0.7,
   "se": 1.4,
@@ -19,8 +19,8 @@
  },
  "label": "Normal (sem sinal claro)",
  "range_base": 1.7,
- "range_pts": 606,
- "sigma_pts": 504,
+ "range_pts": 633,
+ "sigma_pts": 468,
  "marginais": [
   {
    "n": 303,
@@ -41,9 +41,9 @@
    "ativo": false
   },
   {
-   "n": 884,
+   "n": 885,
    "p": 18.3,
-   "vs": 4.2,
+   "vs": 4.1,
    "se": 1.3,
    "range_med": 2.36,
    "cond": "VXN alto (percentil ≥ 67%)",
