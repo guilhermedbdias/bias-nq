@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-17T13:20:55.255781+00:00",
- "ref": "2026-12-16",
- "ultimo_tipo": "M",
- "ultimo_lado": "",
+ "updated": "2026-12-18T13:16:36.318594+00:00",
+ "ref": "2026-12-17",
+ "ultimo_tipo": "D",
+ "ultimo_lado": "alta",
  "htf": "baixa",
  "dias": [
   {
    "nome": "Segunda",
    "data": "21/12",
    "status": "previsto",
-   "contexto": "dia anterior = M, HTF baixa",
+   "contexto": "dia anterior = D, HTF baixa",
    "base": {
     "n": 463,
     "A": 27.9,
@@ -20,20 +20,20 @@
     "m_max": 42
    },
    "cond": {
-    "n": 169,
-    "A": 28.4,
-    "M": 27.2,
-    "D": 25.4,
-    "O": 18.9,
-    "d_alta": 47,
-    "m_max": 41,
-    "A_vs": 0.5,
+    "n": 121,
+    "A": 23.1,
+    "M": 43.0,
+    "D": 21.5,
+    "O": 12.4,
+    "d_alta": 38,
+    "m_max": 31,
+    "A_vs": -4.8,
     "A_star": false,
-    "M_vs": -6.9,
-    "M_star": true,
-    "D_vs": 3.2,
+    "M_vs": 8.9,
+    "M_star": false,
+    "D_vs": -0.7,
     "D_star": false,
-    "O_vs": 3.1,
+    "O_vs": -3.4,
     "O_star": false
    }
   },
@@ -103,12 +103,12 @@
   }
  ],
  "ltf": {
-  "asia_high": 26833.5,
-  "asia_low": 26500.5,
-  "lon_high": 27054.0,
-  "lon_low": 26803.2,
-  "ultimo": 27030.0,
+  "asia_high": 27522.0,
+  "asia_low": 27371.0,
+  "lon_high": 27584.5,
+  "lon_low": 27374.5,
+  "ultimo": 27583.8,
   "leitura": "Londres rompeu os máximos da Ásia e ficou acima: possível distribuição em alta."
  },
- "n_hist": 2466
+ "n_hist": 2467
 }
