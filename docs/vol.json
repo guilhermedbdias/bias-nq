@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-21T12:57:55.139237+00:00",
+ "updated": "2026-12-21T23:49:45.320888+00:00",
  "ref": "2026-12-18",
- "spot": 27370.7,
+ "spot": 28130.0,
  "vxn": 23.5,
  "vxn_pct": 43,
  "estado": {
@@ -13,14 +13,14 @@
  "cenario": {
   "n": 424,
   "p": 13.4,
-  "vs": -0.7,
+  "vs": -0.6,
   "se": 1.7,
   "range_med": 1.54
  },
  "label": "Normal (sem sinal claro)",
  "range_base": 1.7,
- "range_pts": 422,
- "sigma_pts": 406,
+ "range_pts": 433,
+ "sigma_pts": 417,
  "marginais": [
   {
    "n": 302,
@@ -32,25 +32,25 @@
    "ativo": false
   },
   {
-   "n": 320,
-   "p": 32.2,
-   "vs": 18.1,
+   "n": 319,
+   "p": 32.0,
+   "vs": 17.9,
    "se": 2.6,
-   "range_med": 2.27,
+   "range_med": 2.26,
    "cond": "Ontem foi expansão (≥ 1,5x a média)",
    "ativo": false
   },
   {
    "n": 886,
-   "p": 18.3,
-   "vs": 4.2,
+   "p": 18.2,
+   "vs": 4.1,
    "se": 1.3,
    "range_med": 2.36,
    "cond": "VXN alto (percentil ≥ 67%)",
    "ativo": false
   },
   {
-   "n": 810,
+   "n": 809,
    "p": 8.9,
    "vs": -5.2,
    "se": 1.0,
