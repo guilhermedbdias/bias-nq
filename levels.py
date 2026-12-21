@@ -135,6 +135,7 @@ def compute(d5, daily, now_utc):
 
 def main():
     import yfinance as yf
+    import nqdaily
     d5 = yf.download("NQ=F", period="10d", interval="5m", auto_adjust=True, progress=False)
     if isinstance(d5.columns, pd.MultiIndex):
         d5.columns = d5.columns.get_level_values(0)
@@ -142,7 +143,7 @@ def main():
     daily = yf.download("NQ=F", period="1mo", interval="1d", auto_adjust=True, progress=False)
     if isinstance(daily.columns, pd.MultiIndex):
         daily.columns = daily.columns.get_level_values(0)
-    out = compute(d5, daily.dropna(subset=["Close"]), datetime.now(timezone.utc))
+    out = compute(d5, nqdaily.fix(daily.dropna(subset=["Close"])), datetime.now(timezone.utc))
     os.makedirs("docs", exist_ok=True)
     with open("docs/levels.json", "w") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)

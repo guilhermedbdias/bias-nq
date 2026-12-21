@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import yfinance as yf
+import nqdaily
 
 NOMES = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"]
 TIPOS = ["A", "M", "D", "O"]
@@ -133,6 +134,7 @@ def compute(nq, today_ny, today_utc):
 def main():
     nq = hist("NQ=F", "10y")
     nq.index = pd.to_datetime(nq.index).tz_localize(None)
+    nq = nqdaily.fix(nq)
     now = datetime.now(timezone.utc)
     out = compute(nq, now.astimezone(ZoneInfo("America/New_York")).date(), now.date())
     os.makedirs("docs", exist_ok=True)

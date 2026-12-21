@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import yfinance as yf
+import nqdaily
 
 
 def hist(t, period):
@@ -20,7 +21,7 @@ def clip(x, a=-100, b=100):
 
 
 TODAY = datetime.now(ZoneInfo("America/New_York")).date()
-nq = hist("NQ=F", "2y")
+nq = nqdaily.fix(hist("NQ=F", "2y"))
 closed = nq[nq.index.date < TODAY]          # só barras já fechadas
 spot = float(nq["Close"].iloc[-1])           # preço mais recente
 prev = float(closed["Close"].iloc[-1])       # fecho de ontem
@@ -704,7 +705,7 @@ try:
 except Exception as e:
     PANEL = {"error": str(e)[:120]}
 out = {"updated": datetime.now(timezone.utc).isoformat(), "spot": round(spot, 1),
-       "prev": round(prev, 1), "total": total, "label": label, "up": up,
+       "prev": round(prev, 1), "price_src": nqdaily.STATUS["src"], "total": total, "label": label, "up": up,
        "levels": LEVELS, "lvn": LVN_OUT, "panel": PANEL, "modules": mods}
 os.makedirs("docs", exist_ok=True)
 with open("docs/data.json", "w") as fh:

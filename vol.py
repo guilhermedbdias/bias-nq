@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import yfinance as yf
+import nqdaily
 
 EXP = 1.5  # expansão = range do dia >= 1,5x a média dos últimos 20 dias
 
@@ -78,7 +79,7 @@ def compute(nq, vxn, today):
 
 def main():
     today = datetime.now(ZoneInfo("America/New_York")).date()
-    out = compute(hist("NQ=F", "10y"), hist("^VXN", "10y"), today)
+    out = compute(nqdaily.fix(hist("NQ=F", "10y")), hist("^VXN", "10y"), today)
     os.makedirs("docs", exist_ok=True)
     with open("docs/vol.json", "w") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

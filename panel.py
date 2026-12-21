@@ -11,6 +11,7 @@ from datetime import datetime, date, timezone
 import numpy as np
 import pandas as pd
 import yfinance as yf
+import nqdaily
 
 # ----------------------------- LIMIARES (editáveis) ---------------------------
 VIX_FEAR = 28            # VIX >= isto => medo (-1)
@@ -363,7 +364,7 @@ def label(total):
 
 
 def _loaders():
-    return {"nq": lambda: _hist("NQ=F", "2y"), "vix": lambda: _hist("^VIX", "6mo"),
+    return {"nq": lambda: nqdaily.fix(_hist("NQ=F", "2y").to_frame("Close"))["Close"], "vix": lambda: _hist("^VIX", "6mo"),
             "vxn": lambda: _hist("^VXN", "6mo"), "tnx": lambda: _hist("^TNX", "6mo")}
 
 
