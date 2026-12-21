@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-21T14:28:08.086527+00:00",
- "last": 28236.25,
- "active": false,
+ "updated": "2026-12-21T23:50:03.540398+00:00",
+ "last": 28234.25,
+ "active": true,
  "info": {
   "prev_date": "2026-12-18"
  },
@@ -17,6 +17,21 @@
    "group": "session"
   },
   {
+   "name": "Máx. de hoje",
+   "price": 28332.5,
+   "group": "session"
+  },
+  {
+   "name": "Opening range máx.",
+   "price": 28332.5,
+   "group": "session"
+  },
+  {
+   "name": "IB máx.",
+   "price": 28332.5,
+   "group": "session"
+  },
+  {
    "name": "Ásia máx.",
    "price": 28294.0,
    "group": "session"
@@ -25,6 +40,11 @@
    "name": "Londres mín.",
    "price": 28238.75,
    "group": "session"
+  },
+  {
+   "name": "Máx. semana anterior (PWH)",
+   "price": 28153.25,
+   "group": "week"
   },
   {
    "name": "VAH (sessão anterior)",
@@ -42,9 +62,19 @@
    "group": "prior"
   },
   {
+   "name": "VWAP (hoje)",
+   "price": 28102.04,
+   "group": "profile"
+  },
+  {
    "name": "POC (sessão anterior)",
    "price": 28065.0,
    "group": "profile"
+  },
+  {
+   "name": "Opening range mín.",
+   "price": 28008.25,
+   "group": "session"
   },
   {
    "name": "Mín. overnight",
@@ -54,6 +84,16 @@
   {
    "name": "Ásia mín.",
    "price": 27988.75,
+   "group": "session"
+  },
+  {
+   "name": "Mín. de hoje",
+   "price": 27972.5,
+   "group": "session"
+  },
+  {
+   "name": "IB mín.",
+   "price": 27972.5,
    "group": "session"
   },
   {
@@ -77,11 +117,6 @@
    "group": "session"
   },
   {
-   "name": "Máx. semana anterior (PWH)",
-   "price": 27436.5,
-   "group": "week"
-  },
-  {
    "name": "VAH (5 sessões)",
    "price": 27410.0,
    "group": "profile"
@@ -98,7 +133,7 @@
   },
   {
    "name": "Mín. semana anterior (PWL)",
-   "price": 25550.0,
+   "price": 25811.5,
    "group": "week"
   }
  ],
