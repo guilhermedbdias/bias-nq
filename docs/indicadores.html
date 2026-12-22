@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=3">
+<style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}</style></head><body data-p="indicadores">
+<main id="app">
+<h1>Indicadores para o TradingView</h1>
+<p class="lead">Dois indicadores feitos com as tuas regras: o AMD com volume profile e os order blocks de 1H e 4H.</p>
+
+<section style="margin-top:26px"><h2>AMD + Volume Profile</h2>
+<figure><img src="tv/amd_vp.png" width="2250" height="1230" alt="NQ a 5 minutos a 21 de dezembro: caixa da Ásia, IDM, B, OB azul, $$ e projeções, com o preço a voltar ao OB às 9:30 e a cair até ao mínimo da Ásia" loading="lazy"><figcaption>21 de dezembro a 5 minutos, desenhado pelo código do indicador com os preços reais desse dia. No TradingView o aspeto muda um pouco.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="vp_amd">Copiar o código</button><span class="mut" role="status"></span></div>
+<dl>
+<div><dt>Ásia</dt><dd>Caixa cinzenta das 20:00 às 00:00 de Nova Iorque. As linhas do máximo e do mínimo param quando são varridas.</dd></div>
+<div><dt>IDM</dt><dd>O máximo (ou mínimo) interno que o preço varre antes de virar.</dd></div>
+<div><dt>B</dt><dd>O BOS: fecho para lá do último fundo (ou topo) antes do extremo.</dd></div>
+<div><dt>OB</dt><dd>A vela do extremo da manipulação. Azul para venda, rosa para compra. É aí que se espera o preço.</dd></div>
+<div><dt>$$</dt><dd>A liquidez que fica à frente do OB.</dd></div>
+<div><dt>Projeções</dt><dd>−1 a −4,5 da perna que vai do B ao extremo, com as tuas cores.</dd></div>
+<div><dt>Volume</dt><dd>VAH, POC e VAL de ontem, das 4H e dos 30 minutos anteriores. O cálculo usa sempre velas de 1 minuto, por isso os níveis são iguais em qualquer timeframe.</dd></div>
+<div><dt>ES</dt><dd>SMT: o NQ varreu o IDM e o ES não. CIC: um tocou no seu nível de volume e o outro não.</dd></div>
+<div><dt>A e A+</dt><dd>Contam confirmações: A tem volume ou ES, A+ tem os dois. Não querem dizer que o trade ganha mais vezes.</dd></div>
+</dl></section>
+
+<section><h2>Order blocks de 1H e 4H</h2>
+<figure><img src="tv/ob_htf.png" width="2250" height="1230" alt="NQ a 15 minutos com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 15 minutos, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código</button><span class="mut" role="status"></span></div>
+<dl>
+<div><dt>★</dt><dd>Alta probabilidade pela tua regra: varreu o IDM, fez BOS e saiu com força (deixou FVG).</dd></div>
+<div><dt>Tocado</dt><dd>O preço já lá voltou. Fica mais claro.</dd></div>
+<div><dt>Desaparece</dt><dd>Quando uma vela do timeframe do OB fecha do outro lado.</dd></div>
+</dl></section>
+
+<section><h2>Como instalar</h2>
+<ol>
+<li>Carrega em "Copiar o código" no indicador que queres.</li>
+<li>No TradingView, no computador, abre o gráfico do NQ ou do MNQ e o "Pine Editor".</li>
+<li>Apaga o que lá estiver, cola o código e carrega em "Guardar" (Save).</li>
+<li>Carrega em "Adicionar ao gráfico" (Add to chart). Repete para o outro, num script novo.</li>
+<li>Para alertas: cria um alerta, escolhe o indicador em "Condição" e depois "Qualquer chamada da função alert()".</li>
+</ol></section>
+
+<section><h2>O que os testes mostram</h2>
+<p style="max-width:68ch">Usa-os para marcar o gráfico depressa e sempre da mesma maneira. Entrar às cegas em todos os sinais não tem vantagem provada.</p>
+<div class="scroll"><table><thead><tr><th>Teste</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>AMD + VP a 5 minutos, 12 de outubro a 21 de dezembro, alvo −2</td><td>64 entradas: 9 no alvo, 52 no stop, 3 fechadas às 16:00. Média de +0,28R por entrada, mas quase tudo vem de poucos trades grandes. Com tão poucos casos, a média real pode ir de −0,3R a +1R.</td></tr>
+<tr><td>OB de 1H, agosto de 2024 a dezembro de 2026</td><td>1232 tocados: 39% seguraram, contra 38% em zonas iguais escolhidas ao acaso. Com ★: 38% contra 37%.</td></tr>
+<tr><td>OB de 4H, mesmo período</td><td>347 tocados: 42% seguraram, contra 43% ao acaso. Com ★: 44% contra 43%.</td></tr>
+</tbody></table></div>
+<p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
+</main>
+<script src="app.js?v=3"></script><script src="sync.js?v=3"></script>
+<script>
+document.querySelectorAll('button[data-f]').forEach(function(b){
+  var ok=b.nextElementSibling,t='';b.disabled=true;
+  fetch('tv/'+b.dataset.f+'.pine?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){t=x;b.disabled=false}).catch(function(){ok.textContent='Não consegui ler o código. Recarrega a página.'});
+  b.onclick=function(){
+    var velho=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();if(!r)throw 0};
+    (navigator.clipboard?navigator.clipboard.writeText(t).catch(velho):new Promise(function(r){velho();r()})).then(function(){ok.textContent='Copiado. Agora cola no Pine Editor.'}).catch(function(){ok.textContent='O browser não deixou copiar. Tenta noutro browser.'});
+  };
+});
+J('hub.json').then(tick).catch(function(){});
+</script></body></html>
