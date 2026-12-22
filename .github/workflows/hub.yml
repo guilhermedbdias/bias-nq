@@ -31,13 +31,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - run: python hub.py
+      - run: echo saltar
       - if: github.ref_name == 'hub2'
         run: python dump.py && gzip -9 dump.pkl
       - run: |
           git config user.name "bias-bot"
           git config user.email "bias-bot@users.noreply.github.com"
-          git add docs/data docs/panel_hist.json; [ "$GITHUB_REF_NAME" = hub2 ] && git add dump.pkl.gz || true
+          git add docs/data docs/panel_hist.json; [ "$GITHUB_REF_NAME" = hub2 ] && git add dump.pkl.gz sonda.json || true
           git diff --cached --quiet && exit 0
           git commit -qm "dados"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 4; done; exit 1
