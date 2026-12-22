@@ -142,7 +142,7 @@ def summary(o, px):
             "profile": [[int(a), round(float(v) / 1e6, 1)] for a, v in zip(grid, prof)]}
 
 
-def build(px, basis, qratio, refs, now, last_rth, session):
+def build(px, basis, qratio, refs, now, last_rth, session, keep=None):
     """px = NQ agora; basis = NQ/NDX; qratio = NDX/QQQ, ambos com preços da mesma hora."""
     a, ia = load("^NDX", refs["ndx"], now, last_rth)
     q, iq = load("QQQ", refs["qqq"], now, last_rth)
@@ -150,6 +150,8 @@ def build(px, basis, qratio, refs, now, last_rth, session):
         if len(d):
             d["f"] = f
             d["nq"] = d.K * f
+    if keep is not None:
+        keep["q"] = q
     o = pd.concat([x for x in (a, q) if len(x)], ignore_index=True)
     if not len(o):
         raise ValueError("sem opções com cotações válidas")

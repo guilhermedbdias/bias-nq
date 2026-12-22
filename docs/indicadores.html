@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=4">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=5">
 <style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}.ob2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px 40px;margin:0 0 6px}@media(max-width:520px){.ob2{gap:14px}.ob2 text{font-size:14px}}</style></head><body data-p="indicadores">
 <main id="app">
 <h1>Indicadores para o TradingView</h1>
-<p class="lead">Dois indicadores feitos com as tuas regras: o AMD com volume profile e os order blocks de 1H e 4H.</p>
+<p class="lead">Três indicadores: o AMD com volume profile, os order blocks de 1H e 4H e as zonas de gamma.</p>
 
 <section style="margin-top:26px"><h2>AMD + Volume Profile</h2>
 <figure><img src="tv/amd_vp.png" width="2250" height="1230" alt="NQ a 5 minutos a 21 de dezembro: caixa da Ásia, IDM, B, OB azul, $$ e projeções, com o preço a voltar ao OB às 9:30 e a cair até ao mínimo da Ásia" loading="lazy"><figcaption>21 de dezembro a 5 minutos, desenhado pelo código do indicador com os preços reais desse dia. No TradingView o aspeto muda um pouco.</figcaption></figure>
-<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="vp_amd">Copiar o código</button><span class="mut" role="status"></span></div>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="vp_amd">Copiar o código do AMD + VP</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Ásia</dt><dd>Caixa cinzenta das 20:00 às 00:00 de Nova Iorque. As linhas do máximo e do mínimo param quando são varridas.</dd></div>
 <div><dt>IDM</dt><dd>O máximo (ou mínimo) interno que o preço varre antes de virar.</dd></div>
@@ -22,8 +22,8 @@
 </dl></section>
 
 <section><h2>Order blocks de 1H e 4H</h2>
-<figure><img src="tv/ob_htf.png?v=4" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
-<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código</button><span class="mut" role="status"></span></div>
+<figure><img src="tv/ob_htf.png?v=5" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código dos OB</button><span class="mut" role="status"></span></div>
 <h3>Como marca um OB de compra</h3>
 <div class="ob2"><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela fecha acima da abertura da primeira: a caixa vai da abertura da primeira ao pavio mais baixo"><rect x="22" y="62" width="160" height="70" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="28" y2="122" stroke="var(--mut)"/><rect x="9" y="62" width="26" height="40" fill="var(--bear)"/><line x1="52" x2="52" y1="14" y2="132" stroke="var(--mut)"/><rect x="39" y="40" width="26" height="62" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª fecha acima da abertura</text><text x="9" y="195">Abertura da 1.ª ao pavio</text></svg><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela não fecha acima da abertura da primeira: a caixa vai do fecho da segunda ao pavio dela"><rect x="52" y="70" width="130" height="76" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="20" y2="126" stroke="var(--mut)"/><rect x="9" y="48" width="26" height="58" fill="var(--bear)"/><line x1="52" x2="52" y1="44" y2="146" stroke="var(--mut)"/><rect x="39" y="70" width="26" height="35" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª não chega lá</text><text x="9" y="195">Fecho da 2.ª ao pavio dela</text></svg></div>
 <p class="n" style="margin-bottom:16px">Na venda é igual, ao contrário.</p>
@@ -33,6 +33,16 @@
 <div><dt>★</dt><dd>Alta probabilidade pela tua regra: varreu o IDM, fez BOS e saiu com força (deixou FVG).</dd></div>
 <div><dt>Tocado</dt><dd>O preço já lá voltou. Fica mais claro.</dd></div>
 <div><dt>Desaparece</dt><dd>Quando uma vela do timeframe do OB fecha do outro lado.</dd></div>
+</dl></section>
+
+<section id="gamma"><h2>Zonas de gamma</h2>
+<figure><img src="tv/gamma_nq.png?v=5" width="2250" height="1230" alt="NQ a 5 minutos a 14 de dezembro com faixas de gamma: o máximo do dia bate na faixa do strike 650 e o mínimo na do 635" loading="lazy"><figcaption>14 de dezembro, refeito com o gamma que o site guardou nesse dia às 10:32 de Nova Iorque. É uma aproximação, porque nessa altura só se guardava um resumo das opções.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="gamma_nq">Copiar o código das zonas de gamma</button><span class="mut" role="status"></span></div>
+<dl>
+<div><dt>Faixa</dt><dd>Um strike do QQQ em preço do NQ. Quanto mais grossa, mais gamma há ali. Engrossa quando o preço se aproxima.</dd></div>
+<div><dt>Cor</dt><dd>Roxo quando pesam mais as calls, cinzento quando pesam mais as puts.</dd></div>
+<div><dt>Íman e repulsor</dt><dd>O strike com mais calls a mais e o strike com mais puts a mais.</dd></div>
+<div><dt>Todos os dias</dt><dd>O código já leva o texto de hoje. Nos outros dias, copia só o texto em <a class="lnk" href="gamma.html?v=5#zc">Gamma</a> e cola-o nas definições do indicador. O TradingView não deixa ir buscar as opções sozinho.</dd></div>
 </dl></section>
 
 <section><h2>Como instalar</h2>
@@ -45,24 +55,25 @@
 </ol></section>
 
 <section><h2>O que os testes mostram</h2>
-<p style="max-width:68ch">Usa-os para marcar o gráfico depressa e sempre da mesma maneira. Entrar às cegas em todos os sinais não tem vantagem provada.</p>
+<p style="max-width:68ch">Usa-os para marcar o gráfico depressa e sempre da mesma maneira. Entrar às cegas em todos os sinais não tem vantagem provada. As zonas de gamma são as que melhor se saíram até agora.</p>
 <div class="scroll"><table><thead><tr><th>Teste</th><th>Resultado</th></tr></thead><tbody>
 <tr><td>AMD + VP a 5 minutos, 12 de outubro a 21 de dezembro, alvo −2</td><td>64 entradas: 9 no alvo, 52 no stop, 3 fechadas às 16:00. Média de +0,28R por entrada, mas quase tudo vem de poucos trades grandes. Com tão poucos casos, a média real pode ir de −0,3R a +1R.</td></tr>
+<tr><td>Zonas de gamma, desde 27 de novembro</td><td id="tg">28 toques em 14 dias: o preço virou em 68%, contra 45% em níveis à mesma distância noutros dias. Promete, mas são poucos dias.</td></tr>
 <tr><td>OB de 1H, agosto de 2024 a dezembro de 2026</td><td>918 tocados: 35% seguraram, contra 34% em zonas iguais escolhidas ao acaso. Com ★: 37% contra 39%.</td></tr>
 <tr><td>OB de 4H, mesmo período</td><td>254 tocados: 37% seguraram, contra 38% ao acaso. Com ★: 44% contra 39%, mas são só 71 casos.</td></tr>
 <tr><td>Os mesmos OB, pavio a pavio</td><td>1H: 43% contra 43%. 4H: 47% contra 46%.</td></tr>
 </tbody></table></div>
 <p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
 </main>
-<script src="app.js?v=4"></script><script src="sync.js?v=4"></script>
+<script src="app.js?v=5"></script><script src="sync.js?v=5"></script>
 <script>
 document.querySelectorAll('button[data-f]').forEach(function(b){
-  var ok=b.nextElementSibling,t='';b.disabled=true;
-  fetch('tv/'+b.dataset.f+'.pine?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){t=x;b.disabled=false}).catch(function(){ok.textContent='Não consegui ler o código. Recarrega a página.'});
-  b.onclick=function(){
-    var velho=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();if(!r)throw 0};
-    (navigator.clipboard?navigator.clipboard.writeText(t).catch(velho):new Promise(function(r){velho();r()})).then(function(){ok.textContent='Copiado. Agora cola no Pine Editor.'}).catch(function(){ok.textContent='O browser não deixou copiar. Tenta noutro browser.'});
-  };
+  var ok=b.nextElementSibling,t='',f=b.dataset.f;b.disabled=true;
+  var cod=fetch('tv/'+f+'.pine?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}),dia=f==='gamma_nq'?J('rails.json').then(function(r){return r.text}).catch(function(){return ''}):Promise.resolve('');
+  Promise.all([cod,dia]).then(function(x){t=x[0].replace('input.text_area("",',function(){return 'input.text_area("'+x[1]+'",'});b.disabled=false}).catch(function(){ok.textContent='Não consegui ler o código. Recarrega a página.'});
+  b.onclick=function(){copyTo(t,ok,'Copiado. Agora cola no Pine Editor.')};
 });
+J('rails.json').then(function(r){if(r.test)$('tg').textContent=r.test.n+' toques em '+r.test.days+' dias: o preço virou em '+nf(r.test.hit*100)+'%, contra '+nf(r.test.base*100)+'% em níveis à mesma distância noutros dias. Promete, mas são poucos dias.'}).catch(function(){});
+if(location.hash==='#gamma')$('gamma').scrollIntoView();
 J('hub.json').then(tick).catch(function(){});
 </script></body></html>

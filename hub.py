@@ -340,13 +340,13 @@ def main():
     t = grid_t(m_now, close_m)
     rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday())
 
-    gam = None
+    gam, keep = None, {}
     try:
         import options
         j = n1[["Close"]].join(q1[["Close"]].rename(columns={"Close": "Closeq"}), how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
         b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
         last_rth = j.index[-1].date()
-        gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date())
+        gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date(), keep)
         gam.update(basis=round(b, 5), ratio=round(b * qr, 4), updated=now.isoformat(), px=rounded(px))
         for k, v in (("CW", gam["day"]["call_wall"]), ("PW", gam["day"]["put_wall"]), ("ZG", gam["all"]["zero"])):
             if v:
@@ -362,6 +362,13 @@ def main():
         old = rd("hub.json", {}).get("gamma")
         if old:
             gam = {**old, "stale": True}
+    try:
+        import rails
+        if len(keep.get("q", ())):
+            rails.run(keep["q"], b * qr, d5, px, now, day.date(), yf_bars("QQQ", "60d", "5m"), OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
 
     c = call(L, px, rh, g, m_now < 480)
     lv = []

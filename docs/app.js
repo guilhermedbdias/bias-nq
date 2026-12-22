@@ -21,7 +21,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 /* cabeçalho e rodapé */
 (function(){
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=4">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=4"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=5">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=5"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
   var ft=document.createElement('footer');
   ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';
@@ -115,6 +115,33 @@ function priceChart(el,get){
       tipAt(tip,el,mx,my,'<b>'+pt(v)+'</b> ('+sgn(v-h.px)+' pts)'+(mx<pw?'<br>'+new Date(q[0]*1000).toLocaleDateString('pt-PT',{day:'numeric',month:'short',timeZone:'Europe/Lisbon'})+', '+hm(q[0]*1000)+'<br>Máx. '+pt(q[2])+' · Mín. '+pt(q[3])+'<br>Abriu '+pt(q[1])+' · Fechou '+pt(q[4]):''))};
     svg.onpointerleave=function(){tip.style.display='none';ch.innerHTML=''}}
   onSize(el,draw);return function(){draw(el.clientWidth)}}
+function railChart(el,get){
+  function draw(W){
+    var r=get(),sm=W<620,H=sm?420:540,gut=sm?96:190,top=22,bot=24,cut=sm?r.bars.findIndex(function(q){return q[0]>=r.start}):0,B=r.bars.slice(Math.max(0,Math.min(cut,r.bars.length-60))),n=B.length,xr=W-gut,st=xr/n,i0=B.findIndex(function(q){return q[0]>=r.start});if(i0<0)i0=n;
+    var px=B[n-1][4],Z=r.zones,near=Z.filter(function(z){return Math.abs(z.nq/px-1)<.014}),hi=Math.max.apply(0,B.map(function(q){return q[2]}).concat(near.map(function(z){return z.nq}))),lo=Math.min.apply(0,B.map(function(q){return q[3]}).concat(near.map(function(z){return z.nq}))),pad=(hi-lo)*.05;hi+=pad;lo-=pad;
+    var y=function(v){return top+(hi-v)/(hi-lo)*(H-top-bot)},x=function(i){return (i+.5)*st},s='',mx=Math.max.apply(0,Z.map(function(z){return Math.max.apply(0,z.s.map(Math.abs).concat([z.tot]))})),lab=[],off=n-(Z[0]?Z[0].s.length:0);
+    Z=Z.filter(function(z){return z.nq<hi&&z.nq>lo});
+    Z.forEach(function(z){var Y=y(z.nq),run=[],c=0,op=z.top?.55:.2,col=function(k){return k>0?'var(--gam)':'var(--bear)'},end=function(){if(run.length)s+='<path d="M'+run.map(function(q){return q[0].toFixed(1)+' '+(Y-q[1]).toFixed(1)}).join('L')+'L'+run.slice().reverse().map(function(q){return q[0].toFixed(1)+' '+(Y+q[1]).toFixed(1)}).join('L')+'Z" fill="'+col(c)+'" opacity="'+op+'"/>'};
+      z.s.forEach(function(v,i){var k=v<0?-1:1,X=x(off+i)-st/2,h=Math.max(.6,Math.abs(v)/mx*(sm?9:12));if(c&&k!==c){run.push([X,h]);end();run=[]}c=k;run.push([X,h])});
+      if(z.s.length)run.push([xr,Math.max(.6,Math.abs(z.s[z.s.length-1])/mx*(sm?9:12))]);end();
+      lab.push({y:Y,t:pt(z.nq),n:'QQQ '+z.k+' · '+nf(z.tot)+' M$',b:z.top,c:col(z.net)})});
+    var last=-99;B.forEach(function(q,i){var t=hm(q[0]*1000),X=x(i)-st/2;if(/:00$/.test(t)&&X-last>(sm?64:78)&&X<xr-30&&X>18){s+=T(X,H-6,t,'middle');last=X}});
+    if(i0>0&&i0<n)s+=Ln(x(i0)-st/2,top-8,x(i0)-st/2,H-bot,'var(--line)')+T(x(i0)-st/2+4,12,'Sessão de hoje');
+    var bw=Math.max(1.2,st*.6);B.forEach(function(q,i){var u=q[4]>=q[1],a=y(Math.max(q[1],q[4])),d=y(Math.min(q[1],q[4]));s+=Ln(x(i),y(q[2]),x(i),y(q[3]),'var(--ink)')+'<rect x="'+(x(i)-bw/2)+'" y="'+a+'" width="'+bw+'" height="'+Math.max(1,d-a)+'" fill="'+(u?'var(--bg)':'var(--ink)')+'" stroke="var(--ink)" stroke-width=".7"/>'});
+    lab.push({y:y(px),px:1,t:nf(px,0)});lab.sort(function(a,c){return a.y-c.y});var g=17,i;for(i=0;i<lab.length;i++)lab[i].q=lab[i].y;
+    for(var it=0;it<60;it++)for(i=1;i<lab.length;i++){var ov=g-(lab[i].q-lab[i-1].q);if(ov>0){lab[i].q+=ov/2;lab[i-1].q-=ov/2}}
+    lab.forEach(function(l){var X=xr+12;s+='<path d="M'+xr+' '+l.y+'L'+(X-3)+' '+l.q+'" stroke="'+(l.c||'var(--ink)')+'" fill="none"/>';
+      if(l.px)s+='<rect x="'+(X-3)+'" y="'+(l.q-8.5)+'" width="50" height="17" fill="var(--ink)"/><text x="'+(X+2)+'" y="'+(l.q+4.5)+'" style="fill:var(--bg);font-weight:650">'+l.t+'</text>';
+      else s+=T(X,l.q+4.5,l.t,'',l.b?'k b':'')+(sm?'':T(X+48,l.q+4.5,l.n,'',l.b?'k':''))});
+    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="NQ a 5 minutos com as zonas de gamma: quanto mais grossa a faixa, mais carregada">'+s+'<g id="rc"></g></svg><div class="tip"></div>';
+    var svg=el.firstChild,tip=el.lastChild,ch=svg.querySelector('#rc');
+    svg.onpointermove=function(e){var b=svg.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(X>xr)return svg.onpointerleave();var j=Math.min(n-1,Math.max(0,Math.floor(X/st))),q=B[j],z=Z.map(function(a){return [Math.abs(y(a.nq)-Y),a]}).sort(function(a,c){return a[0]-c[0]})[0],k=j-off,v=z&&z[0]<14&&k>=0?z[1].s[k]:null;
+      ch.innerHTML=Ln(x(j),top,x(j),H-bot,'var(--mut)');tipAt(tip,el,X,Y,'<b>'+hm(q[0]*1000)+'</b> · fechou '+pt(q[4])+(v!=null?'<br>Zona '+pt(z[1].nq)+' (QQQ '+z[1].k+')<br><b>'+nf(Math.abs(v))+' M$</b>, mais '+(v<0?'puts':'calls'):''))};
+    svg.onpointerleave=function(){tip.style.display='none';ch.innerHTML=''}}
+  onSize(el,draw);return function(){draw(el.clientWidth)}}
+/* copiar texto com aviso ao lado */
+function copyTo(t,ok,msg){var velho=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();if(!r)throw 0};
+  (navigator.clipboard?navigator.clipboard.writeText(t).catch(velho):new Promise(function(r){velho();r()})).then(function(){ok.textContent=msg}).catch(function(){ok.textContent='O browser não deixou copiar. Tenta noutro browser.'})}
 function strikeChart(el,get){
   function draw(W){
     var o=get(),D=o.rows,rh=15,H=D.length*rh+30,L=58,R=8,mx=Math.max.apply(0,D.map(function(d){return Math.max(d[1],-d[2])}).concat([.01])),c=L+(W-L-R)*.42,k=Math.min((c-L)/mx,(W-R-c)/mx),s='',y=function(i){return 24+i*rh};
