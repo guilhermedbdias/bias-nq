@@ -157,11 +157,11 @@ def levels_at(d5, d1, day, prev, m1=None):
     return L
 
 
-def pick(L, p, rh):
+def pick(L, p, rh, early=False):
     """Par principal: extremos da sessão; se o preço estiver colado a um deles, PDH/PDL; senão a liquidez livre mais próxima de cada lado."""
     ok = lambda u, d: u in L and d in L and (L[u][0] - p) > MIN_DIST * rh and (p - L[d][0]) > MIN_DIST * rh
     pairs = [("HOD", "LOD")] if "HOD" in L else [("ONH", "ONL")]
-    pairs.append(("PDH", "PDL"))
+    pairs.insert(0 if early else 1, ("PDH", "PDL"))   # antes das 7h de Lisboa a noite ainda mal tem extremos
     for u, d in pairs:
         if ok(u, d):
             return u, d
@@ -177,9 +177,9 @@ def side(L, u, d, p):
     return b / (a + b)
 
 
-def call(L, p, rh, g):
+def call(L, p, rh, g, early=False):
     """O bias, num dicionário."""
-    k = pick(L, p, rh)
+    k = pick(L, p, rh, early)
     if not k:
         return None
     u, d = k
@@ -190,7 +190,26 @@ def call(L, p, rh, g):
          "dn": {"k": d, "name": NAMES[d], "v": L[d][0], "touch": round(p_touch(L[d][0], p, rh, g) * 100)}}
     if (u, d) != ("PDH", "PDL") and L["PDL"][0] < p < L["PDH"][0]:
         c["pd"] = round(side(L, "PDH", "PDL", p) * 100)
+        c["agree"] = None if s == "dividido" or 40 < c["pd"] < 60 else (c["pd"] > 50) == (s == "cima")
     return c
+
+
+def zone(lv, px, rh):
+    """Junta níveis a menos de 6% da amplitude prevista uns dos outros."""
+    out = []
+    for z in lv:
+        if out and out[-1]["lo"] - z["v"] <= .06 * rh and (out[-1]["lo"] > px) == (z["v"] > px) and out[-1]["hi"] - z["v"] <= .14 * rh:
+            out[-1]["lo"] = z["v"]
+            out[-1]["k"].append(z["k"])
+            out[-1]["m"].append(z)
+        else:
+            out.append({"hi": z["v"], "lo": z["v"], "k": [z["k"]], "m": [z]})
+    r = []
+    for z in out:
+        near = min(z["m"], key=lambda a: abs(a["v"] - px))
+        r.append({"hi": z["hi"], "lo": z["lo"], "k": z["k"], "names": [a["name"] for a in z["m"]], "p": near["p"], "d": round(near["v"] - px), "taken": all(a["taken"] for a in z["m"]),
+                  "gamma": any(a["g"] == "gamma" for a in z["m"]), "here": z["lo"] - .04 * rh <= px <= z["hi"] + .04 * rh})
+    return r
 
 
 # ------------------------------------------------------------------ registo (o que o hub disse e o que aconteceu)
@@ -327,7 +346,7 @@ def main():
         if old:
             gam = {**old, "stale": True}
 
-    c = call(L, px, rh, g)
+    c = call(L, px, rh, g, m_now < 480)
     lv = []
     for k, (v, m) in L.items():
         n = "GX" if k.startswith("GX") else k
@@ -344,6 +363,7 @@ def main():
                 lv = [z for z in lv if z["k"] != b]
     lv.sort(key=lambda z: -z["v"])
 
+    zones = zone(lv, px, rh)
     rng = [round(rh * q) for q in g["qr"]]
     q = lambda a, f: rounded(px + (1 if a == "qu" else -1) * rh * float(np.interp(f, Q, g[a])))
     sweep = None
@@ -397,7 +417,7 @@ def main():
            "open": pd.Timestamp(f"{day.date()} 09:30", tz=NY).tz_convert(LX).strftime("%H:%M"), "close": close_at.tz_convert(LX).strftime("%H:%M"), "short": close_m < CLOSE,
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
-           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
+           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
     wr("hub.json", out)
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
     tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
