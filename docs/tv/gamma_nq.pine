@@ -6,8 +6,8 @@
 // O dia de hoje e os anteriores vão dentro do código. Depois do fecho continua com os últimos contratos conhecidos.
 indicator("NQ Hub · Zonas de gamma", "Gamma", overlay = true, max_polylines_count = 100, max_lines_count = 100, max_labels_count = 100)
 
-G1 = "Dados"
-string txt    = input.text_area("", "Texto novo (copia no site, em Gamma)", group = G1, tooltip = "Cola aqui o texto de cada dia, depois das 13h. Se ficar um texto antigo, não faz mal: o indicador usa sempre o mais recente.")
+G1 = "COLA AQUI OS VALORES DE GAMMA"
+string txt    = input.text_area("", "Valores", group = G1, tooltip = "No site, em Gamma, carrega em Copiar valores e cola aqui por cima do que cá estiver. Saem de 30 em 30 minutos. Se ficarem uns antigos, não faz mal: o indicador usa sempre os mais recentes que conhece.")
 G2 = "O que mostrar"
 int    nZ     = input.int(5, "Zonas carregadas", minval = 1, maxval = 10, group = G2)
 bool   outras = input.bool(true, "Mostrar também as 5 seguintes, mais claras", group = G2)
@@ -15,16 +15,18 @@ bool   soHoje = input.bool(false, "Contar só as opções que vencem hoje", grou
 bool   etiq   = input.bool(true, "Etiquetas com o strike do QQQ e o que é", group = G2)
 bool   quadro = input.bool(true, "Quadro com as zonas", group = G2, inline = "q")
 string onde   = input.string("Em baixo, à esquerda", "", options = ["Em cima, à direita", "Em cima, à esquerda", "Em baixo, à direita", "Em baixo, à esquerda"], group = G2, inline = "q")
+int    nV     = input.int(3, "Strikes mais negociados hoje", minval = 0, maxval = 5, group = G2, tooltip = "Onde se negociaram mais contratos do QQQ desde a abertura. Muda de 30 em 30 minutos, quando colas valores novos.")
 int    nAnt   = input.int(3, "Dias anteriores no gráfico", minval = 0, maxval = 8, group = G2, tooltip = "Mostra as 5 zonas mais carregadas na abertura de cada um desses dias.")
 float  larg   = input.float(14, "Grossura máxima (pontos para cada lado)", minval = 2, step = 1, group = G2)
 color  cPos   = input.color(#6a5be0, "Mais calls", group = G2, inline = "c")
 color  cNeg   = input.color(#7d8088, "Mais puts", group = G2, inline = "c")
+color  cVol   = input.color(#d98324, "Mais negociados", group = G2, inline = "c")
 G3 = "Alertas"
 bool   aviso  = input.bool(true, "Quando o preço chega a uma zona carregada", group = G3)
 float  folga  = input.float(5, "Distância para avisar (pontos)", minval = 0, group = G3)
 
 // ───── Dias que o indicador conhece ─────
-// Um texto por dia: NQHUB;data;razão;hora | E;vencimentos | K;strike;calls:puts:volatilidade;…
+// Um texto por dia: NQHUB;data;razão;hora;V;strike:calls:puts negociadas hoje;… | E;vencimentos | K;strike;calls:puts:volatilidade;…
 var array<string> dias = array.new<string>()
 var array<int>    fins = array.new<int>()      // 16:00 de Nova Iorque de cada dia
 f_junta(string s) =>
@@ -62,6 +64,9 @@ var int   salto = 0            // sessões passadas desde o dia do texto
 var int   feito = na
 var string dataT = ""
 var bool  refeito = false
+var array<float> vK = array.new<float>()   // strikes mais negociados no dia do texto, do maior para o menor
+var array<float> vC = array.new<float>()
+var array<float> vP = array.new<float>()
 var array<float> gA = array.new<float>()   // total desta vela, com o sinal de calls − puts
 var array<float> gN = array.new<float>()   // calls − puts
 var array<int>   hT = array.new<int>()     // horas guardadas (no máximo uma por 5 minutos)
@@ -181,7 +186,17 @@ if prox != cur
     dataT   := str.format_time(fecho, "dd/MM", "America/New_York")
     fTxt    := str.tonumber(H.get(2))
     feito   := int(str.tonumber(H.get(3))) * 1000
-    refeito := H.size() > 4
+    refeito := H.size() > 4 and H.get(4) != "V"
+    vK.clear()
+    vC.clear()
+    vP.clear()
+    if H.size() > 5 and not refeito
+        for i = 5 to H.size() - 1
+            array<string> P = str.split(H.get(i), ":")
+            if P.size() == 3
+                vK.push(str.tonumber(P.get(0)))
+                vC.push(str.tonumber(P.get(1)))
+                vP.push(str.tonumber(P.get(2)))
     if R.size() > 2
         array<string> V = str.split(R.get(1), ";")
         for i = 1 to V.size() - 1
@@ -204,6 +219,9 @@ if nK > 0 and salto < 5 and time >= fecho + 2 * 3600000
     while salto < 5 and time >= fecho + 2 * 3600000
         fecho := f_seguinte(fecho)
         salto += 1
+    vK.clear()
+    vC.clear()
+    vP.clear()
     gA.clear()
     gN.clear()
     hT.clear()
@@ -267,6 +285,15 @@ if nM > 0
 f_nome(int i) => i == iC ? "Call wall" : i == iP ? "Put wall" : f_lado(gA.get(i))
 f_diz(int i) => i == iC ? "Onde há mais calls acima do preço. Em teoria, trava a subida." : i == iP ? "Onde há mais puts abaixo do preço. Em teoria, segura a queda. Se perder, a queda acelera." : gA.get(i) >= 0 ? "Pesam mais as calls. Em teoria, o preço abranda aqui." : "Pesam mais as puts. Em teoria, o preço acelera aqui."
 f_pr(float x) => str.tostring(math.round(x))
+f_mil(float x) => x >= 1000 ? str.tostring(x / 1000, "0") + " mil" : str.tostring(x, "0")
+// Contratos negociados hoje num strike (na se não estiver na lista)
+f_hoje(float k) =>
+    int j = vK.indexof(k)
+    j >= 0 ? vC.get(j) + vP.get(j) : na
+int nVol = sessao ? math.min(nV, vK.size()) : 0
+f_topo(float k) =>
+    int j = vK.indexof(k)
+    j >= 0 and j < nVol
 
 var array<polyline> pls = array.new<polyline>()
 var array<line>     lns = array.new<line>()
@@ -297,7 +324,22 @@ if barstate.islast
             color cor = gz >= 0 ? cPos : cNeg
             lns.push(line.new(time, y, fim, y, xloc = xloc.bar_time, color = color.new(cor, forte ? 30 : 75), style = line.style_dotted))
             if etiq
-                lbs.push(label.new(fim, y, "QQQ " + str.tostring(kK.get(i)) + (forte ? " · " + f_nome(i) + " · " + f_pr(y) : ""), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cor, 100), textcolor = color.new(chart.fg_color, forte ? 0 : 45), size = size.small, tooltip = f_nome(i) + ", " + f_mi(gz) + ". " + f_diz(i)))
+                lbs.push(label.new(fim, y, "QQQ " + str.tostring(kK.get(i)) + (forte ? " · " + f_nome(i) + " · " + f_pr(y) : "") + (f_topo(kK.get(i)) ? " · " + f_mil(f_hoje(kK.get(i))) + " hoje" : ""), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cor, 100), textcolor = color.new(chart.fg_color, forte ? 0 : 45), size = size.small, tooltip = f_nome(i) + ", " + f_mi(gz) + ". " + f_diz(i)))
+
+    // Os mais negociados hoje: uma linha a tracejado desde a abertura
+    if nVol > 0
+        int abre = fecho - 23400000
+        for j = 0 to nVol - 1
+            float y = vK.get(j) * razao
+            int   f2 = time + 2 * timeframe.in_seconds() * 1000
+            lns.push(line.new(math.min(abre, time), y, f2, y, xloc = xloc.bar_time, color = cVol, style = line.style_dashed))
+            bool tem = false
+            if nM > 0
+                for q = 0 to nM - 1
+                    if kK.get(ordem.get(q)) == vK.get(j)
+                        tem := true
+            if etiq and not tem
+                lbs.push(label.new(f2, y, "QQQ " + str.tostring(vK.get(j)) + " · " + f_mil(vC.get(j) + vP.get(j)) + " hoje · " + f_pr(y), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cVol, 100), textcolor = chart.fg_color, size = size.small, tooltip = "Contratos negociados hoje: " + f_mil(vC.get(j)) + " calls e " + f_mil(vP.get(j)) + " puts."))
 
 // ───── Alerta ─────
 if aviso and ordem.size() > 0
@@ -310,9 +352,9 @@ if aviso and ordem.size() > 0
         alert(syminfo.ticker + ": preço na zona de gamma " + m, alert.freq_once_per_bar)
 
 // ───── Quadro: de que dia são os contratos e a lista das zonas ─────
-var table tb = table.new(onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : onde == "Em baixo, à esquerda" ? position.bottom_left : position.top_right, 4, 16, bgcolor = color.new(chart.bg_color, 10))
+var table tb = table.new(onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : onde == "Em baixo, à esquerda" ? position.bottom_left : position.top_right, 5, 24, bgcolor = color.new(chart.bg_color, 10))
 if barstate.isfirst
-    table.merge_cells(tb, 0, 0, 3, 0)
+    table.merge_cells(tb, 0, 0, 4, 0)
 f_cel(int c, int l, string t, color cor, color fundo, string dica) =>
     tb.cell(c, l, t, text_color = cor, bgcolor = fundo, text_size = size.small, text_halign = c == 2 ? text.align_left : text.align_right, tooltip = dica)
 if barstate.islast
@@ -321,17 +363,18 @@ if barstate.islast
     string hora  = str.format_time(oito, "HH:mm", "Europe/Lisbon")
     bool   velho = sessao and salto == 0 and feito < oito and time_close >= oito + 3600000
     bool   cedo  = sessao and salto == 0 and feito >= oito and time_close < oito
+    bool   novos = barstate.isrealtime and sessao and salto == 0 and time_close - feito > 2700000 and time < fecho
     bool   falta = sessao and salto > 0 and time_close >= oito + 3600000
     string av = fins.size() == 0 ? "Gamma: falta o texto. Copia o código outra vez no site" :
      cur < 0 ? "Gamma: só há dados a partir de " + str.format_time(fins.get(0), "dd/MM", "America/New_York") :
-     not sessao ? (salto >= 5 ? "Gamma: os contratos são de " + dataT + ". Copia o texto novo no site" : "Gamma: não há dados deste dia") :
-     falta ? "Contratos de " + dataT + ". Copia o texto de hoje no site" :
+     not sessao ? (salto >= 5 ? "Gamma: os contratos são de " + dataT + ". Copia os valores novos no site" : "Gamma: não há dados deste dia") :
+     falta ? "Contratos de " + dataT + ". Copia os de hoje no site" :
      salto > 0 ? "Contratos de " + dataT + ". Os novos saem depois das " + hora :
-     velho ? "Texto feito às " + str.format_time(feito, "HH:mm", "Europe/Lisbon") + ", antes dos contratos de hoje. Copia o novo no site" :
+     velho ? "Valores das " + str.format_time(feito, "HH:mm", "Europe/Lisbon") + ", antes dos contratos de hoje. Copia os novos no site" :
      sessao and feito < oito ? "Ainda com os contratos da véspera. Os novos saem depois das " + hora :
      cedo ? "A esta hora estes contratos ainda não tinham saído" :
-     refeito ? "Contratos de " + dataT + ", valores aproximados" : "Contratos de " + dataT + ", às " + str.format_time(feito, "HH:mm", "Europe/Lisbon")
-    table.clear(tb, 0, 1, 3, 15)
+     refeito ? "Contratos de " + dataT + ", valores aproximados" : "Valores de " + dataT + " às " + str.format_time(feito, "HH:mm", "Europe/Lisbon") + (novos ? ". Já há mais recentes no site" : "")
+    table.clear(tb, 0, 1, 4, 23)
     tb.cell(0, 0, av, text_color = falta or velho or not sessao ? color.orange : chart.fg_color, text_size = size.small, text_halign = text.align_left)
     if quadro and nM > 0
         // As mais carregadas e as duas walls, de cima para baixo no preço
@@ -342,6 +385,12 @@ if barstate.islast
             if q < nZ or i == iC or i == iP
                 L.push(i)
                 P.push(kK.get(i))
+        // e os mais negociados hoje que ainda não estejam na lista (índice negativo = só volume)
+        if nVol > 0
+            for j = 0 to nVol - 1
+                if not P.includes(vK.get(j))
+                    L.push(kK.includes(vK.get(j)) ? kK.indexof(vK.get(j)) : -1 - j)
+                    P.push(vK.get(j))
         array<int> O = P.sort_indices(order.descending)
         color cinza = color.new(chart.fg_color, 40)
         color fg    = chart.fg_color
@@ -351,22 +400,28 @@ if barstate.islast
         f_cel(1, 1, "QQQ", cinza, sem, "Strike do QQQ")
         f_cel(2, 1, "O que é", cinza, sem, "")
         f_cel(3, 1, "Gamma", cinza, sem, "Milhões de dólares por cada 1% de movimento")
+        if vK.size() > 0
+            f_cel(4, 1, "Hoje", cinza, sem, "Contratos negociados hoje")
         int  l  = 2
         bool px = false
         for q = 0 to O.size() - 1
             int   i = L.get(O.get(q))
-            float y = kK.get(i) * razao
+            float k = P.get(O.get(q))
+            float y = k * razao
             if not px and y < close
                 f_cel(0, l, f_pr(close), fg, meio, "")
                 f_cel(1, l, str.tostring(close / razao, "0.0"), fg, meio, "")
                 f_cel(2, l, "◀ preço", fg, meio, "")
                 px := true
                 l  += 1
-            color cor = gA.get(i) >= 0 ? cPos : cNeg
-            f_cel(0, l, f_pr(y), fg, sem, f_diz(i))
-            f_cel(1, l, str.tostring(kK.get(i)), fg, sem, f_diz(i))
-            f_cel(2, l, f_nome(i), fg, color.new(cor, 65), f_diz(i))
-            f_cel(3, l, f_mi(gA.get(i)), fg, sem, f_diz(i))
+            color  cor = i < 0 ? cVol : gA.get(i) >= 0 ? cPos : cNeg
+            string dz  = i < 0 ? "Dos strikes mais negociados hoje." : f_diz(i)
+            f_cel(0, l, f_pr(y), fg, sem, dz)
+            f_cel(1, l, str.tostring(k), fg, sem, dz)
+            f_cel(2, l, i < 0 ? "Muito negociado" : f_nome(i), fg, color.new(cor, 65), dz)
+            f_cel(3, l, i < 0 ? "" : f_mi(gA.get(i)), fg, sem, dz)
+            if vK.size() > 0
+                f_cel(4, l, na(f_hoje(k)) ? "" : f_mil(f_hoje(k)), fg, f_topo(k) ? color.new(cVol, 65) : sem, dz)
             l += 1
         if not px
             f_cel(0, l, f_pr(close), fg, meio, "")

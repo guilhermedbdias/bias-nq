@@ -21,11 +21,12 @@ MOVE = 0.003         # teste: vira 0,3% antes de passar 0,3%
 
 
 def chain(q, spot, day, days=DAYS):
-    """Linhas (strike, vencimento, calls − puts em aberto, volatilidade)."""
+    """Linhas (strike, vencimento, calls − puts em aberto, volatilidade, calls e puts negociadas nesse dia)."""
     w = q[(q.exp <= str(day + timedelta(days=days))) & ((q.K / spot - 1).abs() <= WIDTH)]
-    w = w.assign(n=w.sgn * w.oi, c=np.where(w.sgn > 0, w.oi, 0), p=np.where(w.sgn < 0, w.oi, 0))
-    g = w.groupby(["K", "exp"], as_index=False).agg(n=("n", "sum"), c=("c", "sum"), p=("p", "sum"), iv=("iv", "first"))
-    return g[g.c + g.p > 0].reset_index(drop=True)
+    v = np.where(w.vd == str(day), w.vol, 0) if "vol" in w else np.zeros(len(w))
+    w = w.assign(n=w.sgn * w.oi, c=np.where(w.sgn > 0, w.oi, 0), p=np.where(w.sgn < 0, w.oi, 0), vc=np.where(w.sgn > 0, v, 0), vp=np.where(w.sgn < 0, v, 0))
+    g = w.groupby(["K", "exp"], as_index=False).agg(n=("n", "sum"), c=("c", "sum"), p=("p", "sum"), vc=("vc", "sum"), vp=("vp", "sum"), iv=("iv", "first"))
+    return g[g.c + g.p + g.vc + g.vp > 0].reset_index(drop=True)
 
 
 def gamma_at(ch, S, ts, col="n"):
@@ -45,11 +46,22 @@ def by_strike(ch, m):
     return ks, np.column_stack([m[:, (ch.K == k).values].sum(1) for k in ks])
 
 
+def negociados(ch, day, n):
+    """Os n strikes com mais contratos negociados nesse dia, nos vencimentos até 7 dias: (strike, calls, puts)."""
+    v = ch[ch.exp <= str(day + timedelta(days=DAYS))].groupby("K")[["vc", "vp"]].sum()
+    v = v[v.vc + v.vp >= 500]
+    v = v.loc[(v.vc + v.vp).sort_values(ascending=False).index[:n]]
+    return [(float(k), int(c), int(p)) for k, c, p in zip(v.index, v.vc, v.vp)]
+
+
 def text(ch, f, day, now, limit=3900):
-    """Texto para o indicador do TradingView: data, razão, vencimentos e, por strike, calls:puts:volatilidade (‰)."""
+    """Texto para o indicador do TradingView: data, razão, vencimentos e, por strike, calls:puts:volatilidade (‰).
+    O cabeçalho leva ainda os strikes mais negociados nesse dia: V;strike:calls:puts;…"""
     exps = sorted(ch.exp.unique())
-    head = f"NQHUB;{day};{f:.4f};{int(now.timestamp())}|E;" + ";".join(str(int(pd.Timestamp(e + ' 16:00', tz=NY).timestamp())) for e in exps)
+    vol = "".join(f";{k:g}:{int(c)}:{int(p)}" for k, c, p in negociados(ch, day, 14))
+    head = f"NQHUB;{day};{f:.4f};{int(now.timestamp())}" + (";V" + vol if vol else "") + "|E;" + ";".join(str(int(pd.Timestamp(e + ' 16:00', tz=NY).timestamp())) for e in exps)
     w = ch.assign(a=ch.c + ch.p).groupby("K").a.sum().sort_values(ascending=False)
+    w = w[w > 0]
     rows, size = {}, len(head)
     for k in w.index:
         z = ch[ch.K == k].set_index("exp")
@@ -64,6 +76,7 @@ def text(ch, f, day, now, limit=3900):
 def curto(t, limit=1600):
     """O mesmo texto só com os strikes com mais contratos, para guardar muitos dias dentro do indicador."""
     head, exps, *K = t.split("|")
+    head = ";".join(head.split(";")[:4])        # o volume é só do próprio dia
     n = lambda r: sum(int(a) + int(b) for a, b, *_ in (x.split(":") for x in r.split(";")[2:] if ":" in x))
     size, keep = len(head) + len(exps) + 1, []
     for r in sorted(K, key=n, reverse=True):
@@ -94,14 +107,15 @@ def snapshot(q, f, d5, px, now, day):
         ser = np.where(sc >= sp, 1, -1) * (sc + sp)
     else:
         ser = np.zeros((0, len(ks)))
-    zones = []
+    zones, hoje = [], {k: [c, p] for k, c, p in negociados(ch, day, 99)}
     m = lambda x: round(float(x) / 1e6, 1)
     for r, i in enumerate(np.argsort(-tot)[:SHOW]):
         v = ks[i] * f
         w = (s.High.values >= v) & (s.Low.values <= v)
-        zones.append({"k": float(ks[i]), "nq": round(v * 4) / 4, "tot": m(tot[i]), "net": m(net[i]), "day": m(dtot[i]), "top": r < TOP,
+        zones.append({"k": float(ks[i]), "nq": round(v * 4) / 4, "tot": m(tot[i]), "net": m(net[i]), "day": m(dtot[i]), "vol": hoje.get(float(ks[i]), [0, 0]), "top": r < TOP,
                       "hit": int(s.index[int(np.argmax(w))].timestamp()) if len(w) and w.any() else None, "s": [m(x) for x in ser[:, i]]})
     return {"updated": now.isoformat(), "day": str(day), "f": round(f, 4), "until": max(ch.exp), "zones": zones,
+            "vol": [{"k": k, "nq": round(k * f * 4) / 4, "c": c, "p": p} for k, c, p in negociados(ch, day, 5)],
             "bars": [[int(i.timestamp())] + [round(float(x) * 4) / 4 for x in (a, b, c, d)] for i, a, b, c, d in zip(ant.index, ant.Open, ant.High, ant.Low, ant.Close)], "start": int(ini.timestamp()),
             "text": text(chain(q, spot, day, TEXTO), f, day, now), "dia": text(ch, f, day, now)}
 
@@ -179,6 +193,13 @@ def run(q, f, d5, px, now, day, q5, out):
     if manha and not any(z["d"] == str(day) for z in log):
         log.append({"d": str(day), "m": int(math.ceil(max(m, 570) / 5) * 5), "k": [z["k"] for z in snap["zones"] if z["top"]]})
     del snap["dia"]
+    # os 3 strikes mais negociados uma hora depois da abertura, para saber daqui a uns meses se também seguram
+    pv = os.path.join(out, "volume_log.json")
+    logv = json.load(open(pv)) if os.path.exists(pv) else []
+    if now.date() == day and 630 <= m <= 700 and len(snap["vol"]) >= 3 and not any(z["d"] == str(day) for z in logv):
+        logv.append({"d": str(day), "m": int(math.ceil(m / 5) * 5), "k": [z["k"] for z in snap["vol"][:3]]})
+    snap["testv"] = score(logv, q5)
+    json.dump(logv, open(pv, "w"), separators=(",", ":"))
     snap["test"] = score(log, q5)
     json.dump(log, open(p, "w"), separators=(",", ":"))
     json.dump(snap, open(os.path.join(out, "rails.json"), "w"), ensure_ascii=False, separators=(",", ":"))

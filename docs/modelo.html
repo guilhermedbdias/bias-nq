@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O modelo · NQ Hub</title><link rel="stylesheet" href="app.css?v=12"><style>
+<title>O modelo · NQ Hub</title><link rel="stylesheet" href="app.css?v=13"><style>
 #p{list-style:none;margin:0;padding:0}#p li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}#p li:last-child{border-bottom:1px solid var(--line)}#p b{display:block}#p .q{font-weight:650;font-variant-numeric:tabular-nums}#q .half>div+div h3{margin-top:0}@media(max-width:760px){#q .half{gap:22px}}#p small{color:var(--mut);font-size:14.5px;display:block}</style></head><body data-p="modelo">
 <main><h1>O modelo de entrada</h1><p class="lead">Varre a liquidez dentro de uma zona de 1H ou 4H, quebra a estrutura, volta ao order block e vai buscar o outro lado.</p>
 <div class="btns seg" id="ls" style="max-width:300px;margin:18px 0 22px"><button type="button" data-v="1">Long</button><button type="button" data-v="-1">Short</button></div>
@@ -10,10 +10,10 @@
 <tr class="pair"><td>Com um OB de 1H ou 4H onde se dá a varridela</td><td class="r">32</td><td class="r">28%</td><td class="r">+1,21R</td><td class="r">+0,05R</td></tr>
 <tr><td>Sem esse OB</td><td class="r">43</td><td class="r">16%</td><td class="r">−0,29R</td><td class="r">−0,04R</td></tr></tbody></table></div>
 <div class="half" style="margin-top:18px"><div><h3>O que promete</h3><p>A zona de 1H ou 4H é o que separa as boas das más. Continua positivo nas duas metades do período e também sem as 3 melhores trades. A média verdadeira pode andar entre +0,3R e +2,4R.</p></div><div><h3>O que assusta</h3><p>São só 32 trades, por isso ainda não está provado. Quem ganha é o alvo 2, que está longe: 23 das 32 perderam e houve <b>12 perdas seguidas</b>. Com saída no alvo 1 a média fica em zero.</p></div></div>
-<p class="n">Ao acaso: a mesma direção, a mesma hora, o mesmo stop e o mesmo alvo, noutros dias. <a class="lnk" href="risco.html?v=12">Vê em Risco</a> se a tua conta aguenta 12 perdas seguidas.</p></section>
+<p class="n">Ao acaso: a mesma direção, a mesma hora, o mesmo stop e o mesmo alvo, noutros dias. <a class="lnk" href="risco.html?v=13">Vê em Risco</a> se a tua conta aguenta 12 perdas seguidas.</p></section>
 <section><h2>Liquidez por varrer hoje</h2><div id="q"><p class="n">A carregar os dados…</p></div></section>
-<section><h2>No TradingView</h2><p style="max-width:70ch">Põe os dois indicadores ao mesmo tempo: o <a class="lnk" href="indicadores.html?v=12">AMD + VP</a> marca a varridela, o IDM, o BOS e o OB de entrada, e o OB de 1H e 4H mostra se há uma zona nesse sítio. Pelo que o teste mostra até agora, sem essa zona é melhor deixar passar.</p></section></main>
-<script src="app.js?v=12"></script><script src="sync.js?v=12"></script>
+<section><h2>No TradingView</h2><p style="max-width:70ch">Põe os dois indicadores ao mesmo tempo: o <a class="lnk" href="indicadores.html?v=13">AMD + VP</a> marca a varridela, o IDM, o BOS e o OB de entrada, e o OB de 1H e 4H mostra se há uma zona nesse sítio. Pelo que o teste mostra até agora, sem essa zona é melhor deixar passar.</p></section></main>
+<script src="app.js?v=13"></script><script src="sync.js?v=13"></script>
 <script>
 var S=1,W0=0;
 var ST=[['Zona de 1H ou 4H','Um order block que já existia antes, do corpo ao pavio.','Uma zona de 1H ou 4H por cima do preço.'],['Varre a liquidez','O preço tira o mínimo que toda a gente vê e fecha outra vez para dentro.','O preço tira o máximo que toda a gente vê e fecha outra vez para dentro.'],['BOS','Uma vela fecha acima do último máximo pequeno. Sem fecho não conta.','Uma vela fecha abaixo do último mínimo pequeno. Sem fecho não conta.'],['Volta ao OB','A entrada é no regresso ao order block da varridela, de pavio a pavio.','A entrada é no regresso ao order block da varridela, de pavio a pavio.'],['Stop','Por baixo do mínimo da varridela. Se não couber no teu risco, baixa os contratos.','Por cima do máximo da varridela. Se não couber no teu risco, baixa os contratos.'],['Alvo 1','O máximo de onde veio a descida.','O mínimo de onde veio a subida.'],['Alvo 2','A liquidez de cima, por varrer. É o DOL.','A liquidez de baixo, por varrer. É o DOL.']];

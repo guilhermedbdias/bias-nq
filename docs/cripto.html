@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cripto · NQ Hub</title><link rel="stylesheet" href="app.css?v=12"><style>
+<title>Cripto · NQ Hub</title><link rel="stylesheet" href="app.css?v=13"><style>
 td.r{white-space:nowrap}.mt td{vertical-align:middle}.mt tr[data-m]{cursor:pointer}.mt tr.sel td:first-child{box-shadow:inset 3px 0 var(--ink);padding-left:10px}.mt td:first-child{padding-left:10px}.mt th:first-child{padding-left:10px}.mt svg{width:96px;height:26px}.mt td.sp{width:110px}
 .mt button{border:0;background:none;padding:0;font-weight:600;text-align:left}
 </style></head><body data-p="cripto">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=12"></script><script src="news.js?v=12"></script><script src="sync.js?v=12"></script>
+<script src="app.js?v=13"></script><script src="news.js?v=13"></script><script src="sync.js?v=13"></script>
 <script>
 function pc(v,d){if(v==null)return '';d=d==null?1:d;v=+v.toFixed(d);return (v<0?'−':v>0?'+':'')+nf(Math.abs(v),d)+'%'}
 function cor(v){return v>0?'up':v<0?'dn':''}
@@ -35,7 +35,7 @@ Promise.all([J('cripto.json'),J('noticias.json').catch(function(){return null}),
   if(bt&&bt.cor!=null)dl+='<div><dt>BTC e NQ</dt><dd>'+(bt.cor>=.5?'Andam muito juntos':bt.cor>=.25?'Andam um pouco juntos':bt.cor<=-.25?'Andam ao contrário':'Quase não andam juntos')+'<small>Correlação de '+nf(bt.cor,2)+' na sessão de Nova Iorque, últimas 20 sessões. O BTC '+(Math.abs(bt.lead||0)<2.6/Math.sqrt(bt.n||240)?'não avisa antes do NQ':'mexe um pouco antes do NQ')+'.</small></dd></div>';
   $('app').innerHTML='<h1 id="h"></h1><p class="lead" id="sub"></p><div class="two"><section><h2 id="ct"></h2><div class="chart" id="ch"></div></section><section><h2>O ambiente</h2><dl>'+dl+'</dl></section></div>'+
     '<section><h2>Moedas</h2><div class="scroll"><table class="mt"><thead><tr><th>Moeda</th><th class="r">Preço</th><th class="r hm">1 hora</th><th class="r">24 horas</th><th class="r">7 dias</th><th class="r hm">Volume 24h</th><th class="hm"></th></tr></thead><tbody id="mt"></tbody></table></div><p class="n" id="viv" style="margin-top:10px"></p></section>'+
-    '<section id="noticias"><h2>Notícias</h2><div id="nw"></div></section><p class="n">Funding, volumes estranhos e estudos por moeda estão na <a class="lnk" href="mesa.html?v=12">Mesa</a>.</p>';
+    '<section id="noticias"><h2>Notícias</h2><div id="nw"></div></section><p class="n">Funding, volumes estranhos e estudos por moeda estão na <a class="lnk" href="mesa.html?v=13">Mesa</a>.</p>';
   function linhas(){$('mt').innerHTML=M.map(function(m,i){return '<tr data-m="'+i+'"'+(i===sel?' class="sel"':'')+'><td><button type="button" aria-pressed="'+(i===sel)+'">'+esc(m.k)+'</button> <span class="mut hm">'+esc(m.name)+'</span></td><td class="r">'+usd(m.px)+'</td><td class="r hm '+cor(m.h1)+'">'+pc(m.h1)+'</td><td class="r '+cor(m.h24)+'">'+pc(m.h24)+'</td><td class="r '+cor(m.d7)+'">'+pc(m.d7)+'</td><td class="r hm">$'+nf(m.vol)+' M</td><td class="hm sp">'+spark(m.s)+'</td></tr>'}).join('')}
   function topo(){var b=M[0],q=M.filter(function(x){return x.h24>0}).length;$('h').textContent='Bitcoin a '+usd(b.px);$('sub').textContent=pc(b.h24)+' em 24 horas e '+pc(b.d7)+' em 7 dias. '+(q===M.length?'Todas as '+M.length+' moedas estão a subir.':q===0?'Todas as '+M.length+' moedas estão a descer.':q+' de '+M.length+' moedas estão a subir.')}
   function abre(i){sel=i;$('ct').textContent=M[i].name+', 7 dias';if(LW)chart($('ch'),M[i],LW);linhas()}

@@ -7,7 +7,7 @@ description: Regras de trading de NQ/MNQ do dono do NQ Hub (AMD, IDM, BOS, DOL, 
 
 Responder em português de Portugal, curto e sem jargão técnico. A pessoa é trader e não programa. Se pedir uma coisa clara, fazer e publicar; não devolver código para ela montar.
 
-Há skills próprias para as tarefas do dia a dia. Se estiverem instaladas, usá-las: `nq-ler-grafico` (print e plano), `nq-rever` (trades e Journal), `nq-testar-ideia` (isto funciona?), `nq-conta` (prop firms e contratos) e `nq-travao` (perdeu e quer recuperar, tem prioridade).
+Há skills próprias para as tarefas do dia a dia. Se estiverem instaladas, usá-las: `nq-ler-grafico` (print e plano), `nq-rever` (trades e Journal), `nq-testar-ideia` (isto funciona?), `nq-conta` (prop firms e contratos), `nq-lit` (LIT, inducement, trendlines e treino) e `nq-travao` (perdeu e quer recuperar, tem prioridade).
 
 ## A estratégia
 
@@ -35,6 +35,10 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
 | Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
 | SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
+| OB de 1H/4H com o IDM já varrido | 19 trades, 32% ganhas, +1,72R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |
+| Trendline de 3 toques, sozinha | reversão −0,17R em 201 casos; quebra +0,02R em 232 | igual ao acaso; só mostra onde estão os stops |
+| Desvios −1 a −4 da perna de manipulação, 75 entradas | o preço chega lá tanto como a distância daria | servem de alvo, não de sinal |
+| Strikes mais negociados no próprio dia | ainda sem teste; `volume_log.json` começou a gravar a 23 de dezembro | não prometer nada |
 | BTC, ES, VIX, juros, dólar, ouro | nenhum antecipa a meia hora seguinte do NQ | explicam, não preveem |
 | Stop de 20 pontos na abertura de NY | tocado em 30 minutos em 91% das entradas ao acaso | apertado demais para a volatilidade atual |
 
@@ -68,6 +72,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 
 - O contrato contínuo do Yahoo salta no rollover (14 de dezembro de 2026, cerca de 280 pontos). Usar `hub.unroll`.
 - O CBOE bloqueia o GitHub. As opções vêm do Yahoo.
+- No indicador de gamma só se colam os valores (botão "Copiar valores" na página Gamma), no campo Valores das definições. O código só se copia quando muda ou para juntar dias ao replay. De 30 em 30 minutos muda o volume negociado e a volatilidade.
 - Os contratos em aberto só mudam uma vez por dia, de manhã. O texto de gamma feito de madrugada fica velho para a abertura.
 - O gamma cresce sempre que o preço se aproxima. Só conta o que já estava carregado antes.
 - Comparar sempre com o acaso, à mesma distância e à mesma hora. Sem isso, qualquer nível parece funcionar.

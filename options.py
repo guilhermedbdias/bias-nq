@@ -109,8 +109,8 @@ def load(sym, ref, now, last_rth, days=MAX_DAYS, recurso=False):
                      "atm": round(float(iv_at(sm, np.array([F]), F, Tq)[0]), 4) if sm else None})
         if sm is None:
             continue
-        o = o[o.openInterest > 0]
-        out.append(pd.DataFrame({"sym": sym, "exp": e, "T": max(T, 3 / 8760), "K": o.strike.astype(float), "oi": o.openInterest,
+        o = o[(o.openInterest > 0) | (o.volume > 0)]
+        out.append(pd.DataFrame({"sym": sym, "vol": o.volume, "vd": pd.to_datetime(o.lastTradeDate, utc=True).dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d"), "exp": e, "T": max(T, 3 / 8760), "K": o.strike.astype(float), "oi": o.openInterest,
                                  "sgn": np.where(o.call, 1.0, -1.0), "iv": iv_at(sm, o.strike.values.astype(float), F, Tq)}))
     return (pd.concat(out, ignore_index=True) if out else pd.DataFrame()), info
 

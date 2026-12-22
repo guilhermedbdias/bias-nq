@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=12">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=13">
 <style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}.ob2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px 40px;margin:0 0 6px}@media(max-width:520px){.ob2{gap:14px}.ob2 text{font-size:14px}}</style></head><body data-p="indicadores">
 <main id="app">
 <h1>Indicadores para o TradingView</h1>
 <p class="lead">Quatro indicadores: o painel do dia, o AMD com volume profile, os order blocks de 1H e 4H e as zonas de gamma.</p>
 
 <section id="painel" style="margin-top:26px"><h2>Painel do dia</h2>
-<figure><img src="tv/painel_nq.png?v=12" width="2250" height="1230" alt="NQ a 5 minutos a 18 de dezembro: o preço rompe a primeira hora por cima e passa a linha onde só 1 em cada 5 dias chega" loading="lazy"><figcaption>18 de dezembro às 13:00 de Nova Iorque, desenhado pelo código do indicador com os preços reais. O bias foi refeito depois, com os dados que havia às 9:25.</figcaption></figure>
+<figure><img src="tv/painel_nq.png?v=13" width="2250" height="1230" alt="NQ a 5 minutos a 18 de dezembro: o preço rompe a primeira hora por cima e passa a linha onde só 1 em cada 5 dias chega" loading="lazy"><figcaption>18 de dezembro às 13:00 de Nova Iorque, desenhado pelo código do indicador com os preços reais. O bias foi refeito depois, com os dados que havia às 9:25.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="painel_nq">Copiar o código do painel do dia</button><button type="button" data-t="1">Copiar só o texto de hoje</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Já andou</dt><dd>Quantos pontos o NQ fez hoje, contra o normal a esta hora e o normal do dia inteiro.</dd></div>
@@ -35,7 +35,7 @@
 </dl></section>
 
 <section><h2>Order blocks de 1H e 4H</h2>
-<figure><img src="tv/ob_htf.png?v=12" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<figure><img src="tv/ob_htf.png?v=13" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código dos OB</button><span class="mut" role="status"></span></div>
 <h3>Como marca um OB de compra</h3>
 <div class="ob2"><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela fecha acima da abertura da primeira: a caixa vai da abertura da primeira ao pavio mais baixo"><rect x="22" y="62" width="160" height="70" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="28" y2="122" stroke="var(--mut)"/><rect x="9" y="62" width="26" height="40" fill="var(--bear)"/><line x1="52" x2="52" y1="14" y2="132" stroke="var(--mut)"/><rect x="39" y="40" width="26" height="62" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª fecha acima da abertura</text><text x="9" y="195">Abertura da 1.ª ao pavio</text></svg><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela não fecha acima da abertura da primeira: a caixa vai do fecho da segunda ao pavio dela"><rect x="52" y="70" width="130" height="76" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="20" y2="126" stroke="var(--mut)"/><rect x="9" y="48" width="26" height="58" fill="var(--bear)"/><line x1="52" x2="52" y1="44" y2="146" stroke="var(--mut)"/><rect x="39" y="70" width="26" height="35" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª não chega lá</text><text x="9" y="195">Fecho da 2.ª ao pavio dela</text></svg></div>
@@ -49,8 +49,9 @@
 </dl></section>
 
 <section id="gamma"><h2>Zonas de gamma</h2>
-<figure><img src="tv/gamma_nq.png?v=12" width="2250" height="1230" alt="NQ a 5 minutos: faixas de gamma com o strike do QQQ e o nome de cada zona, e um quadro com a lista" loading="lazy"><figcaption>21 de dezembro e, à direita, o começo da sessão seguinte. As zonas de 21 são aproximadas, porque foram refeitas a partir de um resumo das opções.</figcaption></figure>
-<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="gamma_nq">Copiar o código das zonas de gamma</button><span class="mut" role="status"></span></div>
+<figure><img src="tv/gamma_nq.png?v=13" width="2250" height="1230" alt="NQ a 5 minutos: faixas de gamma com o strike do QQQ e o nome de cada zona, os três strikes mais negociados a tracejado, e um quadro com a lista" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os valores das 20:43 de Lisboa. O tracejado são os três strikes mais negociados nesse dia.</figcaption></figure>
+<div class="half" style="margin-bottom:22px"><div><h3>Todos os dias: só os valores</h3><p>Duplo clique no nome do indicador, cola em <b>Valores</b> e carrega em Ok. Há novos de 30 em 30 minutos.</p><div class="btns"><button class="pri" data-t="rails">Copiar só os valores</button><span class="mut" role="status"></span></div></div>
+<div><h3>Só uma vez: o código</h3><p>Cola no Pine Editor, por cima do antigo, e guarda. Já leva os valores deste momento.</p><div class="btns"><button data-f="gamma_nq">Copiar o código</button><span class="mut" role="status"></span></div></div></div>
 <dl>
 <div><dt>Faixa</dt><dd>Um strike do QQQ em preço do NQ. Quanto mais grossa, mais gamma há ali. Engrossa quando o preço se aproxima.</dd></div>
 <div><dt>Cor</dt><dd>Roxo quando pesam mais as calls, cinzento quando pesam mais as puts.</dd></div>
@@ -59,7 +60,8 @@
 <div><dt>Put wall</dt><dd>Onde há mais puts abaixo do preço. Em teoria, segura a queda. Se perder, a queda acelera.</dd></div>
 <div><dt>Mais calls, mais puts</dt><dd>As outras zonas carregadas. Em teoria, o preço abranda onde há mais calls e acelera onde há mais puts.</dd></div>
 <div><dt>Quadro</dt><dd>No canto está a lista das zonas, com o preço no meio, e de que dia são os contratos. Podes mudá-lo de canto ou escondê-lo nas definições.</dd></div>
-<div><dt>Todos os dias</dt><dd>As faixas mexem sozinhas com o preço, mas os contratos só mudam de manhã e o TradingView não deixa ir buscá-los. Depois das 13h, copia o texto em <a class="lnk" href="gamma.html?v=12#zc">Gamma</a> e cola-o nas definições do indicador. Se te esqueceres, ele continua com os últimos contratos durante 5 sessões e avisa no quadro. De um dia para o outro mantêm-se, em média, 3 das 5 zonas.</dd></div>
+<div><dt>Tracejado laranja</dt><dd>Os strikes do QQQ onde se negociaram mais contratos hoje, com o número. Muda quando colas valores novos. Ainda não está testado.</dd></div>
+<div><dt>Valores</dt><dd>As faixas mexem sozinhas com o preço, mas o TradingView não deixa ir buscar as opções. O volume sai de 30 em 30 minutos. Os contratos em aberto a bolsa só publica uma vez por dia, e entram por volta das 13h13. Se te esqueceres de colar, o indicador continua com os últimos durante 5 sessões e avisa no quadro. De um dia para o outro mantêm-se, em média, 3 das 5 zonas.</dd></div>
 <div><dt>Na página Hoje</dt><dd>A call wall e a put wall de lá contam só as opções que vencem nesse dia. Aqui contam as dos próximos 7 dias, por isso podem ser diferentes.</dd></div>
 <div><dt>Replay</dt><dd>O código já leva os dias anteriores, desde 27 de novembro, por isso as zonas aparecem no replay e nos últimos 3 dias do gráfico. Até 21 de dezembro são refeitos a partir de um resumo e são aproximados. Para juntar os dias mais recentes, copia o código outra vez, por exemplo ao fim de semana. Antes das 8h de Nova Iorque aparece um aviso, porque a essa hora os contratos desse dia ainda não tinham saído.</dd></div>
 </dl></section>
@@ -87,7 +89,7 @@
 </tbody></table></div>
 <p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
 </main>
-<script src="app.js?v=12"></script><script src="sync.js?v=12"></script>
+<script src="app.js?v=13"></script><script src="sync.js?v=13"></script>
 <script>
 document.querySelectorAll('button[data-f]').forEach(function(b){
   var ok=b.parentNode.querySelector('[role=status]'),t='',f=b.dataset.f;b.disabled=true;
@@ -97,6 +99,7 @@ document.querySelectorAll('button[data-f]').forEach(function(b){
 });
 J('rails.json').then(function(r){if(r.test)$('tg').textContent=r.test.n+' toques em '+r.test.days+' dias: o preço virou em '+nf(r.test.hit*100)+'%, contra '+nf(r.test.base*100)+'% em níveis à mesma distância noutros dias. Promete, mas são poucos dias.'}).catch(function(){});
 if(location.hash==='#gamma')$('gamma').scrollIntoView();
-document.querySelector('button[data-t]').onclick=function(){var s=this.parentNode.querySelector('[role=status]');J('hub.json').then(function(r){if(!r.tv)throw 0;copyTo(r.tv,s,'Copiado. Cola-o nas definições do indicador.')}).catch(function(){s.textContent='O texto de hoje ainda não está pronto. Tenta daqui a pouco.'})};
+document.querySelector('button[data-t=rails]').onclick=function(){var s=this.parentNode.querySelector('[role=status]');J('rails.json').then(function(r){copyTo(r.text,s,'Copiado: valores das '+hm(r.updated)+'.')}).catch(function(){s.textContent='Não consegui ler os valores. Tenta daqui a pouco.'})};
+document.querySelector('button[data-t]:not([data-t=rails])').onclick=function(){var s=this.parentNode.querySelector('[role=status]');J('hub.json').then(function(r){if(!r.tv)throw 0;copyTo(r.tv,s,'Copiado. Cola-o nas definições do indicador.')}).catch(function(){s.textContent='O texto de hoje ainda não está pronto. Tenta daqui a pouco.'})};
 J('hub.json').then(tick).catch(function(){});
 </script></body></html>
