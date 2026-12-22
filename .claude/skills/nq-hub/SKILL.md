@@ -31,13 +31,13 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | Zonas de gamma, 6.ª à 10.ª | 58% de 31 toques, contra 44% | mais fracas, não inúteis |
 | OB de 1H | 35% contra 34% ao acaso | igual ao acaso |
 | OB de 4H | 37% contra 38% ao acaso | igual ao acaso |
-| AMD + VP | 64 entradas, 9 no alvo, 52 no stop, média +0,28R | poucos ganhos grandes, muitas perdas seguidas |
+| AMD + VP | 66 entradas, 9 no alvo, 54 no stop, média +0,24R | poucos ganhos grandes, muitas perdas seguidas |
 | Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
 | Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
 | SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
-| OB de 1H/4H com o IDM já varrido | 19 trades, 32% ganhas, +1,72R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |
+| OB de 1H/4H com o IDM já varrido | 20 trades, 30% ganhas, +1,58R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |
 | Trendline de 3 toques, sozinha | reversão −0,17R em 201 casos; quebra +0,02R em 232 | igual ao acaso; só mostra onde estão os stops |
-| Desvios −1 a −4 da perna de manipulação, 75 entradas | o preço chega lá tanto como a distância daria | servem de alvo, não de sinal |
+| Desvios −1 a −4 da perna de manipulação, 77 entradas | o preço chega lá tanto como a distância daria | servem de alvo, não de sinal |
 | Strikes mais negociados no próprio dia | ainda sem teste; `volume_log.json` começou a gravar a 23 de dezembro | não prometer nada |
 | BTC, ES, VIX, juros, dólar, ouro | nenhum antecipa a meia hora seguinte do NQ | explicam, não preveem |
 | Stop de 20 pontos na abertura de NY | tocado em 30 minutos em 91% das entradas ao acaso | apertado demais para a volatilidade atual |

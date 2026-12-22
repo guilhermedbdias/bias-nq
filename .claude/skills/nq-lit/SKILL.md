@@ -56,14 +56,14 @@ NQ a 5 minutos, 13 de outubro a 21 de dezembro de 2026, 1 ponto de custo. As reg
 
 | Ideia | Casos | Ganhas | Média |
 |---|---|---|---|
-| OB de 1H/4H com IDM varrido | 19 | 32% | +1,72R (entre +0,4 e +3,5) |
+| OB de 1H/4H com IDM varrido | 20 | 30% | +1,58R (entre +0,3 e +3,3) |
 | OB de 1H/4H sem IDM | 13 | 23% | +0,46R |
 | Trendline de 3 toques, reversão | 201 | 30% | −0,17R |
 | Trendline de 3 toques, quebra | 232 | 35% | +0,02R |
 | Rompimento até ao intervalo seguinte, 15m | 591 | 61% (a distância dava 60%) | +0,01R |
 | Regresso ao preço das 9:30, 75 pontos | 49 | 41% | −0,20R |
 
-Desvios da perna de manipulação em 75 entradas: −2 em 12% (a distância dava 11%), −2,5 em 8% (9%). Dizer sempre a amostra. Para testar outra ideia, usar `nq-testar-ideia`.
+Desvios da perna de manipulação em 77 entradas: −2 em 12% (a distância dava 11%), −2,5 em 8% (9%). Dizer sempre a amostra. Para testar outra ideia, usar `nq-testar-ideia`.
 
 ## Os traders
 

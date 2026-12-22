@@ -31,6 +31,37 @@ def yf_bars(t, period, interval, **k):
     return d
 
 
+def limpa(d, ref=None, lim=0.015):
+    """Tira preços falsos do Yahoo: um pavio com mais de 1,5% que as velas ao lado não confirmam.
+    Com a bolsa aberta, pergunta-se ao índice (ref). Se ele também lá foi, o pavio é verdadeiro e fica."""
+    d = d.copy()
+    o, h, l, c = (d[k].to_numpy(dtype=float, copy=True) for k in ("Open", "High", "Low", "Close"))
+    r = None if ref is None else ref.reindex(d.index)
+    fora = []
+    for i in range(1, len(d) - 1):
+        if (d.index[i] - d.index[i - 1]).total_seconds() > 4000:
+            continue                                   # abertura de domingo: o salto é real
+        abre = o[i]
+        if abs(o[i] / c[i - 1] - 1) > lim and abs(c[i] / c[i - 1] - 1) < lim / 2:
+            abre = c[i - 1]
+        topo, chao = max(abre, c[i], c[i - 1], o[i + 1]), min(abre, c[i], c[i - 1], o[i + 1])
+        cima, baixo = h[i] / topo - 1, 1 - l[i] / chao
+        if max(cima, baixo) <= lim:
+            continue
+        if r is not None and r.High.iloc[i] == r.High.iloc[i]:
+            x = r.iloc[i]
+            if max(x.High / max(x.Open, x.Close) - 1, 1 - x.Low / min(x.Open, x.Close)) > lim / 2:
+                continue
+        fora.append((d.index[i], h[i] if cima > lim else l[i]))
+        o[i] = abre
+        if cima > lim:
+            h[i] = topo
+        if baixo > lim:
+            l[i] = chao
+    d["Open"], d["High"], d["Low"] = o, h, l
+    return d, fora
+
+
 def tag(d):
     """acrescenta sessão (dia CME) e minuto desde as 18:00 NY."""
     loc = d.index.tz_localize(None) + pd.Timedelta(hours=6)
@@ -313,9 +344,10 @@ def main():
     now = pd.Timestamp.now(tz=NY)
     day, close_at, prev, closes = schedule(now)
     warn = []
-    d5 = tag(yf_bars("NQ=F", "60d", "5m"))
-    d1 = tag(yf_bars("NQ=F", "7d", "1m"))
     n5, n1, q1 = yf_bars("^NDX", "60d", "5m"), yf_bars("^NDX", "5d", "1m"), yf_bars("QQQ", "5d", "1m")
+    d5, fora = limpa(yf_bars("NQ=F", "60d", "5m"), n5)
+    d1, fora1 = limpa(yf_bars("NQ=F", "7d", "1m"), n1)
+    d5, d1 = tag(d5), tag(d1)
     d5, base, rolls = unroll(d5, n5)
     if rolls:
         k = pd.Timestamp(rolls[-1]["d"])
@@ -365,7 +397,7 @@ def main():
     try:
         import rails
         if len(keep.get("q", ())):
-            rails.run(keep["q"], b * qr, d5, px, now, day.date(), yf_bars("QQQ", "60d", "5m"), OUT)
+            rails.run(keep["q"], b * qr, d5, px, now, day.date(), limpa(yf_bars("QQQ", "60d", "5m"), n5)[0], OUT)
     except Exception as e:
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
@@ -470,7 +502,7 @@ def main():
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
            "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
-           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
+           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
     wr("hub.json", out)
     wr("grid.json", MODEL["grid"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
