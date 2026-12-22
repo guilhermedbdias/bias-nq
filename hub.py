@@ -256,7 +256,7 @@ EV = {"CPI": "Inflação (CPI)", "Core CPI": "Inflação subjacente (Core CPI)",
       "Unemployment Claims": "Pedidos de subsídio de desemprego", "Federal Funds Rate": "Decisão da Fed", "FOMC Statement": "Comunicado da Fed", "FOMC Press Conference": "Conferência da Fed", "FOMC Meeting Minutes": "Atas da Fed",
       "Retail Sales": "Vendas a retalho", "Core Retail Sales": "Vendas a retalho (núcleo)", "Core PCE Price Index": "Inflação PCE subjacente", "Prelim GDP": "PIB (preliminar)", "Final GDP": "PIB (final)", "Advance GDP": "PIB (1.ª leitura)",
       "ISM Manufacturing PMI": "ISM indústria", "ISM Services PMI": "ISM serviços", "CB Consumer Confidence": "Confiança do consumidor (CB)", "JOLTS Job Openings": "Vagas de emprego (JOLTS)", "ADP Non-Farm Employment Change": "Emprego privado (ADP)",
-      "Bank Holiday": "Feriado nos EUA", "Pending Home Sales": "Venda de casas pendentes", "New Home Sales": "Venda de casas novas", "Existing Home Sales": "Venda de casas usadas", "Durable Goods Orders": "Bens duradouros", "Core Durable Goods Orders": "Bens duradouros (núcleo)"}
+      "Final GDP Price Index": "Deflator do PIB (final)", "Prelim GDP Price Index": "Deflator do PIB (preliminar)", "Advance GDP Price Index": "Deflator do PIB (1.ª leitura)", "Prelim UoM Consumer Sentiment": "Confiança do consumidor (Michigan)", "Revised UoM Consumer Sentiment": "Confiança do consumidor (Michigan, revista)", "Empire State Manufacturing Index": "Indústria de Nova Iorque", "Philly Fed Manufacturing Index": "Indústria de Filadélfia", "Flash Manufacturing PMI": "PMI indústria (1.ª leitura)", "Flash Services PMI": "PMI serviços (1.ª leitura)", "Average Hourly Earnings": "Salário médio por hora", "Employment Cost Index": "Custo do trabalho", "Bank Holiday": "Feriado nos EUA", "Pending Home Sales": "Venda de casas pendentes", "New Home Sales": "Venda de casas novas", "Existing Home Sales": "Venda de casas usadas", "Durable Goods Orders": "Bens duradouros", "Core Durable Goods Orders": "Bens duradouros (núcleo)"}
 
 
 def calendar():
@@ -270,7 +270,7 @@ def calendar():
         t = pd.Timestamp(e["date"]).tz_convert(LX)
         b = re.sub(r"\s+[mqy]/[mqy]$", "", e["title"])
         suf = e["title"][len(b):].strip()
-        out.append({"t": t.isoformat(), "name": EV.get(b, b) + (f" {suf}" if suf else ""), "imp": {"High": 3, "Medium": 2, "Holiday": 0}[e["impact"]], "f": e.get("forecast") or "", "prev": e.get("previous") or ""})
+        out.append({"t": t.isoformat(), "name": EV.get(b, b) + (f" {suf}" if suf else ""), "imp": {"High": 3, "Medium": 2, "Holiday": 0}[e["impact"]], "f": (e.get("forecast") or "").replace(".", ","), "prev": (e.get("previous") or "").replace(".", ",")})
     return sorted(out, key=lambda e: e["t"])
 
 
@@ -285,6 +285,10 @@ def rd(f, d):
 def wr(f, o):
     with open(f"{OUT}/{f}", "w") as fh:
         json.dump(o, fh, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def cap(t):
+    return t[:1].upper() + t[1:]
 
 
 def rounded(x):
@@ -386,7 +390,8 @@ def main():
     try:
         import panel
         P = panel.build(px)
-        ctx = [{"name": f["name"], "s": f["score"], "txt": f["reason"], "asof": f["asof"], "src": f["src"]} for f in P["factors"]]
+        pt = lambda t: re.sub(r"(?<=\d)\.(?=\d)", ",", re.sub(r"(?<=\d),(?=\d{3}\b)", "\u00a0", t))
+        ctx = [{"name": f["name"], "s": f["score"], "txt": cap(pt(f["reason"])), "asof": f["asof"], "src": f["src"]} for f in P["factors"] if f["src"] != "sem dados" and "velho" not in f["reason"]]
     except Exception as e:
         warn.append("Contexto macro indisponível: " + str(e)[:80])
 

@@ -65,18 +65,18 @@ function behave(z,L){
   var b=has('PWL')?'PWL':has('PDL')?'PDL':null;
   if(b&&(x=f(b)))return ['Rompe um pouco mais','só segurou em '+nf(x.hold)+'% dos toques; um preço ao acaso, '+nf(x.rnd)+'%'];
   if(z.k.every(function(k){return ['CW','PW','ZG','GX'].indexOf(k)>=0}))return ['Por testar','ainda não há histórico de gamma suficiente'];
-  return ['Igual ao acaso','não segura nem rompe mais do que um preço qualquer']}
+  return ['Igual ao acaso','']}
 function zoneTable(h,Z,full){
   var px='<tr class="px"><td class="r">'+nf(h.px,2)+'</td><td>Preço'+(h.live?' que escreveste':' às '+hm(h.px_t))+'</td><td></td><td></td>'+(full?'<td></td>':'')+'</tr>',done=false,b=h.bias,tb='';
   Z.forEach(function(z){
     if(!done&&(z.hi+z.lo)/2<h.px){tb+=px;done=true}
     var key=b&&(z.k.indexOf(b.up.k)>=0||z.k.indexOf(b.dn.k)>=0),be=full?behave(z,h.levels):null;
-    tb+='<tr class="'+(key?'key ':'')+(z.taken?'off':'')+'"><td class="r">'+(Math.round(z.hi)===Math.round(z.lo)?pt(z.hi):pt(z.hi)+'<br>'+pt(z.lo))+'</td><td>'+z.names.filter(function(x,i,a){return a.indexOf(x)===i}).map(esc).join(', ')+(z.taken?' <span class="n">já tocado hoje</span>':'')+'</td><td class="r">'+(z.d?sgn(z.d):'0')+'</td><td>'+(z.here?'<span class="n">o preço está aqui</span>':'<span class="pb"><span class="num">'+z.p+'%</span><u class="hm"><i style="width:'+z.p+'%"></i></u></span>')+'</td>'+(full?'<td>'+be[0]+'<br><span class="n">'+be[1]+'</span></td>':'')+'</tr>'});
+    tb+='<tr class="'+(key?'pair ':'')+(z.taken?'off':'')+'"><td class="r">'+(Math.round(z.hi)===Math.round(z.lo)?pt(z.hi):pt(z.hi)+'<br>'+pt(z.lo))+'</td><td>'+z.names.filter(function(x,i,a){return a.indexOf(x)===i}).map(esc).join(', ')+(z.taken?' <span class="n">já tocado hoje</span>':'')+'</td><td class="r">'+(z.d?sgn(z.d):'0')+'</td><td>'+(z.here?'<span class="n">o preço está aqui</span>':'<span class="pb"><span class="num">'+z.p+'%</span><u class="hm"><i style="width:'+z.p+'%"></i></u></span>')+'</td>'+(full?'<td>'+be[0]+(be[1]?'<br><span class="n">'+cap(be[1])+'</span>':'')+'</td>':'')+'</tr>'});
   if(!done)tb+=px;
   return '<div class="scroll"><table class="zt"><thead><tr><th class="r">Preço</th><th>Zona</th><th class="r">Pontos</th><th>Toque até às '+h.close+'</th>'+(full?'<th>O que fez no passado</th>':'')+'</tr></thead><tbody>'+tb+'</tbody></table></div>'}
 
 /* ---- gráficos ---- */
-function onSize(el,draw){var w=0;new ResizeObserver(function(){if(el.clientWidth!==w){w=el.clientWidth;draw(w)}}).observe(el)}
+function onSize(el,draw){var w=0;new ResizeObserver(function(){if(el.clientWidth>150&&el.clientWidth!==w){w=el.clientWidth;draw(w)}}).observe(el)}
 function T(x,y,s,a,c){return '<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+(c?' class="'+c+'"':'')+'>'+esc(s)+'</text>'}
 function Ln(x1,y1,x2,y2,c,w,x){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(x||'')+'/>'}
 function tipAt(tip,el,x,y,html){tip.innerHTML=html;tip.style.display='block';var w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(x+14+w>el.clientWidth?x-w-14:x+14,el.clientWidth-w))+'px';tip.style.top=Math.max(0,y-tip.offsetHeight-10)+'px'}
@@ -130,11 +130,11 @@ function strikeChart(el,get){
   onSize(el,draw);return function(){draw(el.clientWidth)}}
 function lineChart(el,get){
   function draw(W){
-    var o=get(),P=o.pts,H=o.h||260,L=56,R=14,top=18,bot=26,xs=P.map(function(p){return p[0]}),ys=P.map(function(p){return p[1]}),x0=xs[0],x1=xs[xs.length-1],y0=Math.min.apply(0,ys.concat([0])),y1=Math.max.apply(0,ys.concat([0]));
+    var o=get(),P=o.pts,H=o.h||260,L=56,R=14,top=20,bot=26,xs=P.map(function(p){return p[0]}),ys=P.map(function(p){return p[1]}),x0=xs[0],x1=xs[xs.length-1],y0=Math.min.apply(0,ys.concat([0])),y1=Math.max.apply(0,ys.concat([0]));
     var x=function(v){return L+(v-x0)/(x1-x0)*(W-L-R)},y=function(v){return top+(y1-v)/((y1-y0)||1)*(H-top-bot)},s='',stp=o.xstep*Math.max(1,Math.ceil(76/((W-L-R)/((x1-x0)/o.xstep))));
     var ystp=niceStep((y1-y0)/4);for(var v=Math.ceil(y0/ystp)*ystp;v<=y1;v+=ystp)s+=Ln(L,y(v),W-R,y(v),v===0?'var(--ink)':'var(--line)')+T(L-8,y(v)+4,o.fy(v),'end');
     for(v=Math.ceil(x0/stp)*stp;v<=x1;v+=stp)s+=T(x(v),H-6,pt(v),'middle');
-    (o.marks||[]).forEach(function(m){if(m[0]==null||m[0]<x0||m[0]>x1)return;var e=x(m[0])>W-110;s+=Ln(x(m[0]),top,x(m[0]),H-bot,'var(--ink)',1,m[2]?'':' stroke-dasharray="6 4"')+T(x(m[0])+(e?-6:6),m[3]?H-bot-8:top+10,m[1],e?'end':'','k'+(m[2]?' b':''))});
+    (o.marks||[]).forEach(function(m){if(m[0]==null||m[0]<x0||m[0]>x1)return;var e=x(m[0])>W-110;s+=Ln(x(m[0]),top,x(m[0]),H-bot,'var(--ink)',1,m[2]?'':' stroke-dasharray="6 4"')+T(x(m[0]),12,m[1],e?'end':'middle','k'+(m[2]?' b':''))});
     s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--gam)" stroke-width="2" stroke-linejoin="round"/><g id="ch"></g>';
     el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label)+'">'+s+'</svg><div class="tip"></div>';
     var svg=el.firstChild,tip=el.lastChild,ch=svg.querySelector('#ch');

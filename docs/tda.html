@@ -51,7 +51,7 @@ function tdaProg(p){var a=['htf','dol','ltf','est','pom'].filter(function(f){ret
 function vTDA(L){
   var now=tdaKey(),key=TDA_DAY||now,past=key!==now,p=loadTDA(key);p.c=p.c||{};
   var days=tdaDays().filter(function(k){return k!==now}),g=tdaProg(p);
-  var h='<h1>TDA</h1><p class="mut">'+tdaDate(key).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})+(past?'. Só leitura.':'. Fica guardado neste browser.')+'</p>';
+  var h='<h1>TDA</h1><p class="mut">'+cap(tdaDate(key).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+(past?'. Só leitura.':'. Fica guardado neste browser.')+'</p>';
   if(days.length||past)h+='<label for="t_day" style="margin-top:0">Ver outro dia</label><select id="t_day" style="max-width:420px;margin-bottom:20px"><option value="">Hoje</option>'+days.map(function(k){var x=loadTDA(k);return '<option value="'+k+'"'+(k===key?' selected':'')+'>'+tdaDate(k).toLocaleDateString('pt-PT',{weekday:'short',day:'2-digit',month:'2-digit'})+(x.htf?' · '+x.htf:'')+(x.dol?' · '+esc(x.dol):'')+'</option>'}).join('')+'</select>';
   h+='<div style="margin:0 0 30px"><b id="t_prog">'+g.txt+'</b><div class="prog"><i id="t_pb" style="width:'+g.pct+'%"></i></div></div>';
   if(!past)h+=tdaLevels(L);
@@ -66,7 +66,7 @@ function vTDA(L){
    tdaArea('ob','OB / POI e entry trigger',p)+'</section></div><div>'+
    '<section class="card"><h2>3. SVP HD e TPO</h2>'+tdaArea('svp','SVP HD (POC / VAH / VAL)',p,'Aceita ou rejeita? Há LVN ou HVN até à DOL?')+
    tdaArea('tpoh','TPO HTF (4H / Diário)',p,'Dentro ou fora da Value Area? POC por testar?')+tdaArea('tpol','TPO LTF (30m / 1H)',p,'Perfil a subir ou a descer? Confirma o HTF?')+'</section>'+
-   '<section class="card"><h2>4. Checklist do trade · <span id="t_cnt">'+g.n+' / '+TDA_CHK.length+'</span></h2>'+TDA_CHK.map(function(t,i){return tdaChk('t'+i,(i+1)+'. '+t,p)}).join('')+'</section></div></div></fieldset>';
+   '<section class="card"><h2>4. Checklist do trade: <span id="t_cnt">'+g.n+' / '+TDA_CHK.length+'</span></h2>'+TDA_CHK.map(function(t,i){return tdaChk('t'+i,(i+1)+'. '+t,p)}).join('')+'</section></div></div></fieldset>';
   h+='<section class="card"><h2>Referência</h2>'+tdaHelp('Como fazer o TDA',TDA_STEPS)+tdaHelp('OB, DOLs e weekly crowns',TDA_OB.map(tdaList))+tdaHelp('Estrutura, manipulação e fase',TDA_NOTES)+
    tdaHelp('SVP HD e TPO: perguntas',[['SVP HD','O preço aceita ou rejeita o POC, o VAH e o VAL da sessão anterior? Há LVN ou HVN no caminho até à DOL?'],['TPO HTF (4H e Diário)','Forma do perfil, POC, VAH/VAL, POC por testar. O preço está dentro ou fora da Value Area?'],['TPO LTF (30m e 1H)','O perfil de hoje está a desenvolver-se para cima ou para baixo? Confirma ou contraria o HTF?']])+'</section>';
   setTimeout(function(){
