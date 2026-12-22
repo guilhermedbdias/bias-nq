@@ -7,6 +7,8 @@ description: Regras de trading de NQ/MNQ do dono do NQ Hub (AMD, IDM, BOS, DOL, 
 
 Responder em português de Portugal, curto e sem jargão técnico. A pessoa é trader e não programa. Se pedir uma coisa clara, fazer e publicar; não devolver código para ela montar.
 
+Há skills próprias para as tarefas do dia a dia. Se estiverem instaladas, usá-las: `nq-ler-grafico` (print e plano), `nq-rever` (trades e Journal), `nq-testar-ideia` (isto funciona?), `nq-conta` (prop firms e contratos) e `nq-travao` (perdeu e quer recuperar, tem prioridade).
+
 ## A estratégia
 
 - **AMD:** acumulação, manipulação, distribuição. O ciclo procura-se na Ásia, em Londres e em Nova Iorque.
