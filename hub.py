@@ -369,6 +369,13 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
+    try:
+        import escada
+        if len(keep.get("q", ())):
+            escada.run(keep["q"], px, b * qr, now, day.date(), last_rth, lambda y: yf_bars(y, "5d", "1m").Close.iloc[-1], OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Escada de strikes indisponível nesta atualização: " + str(e)[:90])
 
     try:
         import horas
@@ -503,8 +510,8 @@ def tv_dia(c, rng, ev, now, day, close_at):
     N = {}
     for e in ev:
         if e["imp"] >= 3:
-            N.setdefault(int(pd.Timestamp(e["t"]).timestamp()), []).append(lim(e["name"]))
-    return "|".join([f"D1;{int(now.timestamp())};{day.strftime('%Y%m%d')};{int(close_at.timestamp())}", b, ";".join(str(round(rng[i])) for i in (1, 2, 3)), "~".join(f"{t};{v[0]}" + (f" +{len(v) - 1}" if len(v) > 1 else "") for t, v in sorted(N.items()))])
+            N.setdefault(int(pd.Timestamp(e["t"]).timestamp()), []).append(lim(re.sub(r"\s+[mqy]/[mqy]$", "", e["name"])))
+    return "|".join([f"D1;{int(now.timestamp())};{day.strftime('%Y%m%d')};{int(close_at.timestamp())}", b, ";".join(str(round(rng[i])) for i in (1, 2, 3)), "~".join(f"{t};{v[0]}" + (f" e mais {len(v) - 1}" if len(v) > 1 else "") for t, v in sorted(N.items()))])
 
 
 def tv(lv, gam, d5, d1h, now, px):

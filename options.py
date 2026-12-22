@@ -72,15 +72,15 @@ def iv_at(sm, K, F, T):
     return np.clip(co[0] + co[1] * k + co[2] * k * k, 0.04, 2.0)
 
 
-def load(sym, ref, now, last_rth):
-    """Cadeias do símbolo até MAX_DAYS. ref = preço do subjacente à hora das cotações."""
+def load(sym, ref, now, last_rth, days=MAX_DAYS):
+    """Cadeias do símbolo até days dias. ref = preço do subjacente à hora das cotações."""
     import yfinance as yf
     t = yf.Ticker(sym)
     out, info = [], []
     for e in t.options:
         exp = pd.Timestamp(e + " 16:00", tz="America/New_York")
         T = (exp - now).total_seconds() / 31536000
-        if T <= 0 or T > MAX_DAYS / 365:
+        if T <= 0 or T > days / 365:
             continue
         try:
             c = t.option_chain(e)
