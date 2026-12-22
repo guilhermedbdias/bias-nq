@@ -11,6 +11,7 @@ import pandas as pd
 
 NY = "America/New_York"
 DAYS = 7             # vencimentos até uma semana depois da sessão
+TEXTO = 13           # o texto leva mais dias, para o indicador continuar a funcionar depois do fecho e nos dias seguintes
 WIDTH = 0.03         # só strikes a menos de 3% do preço
 TOP = 5              # as "carregadas"
 SHOW = 10
@@ -19,9 +20,9 @@ CARRY = 0.034
 MOVE = 0.003         # teste: vira 0,3% antes de passar 0,3%
 
 
-def chain(q, spot, day):
+def chain(q, spot, day, days=DAYS):
     """Linhas (strike, vencimento, calls − puts em aberto, volatilidade)."""
-    w = q[(q.exp <= str(day + timedelta(days=DAYS))) & ((q.K / spot - 1).abs() <= WIDTH)]
+    w = q[(q.exp <= str(day + timedelta(days=days))) & ((q.K / spot - 1).abs() <= WIDTH)]
     w = w.assign(n=w.sgn * w.oi, c=np.where(w.sgn > 0, w.oi, 0), p=np.where(w.sgn < 0, w.oi, 0))
     g = w.groupby(["K", "exp"], as_index=False).agg(n=("n", "sum"), c=("c", "sum"), p=("p", "sum"), iv=("iv", "first"))
     return g[g.c + g.p > 0].reset_index(drop=True)
@@ -102,7 +103,7 @@ def snapshot(q, f, d5, px, now, day):
                       "hit": int(s.index[int(np.argmax(w))].timestamp()) if len(w) and w.any() else None, "s": [m(x) for x in ser[:, i]]})
     return {"updated": now.isoformat(), "day": str(day), "f": round(f, 4), "until": max(ch.exp), "zones": zones,
             "bars": [[int(i.timestamp())] + [round(float(x) * 4) / 4 for x in (a, b, c, d)] for i, a, b, c, d in zip(ant.index, ant.Open, ant.High, ant.Low, ant.Close)], "start": int(ini.timestamp()),
-            "text": text(ch, f, day, now)}
+            "text": text(chain(q, spot, day, TEXTO), f, day, now), "dia": text(ch, f, day, now)}
 
 
 # ---- registo: as 5 zonas gravadas de manhã seguram mais do que níveis à mesma distância noutros dias? ----
@@ -173,10 +174,11 @@ def run(q, f, d5, px, now, day, q5, out):
     ph = os.path.join(out, "gamma_hist.json")            # um texto por dia, para o replay do TradingView
     hist = json.load(open(ph)) if os.path.exists(ph) else []
     if manha and not any(t.split(";")[1] == str(day) for t in hist):
-        hist.append(curto(snap["text"]))
+        hist.append(curto(snap["dia"]))
         json.dump(sorted(hist, key=lambda t: t.split(";")[1])[-30:], open(ph, "w"), separators=(",", ":"))
     if manha and not any(z["d"] == str(day) for z in log):
         log.append({"d": str(day), "m": int(math.ceil(max(m, 570) / 5) * 5), "k": [z["k"] for z in snap["zones"] if z["top"]]})
+    del snap["dia"]
     snap["test"] = score(log, q5)
     json.dump(log, open(p, "w"), separators=(",", ":"))
     json.dump(snap, open(os.path.join(out, "rails.json"), "w"), ensure_ascii=False, separators=(",", ":"))

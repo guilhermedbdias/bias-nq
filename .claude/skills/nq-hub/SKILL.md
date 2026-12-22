@@ -43,7 +43,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 1. Ler o eixo do preço, a hora (o gráfico está em hora de Nova Iorque) e o texto do indicador. Confirmar se o texto de gamma é de hoje e de depois da abertura.
 2. Comparar com `docs/data/hub.json` e `docs/data/rails.json`.
 3. Dizer o que está certo, o que mudar e o que falta. Uma zona abaixo do preço é suporte, uma acima é resistência.
-4. "Íman" é onde há mais calls a mais e "repulsor" onde há mais puts a mais. O íman não puxa de longe.
+4. No indicador, "call wall" é onde há mais calls a mais acima do preço e "put wall" onde há mais puts a mais abaixo, nas opções até 7 dias. Não puxam o preço de longe. No código antigo chamavam-se "íman" e "repulsor".
 5. Dar níveis, probabilidades e condições. Não dizer "compra" nem "vende agora". A entrada é o IDM e o BOS dentro da zona.
 
 ## Risco vem primeiro
