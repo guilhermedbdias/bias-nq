@@ -1,41 +1,7 @@
-falhou 2010 None FileExistsError(17, 'File exists')
-falhou 2012 None FileExistsError(17, 'File exists')
-falhou 2011 None FileExistsError(17, 'File exists')
-falhou 2013 None FileExistsError(17, 'File exists')
-falhou 2014 None FileExistsError(17, 'File exists')
-falhou 2015 None FileExistsError(17, 'File exists')
-falhou 2016 None FileExistsError(17, 'File exists')
-falhou 2017 None FileExistsError(17, 'File exists')
-falhou 2018 None FileExistsError(17, 'File exists')
-falhou 2020 None FileExistsError(17, 'File exists')
-falhou 2021 None FileExistsError(17, 'File exists')
-falhou 2019 None FileExistsError(17, 'File exists')
-falhou 2022 None FileExistsError(17, 'File exists')
-falhou 2023 None FileExistsError(17, 'File exists')
-falhou 2024 None FileExistsError(17, 'File exists')
-falhou 2025 None FileExistsError(17, 'File exists')
-falhou 2026 1 FileExistsError(17, 'File exists')
-falhou 2026 2 FileExistsError(17, 'File exists')
-falhou 2026 3 FileExistsError(17, 'File exists')
-falhou 2026 4 FileExistsError(17, 'File exists')
-falhou 2026 5 FileExistsError(17, 'File exists')
-falhou 2026 6 FileExistsError(17, 'File exists')
-falhou 2026 7 FileExistsError(17, 'File exists')
-falhou 2026 8 FileExistsError(17, 'File exists')
-falhou 2026 9 FileExistsError(17, 'File exists')
-falhou 2026 10 FileExistsError(17, 'File exists')
-falhou 2026 11 FileExistsError(17, 'File exists')
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/s1.py", line 2, in <module>
-    t=time.time(); d=minutes(); print(len(d),d.index[0],d.index[-1],round(time.time()-t),"s")
-                     ^^^^^^^^^
-  File "/home/runner/work/bias-nq/bias-nq/research/data.py", line 22, in minutes
-    d=pd.concat(L).drop_duplicates("t").sort_values("t")
-      ^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 426, in concat
-    objs, keys, ndims = _clean_keys_and_objs(objs, keys)
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 842, in _clean_keys_and_objs
-    raise ValueError("No objects to concatenate")
-ValueError: No objects to concatenate
+dias 4133 38 s
+/home/runner/work/bias-nq/bias-nq/research/build.py:77: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  df.round(5).to_csv("days.csv.gz",index=False); tt.round(4).to_csv("touch.csv.gz",index=False)
+/home/runner/work/bias-nq/bias-nq/research/build.py:77: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  df.round(5).to_csv("days.csv.gz",index=False); tt.round(4).to_csv("touch.csv.gz",index=False)
+3613 2011-08-31 00:00:00 2026-11-13 00:00:00 346859 61 s
