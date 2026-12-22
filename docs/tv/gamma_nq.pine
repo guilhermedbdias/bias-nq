@@ -328,6 +328,7 @@ if barstate.islast
      falta ? "Contratos de " + dataT + ". Copia o texto de hoje no site" :
      salto > 0 ? "Contratos de " + dataT + ". Os novos saem depois das " + hora :
      velho ? "Texto feito às " + str.format_time(feito, "HH:mm", "Europe/Lisbon") + ", antes dos contratos de hoje. Copia o novo no site" :
+     sessao and feito < oito ? "Ainda com os contratos da véspera. Os novos saem depois das " + hora :
      cedo ? "A esta hora estes contratos ainda não tinham saído" :
      refeito ? "Contratos de " + dataT + ", valores aproximados" : "Contratos de " + dataT + ", às " + str.format_time(feito, "HH:mm", "Europe/Lisbon")
     table.clear(tb, 0, 1, 3, 15)
