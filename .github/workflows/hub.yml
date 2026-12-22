@@ -13,7 +13,7 @@ on:
         description: "Interno: execução que passou a vez a esta"
         default: ""
   push:
-    branches: [main]
+    branches: [main, hub2]
     paths: ["*.py", "model.json", "requirements.txt", ".github/workflows/hub.yml"]
 
 permissions:
@@ -40,7 +40,3 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "dados"
           for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep 4; done; exit 1
-      - run: python -u sessao.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEPOIS: ${{ inputs.depois }}
