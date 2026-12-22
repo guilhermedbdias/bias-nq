@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDA · NQ Hub</title><link rel="stylesheet" href="app.css"></head><body data-p="tda">
+<main id="app"><p class="n">A carregar…</p></main>
+<script src="app.js"></script><script src="sync.js"></script><script src="plano.js"></script>
+<script>
+var TDA_STEPS=[
+ ['1. HTF AMD','Estrutura HTF pela vela semanal (OHLC ou OLHC). Vários AMD bullish seguidos = bullish; vários bearish = bearish. O AMD diário segue a estrutura HTF.'],
+ ['2. Main draw on liquidity (DOL)','O próximo low/high predominante do mercado. Pedaços de estrutura possíveis (acc highs/lows, lows e highs) podem ser tirados como liquidez a caminho da DOL principal.'],
+ ['3. LTF AMD','O AMD de baixo timeframe é como o diário. A manipulação HTF produz a distribuição LTF.'],
+ ['4. OB de alta probabilidade (opcional)','Feito por manipulação, tira estrutura, boa reação (não chop).'],
+ ['5. Limit e entry trigger (opcional)','Colocar o limit, esperar pelo entry trigger e pela OB chain.']];
+var TDA_NOTES=[
+ ['Estrutura protegida','AMD · OB · ITL · tempo. Depois de um BOS o high/low fica protegido e o preço não passa dali. Para assumir a estrutura protegida, as mitigações dentro dos PD arrays têm de ser tiradas primeiro.'],
+ ['Estrutura fraca','AMD falhado · acumulações anteriores · pivôs em imbalances · inducements de mitigação falhados. A manipulação vai na direção da estrutura fraca.'],
+ ['POM (fase atual do mercado)','Identificar a fase: manipulação ou distribuição. Na manipulação, espera-se que acabe antes de operar a distribuição. Só se opera a manipulação HTF.'],
+ ['Como sabemos que foi manipulação','Tirou lows limpos, tirou acumulação e fez BOS. Se o low que deu sweep segurou o OB mas acumulou em chain, o próximo sweep já não está protegido. Ver sempre o OHLC diário para perceber se a manipulação do dia está protegida.'],
+ ['ITL','Highs e lows dentro dos order blocks. O nível-chave tem de estar dentro de um PD array para ser manipulado até lá.'],
+ ['Janelas de inducement','Transições Ásia→Londres e Londres→NY. Se a manipulação acontece nestas duas janelas, é mais forte.']];
+var TDA_OB=[['High prob OB',['Feito por manipulação','Tira estrutura','Boa reação (não chop)']],
+ ['DOLs (HTF)',['OBs','Lows (PWL, PDL) / Highs (PWH, PDH)','REQH / REQL','Acc highs / lows']],
+ ['Weekly crowns',['Estrutura proeminente','Reação','AMD']]];
+var TDA_CHK=['Bias','Peças de estrutura válidas (low/high em gap, PD/PW/session high-low)','Acumulação','Manipulação','Entrada','Quando NÃO fazer o trade','Gestão de risco','Journaling'];
+var TDA_OBC=TDA_OB[0][1];
+var TDA_DAY=null; /* dia aberto no histórico; null = hoje */
+function tdaKey(){return todayKey().replace('plano-','plano-tda-')}
+function loadTDA(k){try{return JSON.parse(localStorage.getItem(k))||{c:{}}}catch(e){return {c:{}}}}
+function saveTDA(p,k){try{localStorage.setItem(k,JSON.stringify(p))}catch(e){}}
+function tdaEmpty(p){return !['htf','ltf','est','pom','dol','ob','svp','tpoh','tpol'].some(function(f){return p[f]})&&!Object.keys(p.c||{}).some(function(k){return p.c[k]})}
+function tdaDate(k){var a=k.split('-').slice(-3);return new Date(+a[0],a[1]-1,+a[2])}
+function tdaDays(){var o=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^plano-tda-\d+-\d+-\d+$/.test(k)&&!tdaEmpty(loadTDA(k)))o.push(k)}
+  return o.sort(function(a,b){return tdaDate(b)-tdaDate(a)})}
+/* passa um valor do TDA para o Plano do mesmo dia, sem apagar o que foi escrito à mão no Plano */
+function tdaToPlan(k,f,old,v){var pk=k.replace('plano-tda-','plano-'),q=loadPlan(pk);if(q[f]&&q[f]!==old)return;q.c=q.c||{};q[f]=v;savePlan(q,pk)}
+function tdaBtns(f,opts,cur,cls){return '<div class="btns seg" data-f="'+f+'">'+opts.map(function(x,i){return '<button type="button" data-v="'+x+'" data-c="'+(cls[i]||'on')+'" aria-pressed="'+(cur===x)+'" class="'+(cur===x?'sel '+(cls[i]||'on'):'')+'">'+x+'</button>'}).join('')+'</div>'}
+function tdaHelp(t,items){return '<details ><summary>'+t+'</summary>'+items.map(function(s){return '<p><b>'+s[0]+'</b><br>'+s[1]+'</p>'}).join('')+'</details>'}
+function tdaList(g){return [g[0],g[1].map(function(t,i){return (i+1)+'. '+t}).join('<br>')]}
+function tdaChk(k,t,p){return '<label class="chk'+(p.c[k]?' done':'')+'" ><input type="checkbox" data-k="'+k+'"'+(p.c[k]?' checked':'')+'><span>'+t+'</span></label>'}
+function tdaArea(f,l,p,ph){return '<label for="t_'+f+'">'+l+'</label><textarea id="t_'+f+'" data-t="'+f+'" placeholder="'+(ph||'')+'">'+esc(p[f]||'')+'</textarea>'}
+var TDA_LV=[['Sessão anterior','PDH','PDL'],['Overnight','ONH','ONL'],['Ásia','ASH','ASL'],['Londres','LOH','LOL'],['Semana anterior','PWH','PWL'],['Value area de ontem','VAH','VAL'],['POC e fecho de ontem','POC','PDC'],['Gamma','CW','PW']];
+function tdaLevels(h){
+  if(!h)return '<section><h2>Níveis de hoje</h2><p class="mut">Sem dados de níveis.</p></section>';
+  var by={};Object.keys(h.liq).forEach(function(k){by[k]={v:h.liq[k]}});h.levels.forEach(function(x){if(!by[x.k]||x.p!=null)by[x.k]=x});
+  function c(k){var z=by[k];if(!z)return '<td class="mut" style="padding-left:12px">Ainda não há</td>';
+    return '<td><button type="button" class="lv" data-dol="'+SHORT[k]+' '+Math.round(z.v)+'"><b>'+pt(z.v)+'</b><small>'+SHORT[k]+(z.p!=null?', '+z.p+'%':'')+'</small></button></td>'}
+  var b=h.bias,old=lx(h.updated)!==lx(Date.now());
+  return '<section><h2>Níveis de hoje</h2><p class="mut" style="max-width:68ch">Preço '+pt(h.px)+' às '+hm(h.px_t)+(old?' de '+dday(lx(h.px_t),{day:'numeric',month:'long'})+'. Ainda não são os níveis de hoje.':'.')+(b?' Bias do hub: <b style="color:var(--ink)">'+(b.side==='dividido'?'dividido':b.side+', '+b.p+'%')+'</b>.':'')+' Carrega num nível para o usares como DOL. A percentagem é a probabilidade de ser tocado até às '+h.close+'.</p>'+
+   '<table class="lvt">'+TDA_LV.map(function(r){return '<tr><td>'+r[0]+'</td>'+c(r[1])+c(r[2])+'</tr>'}).join('')+'</table></section>'}
+function tdaProg(p){var a=['htf','dol','ltf','est','pom'].filter(function(f){return p[f]}).length,o=TDA_OBC.filter(function(t,i){return p.c['ob'+i]}).length,n=TDA_CHK.filter(function(t,i){return p.c['t'+i]}).length;
+  return {n:n,txt:'Leitura '+a+'/5, OB '+o+'/'+TDA_OBC.length+', checklist '+n+'/'+TDA_CHK.length,pct:(a+o+n)/(5+TDA_OBC.length+TDA_CHK.length)*100}}
+function vTDA(L){
+  var now=tdaKey(),key=TDA_DAY||now,past=key!==now,p=loadTDA(key);p.c=p.c||{};
+  var days=tdaDays().filter(function(k){return k!==now}),g=tdaProg(p);
+  var h='<h1>TDA</h1><p class="mut">'+cap(tdaDate(key).toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+(past?'. Só leitura.':'. Fica guardado neste browser.')+'</p>';
+  if(days.length||past)h+='<label for="t_day" style="margin-top:0">Ver outro dia</label><select id="t_day" style="max-width:420px;margin-bottom:20px"><option value="">Hoje</option>'+days.map(function(k){var x=loadTDA(k);return '<option value="'+k+'"'+(k===key?' selected':'')+'>'+tdaDate(k).toLocaleDateString('pt-PT',{weekday:'short',day:'2-digit',month:'2-digit'})+(x.htf?' · '+x.htf:'')+(x.dol?' · '+esc(x.dol):'')+'</option>'}).join('')+'</select>';
+  h+='<div style="margin:0 0 30px"><b id="t_prog">'+g.txt+'</b><div class="prog"><i id="t_pb" style="width:'+g.pct+'%"></i></div></div>';
+  if(!past)h+=tdaLevels(L);
+  h+='<fieldset id="t_form"'+(past?' disabled':'')+'><div class="half"><div><section class="card"><h2>1. Leitura</h2>'+
+   '<label>HTF AMD</label>'+tdaBtns('htf',['Alta','Baixa','Neutro'],p.htf,['go','no'])+
+   '<label for="t_dol">DOL principal</label><input type="text" id="t_dol" data-t="dol" value="'+esc(p.dol||'')+'" placeholder="ex.: PWL, PDL, OB 4H…">'+
+   '<label>LTF AMD</label>'+tdaBtns('ltf',['Alta','Baixa','Neutro'],p.ltf,['go','no'])+
+   '<label>Estrutura</label>'+tdaBtns('est',['Protegida','Fraca'],p.est,['go','no'])+
+   '<label>POM (fase atual)</label>'+tdaBtns('pom',['Manipulação','Distribuição'],p.pom,[])+
+   (past?'':'<p class="n" style="margin-top:12px">O HTF AMD e a DOL passam sozinhos para o <a class="lnk" href="plano.html">Plano</a>. O que escreveres à mão no Plano não é alterado.</p>')+
+   '</section><section class="card"><h2>2. OB de alta probabilidade</h2>'+TDA_OBC.map(function(t,i){return tdaChk('ob'+i,t,p)}).join('')+
+   tdaArea('ob','OB / POI e entry trigger',p)+'</section></div><div>'+
+   '<section class="card"><h2>3. SVP HD e TPO</h2>'+tdaArea('svp','SVP HD (POC / VAH / VAL)',p,'Aceita ou rejeita? Há LVN ou HVN até à DOL?')+
+   tdaArea('tpoh','TPO HTF (4H / Diário)',p,'Dentro ou fora da Value Area? POC por testar?')+tdaArea('tpol','TPO LTF (30m / 1H)',p,'Perfil a subir ou a descer? Confirma o HTF?')+'</section>'+
+   '<section class="card"><h2>4. Checklist do trade: <span id="t_cnt">'+g.n+' / '+TDA_CHK.length+'</span></h2>'+TDA_CHK.map(function(t,i){return tdaChk('t'+i,(i+1)+'. '+t,p)}).join('')+'</section></div></div></fieldset>';
+  h+='<section class="card"><h2>Referência</h2>'+tdaHelp('Como fazer o TDA',TDA_STEPS)+tdaHelp('OB, DOLs e weekly crowns',TDA_OB.map(tdaList))+tdaHelp('Estrutura, manipulação e fase',TDA_NOTES)+
+   tdaHelp('SVP HD e TPO: perguntas',[['SVP HD','O preço aceita ou rejeita o POC, o VAH e o VAL da sessão anterior? Há LVN ou HVN no caminho até à DOL?'],['TPO HTF (4H e Diário)','Forma do perfil, POC, VAH/VAL, POC por testar. O preço está dentro ou fora da Value Area?'],['TPO LTF (30m e 1H)','O perfil de hoje está a desenvolver-se para cima ou para baixo? Confirma ou contraria o HTF?']])+'</section>';
+  setTimeout(function(){
+    var $=function(q,f){document.querySelectorAll(q).forEach(f)};
+    var sel=document.getElementById('t_day');if(sel)sel.onchange=function(){TDA_DAY=sel.value||null;show()};
+    if(past)return;
+    function set(f,v){var old=p[f];p[f]=v;saveTDA(p,key);if(f==='htf')tdaToPlan(key,'bias',old,v);if(f==='dol')tdaToPlan(key,'dol',old,v);prog()}
+    function prog(){var g=tdaProg(p);document.getElementById('t_prog').textContent=g.txt;document.getElementById('t_pb').style.width=g.pct+'%';document.getElementById('t_cnt').textContent=g.n+' / '+TDA_CHK.length}
+    $('#t_form input[data-k]',function(el){el.onchange=function(){p.c[el.dataset.k]=el.checked;el.parentNode.classList.toggle('done',el.checked);saveTDA(p,key);prog()}});
+    $('#t_form .seg',function(box){box.onclick=function(ev){var b=ev.target.closest('button');if(!b)return;var v=p[box.dataset.f]===b.dataset.v?'':b.dataset.v;set(box.dataset.f,v);
+      box.querySelectorAll('button').forEach(function(x){var on=x.dataset.v===v;x.className=on?'sel '+x.dataset.c:'';x.setAttribute('aria-pressed',on)})}});
+    $('#t_form [data-t]',function(el){el.oninput=function(){set(el.dataset.t,el.value)}});
+    $('.lv',function(el){el.onclick=function(){var d=document.getElementById('t_dol');d.value=el.dataset.dol;set('dol',d.value);mark()}});
+    function mark(){$('.lv',function(el){el.classList.toggle('sel',el.dataset.dol===p.dol)})}
+    mark();document.getElementById('t_dol').addEventListener('input',mark)
+  },0);
+  return h}
+var HUB=null,shown='';
+function show(){shown=todayKey();$('app').innerHTML=vTDA(HUB)}
+show();
+J('hub.json').then(function(h){HUB=h;tick(h);var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))show()}).catch(function(){});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&shown!==todayKey())show()});
+</script></body></html>
