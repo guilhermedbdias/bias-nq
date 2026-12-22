@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NQ Hub</title>
-<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html')})()</script>
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css">
+<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=8')})()</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=8">
 <style>
 .call{font-size:clamp(46px,6.4vw,76px);line-height:.95;letter-spacing:-.03em;font-weight:700;margin:0 0 14px}
 .live{display:flex;gap:10px;align-items:end;margin:0 0 18px}.live label{margin:0;flex:1}.live input{margin-top:4px}
@@ -11,7 +11,7 @@
 .fac{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.fac p{margin:0}.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}
 </style></head><body data-p="index">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js"></script><script src="sync.js"></script>
+<script src="app.js?v=8"></script><script src="sync.js?v=8"></script>
 <script>
 var H,H0,G,EV=[];
 function target2(h){var b=h.bias;if(!b||b.side==='dividido')return null;var up=b.side==='cima',v=up?b.up.v:b.dn.v,m=.1*h.rh;
@@ -20,8 +20,8 @@ function regime(h){var g=h.gamma;if(!g)return null;var z=g.all.zero,P=g.all.prof
   return {pos:n>0,z:z,t:n>0?'Positivo: costuma travar os movimentos':'Negativo: costuma acelerar os movimentos'}}
 function row(a,b){return '<div><dt>'+a+'</dt><dd>'+b+'</dd></div>'}
 function call(h){
-  var b=h.bias,s='';if(!b){var q=h.levels.filter(function(z){return LIQ.indexOf(z.k)>=0&&Math.abs(z.v-h.px)>.02*h.rh}),c1=q.filter(function(z){return z.v>h.px}).pop(),c2=q.filter(function(z){return z.v<h.px})[0],nl=function(z){return z?pt(z.v)+' <span class="mut">('+sgn(z.v-h.px)+' pts)</span><small>'+esc(z.name)+', '+z.p+'% de ser tocado até às '+h.close+'</small>':'<span class="mut">nada ao alcance hoje</span>'};
-    return '<h1 class="call">Sem lado</h1><p class="lead">O preço saiu da zona dos máximos e mínimos recentes. Só há liquidez ao alcance de um dos lados, por isso não há duas hipóteses para comparar.</p><dl>'+row('Por cima',nl(c1))+row('Por baixo',nl(c2))+tail(h)+'</dl>'}
+  var b=h.bias,s='';if(!b){var q=h.levels.filter(function(z){return !z.taken&&LIQ.indexOf(z.k)>=0&&Math.abs(z.v-h.px)>.02*h.rh}),c1=q.filter(function(z){return z.v>h.px}).pop(),c2=q.filter(function(z){return z.v<h.px})[0],nl=function(z){return z?pt(z.v)+' <span class="mut">('+sgn(z.v-h.px)+' pts)</span><small>'+esc(z.name)+', '+z.p+'% de ser tocado até às '+h.close+'</small>':'<span class="mut">nada ao alcance hoje</span>'};
+    return '<h1 class="call">Sem lado</h1><p class="lead">'+(Math.max(c1?c1.p:0,c2?c2.p:0)<30?'O mais provável é não tomar nenhum máximo ou mínimo importante até às '+h.close+'.':'Só há liquidez ao alcance de um dos lados, por isso não há duas hipóteses para comparar.')+'</p><dl>'+row('Por cima',nl(c1))+row('Por baixo',nl(c2))+tail(h)+'</dl>'}
   var up=b.side==='cima',dv=b.side==='dividido',a=up?b.up:b.dn,o=up?b.dn:b.up,t2=target2(h);
   if(dv){a=b.p_up>=50?b.up:b.dn;o=b.p_up>=50?b.dn:b.up;
     s='<h1 class="call">Dividido</h1><p class="lead">'+b.p+'% para tomar primeiro o <b>'+LONG[a.k]+' ('+pt(a.v)+')</b> e '+(100-b.p)+'% para o <b>'+LONG[o.k]+' ('+pt(o.v)+')</b>. É quase cara ou coroa: não há bias.</p>'}
@@ -50,7 +50,7 @@ function start(){
    (old?'<p class="note">Estes dados ainda não são de hoje. A primeira atualização sai por volta das 7h.</p>':'')+(h.warn.length?'<p class="note">'+h.warn.map(esc).join(' ')+'</p>':'')+
    '<div class="top"><div><div class="live"><label for="pin">Preço agora (escreve para recalcular)<input id="pin" inputmode="decimal" autocomplete="off" placeholder="'+nf(h.px,2)+'"></label><button type="button" id="prs" hidden>Limpar</button></div><div id="call"></div></div>'+
    '<div><div class="chart" id="pc"></div><p class="n" style="margin:10px 0 0">Velas de 15 minutos. Metade dos dias passa a sombra escura de cada lado; um em cada quatro passa a clara. '+(h.session?esc(h.session):'')+'</p></div></div>'+
-   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
+   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=8">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
    (h.ctx.length?'<section><h2>Pano de fundo</h2><p class="mut">Não entra na conta do bias. Serve para saberes em que ambiente estás.</p>'+'<div class="facs">'+h.ctx.map(function(f){return '<div class="fac"><b class="'+(f.s>0?'up':f.s<0?'dn':'mut')+'" title="'+(f.s>0?'A favor da alta':f.s<0?'A favor da baixa':'Neutro')+'">'+(f.s>0?'+':f.s<0?'−':'0')+'</b><p>'+esc(f.name)+'<br><span class="n">'+esc(f.txt)+'</span></p></div>'}).join('')+'</div></section>':'');
   dyn();redraw=priceChart($('pc'),function(){return H});
   $('pin').oninput=function(){var v=parseFloat(this.value.replace(/[\s.](?=\d{3}(\D|$))/g,'').replace(',','.'));$('prs').hidden=!this.value;H=v>H0.px*.9&&v<H0.px*1.1&&G?recalc(H0,G,v):H0;dyn()};

@@ -1,0 +1,402 @@
+//@version=6
+// NQ Hub · Order blocks de 1H e 4H
+// OB = a última vela contrária antes de um movimento forte que faz BOS (fecho).
+// Marcado do corpo ao pavio: abertura da vela do OB até ao pavio mais longe das duas velas da viragem.
+// Só usa velas de 1H/4H já fechadas: o que aparece não muda depois.
+indicator("NQ Hub · OB 1H e 4H", "OB HTF", overlay = true, max_boxes_count = 200, max_lines_count = 200, max_labels_count = 100)
+
+G1 = "O que mostrar"
+bool   on1    = input.bool(true, "OB de 1H", group = G1, inline = "a")
+bool   on4    = input.bool(true, "OB de 4H", group = G1, inline = "a")
+string filtro = input.string("Todos", "Quais", options = ["Só alta probabilidade", "Com IDM varrido", "Todos"], group = G1, tooltip = "★ alta probabilidade = varreu o IDM (manipulação), fez BOS (tirou estrutura) e saiu com força, deixando um FVG (boa reação, sem chop).")
+string modo   = input.string("Corpo ao pavio", "Como marcar", options = ["Corpo ao pavio", "Pavio a pavio", "Corpo a corpo"], group = G1, tooltip = "Corpo ao pavio: o equilíbrio entre os dois. Pavio a pavio: caixa maior, toca mais vezes, menos RR. Corpo a corpo: caixa menor, toca menos vezes, mais RR.")
+int    maxN   = input.int(2, "Máximo por lado e timeframe", minval = 1, maxval = 6, group = G1, tooltip = "Mostra os mais perto do preço, acima e abaixo.")
+bool   verT   = input.bool(true, "Mostrar os já tocados (mais claros)", group = G1)
+G2 = "Regras"
+int    nPiv   = input.int(2, "Velas de cada lado para marcar um máximo/mínimo", minval = 1, maxval = 5, group = G2)
+bool   fimPav = input.bool(false, "Apagar logo com o pavio (sem esperar pelo fecho)", group = G2)
+G3 = "Aspeto"
+string estilo = input.string("Caixa", "Desenho", options = ["Caixa", "Linha"], group = G3)
+color  cBull  = input.color(#2e9e6b, "Compra", group = G3, inline = "c")
+color  cBear  = input.color(#d64545, "Venda", group = G3, inline = "c")
+bool   meio   = input.bool(true, "Linha dos 50%", group = G3)
+bool   precos = input.bool(true, "Preços na etiqueta", group = G3)
+G4 = "Alertas"
+bool   aToque = input.bool(true, "Quando o preço entra num OB", group = G4)
+bool   aNovo  = input.bool(true, "Quando nasce um OB novo", group = G4)
+
+// ───── Estrutura: um lado de cada vez. Escrito para o topo; para o fundo entram os preços com sinal trocado. ─────
+// A = início da perna · E = extremo · IDM = máximo interno da perna, varrido por E · B = último mínimo antes de E · BOS = fecho abaixo de B
+f_lado(float o, float h, float l, float c, int t, int n, bool corre) =>
+    var array<float> phP = array.new<float>()
+    var array<int>   phB = array.new<int>()
+    var array<int>   phT = array.new<int>()
+    var array<float> plP = array.new<float>()
+    var array<int>   plB = array.new<int>()
+    var array<int>   plT = array.new<int>()
+    var float A  = na
+    var int   Ab = 0
+    var int   At = 0
+    var float E  = na
+    var int   Eb = 0
+    var int   Et = 0
+    var float Eo = na
+    var float El = na
+    var float Ec = na
+    var bool  fvg = false
+    float ph  = ta.pivothigh(h, n, n)
+    float pl  = ta.pivotlow(l, n, n)
+    float atr = ta.rma(math.max(h - l, math.abs(h - nz(c[1], c)), math.abs(l - nz(c[1], c))), 14)
+    float oN = o[n]
+    float lN = l[n]
+    float cN = c[n]
+    int   tN = t[n]
+    float l2 = l[2]
+    bool  ev   = false
+    float xE   = na
+    float xZ   = na
+    int   xEt  = na
+    float xI   = na
+    int   xIt  = na
+    float xB   = na
+    int   xBt  = na
+    bool  xF   = false
+    if corre and not na(h)
+        if not na(ph)
+            phP.push(ph)
+            phB.push(bar_index - n)
+            phT.push(tN)
+            if phP.size() > 30
+                phP.shift()
+                phB.shift()
+                phT.shift()
+        if not na(pl)
+            plP.push(pl)
+            plB.push(bar_index - n)
+            plT.push(tN)
+            if plP.size() > 30
+                plP.shift()
+                plB.shift()
+                plT.shift()
+        if na(E)
+            A  := l
+            Ab := bar_index
+            At := t
+            E  := h
+            Eb := bar_index
+            Et := t
+            Eo := o
+            El := l
+            Ec := c
+        else
+            if h > E
+                E  := h
+                Eb := bar_index
+                Et := t
+                Eo := o
+                El := l
+                Ec := c
+                fvg := false
+            else if not na(ph) and Eb < Ab and bar_index - n > Ab
+                E  := ph
+                Eb := bar_index - n
+                Et := tN
+                Eo := oN
+                El := lN
+                Ec := cN
+                fvg := false
+            float B  = A
+            int   Bt = At
+            if plP.size() > 0
+                for i = plP.size() - 1 to 0
+                    if plB.get(i) < Eb
+                        if plB.get(i) >= Ab
+                            B  := plP.get(i)
+                            Bt := plT.get(i)
+                        break
+            if bar_index - Eb >= 2 and h < l2
+                fvg := true
+            if c < B and bar_index > Eb
+                float I  = na
+                int   It = na
+                if phP.size() > 0
+                    // o máximo mais alto dentro da perna; se não houver, o último antes dela
+                    for i = 0 to phP.size() - 1
+                        if phB.get(i) < Eb and phB.get(i) > Ab and phP.get(i) < E and (na(I) or phP.get(i) > I)
+                            I  := phP.get(i)
+                            It := phT.get(i)
+                    if na(I)
+                        for i = phP.size() - 1 to 0
+                            if phB.get(i) < Eb
+                                if phP.get(i) < E
+                                    I  := phP.get(i)
+                                    It := phT.get(i)
+                                break
+                if E - B >= atr
+                    ev  := true
+                    xE  := E
+                    // zona = vela do extremo; se for enorme, só o pavio (mínimo meio ATR)
+                    xZ  := E - El > 1.5 * atr ? math.min(math.max(Eo, Ec), E - 0.5 * atr) : El
+                    xEt := Et
+                    xI  := I
+                    xIt := It
+                    xB  := B
+                    xBt := Bt
+                    xF  := fvg
+                A  := l
+                Ab := bar_index
+                At := t
+                E  := h
+                Eb := bar_index
+                Et := t
+                Eo := o
+                El := l
+                Ec := c
+                fvg := false
+            else if l < A
+                A  := l
+                Ab := bar_index
+                At := t
+    [ev, xE, xZ, xEt, xI, xIt, xB, xBt, xF]
+
+// ───── Como se marca o OB (as 2 velas da viragem) ─────
+// a = última vela a favor da perna · b = primeira vela contrária · te = hora da vela do extremo
+// b fecha para lá da abertura de a: o OB é a, até ao pavio mais longe das duas. Não fecha: o OB é b.
+f_zona(array<float> O, array<float> H, array<float> L, array<float> C, array<int> T, int te, bool compra, string modo) =>
+    int n = T.size()
+    int e = math.max(T.lastindexof(te), 0)
+    int a = e
+    int b = e
+    if compra ? C.get(e) <= O.get(e) : C.get(e) >= O.get(e)
+        while b < n - 1 and (compra ? C.get(b) <= O.get(b) : C.get(b) >= O.get(b))
+            a := b
+            b += 1
+    else
+        while a > 0 and e - a < 50 and (compra ? C.get(a) > O.get(a) : C.get(a) < O.get(a))
+            a -= 1
+        b := math.min(a + 1, n - 1)
+    float oa = nz(O.get(a), O.get(b))
+    float ha = nz(H.get(a), H.get(b))
+    float la = nz(L.get(a), L.get(b))
+    float ca = nz(C.get(a), O.get(b))
+    float ob = O.get(b)
+    float cb = C.get(b)
+    bool  engole = compra ? cb > oa : cb < oa
+    float perto  = engole ? oa : cb
+    float longe  = compra ? math.min(la, L.get(b), L.get(e)) : math.max(ha, H.get(b), H.get(e))
+    if modo == "Pavio a pavio"
+        perto := compra ? (engole ? ha : H.get(b)) : (engole ? la : L.get(b))
+    if modo == "Corpo a corpo"
+        longe := not engole ? ob : compra ? math.min(ca, ob) : math.max(ca, ob)
+    [perto, longe, engole ? T.get(a) : T.get(b)]
+
+// ───── Lista de OB vivos dentro do timeframe pedido ─────
+// tipo: 3 = alta probabilidade, 2 = varreu o IDM, 1 = normal · sinal + compra, − venda · tq = 1 já tocado
+f_ob(int n, bool pavio, string md) =>
+    var array<int>   aT = array.new<int>()
+    var array<float> aH = array.new<float>()
+    var array<float> aL = array.new<float>()
+    var array<int>   aK = array.new<int>()
+    var array<int>   aQ = array.new<int>()
+    var int ultS = 0
+    var int ultB = 0
+    int novo = 0
+    float o1 = open[1]
+    float h1 = high[1]
+    float l1 = low[1]
+    float c1 = close[1]
+    int   t1 = time[1]
+    var array<float> vO = array.new<float>()
+    var array<float> vH = array.new<float>()
+    var array<float> vL = array.new<float>()
+    var array<float> vC = array.new<float>()
+    var array<int>   vT = array.new<int>()
+    vO.push(o1)
+    vH.push(h1)
+    vL.push(l1)
+    vC.push(c1)
+    vT.push(t1)
+    if vT.size() > 2000
+        vO.shift()
+        vH.shift()
+        vL.shift()
+        vC.shift()
+        vT.shift()
+    [s, sE, sZ, sT, sI, sIt, sB, sBt, sF] = f_lado(o1, h1, l1, c1, t1, n, true)
+    [b, bE, bZ, bT, bI, bIt, bB, bBt, bF] = f_lado(-o1, -l1, -h1, -c1, t1, n, true)
+    if aT.size() > 0
+        for i = aT.size() - 1 to 0
+            bool compra = aK.get(i) > 0
+            bool fora   = compra ? (pavio ? l1 : c1) < aL.get(i) : (pavio ? h1 : c1) > aH.get(i)
+            if fora
+                aT.remove(i)
+                aH.remove(i)
+                aL.remove(i)
+                aK.remove(i)
+                aQ.remove(i)
+            else if compra ? l1 <= aH.get(i) : h1 >= aL.get(i)
+                aQ.set(i, 1)
+    if s
+        [sP, sX, sA] = f_zona(vO, vH, vL, vC, vT, sT, false, md)
+        int k = na(sI) ? -1 : sF ? -3 : -2
+        if sA > ultS
+            aT.push(sA)
+            aH.push(sX)
+            aL.push(sP)
+            aK.push(k)
+            aQ.push(0)
+            ultS := sA
+            novo := 1
+        else if aT.size() > 0
+            // a mesma vela já é um OB: não repete, só sobe a qualidade
+            for i = 0 to aT.size() - 1
+                if aT.get(i) == sA and aK.get(i) < 0 and k < aK.get(i)
+                    aK.set(i, k)
+    if b
+        [bP, bX, bA] = f_zona(vO, vH, vL, vC, vT, bT, true, md)
+        int k = na(bI) ? 1 : bF ? 3 : 2
+        if bA > ultB
+            aT.push(bA)
+            aH.push(bP)
+            aL.push(bX)
+            aK.push(k)
+            aQ.push(0)
+            ultB := bA
+            novo := 1
+        else if aT.size() > 0
+            for i = 0 to aT.size() - 1
+                if aT.get(i) == bA and aK.get(i) > 0 and k > aK.get(i)
+                    aK.set(i, k)
+    if aT.size() > 40
+        aT.shift()
+        aH.shift()
+        aL.shift()
+        aK.shift()
+        aQ.shift()
+    [aT.copy(), aH.copy(), aL.copy(), aK.copy(), aQ.copy(), novo]
+
+[T1, H1, L1, K1, Q1, n1] = request.security(syminfo.tickerid, "60", f_ob(nPiv, fimPav, modo), lookahead = barmerge.lookahead_on)
+[T4, H4, L4, K4, Q4, n4] = request.security(syminfo.tickerid, "240", f_ob(nPiv, fimPav, modo), lookahead = barmerge.lookahead_on)
+
+int  tfs = timeframe.in_seconds()
+bool ok1 = on1 and tfs <= 3600
+bool ok4 = on4 and tfs <= 14400
+int  minK = filtro == "Todos" ? 1 : filtro == "Com IDM varrido" ? 2 : 3
+var int t0 = time
+
+// extremos do preço desde que abriu a vela atual de 1H/4H (para saber se já tocou nesta vela)
+bool nv1 = timeframe.change("60")
+bool nv4 = timeframe.change("240")
+var float hi1 = high
+var float lo1 = low
+var float hi4 = high
+var float lo4 = low
+hi1 := nv1 ? high : math.max(hi1, high)
+lo1 := nv1 ? low : math.min(lo1, low)
+hi4 := nv4 ? high : math.max(hi4, high)
+lo4 := nv4 ? low : math.min(lo4, low)
+
+var array<box>   bx = array.new<box>()
+var array<line>  ln = array.new<line>()
+var array<label> lb = array.new<label>()
+var array<float> ly = array.new<float>()
+float atrG = ta.atr(14)
+
+f_num(float x) => str.tostring(x, format.mintick)
+
+// desenha os `maxN` mais perto do preço, acima e abaixo, e devolve o que está a ser tocado agora
+f_desenha(array<int> T, array<float> H, array<float> L, array<int> K, array<int> Q, string nome, float hh, float ll, bool forte) =>
+    int passo = tfs * 1000
+    int fim   = time + 14 * passo
+    if not na(T)
+        for lado = 0 to 1
+            array<int> usados = array.new<int>()
+            for k = 1 to maxN
+                int   melhor = -1
+                float dist   = na
+                if T.size() > 0
+                    for i = 0 to T.size() - 1
+                        bool compra = K.get(i) > 0
+                        bool certo  = lado == 0 ? compra : not compra
+                        bool morto  = compra ? close < L.get(i) : close > H.get(i)
+                        bool tq     = Q.get(i) == 1 or (compra ? ll <= H.get(i) : hh >= L.get(i))
+                        if certo and not morto and math.abs(K.get(i)) >= minK and (verT or not tq) and not usados.includes(i)
+                            float d = compra ? close - H.get(i) : L.get(i) - close
+                            if na(dist) or d < dist
+                                dist   := d
+                                melhor := i
+                if melhor >= 0
+                    usados.push(melhor)
+                    bool  compra = K.get(melhor) > 0
+                    bool  tq     = Q.get(melhor) == 1 or (compra ? ll <= H.get(melhor) : hh >= L.get(melhor))
+                    float topo   = H.get(melhor)
+                    float fundo  = L.get(melhor)
+                    color cor    = compra ? cBull : cBear
+                    int   esq    = math.max(T.get(melhor), t0)
+                    string txt   = "ob " + nome + (math.abs(K.get(melhor)) == 3 ? " ★" : "") + (tq ? " · tocado" : "")
+                    if precos
+                        txt += "  " + f_num(compra ? topo : fundo)
+                    if estilo == "Caixa"
+                        bx.push(box.new(esq, topo, fim, fundo, border_color = color.new(cor, forte ? 45 : 75), bgcolor = color.new(cor, tq ? 93 : forte ? 82 : 88), xloc = xloc.bar_time, border_style = tq ? line.style_dotted : line.style_solid))
+                        if meio
+                            ln.push(line.new(esq, (topo + fundo) / 2, fim, (topo + fundo) / 2, xloc = xloc.bar_time, color = color.new(cor, 55), style = line.style_dotted))
+                    else
+                        ln.push(line.new(esq, compra ? topo : fundo, fim, compra ? topo : fundo, xloc = xloc.bar_time, color = tq ? color.new(cor, 55) : cor, width = forte ? 2 : 1))
+                    // etiquetas coladas: afasta a segunda
+                    float y = (topo + fundo) / 2
+                    if ly.size() > 0
+                        for i = 0 to ly.size() - 1
+                            if math.abs(ly.get(i) - y) < 0.6 * atrG
+                                y := ly.get(i) - 0.6 * atrG
+                    ly.push(y)
+                    lb.push(label.new(fim, y, txt, xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cor, 100), textcolor = color.new(cor, tq ? 35 : 0), size = size.small, text_formatting = text.format_italic))
+
+if barstate.islast
+    while bx.size() > 0
+        box.delete(bx.pop())
+    while ln.size() > 0
+        line.delete(ln.pop())
+    while lb.size() > 0
+        label.delete(lb.pop())
+    ly.clear()
+    if ok4
+        f_desenha(T4, H4, L4, K4, Q4, "4h", hi4, lo4, true)
+    if ok1
+        f_desenha(T1, H1, L1, K1, Q1, "1h", hi1, lo1, false)
+
+// ───── Alertas ─────
+f_toque(array<int> T, array<float> H, array<float> L, array<int> K) =>
+    string r = ""
+    if not na(T)
+        if T.size() > 0
+            for i = 0 to T.size() - 1
+                if math.abs(K.get(i)) >= minK
+                    bool compra = K.get(i) > 0
+                    if compra and low <= H.get(i) and nz(low[1], low) > H.get(i) and close >= L.get(i)
+                        r := "compra " + f_num(L.get(i)) + "–" + f_num(H.get(i))
+                    if not compra and high >= L.get(i) and nz(high[1], high) < L.get(i) and close <= H.get(i)
+                        r := "venda " + f_num(L.get(i)) + "–" + f_num(H.get(i))
+    r
+string q1 = f_toque(T1, H1, L1, K1)
+string q4 = f_toque(T4, H4, L4, K4)
+if aToque and ok4 and q4 != ""
+    alert(syminfo.ticker + ": preço no OB 4H de " + q4, alert.freq_once_per_bar)
+if aToque and ok1 and q1 != ""
+    alert(syminfo.ticker + ": preço no OB 1H de " + q1, alert.freq_once_per_bar)
+f_novo(array<int> K, array<float> H, array<float> L) =>
+    string r = ""
+    if not na(K)
+        if K.size() > 0
+            if math.abs(K.last()) >= minK
+                r := (K.last() > 0 ? "compra " : "venda ") + f_num(L.last()) + "–" + f_num(H.last())
+    r
+string v1 = f_novo(K1, H1, L1)
+string v4 = f_novo(K4, H4, L4)
+if aNovo and ok4 and nv4 and n4 == 1 and v4 != ""
+    alert(syminfo.ticker + ": OB 4H novo de " + v4, alert.freq_once_per_bar)
+if aNovo and ok1 and nv1 and n1 == 1 and v1 != ""
+    alert(syminfo.ticker + ": OB 1H novo de " + v1, alert.freq_once_per_bar)
+
+if barstate.islast and (tfs > 14400 or (tfs > 3600 and not on4))
+    var table av = table.new(position.top_right, 1, 1)
+    av.cell(0, 0, "Usa um gráfico de 4H ou menos", text_color = chart.fg_color)

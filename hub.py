@@ -370,6 +370,13 @@ def main():
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
 
+    try:
+        import horas
+        horas.run(d5, day, OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Ruído por hora indisponível nesta atualização: " + str(e)[:90])
+
     c = call(L, px, rh, g, m_now < 480)
     lv = []
     for k, (v, m) in L.items():

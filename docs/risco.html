@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risco · NQ Hub</title><link rel="stylesheet" href="app.css?v=8"><link rel="stylesheet" href="journal.css?v=8"><style>td.r{white-space:nowrap}</style></head><body data-p="risco">
+<main id="app"></main>
+<script src="app.js?v=8"></script><script src="sync.js?v=8"></script><script src="risco.js?v=8"></script>
+<script>
+var C=rCfg(),HO=null,HB=null;
+function usd(v){return (v<0?'−':'')+'$'+nf(Math.abs(v))}
+function pc(v){return Math.round(v*100)+'%'}
+function campo(k,l,step){return '<div><label for="c_'+k+'">'+l+'</label><input id="c_'+k+'" data-k="'+k+'" type="number" inputmode="decimal" min="0" step="'+(step||1)+'" value="'+C[k]+'"></div>'}
+/* ---- trades do journal ---- */
+var DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function todas(){var D=jDays(),o=[];Object.keys(D).sort().forEach(function(k){var ant=null;jTrades(D[k]).forEach(function(t,i){var p=jPnl(t);if(p===null)return;o.push({k:k,p:p,r:jR(t),t:t,i:i,ant:ant});ant=p})});return o}
+function medias(A){var r=A.filter(function(x){return x.r!==null&&x.r!==0}),g=r.filter(function(x){return x.r>0}),l=r.filter(function(x){return x.r<0}),m=function(a){return a.reduce(function(s,x){return s+x.r},0)/a.length};
+  return r.length>=20&&g.length&&l.length?{n:r.length,win:Math.round(g.length/r.length*100),rr:Math.round(m(g)/-m(l)*10)/10}:null}
+function grupos(A){
+  var G=[['Hora',function(x){var h=/^(\d\d?):/.exec(x.t.hora||'');return h?('0'+h[1]).slice(-2)+'h':null}],['Direção',function(x){return x.t.dir}],['Dia',function(x){return DW[new Date(x.k+'T12:00:00').getDay()]}],['Ordem no dia',function(x){return x.i===0?'1.ª trade':x.i===1?'2.ª trade':'3.ª ou mais'}],['Depois de',function(x){return x.ant===null?null:x.ant<0?'uma perda':'um ganho'}],['Qualidade',function(x){return x.t.grade}],['TF do POI',function(x){return x.t.tf}]];
+  return G.map(function(g){var m={};A.forEach(function(x){var k=g[1](x);if(k)(m[k]=m[k]||[]).push(x)});
+    return [g[0],Object.keys(m).map(function(k){var a=m[k],r=a.filter(function(x){return x.r!==null});return {k:k,n:a.length,w:a.filter(function(x){return x.p>0}).length/a.length,r:r.length?r.reduce(function(s,x){return s+x.r},0)/r.length:null,p:a.reduce(function(s,x){return s+x.p},0)}}).sort(function(a,b){return g[0]==='Hora'?(a.k<b.k?-1:1):b.p-a.p})]}).filter(function(g){return g[1].length>1})}
+function vTrades(){
+  var A=todas();if(!A.length)return '<p class="mut">Ainda não há trades com PnL neste browser. Preenche o <a class="lnk" href="journal.html?v=8">Journal</a> com hora, stop e resultado, e isto mostra-te onde ganhas e onde perdes.</p>';
+  var G=grupos(A),all=[];G.forEach(function(g){g[1].forEach(function(x){if(x.n>=10&&x.n<A.length&&g[0]!=='Qualidade')all.push([g[0],x])})});all.sort(function(a,b){return a[1].p-b[1].p});
+  var pior=all[0],bom=all[all.length-1],h='';
+  if(pior&&pior[1].p<0)h+='<p class="lead">Onde perdes mais: <b>'+pior[0].toLowerCase()+' '+esc(pior[1].k)+'</b> ('+usd(pior[1].p)+' em '+pior[1].n+' trades).'+(bom&&bom[1].p>0?' Onde ganhas mais: <b>'+bom[0].toLowerCase()+' '+esc(bom[1].k)+'</b> ('+usd(bom[1].p)+' em '+bom[1].n+').':'')+'</p>';
+  else h+='<p class="mut">'+(A.length<20?'Tens '+A.length+(A.length===1?' trade':' trades')+'. Com menos de 10 em cada grupo isto ainda pode ser sorte.':'Nenhum grupo com 10 trades ou mais está a perder dinheiro.')+'</p>';
+  return h+'<div class="scroll"><table><thead><tr><th></th><th class="r">Trades</th><th class="r">Ganhas</th><th class="r">Média</th><th class="r">PnL</th></tr></thead><tbody>'+G.map(function(g){return '<tr><td colspan="5" style="padding-top:18px;border-top-color:var(--ink)"><b>'+g[0]+'</b></td></tr>'+g[1].map(function(x){return '<tr'+(x.n<10?' class="off"':'')+'><td>'+esc(x.k)+'</td><td class="r">'+x.n+'</td><td class="r">'+pc(x.w)+'</td><td class="r">'+(x.r===null?'–':(x.r>0?'+':x.r<0?'−':'')+nf(Math.abs(x.r),2)+'R')+'</td><td class="r '+(x.n<10?'':x.p<0?'dn':'up')+'">'+usd(x.p)+'</td></tr>'}).join('')}).join('')+'</tbody></table></div><p class="n" style="margin-top:8px">A cinzento, grupos com menos de 10 trades: ainda não dizem nada. O PnL é por conta, sem multiplicar pelo número de contas.</p>'}
+/* ---- partes que mudam com os números ---- */
+function vHoje(){
+  var h=rHoje(C,jDays(),dKey());
+  if(h.stop)return '<h1 class="dn">Pára por hoje</h1><p class="lead">Chegaste ao teu limite: '+h.m.join(', ')+'. Amanhã há mais.</p>';
+  var p=Math.max(0,C.maxT-h.n),l=Math.max(0,C.maxL-h.L);
+  return '<h1>Dentro dos teus limites</h1><p class="lead">'+(h.n?'Hoje tens '+h.n+(h.n===1?' trade':' trades')+' e '+h.L+(h.L===1?' perda':' perdas')+'. ':'Ainda não tens trades hoje. ')+'Paras '+(C.maxL?(h.n?'com mais ':'ao fim de ')+l+(l===1?' perda':' perdas'):'')+(C.maxL&&C.maxT?' ou ':'')+(C.maxT?p+(p===1?' trade':' trades'):'')+(h.resta!==null?', ou se perderes '+(h.pior<0?'mais ':'')+usd(h.resta)+' numa conta':'')+'.</p>'}
+function vTam(){
+  if(!(C.stop>0&&C.risco>0))return '<p class="mut">Escreve o stop e o risco.</p>';
+  var m=Math.floor(C.risco/(C.stop*2)),q=Math.floor(C.risco/(C.stop*20)),real=m*C.stop*2;
+  if(!m)return '<p class="lead"><b>0 contratos.</b> Com um stop de '+nf(C.stop)+' pontos, 1 MNQ já arrisca '+usd(C.stop*2)+'.</p>';
+  return '<p class="lead"><b>'+m+' MNQ</b>'+(q?' ou <b>'+q+' NQ</b>':'')+'. Arriscas '+usd(real)+(q&&q*C.stop*20!==real?' (ou '+usd(q*C.stop*20)+' com NQ)':'')+', sem comissões.</p><dl>'+[1,2,3].map(function(k){return '<div><dt>'+k+'R</dt><dd>'+nf(C.stop*k,C.stop%1?1:0)+' pontos, +'+usd(real*k)+'</dd></div>'}).join('')+'</dl>'}
+function agora(){if(!HO)return null;var n=nyMin(new Date()).m,b=null;HO.horas.forEach(function(h){if(h.m<=n&&n<h.m+30)b=h});return b}
+function vRuido(){
+  if(!HO)return '<p class="mut">Sem dados do ruído por hora.</p>';
+  var ab=HO.horas.filter(function(h){return h.m===930})[0],a=agora(),o='';
+  if(ab)o+='<p>Na abertura de Nova Iorque, um stop de <b>'+nf(C.stop)+' pontos</b> é tocado em 30 minutos em <b>'+rNoise(HO,ab,C.stop)+'%</b> das entradas ao acaso.'+(a&&a!==ab?' A esta hora, em '+rNoise(HO,a,C.stop)+'%.':'')+'</p>';
+  return o}
+function noiseChart(el,get){function draw(W){
+  var o=get();if(!o)return;var B=o.horas.filter(function(h){return h.m>=540}),H=210,L=38,top=16,bot=24,st=(W-L)/B.length,y=function(v){return top+(100-v)/100*(H-top-bot)},s='',a=agora(),last=-99;
+  [0,50,100].forEach(function(v){s+=Ln(L,y(v),W,y(v),v?'var(--line)':'var(--ink)')+T(L-8,y(v)+4,v+'%','end')});
+  B.forEach(function(h,i){var v=rNoise(o,h,C.stop),x=L+i*st;s+='<rect x="'+(x+1)+'" y="'+y(v)+'" width="'+Math.max(2,st-2)+'" height="'+(y(0)-y(v))+'" fill="'+(h===a?'var(--gam)':'var(--mut)')+'"/>';if(/:00$/.test(h.t)&&x-last>46){s+=T(x+st/2,H-6,h.t,'middle');last=x}});
+  el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Percentagem de entradas ao acaso em que o stop é tocado em 30 minutos, por hora de Lisboa">'+s+'</svg><div class="tip"></div>';
+  var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-L)/st),h=B[i];if(!h)return svg.onpointerleave();tipAt(tip,el,e.clientX-r.left,e.clientY-r.top,'<b>'+h.t+'</b><br>Stop de '+nf(C.stop)+' pts tocado: '+rNoise(o,h,C.stop)+'%<br>O preço vai contra ti: '+h.med+' pts (mediana)')};svg.onpointerleave=function(){tip.style.display='none'}}
+  onSize(el,draw);return function(){draw(el.clientWidth)}}
+function vConta(){
+  if(!(C.risco>0&&C.dd>0&&C.alvo>0&&C.tpd>0))return '<p class="mut">Preenche os números todos.</p>';
+  var ex=C.win/100*C.rr-(1-C.win/100),R=[.5,1,1.5,2].map(function(k){var r=C.risco*k;return [r,rSim(C,r),k]}),s=rSerie(C.win,50),b=R[1][1];
+  return '<p class="lead">Passas em <b>'+pc(b.pass)+'</b> das vezes e rebentas em <b>'+pc(b.bust)+'</b>.</p>'+(ex<=0?'<p class="note">Com '+nf(C.win)+'% de acerto e '+nf(C.rr,1)+'R perdes dinheiro em média ('+nf(ex,2).replace('-','−')+'R por trade). Mudar o tamanho não resolve isso.</p>':'<p class="mut">Em média ganhas '+nf(ex,2)+'R por trade.</p>')+
+   '<div class="scroll"><table><thead><tr><th class="r">Risco</th><th class="r">Perdas seguidas até rebentar</th><th class="r">Passa</th><th class="r">Rebenta</th><th class="r">Dias até passar</th></tr></thead><tbody>'+R.map(function(x){return '<tr'+(x[2]===1?' class="pair"':'')+'><td class="r">'+usd(x[0])+'</td><td class="r">'+Math.ceil(C.dd/x[0])+'</td><td class="r">'+pc(x[1].pass)+'</td><td class="r">'+pc(x[1].bust)+'</td><td class="r">'+(x[1].dias===null?'–':x[1].dias)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<p style="margin-top:12px">Em 50 trades com '+nf(C.win)+'% de acerto, é normal apanhares <b>'+s[0]+' perdas seguidas</b>. Uma vez em cada dez apanhas '+s[1]+' ou mais.</p>'}
+var redraw=null;
+function up(){$('hj').innerHTML=vHoje();$('tam').innerHTML=vTam();$('rui').innerHTML=vRuido();$('cta').innerHTML=vConta();if(redraw)redraw();if(window.rAviso)rAviso()}
+function show(){
+  var M=medias(todas());
+  $('app').innerHTML='<div id="hj"></div>'+
+   '<section style="margin-top:26px"><h2>Os teus limites</h2><div class="f">'+campo('maxL','Perdas por dia')+campo('maxT','Trades por dia')+campo('dia','Perda máxima por dia ($)',50)+'</div><p class="n" id="lim"></p></section>'+
+   '<div class="half"><section><h2>Quantos contratos</h2><div class="f">'+campo('risco','Risco por trade ($)',10)+campo('stop','Stop (pontos)',.25)+'</div><div id="tam"></div></section>'+
+   '<section><h2>O stop aguenta o ruído?</h2><div id="rui"></div><div class="chart" id="nc"></div><p class="n" style="margin-top:8px">Hora de Lisboa'+(HO?', últimas '+HO.n+' sessões':'')+'. Uma boa entrada é tocada menos vezes do que uma ao acaso, mas o ruído é o mesmo.</p></section></div>'+
+   '<section><h2>A tua conta aguenta?</h2><div class="f">'+campo('alvo','Alvo de lucro ($)',100)+campo('dd','Perda máxima da conta ($)',100)+campo('win','Trades ganhas (%)')+campo('rr','Ganho médio (R)',.1)+campo('tpd','Trades por dia')+'<div><label for="c_trail">A perda máxima</label><select id="c_trail" style="height:44px" data-k="trail"><option value="1"'+(C.trail?' selected':'')+'>Sobe com o lucro</option><option value="0"'+(C.trail?'':' selected')+'>Fica fixa</option></select></div></div>'+
+   (M?'<p><button id="meus" class="sm">Usar os meus números: '+M.win+'% e '+nf(M.rr,1)+'R em '+M.n+' trades</button></p>':'<p class="n">Os valores iniciais são um exemplo. Põe os da tua firma. Com 20 trades no Journal (com stop) posso usar os teus números.</p>')+'<div id="cta"></div><p class="n">4000 contas simuladas. "Sobe com o lucro" acompanha o saldo no fim de cada dia e pára no saldo inicial. Algumas firmas contam ao segundo, o que é mais apertado.</p></section>'+
+   '<section><h2>Onde ganhas e onde perdes</h2>'+vTrades()+'</section>';
+  var est=function(){$('lim').textContent=C.on?'O aviso para parares aparece em todas as páginas. Conta as trades que pões no Journal.':'Muda um destes números para ligares o aviso de parar em todas as páginas.'};
+  document.querySelectorAll('[data-k]').forEach(function(e){e.oninput=e.onchange=function(){var k=e.dataset.k,v=parseFloat(String(e.value).replace(',','.'));C[k]=isNaN(v)||v<0?0:k==='win'?Math.min(100,v):k==='tpd'?Math.min(20,Math.round(v)):v;C.on=C.on||k==='maxL'||k==='maxT'||k==='dia';rSave(C);est();up()}});
+  if(M)$('meus').onclick=function(){C.win=M.win;C.rr=M.rr;rSave(C);$('c_win').value=C.win;$('c_rr').value=C.rr;up()};
+  redraw=HO?noiseChart($('nc'),function(){return HO}):null;est();up()}
+show();
+Promise.all([J('hub.json'),J('horas.json').catch(function(){return null})]).then(function(r){HB=r[0];HO=r[1];tick(HB);var a=document.activeElement;if(!a||!/^(INPUT|SELECT)$/.test(a.tagName))show();else{redraw=HO?noiseChart($('nc'),function(){return HO}):null;up()}}).catch(function(){});
+</script></body></html>
