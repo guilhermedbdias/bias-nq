@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heatmap ao vivo · NQ Hub</title><link rel="stylesheet" href="app.css?v=14"><style>
+#hm{display:block;width:100%;touch-action:pan-y}#ev{list-style:none;margin:0;padding:0}#ev li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}#ev li:last-child{border-bottom:1px solid var(--line)}#ev time{color:var(--mut);font-variant-numeric:tabular-nums}#ev b{font-weight:650}
+.esc{display:inline-block;width:90px;height:10px;vertical-align:middle;margin:0 6px;background:linear-gradient(90deg,transparent,var(--gam))}</style></head><body data-p="heatmap">
+<main><h1>Heatmap ao vivo</h1><p class="lead">Quanto mais escura a faixa, mais ordens estão à espera naquele preço. São ordens verdadeiras, a chegar agora.</p>
+<div class="btns seg" id="sm" style="max-width:360px;margin:18px 0 14px"><button type="button" data-s="BTC">Bitcoin</button><button type="button" data-s="ETH">Ethereum</button><button type="button" data-s="SOL">Solana</button></div>
+<p class="n" id="st" role="status">A ligar à Binance…</p>
+<div class="chart"><canvas id="hm" height="460" role="img" aria-label="Mapa das ordens à espera em cada preço ao longo do tempo"></canvas></div>
+<p class="key"><span>Poucas<i class="esc" style="width:90px;height:10px"></i>Muitas ordens</span><span><i style="background:var(--bull)"></i>Compra grande a mercado</span><span><i style="background:var(--bear)"></i>Venda grande a mercado</span></p>
+<div class="two"><section><h2>O que está a acontecer</h2><ul id="ev"><li><time></time><span class="mut">As paredes aparecem aqui quando forem comidas ou retiradas.</span></li></ul></section>
+<section><h2>Paredes agora</h2><dl id="pa"><div><dt>Por cima</dt><dd class="mut">à espera de dados</dd></div><div><dt>Por baixo</dt><dd class="mut">à espera de dados</dd></div></dl></section></div>
+<section><h2>Como se lê</h2><dl>
+<div><dt>Parede que fica</dt><dd>O preço bate lá, há compras ou vendas grandes, e a faixa continua escura. Alguém está mesmo a defender aquele preço.</dd></div>
+<div><dt>Comida</dt><dd>A faixa desaparece porque foi toda comprada ou vendida. O preço costuma passar para o outro lado.</dd></div>
+<div><dt>Retirada</dt><dd>A faixa some-se antes de o preço lá chegar. Era para assustar ou mudou de ideias. Não contes com ela.</dd></div>
+<div><dt>Absorção</dt><dd>Muitas bolas da mesma cor no mesmo sítio e o preço não anda. Quem está do outro lado aguenta tudo.</dd></div></dl></section>
+<section><h2>E o NQ?</h2><p style="max-width:70ch">As ordens do NQ são vendidas pela bolsa de Chicago, por isso não as posso pôr aqui de graça. Mas lê-se da mesma maneira. Usa esta página para treinar o olho antes de pagar um programa. Em <a class="lnk" href="ordens.html?v=14">Ordens</a> está o que cada um custa.</p></section></main>
+<script src="app.js?v=14"></script><script src="sync.js?v=14"></script>
+<script>
+var MO={BTC:{b:10,d:0},ETH:{b:.5,d:1},SOL:{b:.05,d:2}},S='BTC',ws=null,ger=0,L=null,COL=[],TR=[],PAR={},EV=[],raf=0,MAX=600,R=30,dir=0;
+try{S=MO[localStorage.getItem('hm-s')]?localStorage.getItem('hm-s'):'BTC'}catch(e){}
+var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()},fp=function(v){return nf(v,MO[S].d)},mi=function(v){return v>=1e6?nf(v/1e6,1)+' M$':nf(v/1e3)+' mil $'},ag=function(){return new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+function st(t){$('st').textContent=t}
+function liga(){
+  var g=++ger,buf=[],s=S.toLowerCase()+'usdt';if(ws){ws.onclose=null;ws.close()}
+  L=null;COL=[];TR=[];PAR={};EV=[];ev();$('pa').innerHTML='<div><dt>Por cima</dt><dd class="mut">à espera de dados</dd></div><div><dt>Por baixo</dt><dd class="mut">à espera de dados</dd></div>';st('A ligar à Binance…');
+  document.querySelectorAll('#sm button').forEach(function(b){var o=b.dataset.s===S;b.className=o?'sel':'';b.setAttribute('aria-pressed',o)});
+  ws=new WebSocket('wss://data-stream.binance.vision/stream?streams='+s+'@depth/'+s+'@aggTrade');
+  ws.onopen=function(){fetch('https://data-api.binance.vision/api/v3/depth?symbol='+s.toUpperCase()+'&limit=5000').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(g!==ger)return;
+    var B={id:d.lastUpdateId,ok:0,b:new Map(),a:new Map()};d.bids.forEach(function(x){B.b.set(+x[0],+x[1])});d.asks.forEach(function(x){B.a.set(+x[0],+x[1])});L=B;buf.forEach(aplica);buf=[]}).catch(function(){if(g===ger)st('Não consegui ler o livro de ordens. Tenta recarregar a página.')})};
+  ws.onmessage=function(m){if(g!==ger)return;var d=JSON.parse(m.data).data;if(d.e==='aggTrade'){TR.push({t:d.T,p:+d.p,v:+d.p*+d.q,c:!d.m});if(TR.length>6000)TR.splice(0,2000)}else if(d.e==='depthUpdate'){L?aplica(d):buf.push(d)}};
+  ws.onclose=function(){if(g===ger&&!document.hidden){st('A ligação caiu. A ligar outra vez…');setTimeout(function(){if(g===ger)liga()},3000)}}}
+function aplica(d){if(!L||d.u<=L.id)return;if(L.ok&&d.U>L.id+1){liga();return}L.ok=1;L.id=d.u;
+  d.b.forEach(function(x){+x[1]?L.b.set(+x[0],+x[1]):L.b.delete(+x[0])});d.a.forEach(function(x){+x[1]?L.a.set(+x[0],+x[1]):L.a.delete(+x[0])})}
+function passo(){if(!L)return;var bb=-Infinity,ba=Infinity,B=MO[S].b;L.b.forEach(function(q,p){if(p>bb)bb=p});L.a.forEach(function(q,p){if(p<ba)ba=p});if(!isFinite(bb)||!isFinite(ba))return;
+  if(bb>=ba){L.b.forEach(function(q,p){if(p>=ba&&p>bb-B)L.b.delete(p)});return}
+  var m=(bb+ba)/2,k0=Math.round(m/B),r={};L.b.forEach(function(q,p){var k=Math.floor(p/B);if(k>=k0-R*2)r[k]=(r[k]||0)+p*q});L.a.forEach(function(q,p){var k=Math.floor(p/B);if(k<=k0+R*2)r[k]=(r[k]||0)+p*q});
+  var now=Date.now(),n=TR.filter(function(x){return x.t>now-1100&&!x.f});n.forEach(function(x){x.f=1});COL.push({t:now,m:m,r:r,n:n});if(COL.length>MAX)COL.shift();
+  paredes(r,m,n);st(S+' a '+fp(m)+' $. Em direto da Binance, às '+ag()+'.');if(!raf)raf=requestAnimationFrame(des)}
+function med(a){a=a.slice().sort(function(x,y){return x-y});return a[a.length>>1]||0}
+function paredes(r,m,n){var B=MO[S].b,k0=Math.floor(m/B),K=Object.keys(r).map(Number).filter(function(k){return Math.abs(k-k0)<=R&&k!==k0}),md=med(K.map(function(k){return r[k]})),lim=Math.max(md*4,1);
+  n.forEach(function(x){var k=Math.floor(x.p/B);if(PAR[k])PAR[k].com+=x.v});
+  Object.keys(PAR).forEach(function(k){var w=PAR[k],v=r[k]||0;w.perto=w.perto||Math.abs(k-k0)<=1;w.max=Math.max(w.max,v);if(v<w.max*.3){if(COL.length-w.i>=15&&Math.abs(k-k0)<=R)reg(w.com>=w.max*.35?(w.cima?'Comida: a parede de venda a ':'Comida: a parede de compra a ')+fp(k*B)+' foi toda '+(w.cima?'comprada':'vendida')+'.':'Retirada: a parede a '+fp(k*B)+' ('+mi(w.max)+') saiu '+(w.perto?'à última hora.':'sem o preço lá chegar.'));delete PAR[k]}});
+  K.forEach(function(k){if(r[k]>=lim&&!PAR[k]&&!PAR[k-1]&&!PAR[k+1])PAR[k]={max:r[k],com:0,i:COL.length,t:Date.now(),cima:k>k0,perto:false}});
+  var lado=function(c){var a=Object.keys(PAR).map(Number).filter(function(k){return c?k>k0:k<k0}).sort(function(x,y){return (r[y]||0)-(r[x]||0)}).slice(0,3);return a.length?a.map(function(k){var s=Math.round((Date.now()-PAR[k].t)/1000);return '<b>'+fp(k*B)+'</b> <span class="mut">'+mi(r[k]||0)+', há '+(s<60?s+' s':Math.round(s/60)+' min')+'</span>'}).join('<br>'):'<span class="mut">nenhuma que se destaque</span>'};
+  $('pa').innerHTML='<div><dt>Por cima</dt><dd>'+lado(1)+'</dd></div><div><dt>Por baixo</dt><dd>'+lado(0)+'</dd></div>'}
+function reg(t){EV.unshift([ag(),t]);EV=EV.slice(0,7);ev()}
+function ev(){$('ev').innerHTML=EV.length?EV.map(function(e){var i=e[1].indexOf(':');return '<li><time>'+e[0].slice(0,5)+'</time><span><b>'+e[1].slice(0,i)+'</b>'+esc(e[1].slice(i))+'</span></li>'}).join(''):'<li><time></time><span class="mut">As paredes aparecem aqui quando forem comidas ou retiradas.</span></li>'}
+function des(){raf=0;var c=$('hm'),W=c.clientWidth,H=W<600?380:460,q=window.devicePixelRatio||1;if(c.width!==Math.round(W*q)||c.height!==Math.round(H*q)){c.width=Math.round(W*q);c.height=Math.round(H*q);c.style.height=H+'px'}
+  var x=c.getContext('2d'),B=MO[S].b,pr=W<600?62:78,w=W-pr,n=COL.length;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,W,H);if(!n)return;
+  var cw=Math.max(2,Math.min(12,w/n)),vis=Math.min(n,Math.floor(w/cw)),C=COL.slice(n-vis),m=C[vis-1].m;if(!dir||Math.abs(m-dir)>B*R*.55)dir=m;
+  var k0=Math.round(dir/B),rh=H/(R*2),y=function(p){return H/2-(p/B-k0)*rh},all=[];C.forEach(function(z,i){if(i%4===0)for(var k=k0-R;k<k0+R;k++)if(z.r[k])all.push(z.r[k])});all.sort(function(a,b){return a-b});var hi=all[Math.floor(all.length*.985)]||1,lo=all[Math.floor(all.length*.15)]||0;
+  var gm=css('--gam'),ink=css('--ink'),mut=css('--mut');x.fillStyle=gm;
+  C.forEach(function(z,i){for(var k=k0-R;k<k0+R;k++){var a=((z.r[k]||0)-lo)/(hi-lo||1);if(a<=.02)continue;x.globalAlpha=Math.min(1,a)*.92;var X0=Math.round(w-(vis-i)*cw),Y0=Math.round(y((k+1)*B));x.fillRect(X0,Y0,Math.round(w-(vis-i-1)*cw)-X0,Math.round(y(k*B))-Y0)}});x.globalAlpha=1;
+  x.strokeStyle=ink;x.lineWidth=1.8;x.lineJoin='round';x.beginPath();C.forEach(function(z,i){var X=w-(vis-i-.5)*cw;i?x.lineTo(X,y(z.m)):x.moveTo(X,y(z.m))});x.stroke();
+  var vs=TR.map(function(t){return t.v}).sort(function(a,b){return a-b}),lg=Math.max(vs[Math.floor(vs.length*.985)]||0,2e4),bg=css('--bg');C.forEach(function(z,i){z.n.forEach(function(t){if(t.v<lg)return;x.beginPath();x.arc(w-(vis-i-.5)*cw,y(t.p),Math.min(13,3+Math.sqrt(t.v/lg)*2.2),0,7);x.fillStyle=css(t.c?'--bull':'--bear');x.fill();x.lineWidth=1.5;x.strokeStyle=bg;x.stroke()})});
+  x.font='12px '+getComputedStyle(document.body).fontFamily;x.textBaseline='middle';x.fillStyle=mut;for(var k=k0-R+3;k<k0+R-1;k+=6)if(Math.abs(y(k*B)-y(m))>13)x.fillText(fp(k*B),w+8,y(k*B));
+  x.fillStyle=ink;x.fillRect(w+2,y(m)-10,pr-4,20);x.fillStyle=bg;x.fillText(fp(m),w+8,y(m)+.5)}
+$('sm').onclick=function(e){var b=e.target.closest('button');if(!b||b.dataset.s===S)return;S=b.dataset.s;dir=0;try{localStorage.setItem('hm-s',S)}catch(e){}liga()};
+document.addEventListener('visibilitychange',function(){if(document.hidden){ger++;if(ws){ws.onclose=null;ws.close()}}else liga()});
+addEventListener('resize',function(){if(!raf)raf=requestAnimationFrame(des)});setInterval(passo,1000);liga();J('hub.json').then(tick).catch(function(){});
+</script></body></html>

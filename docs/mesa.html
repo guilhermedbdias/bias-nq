@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mesa de cripto · NQ Hub</title><link rel="stylesheet" href="app.css?v=13"><style>td.r{white-space:nowrap}</style></head><body data-p="mesa">
+<title>Mesa de cripto · NQ Hub</title><link rel="stylesheet" href="app.css?v=14"><style>td.r{white-space:nowrap}</style></head><body data-p="mesa">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=13"></script><script src="sync.js?v=13"></script>
+<script src="app.js?v=14"></script><script src="sync.js?v=14"></script>
 <script>
 function pc(v,d){return v==null?'':(v<0?'−':v>0?'+':'')+nf(Math.abs(v),d==null?1:d)+'%'}
 function cor(v){return v>0?'up':v<0?'dn':''}
@@ -27,6 +27,6 @@ Promise.all([J('mesa.json'),J('estudos.json'),J('robo_exame.json'),J('hub.json')
    '<p style="max-width:68ch">Depois de a Bitcoin cair mais de 3% numa hora ('+E.btc.n+' vezes), voltou ao preço de onde caiu em '+E.btc.volta[4]+'% dos casos em 4 horas, '+E.btc.volta[12]+'% em 12 horas e '+E.btc.volta[24]+'% em 24 horas.</p>'+
    tab('<th>Acontecimento</th><th class="r">4 h</th><th class="r">12 h</th><th class="r">24 h</th>',est,'')+'</section>'+
    '<section><h2>Em simulação: comprar o pânico</h2><p style="max-width:68ch">Compra quando uma moeda cai mais de 3% numa hora com volume 5 vezes acima do normal, e vende 12 horas depois. Usa 5% da conta de cada vez. Foi a pista mais forte dos estudos, mas não passou. Começou com $1.000 a 1 de dezembro.</p><p class="lead"><b class="'+cor(p.cap-1000)+'">'+us(p.cap)+'</b>, '+p.ganhas+' ganhas em '+p.n+(p.abertas.length?', '+p.abertas.length+(p.abertas.length>1?' abertas':' aberta'):'')+'</p>'+tab('<th>Entrada (Lisboa)</th><th>Moeda</th><th class="r">Resultado</th>',ops,'Ainda sem operações.')+'</section>'+
-   '<section><h2>Como funciona</h2><p style="max-width:68ch">Todas as manhãs lê os ficheiros públicos da Binance, procura anomalias, atualiza as contas simuladas e escreve o relatório. Uma vez por mês repete os estudos e o <a class="lnk" href="robo.html?v=13">exame das ideias</a>. No total já foram testadas '+(E.n+X.n)+' ideias e aprovadas '+(E.passam+X.passam)+'. Nada aqui envia ordens.</p></section>';
+   '<section><h2>Como funciona</h2><p style="max-width:68ch">Todas as manhãs lê os ficheiros públicos da Binance, procura anomalias, atualiza as contas simuladas e escreve o relatório. Uma vez por mês repete os estudos e o <a class="lnk" href="robo.html?v=14">exame das ideias</a>. No total já foram testadas '+(E.n+X.n)+' ideias e aprovadas '+(E.passam+X.passam)+'. Nada aqui envia ordens.</p></section>';
 }).catch(fail);
 </script></body></html>

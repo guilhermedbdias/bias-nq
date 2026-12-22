@@ -1,0 +1,279 @@
+//@version=6
+// NQ Hub · Ordens e liquidez
+// Mostra onde estão os stops por varrer, avisa quando são varridos e absorvidos, e diz quem está a atacar.
+// O TradingView não dá o livro de ordens ao código. Os stops são estimados pelos máximos e mínimos, e a força pelas velas de 1 minuto.
+indicator("NQ Hub · Ordens e liquidez", "Ordens", overlay = true, max_boxes_count = 60, max_labels_count = 250, max_lines_count = 60)
+
+G1 = "Stops por varrer"
+bool  verP  = input.bool(true, "Mostrar", group = G1)
+int   maxP  = input.int(6, "Quantos de cada lado", minval = 1, maxval = 15, group = G1)
+int   piv   = input.int(4, "Velas de cada lado do máximo ou mínimo", minval = 2, maxval = 15, group = G1, tooltip = "Mais velas dá menos zonas, mas mais importantes.")
+color cCima = input.color(#c8501e, "Por cima", group = G1, inline = "a")
+color cBx   = input.color(#1f7a6d, "Por baixo", group = G1, inline = "a")
+G2 = "Varridelas"
+bool  verV  = input.bool(true, "Marcar varridelas", group = G2)
+bool  todas = input.bool(false, "Marcar também as fracas", group = G2, tooltip = "Desligado, só marca varridelas de níveis importantes (PDH, PDL, Ásia, Londres, máximos ou mínimos iguais) ou com absorção.")
+bool  avisa = input.bool(true, "Criar alerta", group = G2, tooltip = "Depois cria um alerta no TradingView com a condição deste indicador.")
+G3 = "VWAP"
+bool  verW  = input.bool(true, "Mostrar VWAP", group = G3)
+string anc  = input.string("Sessão, 23:00", "Começa na", options = ["Sessão, 23:00", "Abertura, 14:30"], group = G3, tooltip = "Hora de Lisboa.")
+bool  verB  = input.bool(true, "Mostrar os 2 desvios", group = G3)
+color cW    = input.color(#8a6d1d, "Cor", group = G3)
+G4 = "Leitura"
+bool  verT  = input.bool(true, "Mostrar quadro", group = G4)
+string onde = input.string("Em baixo, à direita", "Posição", options = ["Em cima, à direita", "Em cima, à esquerda", "Em baixo, à direita", "Em baixo, à esquerda"], group = G4)
+string det  = input.string("1 minuto", "Detalhe das ordens", options = ["1 minuto", "15 segundos"], group = G4, tooltip = "15 segundos é mais fino, mas só funciona nos planos do TradingView que têm velas de segundos.")
+
+// ───── Sessão (dia da CME, das 18:00 às 17:00 de Nova Iorque) ─────
+int nyT  = time + 21600000
+int dia  = year(nyT, "America/New_York") * 10000 + month(nyT, "America/New_York") * 100 + dayofmonth(nyT, "America/New_York")
+int mn   = hour(nyT, "America/New_York") * 60 + minute(nyT, "America/New_York")
+bool nova = na(dia[1]) or dia != dia[1]
+bool rth  = mn >= 930 and (nova or mn[1] < 930)
+float atr = ta.atr(50)
+float vm  = ta.sma(volume, 20)
+
+// ───── Quem ataca: estimativa pelo sítio onde fecha cada vela pequena ─────
+string pq = det == "15 segundos" ? "15S" : "1"
+string tf = timeframe.in_seconds() > timeframe.in_seconds(pq) ? pq : timeframe.period
+f_lado() => high > low ? volume * (2 * (close - low) / (high - low) - 1) : 0.0
+array<float> LD = request.security_lower_tf(syminfo.tickerid, tf, f_lado())
+float dl  = LD.size() > 0 ? LD.sum() : f_lado()
+var float cvd = 0.0
+cvd := nova ? dl : cvd + dl
+
+// ───── VWAP e desvios ─────
+var float sPV = 0.0
+var float sV  = 0.0
+var float sP2 = 0.0
+bool reset = anc == "Sessão, 23:00" ? nova : rth
+if reset
+    sPV := 0.0
+    sV  := 0.0
+    sP2 := 0.0
+sPV += hlc3 * volume
+sV  += volume
+sP2 += hlc3 * hlc3 * volume
+float vw = sV > 0 ? sPV / sV : na
+float dp = sV > 0 ? math.sqrt(math.max(sP2 / sV - vw * vw, 0)) : na
+plot(verW ? vw : na, "VWAP", cW, 2, plot.style_linebr)
+plot(verW and verB ? vw + 2 * dp : na, "+2 desvios", color.new(cW, 45), 1, plot.style_linebr)
+plot(verW and verB ? vw - 2 * dp : na, "−2 desvios", color.new(cW, 45), 1, plot.style_linebr)
+
+// ───── Stops por varrer ─────
+type Poco
+    float  p
+    int    t
+    int    n
+    float  peso
+    string nome
+    float  cv
+    int    d
+    int    q
+    float  ext
+    float  vol
+var array<Poco> C = array.new<Poco>()
+var array<Poco> B = array.new<Poco>()
+
+f_poe(array<Poco> A, bool alto, float p, int t, string nome, float peso, float cv) =>
+    bool junto = false
+    if A.size() > 0 and not na(p)
+        for x in A
+            if na(x.q) and math.abs(x.p - p) <= 0.2 * atr and not junto
+                x.p    := alto ? math.max(x.p, p) : math.min(x.p, p)
+                x.n    += nome == "" ? 1 : 0
+                x.peso += peso
+                x.nome := nome == "" or str.contains(x.nome, nome) ? x.nome : x.nome == "" ? nome : x.nome + " + " + nome
+                x.cv   := cv
+                x.d    := dia
+                junto  := true
+    if not junto and not na(p)
+        A.push(Poco.new(p, t, nome == "" ? 1 : 0, peso, nome, cv, dia, na, na, 0.0))
+        if A.size() > 40
+            A.shift()
+    junto
+
+// O PDH de ontem passa a ser só um máximo quando chega o de hoje
+f_velho(array<Poco> A, string nome) =>
+    if A.size() > 0
+        for x in A
+            if str.contains(x.nome, nome)
+                x.nome := ""
+                x.n    := math.max(x.n, 1)
+
+float ph = ta.pivothigh(high, piv, piv)
+float pl = ta.pivotlow(low, piv, piv)
+var float dH = na
+var float dL = na
+var float aH = na
+var float aL = na
+var float lH = na
+var float lL = na
+var int   tH = na
+var int   tL = na
+bool asia = mn >= 120 and mn < 360
+bool lon  = mn >= 480 and mn < 660
+
+if nova and not na(dH)
+    f_velho(C, "PDH")
+    f_velho(B, "PDL")
+    f_velho(C, "Máx. Ásia")
+    f_velho(B, "Mín. Ásia")
+    f_velho(C, "Máx. Londres")
+    f_velho(B, "Mín. Londres")
+    f_poe(C, true, dH, tH, "PDH", 3, na)
+    f_poe(B, false, dL, tL, "PDL", 3, na)
+if nova
+    dH := high
+    dL := low
+    tH := time
+    tL := time
+else
+    if high > dH
+        dH := high
+        tH := time
+    if low < dL
+        dL := low
+        tL := time
+if asia
+    aH := asia[1] ? math.max(aH, high) : high
+    aL := asia[1] ? math.min(aL, low) : low
+if asia[1] and not asia
+    if high <= aH
+        f_poe(C, true, aH, time, "Máx. Ásia", 2, cvd)
+    if low >= aL
+        f_poe(B, false, aL, time, "Mín. Ásia", 2, cvd)
+if lon
+    lH := lon[1] ? math.max(lH, high) : high
+    lL := lon[1] ? math.min(lL, low) : low
+if lon[1] and not lon
+    if high <= lH
+        f_poe(C, true, lH, time, "Máx. Londres", 2, cvd)
+    if low >= lL
+        f_poe(B, false, lL, time, "Mín. Londres", 2, cvd)
+if not na(ph)
+    f_poe(C, true, ph, time[piv], "", volume[piv] > 1.5 * vm[piv] ? 1.5 : 1, cvd[piv])
+if not na(pl)
+    f_poe(B, false, pl, time[piv], "", volume[piv] > 1.5 * vm[piv] ? 1.5 : 1, cvd[piv])
+
+f_quem(Poco x, bool alto) => x.nome != "" ? x.nome + (x.n > 1 ? " + " + str.tostring(x.n) + (alto ? " máximos" : " mínimos") : "") : x.n > 1 ? str.tostring(x.n) + (alto ? " máximos iguais" : " mínimos iguais") : alto ? "Máximo" : "Mínimo"
+
+// ───── Varridelas: passa o nível e fecha outra vez para dentro, no máximo em 3 velas ─────
+f_varre(array<Poco> A, bool alto) =>
+    string nome = ""
+    float  peso = 0.0
+    float  ext  = na
+    bool   abso = false
+    bool   semF = false
+    if barstate.isconfirmed and A.size() > 0
+        for i = A.size() - 1 to 0
+            Poco x = A.get(i)
+            bool passou = alto ? high > x.p : low < x.p
+            if na(x.q) and passou
+                x.q   := bar_index
+                x.ext := alto ? high : low
+                x.vol := volume
+            else if not na(x.q)
+                x.ext := alto ? math.max(x.ext, high) : math.min(x.ext, low)
+                x.vol += volume
+            if not na(x.q)
+                int  nb = bar_index - x.q + 1
+                bool dentro = alto ? close < x.p : close > x.p
+                if dentro
+                    if x.peso > peso
+                        nome := f_quem(x, alto)
+                        peso := x.peso
+                    ext := na(ext) ? x.ext : alto ? math.max(ext, x.ext) : math.min(ext, x.ext)
+                    if x.vol / nb >= 1.8 * nz(vm[nb], vm) and math.abs(x.ext - close) >= 0.35 * atr
+                        abso := true
+                    if x.d == dia and not na(x.cv) and (alto ? cvd < x.cv : cvd > x.cv)
+                        semF := true
+                    A.remove(i)
+                else if nb > 3
+                    A.remove(i)
+    [nome, peso, ext, abso, semF]
+
+[nC, pC, eC, aC, sC] = f_varre(C, true)
+[nB, pB, eB, aB, sB] = f_varre(B, false)
+
+f_marca(string nome, float peso, float ext, bool abso, bool semF, bool alto) =>
+    if nome != "" and (todas or peso >= 2 or abso)
+        string que = "Varreu " + nome + (abso ? "\nabsorção" : semF ? "\nsem força" : "")
+        string dz  = (alto ? "O preço passou por cima, tirou os stops de quem estava vendido e fechou outra vez para baixo." : "O preço passou por baixo, tirou os stops de quem estava comprado e fechou outra vez para cima.") + (abso ? (alto ? "\n\nAbsorção: houve muito volume a comprar e o preço não ficou lá. Alguém grande vendeu a toda a gente." : "\n\nAbsorção: houve muito volume a vender e o preço não ficou lá. Alguém grande comprou a toda a gente.") : "") + (semF ? (alto ? "\n\nSem força: havia menos compras agora do que no máximo anterior." : "\n\nSem força: havia menos vendas agora do que no mínimo anterior.") : "") + "\n\nIsto não é a entrada. Espera pelo BOS com fecho e pelo regresso ao order block."
+        if verV
+            label.new(bar_index, ext, que, style = alto ? label.style_label_down : label.style_label_up, color = color.new(alto ? cCima : cBx, abso ? 0 : 82), textcolor = abso ? color.white : chart.fg_color, size = size.small, tooltip = dz)
+        if avisa
+            alert(syminfo.ticker + ": varreu " + nome + (abso ? " com absorção" : "") + " em " + str.tostring(ext, format.mintick), alert.freq_once_per_bar_close)
+f_marca(nC, pC, eC, aC, sC, true)
+f_marca(nB, pB, eB, aB, sB, false)
+
+// ───── Desenho e quadro, só na última vela ─────
+var array<box>   bx = array.new<box>()
+var array<label> lb = array.new<label>()
+var table tb = table.new(onde == "Em cima, à direita" ? position.top_right : onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : position.bottom_left, 2, 6, bgcolor = color.new(chart.bg_color, 8), border_width = 0, frame_width = 1, frame_color = color.new(color.gray, 60))
+
+f_perto(array<Poco> A, bool alto) =>
+    // índices do mais perto para o mais longe, só os que ainda não foram tocados
+    array<float> D = array.new<float>()
+    array<int>   I = array.new<int>()
+    if A.size() > 0
+        for i = 0 to A.size() - 1
+            Poco x = A.get(i)
+            if na(x.q) and (alto ? x.p > close : x.p < close)
+                D.push(math.abs(x.p - close))
+                I.push(i)
+    array<int> O = D.sort_indices(order.ascending)
+    array<int> R = array.new<int>()
+    if O.size() > 0
+        for i = 0 to math.min(O.size(), maxP) - 1
+            R.push(I.get(O.get(i)))
+    R
+
+f_desenha(array<Poco> A, array<int> R, bool alto) =>
+    if R.size() > 0
+        int fim = time + 12 * timeframe.in_seconds() * 1000
+        for i in R
+            Poco  x = A.get(i)
+            float g = 0.10 * atr
+            int   tr = math.round(math.max(35, 90 - 11 * x.peso))
+            color c = alto ? cCima : cBx
+            bx.push(box.new(x.t, x.p + g, fim, x.p - g, xloc = xloc.bar_time, bgcolor = color.new(c, tr), border_color = color.new(c, 100)))
+            if x.peso >= 2
+                lb.push(label.new(fim, x.p, f_quem(x, alto), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(c, 100), textcolor = chart.fg_color, size = size.small, tooltip = "Zona onde devem estar stops, em " + str.tostring(x.p, format.mintick) + ". Quanto mais escura, mais razões há para lá haver liquidez."))
+
+f_lin(int l, string a, string b, color c, string dz) =>
+    table.cell(tb, 0, l, a, text_color = color.gray, text_size = size.small, text_halign = text.align_left, tooltip = dz)
+    table.cell(tb, 1, l, b, text_color = chart.fg_color, text_size = size.small, text_halign = text.align_left, bgcolor = c, tooltip = dz)
+
+f_nivel(array<Poco> A, array<int> R, bool alto) =>
+    // o mais perto que seja importante; se não houver, o mais perto
+    int k = na
+    if R.size() > 0
+        for i in R
+            if na(k) and A.get(i).peso >= 2
+                k := i
+        if na(k)
+            k := R.get(0)
+    na(k) ? "nenhum perto" : f_quem(A.get(k), alto) + " · " + str.tostring(A.get(k).p, format.mintick) + " · " + str.tostring(math.round(math.abs(A.get(k).p - close))) + " pts"
+
+float pres = math.sum(dl, 12) / math.max(math.sum(volume, 12), 1)
+bool  esf  = math.sum(volume, 3) > 1.6 * math.sum(volume, 3)[3] and math.abs(close - open[2]) < 0.35 * atr
+
+if barstate.islast
+    while bx.size() > 0
+        box.delete(bx.pop())
+    while lb.size() > 0
+        label.delete(lb.pop())
+    array<int> RC = f_perto(C, true)
+    array<int> RB = f_perto(B, false)
+    if verP
+        f_desenha(C, RC, true)
+        f_desenha(B, RB, false)
+    if verT
+        color nd = color.new(color.gray, 100)
+        float z  = dp > 0 ? (close - vw) / dp : 0.0
+        f_lin(0, "VWAP", (z >= 0 ? "Acima" : "Abaixo") + ", " + str.tostring(math.abs(z), "0.0") + (math.abs(z) >= 2 ? " desvios: esticado" : " desvios"), math.abs(z) >= 2 ? color.new(cW, 65) : nd, "O preço médio pago hoje. Acima, quem comprou hoje está a ganhar. A partir de 2 desvios já não persigas o movimento.")
+        f_lin(1, "Quem ataca", math.abs(pres) < 0.06 ? "Equilibrado" : pres > 0 ? "Compradores, " + str.tostring(50 + 50 * pres, "0") + "%" : "Vendedores, " + str.tostring(50 - 50 * pres, "0") + "%", math.abs(pres) < 0.06 ? nd : color.new(pres > 0 ? cBx : cCima, 70), "Nas últimas 12 velas. É uma estimativa pelas velas pequenas, não são as ordens reais.")
+        f_lin(2, "Esforço", esf ? "Muito volume e não anda" : "Normal", esf ? color.new(cW, 65) : nd, "Quando entra muito volume e o preço não sai do sítio, alguém está a absorver. Espera pela saída antes de entrar.")
+        f_lin(3, "Stops por cima", f_nivel(C, RC, true), nd, "O sítio mais perto com liquidez por cima.")
+        f_lin(4, "Stops por baixo", f_nivel(B, RB, false), nd, "O sítio mais perto com liquidez por baixo.")
