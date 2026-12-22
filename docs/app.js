@@ -26,7 +26,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
   var ft=document.createElement('footer');
   ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';
   document.body.appendChild(ft);
-  var on=hd.querySelector('nav .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-60;
+  var nv=hd.querySelector('nav'),on=nv.querySelector('.on'),mv=function(){if(on)nv.scrollLeft=on.getBoundingClientRect().left-nv.getBoundingClientRect().left+nv.scrollLeft-(nv.clientWidth-on.offsetWidth)/2};mv();if(document.fonts)document.fonts.ready.then(mv);
 })();
 function tick(h){$('tick').innerHTML='<b>'+nf(h.px,2)+'</b> <span class="mut">às '+hm(h.px_t)+'</span>'}
 function fail(){$('app').innerHTML='<h1>Sem dados</h1><p class="lead">Não consegui ler os dados agora. Recarrega a página daqui a um minuto.</p>'}
@@ -67,13 +67,13 @@ function behave(z,L){
   if(z.k.every(function(k){return ['CW','PW','ZG','GX'].indexOf(k)>=0}))return ['Por testar','ainda não há histórico de gamma suficiente'];
   return ['Igual ao acaso','']}
 function zoneTable(h,Z,full){
-  var px='<tr class="px"><td class="r">'+nf(h.px,2)+'</td><td>Preço'+(h.live?' que escreveste':' às '+hm(h.px_t))+'</td><td></td><td></td>'+(full?'<td></td>':'')+'</tr>',done=false,b=h.bias,tb='';
+  var px='<tr class="px"><td class="r">'+nf(h.px,2)+'</td><td>Preço'+(h.live?' que escreveste':' às '+hm(h.px_t))+'</td><td></td><td></td>'+(full?'<td class="offm"></td>':'')+'</tr>',done=false,b=h.bias,tb='';
   Z.forEach(function(z){
     if(!done&&(z.hi+z.lo)/2<h.px){tb+=px;done=true}
     var key=b&&(z.k.indexOf(b.up.k)>=0||z.k.indexOf(b.dn.k)>=0),be=full?behave(z,h.levels):null;
-    tb+='<tr class="'+(key?'pair ':'')+(z.taken?'off':'')+'"><td class="r">'+(Math.round(z.hi)===Math.round(z.lo)?pt(z.hi):pt(z.hi)+'<br>'+pt(z.lo))+'</td><td>'+z.names.filter(function(x,i,a){return a.indexOf(x)===i}).map(esc).join(', ')+(z.taken?' <span class="n">já tocado hoje</span>':'')+'</td><td class="r">'+(z.d?sgn(z.d):'0')+'</td><td>'+(z.here?'<span class="n">o preço está aqui</span>':'<span class="pb"><span class="num">'+z.p+'%</span><u class="hm"><i style="width:'+z.p+'%"></i></u></span>')+'</td>'+(full?'<td>'+be[0]+(be[1]?'<br><span class="n">'+cap(be[1])+'</span>':'')+'</td>':'')+'</tr>'});
+    tb+='<tr class="'+(key?'pair ':'')+(z.taken?'off':'')+'"><td class="r">'+(Math.round(z.hi)===Math.round(z.lo)?pt(z.hi):pt(z.hi)+'<br>'+pt(z.lo))+'</td><td>'+z.names.map(function(x,i){return [WEIGHT.indexOf(z.k[i]),x]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i}).map(esc).join(', ')+(z.taken?' <span class="n">já tocado hoje</span>':'')+(full&&be[1]?'<span class="n onm">'+be[0]+'. '+cap(be[1])+'</span>':'')+'</td><td class="r">'+(z.d?sgn(z.d):'0')+'</td><td>'+(z.here?'<span class="n">o preço está aqui</span>':'<span class="pb"><span class="num">'+z.p+'%</span><u class="hm"><i style="width:'+z.p+'%"></i></u></span>')+'</td>'+(full?'<td class="offm">'+be[0]+(be[1]?'<br><span class="n">'+cap(be[1])+'</span>':'')+'</td>':'')+'</tr>'});
   if(!done)tb+=px;
-  return '<div class="scroll"><table class="zt"><thead><tr><th class="r">Preço</th><th>Zona</th><th class="r">Pontos</th><th>Toque até às '+h.close+'</th>'+(full?'<th>O que fez no passado</th>':'')+'</tr></thead><tbody>'+tb+'</tbody></table></div>'}
+  return '<div class="scroll"><table class="zt"><thead><tr><th class="r">Preço</th><th>Zona</th><th class="r">Pontos</th><th>Toque até às '+h.close+'</th>'+(full?'<th class="offm">O que fez no passado</th>':'')+'</tr></thead><tbody>'+tb+'</tbody></table></div>'}
 
 /* ---- gráficos ---- */
 function onSize(el,draw){var w=0;new ResizeObserver(function(){if(el.clientWidth>150&&el.clientWidth!==w){w=el.clientWidth;draw(w)}}).observe(el)}
@@ -89,7 +89,7 @@ function priceChart(el,get){
     var pad=(hi-lo)*.03;lo-=pad;hi+=pad;
     var y=function(v){return top+(hi-v)/(hi-lo)*(H-top-bot)},x=function(i){return (i+.5)*st},xr=W-gut,x0=pw,s='',yp=y(h.px);
     [[2,.07],[1,.10]].forEach(function(q){s+='<path d="M'+x0+' '+yp+'L'+xr+' '+y(R.hi[q[0]])+'V'+y(R.lo[q[0]])+'Z" fill="var(--ink)" opacity="'+q[1]+'"/>'});
-    var last=-99;B.forEach(function(q,i){var t=nyF.format(new Date(q[0]*1000)),nm={'19:00':'Ásia','02:00':'Londres','09:30':'NY'}[t];if(nm){s+=Ln(x(i)-st/2,top-6,x(i)-st/2,H-bot,'var(--line)');if(x(i)-last>46&&x(i)<pw-30){s+=T(x(i)-st/2+4,12,nm);last=x(i)}}});
+    var last=-99;B.forEach(function(q,i){var t=nyF.format(new Date(q[0]*1000)),nm={'19:00':'Ásia','02:00':'Londres','09:30':'NY'}[t];if(nm){s+=Ln(x(i)-st/2,top-6,x(i)-st/2,H-bot,'var(--line)');if(x(i)-last>46){s+=T(x(i)-st/2+4,12,nm);last=x(i)}}});
     var Z=h.zones.filter(function(z){return z.lo<hi&&z.hi>lo}),lab=[];
     Z.forEach(function(z){var up=b&&z.k.indexOf(b.up.k)>=0,dn=b&&z.k.indexOf(b.dn.k)>=0,gm=z.gamma&&z.k.every(function(k){return ['CW','PW','ZG','GX'].indexOf(k)>=0}),c=up?'var(--bull)':dn?'var(--bear)':gm?'var(--gam)':'var(--mut)';
       var a=y(z.hi),d=y(z.lo);if(d-a>2)s+='<rect x="0" y="'+a+'" width="'+xr+'" height="'+(d-a)+'" fill="'+c+'" opacity=".13"/>';

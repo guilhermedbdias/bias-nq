@@ -43,6 +43,7 @@ tr.off td{color:var(--mut)}tr.pair td{font-weight:650}tr.pair td .n,tr.pair td s
 svg{display:block;width:100%;overflow:visible}svg text{font:400 12.5px Archivo,Arial,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}svg text.k{fill:var(--ink)}svg text.b{font-weight:650}
 .chart{position:relative}.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:6px 9px;font-size:13px;line-height:1.4;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
 .key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin:0 0 8px}.key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.onm{display:none}@media(max-width:760px){.offm{display:none}.onm{display:block;font-weight:400;margin-top:2px}}
 /* controlos */
 button,select,textarea,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:2px;padding:9px 13px}
 select,textarea,input:not([type=checkbox]){width:100%}
