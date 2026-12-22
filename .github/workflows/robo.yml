@@ -1,14 +1,15 @@
-name: Robô (simulação)
+name: Robô e mesa de cripto (simulação)
 
 on:
-  schedule:            # UTC. A Binance publica o dia anterior durante a manhã.
+  schedule:            # UTC. A Binance publica o dia anterior de madrugada; as outras horas só servem se falhar.
+    - cron: "13 7 * * *"
     - cron: "27 9 * * *"
     - cron: "27 15 * * *"
     - cron: "47 5 4 * *"      # uma vez por mês: exame a todas as ideias, com o mês novo
   workflow_dispatch:
     inputs:
       exame:
-        description: "Correr também o exame das ideias"
+        description: "Correr também o exame e os estudos"
         type: boolean
         default: false
 
@@ -27,14 +28,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q numpy "pandas<4"
+      - run: pip install -q numpy "pandas<4" requests
+      - run: python testes.py
       - run: python robo.py
       - if: github.event.schedule == '47 5 4 * *' || inputs.exame
-        run: python robo_exame.py
+        run: python robo_exame.py && python estudos.py
+      - run: python mesa.py
+        env:             # opcionais: sem eles o relatório fica só no site
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
       - run: |
           git config user.name "bias-bot"
           git config user.email "bias-bot@users.noreply.github.com"
-          git add docs/data/robo.json docs/data/robo_exame.json
+          git add docs/data/robo.json docs/data/robo_exame.json docs/data/mesa.json docs/data/estudos.json
           git diff --cached --quiet && exit 0
           git commit -qm "robo"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 4; done; exit 1
