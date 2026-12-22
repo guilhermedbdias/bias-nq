@@ -1,0 +1,712 @@
+{
+ "coindesk": {
+  "s": 429,
+  "ms": 49,
+  "cors": null,
+  "n": 25241,
+  "ex": "<!DOCTYPE html><html lang=\"en\" data-astro-cid-4wdtffzm><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width="
+ },
+ "ct": {
+  "s": 200,
+  "ms": 220,
+  "cors": null,
+  "n": 52371,
+  "itens": 30,
+  "ex": [
+   [
+    "title:USDC issuer Circle commits $300M to Arc derivatives deal with Variational",
+    "pubDate:Tue, 22 Dec 2026 14:04:58 +0000",
+    "updated:Tue, 22 Dec 2026 15:59:08 +0000",
+    "guid:https://cointelegraph.com/news/circle-300-million-variational-arc-derivatives-deal",
+    "link:https://cointelegraph.com/news/circle-300-million-variational-arc-derivatives-deal?utm_source=rss_feed&utm_med",
+    "description:<p style=\"float:right; margin:0 0 10px 15px; width:240px;\"><img src=\"https://s3-images.ctmedia.io/media/articl",
+    "creator:Cointelegraph by Helen Partz",
+    "content:\n        ",
+    "enclosure:"
+   ],
+   [
+    "title:Here’s what happened in crypto today",
+    "pubDate:Tue, 22 Dec 2026 13:37:09 +0000",
+    "updated:Tue, 22 Dec 2026 14:16:15 +0000",
+    "guid:https://cointelegraph.com/news/what-happened-in-crypto-today",
+    "link:https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=r",
+    "description:<p style=\"float:right; margin:0 0 10px 15px; width:240px;\"><img src=\"https://s3-images.ctmedia.io/media/articl",
+    "creator:Cointelegraph by Yohan Yun",
+    "content:\n        ",
+    "enclosure:"
+   ]
+  ]
+ },
+ "ct_br": {
+  "s": 200,
+  "ms": 450,
+  "cors": null,
+  "n": 55082,
+  "itens": 30,
+  "ex": [
+   [
+    "title:Emissora de USDC, Circle compromete US$ 300 milhões em acordo de derivativos da Arc com a Variational",
+    "pubDate:Tue, 22 Dec 2026 14:04:58 +0000",
+    "updated:Tue, 22 Dec 2026 15:59:08 +0000",
+    "guid:https://cointelegraph.com.br/news/circle-300-million-variational-arc-derivatives-deal",
+    "link:https://cointelegraph.com.br/news/circle-300-million-variational-arc-derivatives-deal?utm_source=rss_feed&utm_",
+    "description:<p style=\"float:right; margin:0 0 10px 15px; width:240px;\"><img src=\"https://s3-images.ctmedia.io/media/articl",
+    "creator:Cointelegraph by Helen Partz",
+    "content:\n        ",
+    "enclosure:"
+   ],
+   [
+    "title:Veja o que aconteceu hoje no mercado de criptomoedas",
+    "pubDate:Tue, 22 Dec 2026 13:37:09 +0000",
+    "updated:Tue, 22 Dec 2026 14:16:15 +0000",
+    "guid:https://cointelegraph.com.br/news/what-happened-in-crypto-today",
+    "link:https://cointelegraph.com.br/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaig",
+    "description:<p style=\"float:right; margin:0 0 10px 15px; width:240px;\"><img src=\"https://s3-images.ctmedia.io/media/articl",
+    "creator:Cointelegraph by Yohan Yu",
+    "content:\n        ",
+    "enclosure:"
+   ]
+  ]
+ },
+ "theblock": {
+  "s": 200,
+  "ms": 53,
+  "cors": null,
+  "n": 30976,
+  "itens": 19,
+  "ex": [
+   [
+    "title:CFTC sues California and AG Rob Bonta, warns Kalshi crackdown could ‘spark a liquidity crisis’",
+    "link:https://www.theblock.co/news/regulation/2026-12-22-cftc-sues-california-rob-bonta-warns-kalshi-crackdown-could",
+    "content:",
+    "guid:6f50cbf5-ad0b-55cb-a210-94ad819d54ad",
+    "pubDate:Tue, 22 Dec 2026 16:23:32 +0000",
+    "description:The CFTC is attempting to block California's lawsuit against Kalshi, warning of a potential liquidity crisis.",
+    "creator:Kyle Baird",
+    "encoded:",
+    "category:Companies"
+   ],
+   [
+    "title:Circle backs Variational with $300 million as Omni moves to Arc",
+    "link:https://www.theblock.co/news/business/2026-12-22-circle-backs-variational-with-300-million-as-omni-moves-to-ar",
+    "content:",
+    "guid:b4bf83a6-8ebd-5f2b-a73b-df2cc51e1736",
+    "pubDate:Tue, 22 Dec 2026 15:07:29 +0000",
+    "description:Circle has committed $300 million to a strategic partnership with derivatives platform Variational, including ",
+    "creator:Brian Danga",
+    "encoded:",
+    "category:Companies"
+   ]
+  ]
+ },
+ "decrypt": {
+  "s": 200,
+  "ms": 176,
+  "cors": null,
+  "n": 40058,
+  "itens": 35,
+  "ex": [
+   [
+    "title:Swedish Prosecutors Target 'VPN-Friendly' Crypto Casino Rainbet",
+    "link:https://decrypt.co/385607/swedish-prosecutors-target-vpn-friendly-crypto-casino-rainbet",
+    "pubDate:Tue, 22 Dec 2026 16:01:02 +0000",
+    "description:The probe follows a Guardian and SVT investigation, which found the casino appears to target markets where it ",
+    "creator:Decrypt Agent",
+    "guid:https://decrypt.co/?p=385607",
+    "enclosure:",
+    "category:",
+    "category:"
+   ],
+   [
+    "title:'Leverage Has Not Left the Market' as Bitcoin Holds Near $45K",
+    "link:https://decrypt.co/385608/leverage-has-not-left-the-market-as-bitcoin-holds-near-45k",
+    "pubDate:Tue, 22 Dec 2026 15:18:13 +0000",
+    "description:Futures and options positions sit at record highs in coin terms, while most Bitcoin is now held at a loss, acc",
+    "creator:Decrypt Agent",
+    "guid:https://decrypt.co/?p=385608",
+    "enclosure:",
+    "category:",
+    "category:Markets"
+   ]
+  ]
+ },
+ "portalbtc": {
+  "s": 200,
+  "ms": 372,
+  "cors": "*",
+  "n": 153971,
+  "itens": 15,
+  "ex": [
+   [
+    "title:Galaxy Digital terá que pagar US$ 100 milhões por desistir de comprar a BitGo",
+    "link:https://portaldobitcoin.uol.com.br/galaxy-digital-tera-que-pagar-us-100-milhoes-por-desistir-de-comprar-a-bitg",
+    "creator:Rodrigo Tolotti",
+    "pubDate:Tue, 22 Dec 2026 16:01:00 +0000",
+    "category:Negócios",
+    "category:Criptomoedas",
+    "category:BitGo",
+    "category:EUA",
+    "category:Galaxy"
+   ],
+   [
+    "title:Justiça concede prisão domiciliar à esposa do Faraó do Bitcoin e proíbe acesso à internet",
+    "link:https://portaldobitcoin.uol.com.br/justica-concede-prisao-domiciliar-a-esposa-do-farao-do-bitcoin-e-proibe-ace",
+    "creator:Rodrigo Tolotti",
+    "pubDate:Tue, 22 Dec 2026 14:12:00 +0000",
+    "category:Brasil",
+    "category:Criptomoedas",
+    "category:faraó do bitcoin",
+    "category:Glaidson Acácio dos Santos",
+    "category:Justiça"
+   ]
+  ]
+ },
+ "livecoins": {
+  "s": 200,
+  "ms": 652,
+  "cors": null,
+  "n": 91053,
+  "itens": 10,
+  "ex": [
+   [
+    "title:Justiça manda extrair chaves de criptomoedas após achar R$ 2 milhões em golpe de falsas doações no DF e STF re",
+    "link:https://livecoins.com.br/justica-manda-extrair-chaves-de-criptomoedas-apos-achar-r-2-milhoes-em-golpe-de-falsa",
+    "creator:Gustavo Bertolucci",
+    "pubDate:Tue, 22 Dec 2026 14:40:54 +0000",
+    "category:BTCBRL",
+    "category:BTCNEWS",
+    "category:BTCUSD",
+    "category:Justiça",
+    "category:Notícias"
+   ],
+   [
+    "title:Esposa do Faraó dos Bitcoins é liberada da prisão pela Justiça do Rio em decisão tomada em menos de uma hora e",
+    "link:https://livecoins.com.br/esposa-do-farao-dos-bitcoins-e-liberada-da-prisao-pela-justica-do-rio-em-decisao-toma",
+    "creator:Gustavo Bertolucci",
+    "pubDate:Mon, 21 Dec 2026 19:34:18 +0000",
+    "category:BTCBRL",
+    "category:BTCNEWS",
+    "category:BTCUSD",
+    "category:Faraó dos bitcoins",
+    "category:Notícias"
+   ]
+  ]
+ },
+ "criptofacil": {
+  "s": 200,
+  "ms": 267,
+  "cors": null,
+  "n": 159602,
+  "itens": 15,
+  "ex": [
+   [
+    "title:Herança de criptoativos no Vault depende de documentos legais",
+    "link:https://www.criptofacil.com/heranca-criptoativos-uphold-vault/",
+    "creator:felipe",
+    "pubDate:Wed, 30 Sep 2026 07:00:00 +0000",
+    "category:Comunicado de Imprensa",
+    "guid:https://www.criptofacil.com/?p=344780",
+    "description:<img width=\"1200\" height=\"670\" src=\"https://www.criptofacil.com/wp-content/uploads/2026/09/heranca-de-criptoat",
+    "encoded:<img width=\"1200\" height=\"670\" src=\"https://www.criptofacil.com/wp-content/uploads/2026/09/heranca-de-criptoat"
+   ],
+   [
+    "title:AB 2409 mira memecoins ligados a autoridades na Califórnia",
+    "link:https://www.criptofacil.com/memecoins-politicos-california/",
+    "creator:felipe",
+    "pubDate:Wed, 30 Sep 2026 06:22:26 +0000",
+    "category:Mercado",
+    "category:Notícias",
+    "guid:https://www.criptofacil.com/?p=344776",
+    "description:<img width=\"1200\" height=\"670\" src=\"https://www.criptofacil.com/wp-content/uploads/2026/09/ab-2409-mira-memeco",
+    "encoded:<img width=\"1200\" height=\"670\" src=\"https://www.criptofacil.com/wp-content/uploads/2026/09/ab-2409-mira-memeco"
+   ]
+  ]
+ },
+ "btcmag": {
+  "s": 200,
+  "ms": 242,
+  "cors": null,
+  "n": 91539,
+  "itens": 10,
+  "ex": [
+   [
+    "title:South Korea’s Bitmax Plans to Sell All 551.5 Bitcoin for USDT as Shares Hit Daily Limit",
+    "link:https://bitcoinmagazine.com/news/south-korean-bitmax-plans-to-sell-all",
+    "creator:Micah Zimmerman",
+    "pubDate:Tue, 22 Dec 2026 16:00:00 +0000",
+    "category:NEWS",
+    "category:bitmax",
+    "category:South korea",
+    "category:Treasury Companies",
+    "guid:https://bitcoinmagazine.com/?p=58541"
+   ],
+   [
+    "title:DOJ Seizes 48 Web Domains Used in Crypto Ponzi Scheme Targeting Americans",
+    "link:https://bitcoinmagazine.com/news/doj-seizes-48-web-domains-used-in-crypto",
+    "creator:Micah Zimmerman",
+    "pubDate:Tue, 22 Dec 2026 15:45:00 +0000",
+    "category:NEWS",
+    "category:Crime",
+    "category:crypto",
+    "category:DOJ",
+    "guid:https://bitcoinmagazine.com/?p=58538"
+   ]
+  ]
+ },
+ "yahoo_rss": {
+  "s": 403,
+  "ms": 105,
+  "cors": null,
+  "n": 6,
+  "ex": "failed"
+ },
+ "cnbc_top": {
+  "s": 200,
+  "ms": 108,
+  "cors": "*",
+  "n": 20923,
+  "itens": 30,
+  "ex": [
+   [
+    "link:https://www.cnbc.com/2026/12/22/all-america-survey-20-years.html",
+    "guid:108575898",
+    "type:cnbcnewsstory",
+    "id:108575898",
+    "sponsored:false",
+    "title:What 20 years of CNBC polling reveal about how Americans see the economy and themselves",
+    "description:Two decades, 78 surveys and more than 64,000 interviews. Here’s the story they tell about the country.",
+    "pubDate:Tue, 22 Dec 2026 13:12:44 GMT"
+   ],
+   [
+    "link:https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
+    "guid:108575934",
+    "type:cnbcnewsstory",
+    "id:108575934",
+    "sponsored:false",
+    "title:Chip stocks fall after House passes bill tightening AI export controls",
+    "description:ASML warned U.S. legislation could limit its ability to service chipmaking tools in China, worsen chip shortag",
+    "pubDate:Tue, 22 Dec 2026 15:58:51 GMT"
+   ]
+  ]
+ },
+ "cnbc_tech": {
+  "s": 200,
+  "ms": 33,
+  "cors": "*",
+  "n": 20519,
+  "itens": 30,
+  "ex": [
+   [
+    "link:https://www.cnbc.com/2026/12/22/openai-anthropic-prep-for-chaotic-2027-with-numerous-model-rollouts.html",
+    "guid:108575668",
+    "type:cnbcnewsstory",
+    "id:108575668",
+    "sponsored:false",
+    "title:OpenAI and Anthropic end year with dizzying number of model rollouts, setting stage for chaotic 2027",
+    "description:Following a barrage of cyber scares late in the year, the two leading AI model companies stepped up their pace",
+    "pubDate:Tue, 22 Dec 2026 12:54:40 GMT"
+   ],
+   [
+    "link:https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
+    "guid:108575934",
+    "type:cnbcnewsstory",
+    "id:108575934",
+    "sponsored:false",
+    "title:Chip stocks fall after House passes bill tightening AI export controls",
+    "description:ASML warned U.S. legislation could limit its ability to service chipmaking tools in China, worsen chip shortag",
+    "pubDate:Tue, 22 Dec 2026 15:58:51 GMT"
+   ]
+  ]
+ },
+ "mw": {
+  "s": 200,
+  "ms": 49,
+  "cors": "*",
+  "n": 8357,
+  "itens": 10,
+  "ex": [
+   [
+    "guid:WP-MKTW-0005397518",
+    "title:I’m 32 and want to invest in prediction markets. Is this a bad way to diversify my portfolio?",
+    "description:“Would allocating 1% to 5% of my portfolio to prediction markets be prudent, and could it provide a meaningful",
+    "link:https://www.marketwatch.com/story/im-32-and-want-to-invest-in-prediction-markets-is-this-a-bad-way-to-diversif",
+    "pubDate:Tue, 22 Dec 2026 16:11:00 GMT",
+    "creator:Aditi Shrikant",
+    "content:\n"
+   ],
+   [
+    "guid:WP-MKTW-0005396923",
+    "title:Home buyers may be stuck with 7% mortgage rates next year. Blame the AI borrowing spree.",
+    "description:Americans’ financial lives are quickly getting tied to AI’s future — and all the challenges and opportunities ",
+    "link:https://www.marketwatch.com/story/home-buyers-may-be-stuck-with-7-mortgage-rates-next-year-blame-the-ai-borrow",
+    "pubDate:Tue, 22 Dec 2026 16:10:00 GMT",
+    "creator:Andrew Keshner",
+    "creator:Joy Wiltermuth",
+    "creator:Catherine Allen",
+    "content:\n"
+   ]
+  ]
+ },
+ "fed": {
+  "s": 200,
+  "ms": 140,
+  "cors": null,
+  "n": 9798,
+  "itens": 15,
+  "ex": [
+   [
+    "title:Federal Reserve issues FOMC statement",
+    "link:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "guid:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "description:Federal Reserve issues FOMC statement",
+    "category:Monetary Policy",
+    "pubDate:Wed, 9 Dec 2026 19:00:00 GMT"
+   ],
+   [
+    "title:Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOM",
+    "link:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+    "guid:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+    "description:Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOM",
+    "category:Monetary Policy",
+    "pubDate:Wed, 9 Dec 2026 19:00:00 GMT"
+   ]
+  ]
+ },
+ "eco": {
+  "s": 200,
+  "ms": 547,
+  "cors": null,
+  "n": 154675,
+  "itens": 22,
+  "ex": [
+   [
+    "title:Centralização favorece operadores. Poupam 91 milhões por ano",
+    "link:https://eco.sapo.pt/2026/12/22/centralizacao-vai-favorecer-operadores-com-poupancas-de-91-milhoes-por-ano/",
+    "comments:https://eco.sapo.pt/2026/12/22/centralizacao-vai-favorecer-operadores-com-poupancas-de-91-milhoes-por-ano/#res",
+    "creator:Alberto Teixeira",
+    "pubDate:Tue, 22 Dec 2026 16:05:14 +0000",
+    "category:+M",
+    "category:Desporto",
+    "category:Telecomunicações",
+    "category:Televisão"
+   ],
+   [
+    "title:‘Três grandes’ arriscam perder 46 milhões com centralização",
+    "link:https://eco.sapo.pt/2026/12/22/tres-grandes-arriscam-perder-46-milhoes-ou-mais-por-ano-com-centralizacao-dos-d",
+    "comments:https://eco.sapo.pt/2026/12/22/tres-grandes-arriscam-perder-46-milhoes-ou-mais-por-ano-com-centralizacao-dos-d",
+    "creator:Alberto Teixeira",
+    "pubDate:Tue, 22 Dec 2026 16:00:12 +0000",
+    "category:+M",
+    "category:Desporto",
+    "category:Economia",
+    "category:Media"
+   ]
+  ]
+ },
+ "negocios": {
+  "s": 200,
+  "ms": 938,
+  "cors": null,
+  "n": 25280,
+  "itens": 20,
+  "ex": [
+   [
+    "guid:https://www.jornaldenegocios.pt/empresas/agricultura-e-pescas/vinho/detalhe/casal-perfeito-poe-a-venda-metade-",
+    "author:jng@negocios.pt (Jornal de Negócios)",
+    "category:Vinho",
+    "title:Casal Perfeito põe à venda metade da Quinta Madre de Água no sopé da serra da Estrela por 950 mil euros",
+    "description:Sem descendentes interessados em prosseguir com o negócio, os septuagenários Luís Gonçalves e Lurdes Perfeito ",
+    "pubDate:Tue, 22 Dec 2026 16:04:48 Z",
+    "link:",
+    "link:https://www.jornaldenegocios.pt/empresas/agricultura-e-pescas/vinho/detalhe/casal-perfeito-poe-a-venda-metade-",
+    "enclosure:"
+   ],
+   [
+    "guid:https://www.jornaldenegocios.pt/empresas/detalhe/erse-defende-que-custos-dos-centros-de-dados-nao-devem-penali",
+    "author:jng@negocios.pt (Jornal de Negócios)",
+    "category:Empresas",
+    "title:ERSE defende que custos dos centros de dados não devem penalizar consumidores",
+    "description:Pedro Verdelho considera que a instalação de centros de dados deve ser incentivada em zonas com capacidade dis",
+    "pubDate:Tue, 22 Dec 2026 15:47:28 Z",
+    "link:",
+    "link:https://www.jornaldenegocios.pt/empresas/detalhe/erse-defende-que-custos-dos-centros-de-dados-nao-devem-penali",
+    "enclosure:"
+   ]
+  ]
+ },
+ "infomoney": {
+  "s": 200,
+  "ms": 220,
+  "cors": "https://www.infomoney.com.br",
+  "n": 1345,
+  "itens": 0,
+  "ex": []
+ },
+ "fng": {
+  "s": 200,
+  "ms": 230,
+  "cors": "*",
+  "n": 906,
+  "ex": "{\n\t\"name\": \"Fear and Greed Index\",\n\t\"data\": [\n\t\t{\n\t\t\t\"value\": \"12\",\n\t\t\t\"value_classification\": \"Extreme Fear\",\n\t\t\t\"timestamp\": \"1797897600\",\n\t\t\t\"time_until_update\": \"27254\"\n\t\t},\n\t\t{\n\t\t\t\"value\": \"14\",\n\t\t\t\"value_classification\": \"Extreme Fear\",\n\t\t\t\"timestamp\": \"1797811200\"\n\t\t},\n\t\t{\n\t\t\t\"value\": \"13\",\n\t\t\t\"value_classification\": \"Extreme Fear\",\n\t\t\t\"timestamp\": \"1797724800\"\n\t\t},\n\t\t{\n\t\t\t\"value\": \"12\",\n\t\t\t\"value_classification\": \"Extreme Fear\",\n\t\t\t\"timestamp\": \"1797638400\"\n\t\t},\n\t\t{\n\t\t\t\"value\": \"10\",\n\t\t\t"
+ },
+ "cg_global": {
+  "s": 200,
+  "ms": 115,
+  "cors": "*",
+  "n": 3742,
+  "ex": "{\"data\":{\"active_cryptocurrencies\":20647,\"upcoming_icos\":0,\"ongoing_icos\":49,\"ended_icos\":3376,\"markets\":1523,\"total_market_cap\":{\"btc\":37750393.80572292,\"eth\":1163434953.9442034,\"ltc\":40840154988.18786,\"bch\":9700654912.987362,\"bnb\":3864043500.197924,\"eos\":32685262538529.465,\"xrp\":2304932952375.0874,\"xlm\":15459301929801.174,\"link\":226894387408.61288,\"dot\":3280899554795.4966,\"yfi\":1240992262.6182945,\"sol\":29808781183.621315,\"usd\":1708228347873.6409,\"aed\":6273468607565.946,\"ars\":2780087826971392.5"
+ },
+ "cg_mk": {
+  "s": 200,
+  "ms": 127,
+  "cors": "*",
+  "n": 2850,
+  "ex": "[{\"id\":\"bitcoin\",\"symbol\":\"btc\",\"name\":\"Bitcoin\",\"image\":\"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400\",\"current_price\":45288,\"market_cap\":911386700430,\"market_cap_rank\":1,\"fully_diluted_valuation\":911386700430,\"total_volume\":23188367660,\"high_24h\":45853,\"low_24h\":44547,\"price_change_24h\":194.07,\"price_change_percentage_24h\":0.43337,\"market_cap_change_24h\":3905529685,\"market_cap_change_percentage_24h\":0.43037,\"circulating_supply\":20124390.625,\"total_supply\":20124"
+ },
+ "okx_f": {
+  "s": 200,
+  "ms": 205,
+  "cors": "https://example.github.io",
+  "n": 524,
+  "ex": "{\"code\":\"0\",\"data\":[{\"formulaType\":\"withRate\",\"fundingRate\":\"0.0000653013374425\",\"fundingTime\":\"1797984000000\",\"impactValue\":\"20000.0000000000000000\",\"instId\":\"BTC-USDT-SWAP\",\"instType\":\"SWAP\",\"interestRate\":\"0.0001000000000000\",\"maxFundingRate\":\"0.00375\",\"method\":\"current_period\",\"minFundingRate\":\"-0.00375\",\"nextFundingRate\":\"\",\"nextFundingTime\":\"1798012800000\",\"premium\":\"-0.0003553777930818\",\"prevFundingTime\":\"1797955200000\",\"settFundingRate\":\"0.0000646769480443\",\"settState\":\"settled\",\"ts\":\"17"
+ },
+ "okx_oi": {
+  "s": 200,
+  "ms": 177,
+  "cors": "https://example.github.io",
+  "n": 189,
+  "ex": "{\"code\":\"0\",\"data\":[{\"instId\":\"BTC-USDT-SWAP\",\"instType\":\"SWAP\",\"oi\":\"3178309.47000001253\",\"oiCcy\":\"31783.0947000001253\",\"oiUsd\":\"1439850469.33728567639072\",\"ts\":\"1797956746421\"}],\"msg\":\"\"}"
+ },
+ "bv": {
+  "s": 200,
+  "ms": 444,
+  "cors": "*",
+  "n": 1109,
+  "ex": "[{\"symbol\":\"BTCUSDT\",\"priceChange\":\"195.61000000\",\"priceChangePercent\":\"0.433\",\"weightedAvgPrice\":\"45217.02832256\",\"prevClosePrice\":\"45123.85000000\",\"lastPrice\":\"45319.46000000\",\"lastQty\":\"0.00012000\",\"bidPrice\":\"45319.46000000\",\"bidQty\":\"1.10543000\",\"askPrice\":\"45319.47000000\",\"askQty\":\"8.11321000\",\"openPrice\":\"45123.85000000\",\"highPrice\":\"45917.13000000\",\"lowPrice\":\"44468.00000000\",\"volume\":\"22340.65856000\",\"quoteVolume\":\"1010178190.85212660\",\"openTime\":1797870346005,\"closeTime\":1797956746005,"
+ },
+ "bv_k": {
+  "s": 200,
+  "ms": 435,
+  "cors": "*",
+  "n": 538,
+  "ex": "[[1797948000000,\"45155.99000000\",\"45539.54000000\",\"45142.75000000\",\"45486.19000000\",\"906.68317000\",1797951599999,\"41134882.27184100\",228228,\"468.31434000\",\"21245948.48039460\",\"0\"],[1797951600000,\"45486.19000000\",\"45653.10000000\",\"45284.41000000\",\"45562.22000000\",\"1212.40813000\",1797955199999,\"55163655.90683130\",270010,\"538.44742000\",\"24500842.36321900\",\"0\"],[1797955200000,\"45562.22000000\",\"45666.00000000\",\"45250.02000000\",\"45319.47000000\",\"375.74328000\",1797958799999,\"17053302.59931640\",106743,\""
+ },
+ "deribit": {
+  "s": 200,
+  "ms": 164,
+  "cors": "https://example.github.io",
+  "n": 165,
+  "ex": "{\"jsonrpc\":\"2.0\",\"result\":{\"estimated_delivery_price\":45274.12,\"index_price\":45274.12},\"usIn\":1797956746444331,\"usOut\":1797956746444744,\"usDiff\":413,\"testnet\":false}"
+ },
+ "cb": {
+  "s": 200,
+  "ms": 122,
+  "cors": "*",
+  "n": 197,
+  "ex": "{\"open\":\"45184.86\",\"high\":\"45865.82\",\"low\":\"44424.52\",\"last\":\"45248.78\",\"volume\":\"10042.76164087\",\"volume_30day\":\"581161.15585888\",\"rfq_volume_24hour\":\"71.120105\",\"rfq_volume_30day\":\"16145.473279\"}"
+ },
+ "yf_news": [
+  {
+   "id": "49535710-9d31-332c-aeba-216a71ce77aa",
+   "content": {
+    "id": "49535710-9d31-332c-aeba-216a71ce77aa",
+    "contentType": "STORY",
+    "title": "I/O Fund’s Beth Kindig Flagged a Roughly 200-Fold Jump in Anthropic’s Agent Work. Today It’s Dropping 7% as Its Nasdaq-100 Slide Continues",
+    "description": null,
+    "summary": "Anthropic's agents are doing in an afternoon what once took a month, yet the stock keeps sliding after its Nasdaq-100 debut. Index mechanics, a chip bill and a looming earnings test may decide whether the boom can outrun the selling.",
+    "pubDate": "2026-12-22T15:57:00Z",
+    "displayTime": "2026-12-22T15:57:00Z",
+    "isHosted": true,
+    "previewUrl": null,
+    "thumbnail": {
+     "originalUrl": "https://media.zenfs.com/en/24_7_wall_st__718/b5b084b30d94148f603ecccb0909aa20.jpg",
+     "originalWidth": 2560,
+     "originalHeight": 1702,
+     "resolutions": [
+      {
+       "url": "https://media.zenfs.com/en/24_7_wall_st__718/b5b084b30d94148f603ecccb0909aa20.jpg",
+       "width": 2560,
+       "height": 1702,
+       "tag": "original"
+      },
+      {
+       "url": "https://s.yimg.com/lo/mysterio/api/64792e92c2bfde39050af34583d892c58228a96d0da500f5bae4619a7f2bcec7/lightyear_networkapi/resizefill_w170_h128/https%3A%2F%2Fmedia.zenfs.com%2Fen%2F24_7_wall_st__718%2Fb5b084b30d94148f603ecccb0909aa20.jpg",
+       "width": 170,
+       "height": 128,
+       "tag": "170x128"
+      }
+     ]
+    },
+    "provider": {
+     "displayName": "24/7 Wall St.",
+     "url": "https://247wallst.com/"
+    },
+    "canonicalUrl": {
+     "url": "https://247wallst.com/investing/2026/12/22/i-o-funds-beth-kindig-flagged-a-roughly-200-fold-jump-in-anthropics-agent-work-today-its-dropping-7-as-its-nasdaq-100-slide-continues/"
+    },
+    "clickThroughUrl": {
+     "url": "https://finance.yahoo.com/technology/ai/articles/o-fund-beth-kindig-flagged-155700122.html"
+    },
+    "finance": {
+     "premiumFinance": {
+      "isPremiumNews": false
+     },
+     "stockTickers": [
+      {
+       "symbol": "ANT"
+      },
+      {
+       "symbol": "CRWV"
+      },
+      {
+       "symbol": "NVDA"
+      },
+      {
+       "symbol": "ORCL"
+      },
+      {
+       "symbol": "QQQ"
+      },
+      {
+       "symbol": "WULF"
+      },
+      {
+       "symbol": "^NDX"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "68a93d60-30f3-32ed-b9fd-288de26d0812",
+   "content": {
+    "id": "68a93d60-30f3-32ed-b9fd-288de26d0812",
+    "contentType": "STORY",
+    "title": "Prediction: The Invesco QQQ Trust Will Be the Top-Performing Index ETF in 2027",
+    "description": null,
+    "summary": "After underperforming in 2026, expect the Invesco QQQ Trust to see a big rebound in 2027.",
+    "pubDate": "2026-12-22T15:20:02Z",
+    "displayTime": "2026-12-22T15:20:02Z",
+    "isHosted": true,
+    "previewUrl": null,
+    "thumbnail": {
+     "originalUrl": "https://media.zenfs.com/en/motleyfool.com/a17059678a97c3d03d87b3d7ee6bbf1b.jpg",
+     "originalWidth": 1280,
+     "originalHeight": 720,
+     "resolutions": [
+      {
+       "url": "https://media.zenfs.com/en/motleyfool.com/a17059678a97c3d03d87b3d7ee6bbf1b.jpg",
+       "width": 1280,
+       "height": 720,
+       "tag": "original"
+      },
+      {
+       "url": "https://s.yimg.com/lo/mysterio/api/756b9e0f32e3680794cec0bcfb4903e06d1d3e993cdc88272523f94e9dba118e/lightyear_networkapi/resizefill_w170_h128/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2Fa17059678a97c3d03d87b3d7ee6bbf1b.jpg",
+       "width": 170,
+       "height": 128,
+       "tag": "170x128"
+      }
+     ]
+    },
+    "provider": {
+     "displayName": "Motley Fool",
+     "url": "http://www.fool.com/"
+    },
+    "canonicalUrl": {
+     "url": "https://www.fool.com/investing/2026/12/22/prediction-the-invesco-qqq-trust-will-be-the-top-performing-index-etf-in-2027/"
+    },
+    "clickThroughUrl": {
+     "url": "https://finance.yahoo.com/markets/stocks/articles/prediction-invesco-qqq-trust-top-152002818.html"
+    },
+    "finance": {
+     "premiumFinance": {
+      "isPremiumNews": false
+     },
+     "stockTickers": [
+      {
+       "symbol": "QQQ"
+      },
+      {
+       "symbol": "^GSPC"
+      },
+      {
+       "symbol": "VUG"
+      },
+      {
+       "symbol": "VTV"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "yf_hold": [
+  [
+   "AAPL",
+   "Apple Inc",
+   "0.0880378"
+  ],
+  [
+   "NVDA",
+   "NVIDIA Corp",
+   "0.062649205"
+  ],
+  [
+   "MSFT",
+   "Microsoft Corp",
+   "0.061648402"
+  ],
+  [
+   "AMZN",
+   "Amazon.com Inc",
+   "0.0475579"
+  ],
+  [
+   "TSLA",
+   "Tesla Inc",
+   "0.0370368"
+  ],
+  [
+   "MU",
+   "Micron Technology Inc",
+   "0.0366849"
+  ],
+  [
+   "AMD",
+   "Advanced Micro Devices Inc",
+   "0.032852698"
+  ],
+  [
+   "META",
+   "Meta Platforms Inc Class A",
+   "0.0320989"
+  ],
+  [
+   "WMT",
+   "Walmart Inc",
+   "0.0297492"
+  ],
+  [
+   "GOOGL",
+   "Alphabet Inc Class A",
+   "0.0295144"
+  ]
+ ],
+ "yf_cal": {
+  "NVDA": "{'Dividend Date': datetime.date(2026, 12, 23), 'Ex-Dividend Date': datetime.date(2026, 12, 2), 'Earnings Date': [datetime.date(2027, 2, 24)], 'Is Earnings Date Estimate': True, 'Earnings High': 3.11, 'Earnings Low': 2.54, 'Earnings Average': 2.86706, 'Revenue High': 138004000000, 'Revenue Low': 116668000000, 'Revenue Average': 130265250480}",
+  "AAPL": "{'Dividend Date': datetime.date(2026, 11, 16), 'Ex-Dividend Date': datetime.date(2026, 11, 12), 'Earnings Date': [datetime.date(2027, 1, 28)], 'Is Earnings Date Estimate': True, 'Earnings High': 3.18, 'Earnings Low': 2.84, 'Earnings Average': 2.91638, 'Revenue High': 158132000000, 'Revenue Low': 155078500000, 'Revenue Average': 156576228620}",
+  "MU": "{'Dividend Date': datetime.date(2027, 1, 13), 'Ex-Dividend Date': datetime.date(2026, 10, 14), 'Earnings Date': [datetime.date(2027, 3, 24)], 'Is Earnings Date Estimate': True, 'Earnings High': 44.5, 'Earnings Low': 43.01, 'Earnings Average': 43.59166, 'Revenue High': 70826000000, 'Revenue Low': 67268000000, 'Revenue Average': 68548971780}"
+ },
+ "yf_px": {
+  "NVDA": "Datetime\n2026-12-22 11:20:00-05:00    135.175003\n2026-12-22 11:25:00-05:00    135.253296",
+  "BTC-USD": "Datetime\n2026-12-22 16:20:00+00:00    45247.558594\n2026-12-22 16:25:00+00:00    45275.691406\nFreq: 5min",
+  "ES=F": "Datetime\n2026-12-22 11:10:00-05:00    7367.0\n2026-12-22 11:15:00-05:00    7366.0",
+  "RTY=F": "Datetime\n2026-12-22 11:10:00-05:00    2697.899902\n2026-12-22 11:15:00-05:00    2697.600098",
+  "^TNX": "Datetime\n2026-12-22 10:05:00-06:00    5.02\n2026-12-22 10:10:00-06:00    5.02",
+  "DX-Y.NYB": "Datetime\n2026-12-22 11:10:00-05:00    106.142998\n2026-12-22 11:15:00-05:00    106.147003",
+  "GC=F": "Datetime\n2026-12-22 11:10:00-05:00    3617.5\n2026-12-22 11:15:00-05:00    3618.0",
+  "CL=F": "Datetime\n2026-12-22 11:10:00-05:00    84.580002\n2026-12-22 11:15:00-05:00    84.629997",
+  "^VIX": "Datetime\n2026-12-22 10:05:00-06:00    17.58\n2026-12-22 10:10:00-06:00    17.59",
+  "^SOX": "Datetime\n2026-12-22 11:20:00-05:00    9531.872070\n2026-12-22 11:25:00-05:00    9534.460938"
+ }
+}
