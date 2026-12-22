@@ -19,7 +19,8 @@ TAG = {"BTC": r"(?i:\bbitcoins?\b|\bbtc\b)", "ETH": r"(?i:\bethereum\b|\bether\b
        "DOGE": r"(?i:\bdogecoin\b)|\bDOGE\b", "ADA": r"(?i:\bcardano\b)|\bADA\b", "LINK": r"(?i:\bchainlink\b)", "AVAX": r"(?i:\bavalanche\b)|\bAVAX\b", "SUI": r"\bSUI\b|\bSui\b"}
 EMP = {"AAPL": r"\bApple\b|\biPhone\b", "NVDA": r"(?i:\bnvidia\b)", "MSFT": r"\bMicrosoft\b", "AMZN": r"\bAmazon\b", "TSLA": r"\bTesla\b", "MU": r"\bMicron\b", "AMD": r"\bAMD\b", "META": r"\bMeta\b", "WMT": r"\bWalmart\b",
        "GOOGL": r"\bGoogle\b|\bAlphabet\b", "GOOG": r"\bGoogle\b|\bAlphabet\b", "AVGO": r"\bBroadcom\b", "NFLX": r"\bNetflix\b", "COST": r"\bCostco\b", "PLTR": r"\bPalantir\b", "INTC": r"\bIntel\b"}
-MACRO = r"(?i:\bnasdaq\b|\bwall street\b|\bs&p 500\b|\bfed\b|\bfomc\b|federal reserve|reserva federal|\bpowell\b|\binflation\b|\binfla[cç][aã]o\b|\bcpi\b|\bpce\b|\bpayrolls?\b|\bjobs report\b|\btariffs?\b|\btarifas\b|\btreasury yields?\b|\bjuros da d[ií]vida\b|\brate (?:cut|hike)s?\b|\bsemiconductors?\b|\bsemicondutores\b|\bchips?\b|\bstocks\b|\bbolsas?\b)"
+MACRO = r"(?i:\bnasdaq\b|\bwall street\b|\bs&p 500\b|\bfed\b|\bfomc\b|federal reserve|reserva federal|\bpowell\b|\binflation\b|\binfla[cç][aã]o\b|\bcpi\b|\bpce\b|\bpayrolls?\b|\bjobs report\b|\btariffs?\b|\btarifas\b|\btreasury yields?\b|\bjuros da d[ií]vida\b|\brate (?:cut|hike)s?\b|\bsemiconductors?\b|\bsemicondutores\b|\bchips?\b|\bstocks\b|\bbolsas?\b)|\bEUA\b|\bTrump\b|\bOpenAI\b|\bAnthropic\b"
+BONS = r"(?i:reuters|bloomberg|cnbc|marketwatch|wall street journal|barron|associated press|^ap\b|yahoo finance$|investing\.com|financial times|fortune|techcrunch|the verge|business insider)"
 FORA = r"(?i:comunicado de imprensa|press release|patrocinad|sponsored|publieditorial|casino|cassino|\bbetting\b|apostas)"
 
 
@@ -75,9 +76,9 @@ def tidy(l, now, hours, n):
         w, slug = words(x["h"]), x["u"].rstrip("/").split("/")[-1].split("?")[0]
         dup = next((k for k in keep if k["slug"] == slug or (k["l"] == x["l"] and len(w & k["w"]) >= 4 and len(w & k["w"]) / max(1, min(len(w), len(k["w"]))) >= .6)), None)
         if dup:
-            dup["src"].add(x["s"])
+            dup["src"].add(x["s"].replace(" Brasil", ""))
             continue
-        keep.append({**x, "w": w, "slug": slug, "src": {x["s"]}})
+        keep.append({**x, "w": w, "slug": slug, "src": {x["s"].replace(" Brasil", "")}})
     keep.sort(key=lambda x: x["t"], reverse=True)
     return [{"t": x["t"].strftime("%Y-%m-%dT%H:%M:%SZ"), "h": x["h"], "u": x["u"], "s": x["s"], "l": x["l"], "n": len(x["src"]), "k": x.get("k", [])} for x in keep[:n]]
 
@@ -90,7 +91,7 @@ def yahoo(tk):
             for a in yf.Ticker(s).news or []:
                 c = a.get("content") or {}
                 u = ((c.get("clickThroughUrl") or c.get("canonicalUrl")) or {}).get("url") or ""
-                if c.get("title") and re.match(r"https://[^\s\"'<>]+$", u) and c.get("pubDate"):
+                if c.get("title") and re.search(BONS, (c.get("provider") or {}).get("displayName") or "") and re.match(r"https://[^\s\"'<>]+$", u) and c.get("pubDate"):
                     out.append({"t": datetime.fromisoformat(c["pubDate"].replace("Z", "+00:00")), "h": html.unescape(c["title"])[:220], "u": u, "s": ((c.get("provider") or {}).get("displayName") or "Yahoo")[:40], "l": "en"})
         except Exception as e:
             print("yahoo falhou:", s, repr(e)[:120], file=sys.stderr)
