@@ -27,6 +27,7 @@ var array<float> cP  = array.new<float>()
 var array<float> cV  = array.new<float>()
 var float fTxt = na
 var int   fecho = na
+var int   feito = na
 var string dataT = ""
 if barstate.isfirst and str.length(txt) > 10
     array<string> R = str.split(str.trim(txt), "|")
@@ -36,6 +37,7 @@ if barstate.isfirst and str.length(txt) > 10
         fecho := timestamp("America/New_York", int(str.tonumber(D.get(0))), int(str.tonumber(D.get(1))), int(str.tonumber(D.get(2))), 16, 0)
         dataT := D.get(2) + "/" + D.get(1)
         fTxt  := str.tonumber(H.get(2))
+        feito := int(str.tonumber(H.get(3))) * 1000
         array<string> V = str.split(R.get(1), ";")
         for i = 1 to V.size() - 1
             eT.push(int(str.tonumber(V.get(i))) * 1000)
@@ -180,7 +182,9 @@ if aviso and ordem.size() > 0
 
 // ───── Avisos ─────
 if barstate.islast
-    string av = nK == 0 ? "Gamma: cola o texto de hoje nas definições" : not sessao ? "Gamma: o texto é de " + dataT + ". Copia o de hoje no site" : ""
+    // Os contratos em aberto mudam de manhã: um texto feito antes das 8h de Nova Iorque já não serve para a abertura.
+    bool velho = sessao and feito < fecho - 8 * 3600000 and time_close >= fecho - 7 * 3600000
+    string av = nK == 0 ? "Gamma: cola o texto de hoje nas definições" : not sessao ? "Gamma: o texto é de " + dataT + ". Copia o de hoje no site" : velho ? "Gamma: este texto é de antes da abertura (" + str.format_time(feito, "HH:mm", "Europe/Lisbon") + "). Copia o novo no site" : ""
     if av != ""
         var table tb = table.new(position.top_right, 1, 1)
         tb.cell(0, 0, av, text_color = chart.fg_color, text_size = size.normal)

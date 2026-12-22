@@ -1,5 +1,5 @@
 /* NQ Hub · partes comuns a todas as páginas */
-var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['journal','Journal'],['recap','Semana'],['indicadores','Indicadores'],['mesa','Mesa'],['robo','Robô'],['metodo','Método']];
+var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['risco','Risco'],['journal','Journal'],['recap','Semana'],['indicadores','Indicadores'],['mesa','Mesa'],['robo','Robô'],['metodo','Método']];
 var PAGE=document.body.dataset.p;
 var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',H5:'Máx. 5d',L5:'Mín. 5d',H20:'Máx. 20d',L20:'Mín. 20d',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
 var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres',H5:'máximo de 5 dias',L5:'mínimo de 5 dias',H20:'máximo de 20 dias',L20:'mínimo de 20 dias'};
@@ -21,12 +21,19 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 /* cabeçalho e rodapé */
 (function(){
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=5">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=5"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=8">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=8"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
   var ft=document.createElement('footer');
   ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';
   document.body.appendChild(ft);
   var nv=hd.querySelector('nav'),on=nv.querySelector('.on'),mv=function(){if(on)nv.scrollLeft=on.getBoundingClientRect().left-nv.getBoundingClientRect().left+nv.scrollLeft-(nv.clientWidth-on.offsetWidth)/2};mv();if(document.fonts)document.fonts.ready.then(mv);
+})();
+/* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
+(function(){
+  if(PAGE!=='risco'){var sc=document.createElement('script');sc.src='risco.js?v=8';document.body.appendChild(sc)}
+  if(PAGE!=='gamma'&&PAGE!=='zonas')return;
+  var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
+  ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
 })();
 function tick(h){$('tick').innerHTML='<b>'+nf(h.px,2)+'</b> <span class="mut">às '+hm(h.px_t)+'</span>'}
 function fail(){$('app').innerHTML='<h1>Sem dados</h1><p class="lead">Não consegui ler os dados agora. Recarrega a página daqui a um minuto.</p>'}

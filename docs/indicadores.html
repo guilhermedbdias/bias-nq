@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=5">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=8">
 <style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}.ob2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px 40px;margin:0 0 6px}@media(max-width:520px){.ob2{gap:14px}.ob2 text{font-size:14px}}</style></head><body data-p="indicadores">
 <main id="app">
 <h1>Indicadores para o TradingView</h1>
@@ -22,7 +22,7 @@
 </dl></section>
 
 <section><h2>Order blocks de 1H e 4H</h2>
-<figure><img src="tv/ob_htf.png?v=5" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<figure><img src="tv/ob_htf.png?v=8" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código dos OB</button><span class="mut" role="status"></span></div>
 <h3>Como marca um OB de compra</h3>
 <div class="ob2"><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela fecha acima da abertura da primeira: a caixa vai da abertura da primeira ao pavio mais baixo"><rect x="22" y="62" width="160" height="70" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="28" y2="122" stroke="var(--mut)"/><rect x="9" y="62" width="26" height="40" fill="var(--bear)"/><line x1="52" x2="52" y1="14" y2="132" stroke="var(--mut)"/><rect x="39" y="40" width="26" height="62" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª fecha acima da abertura</text><text x="9" y="195">Abertura da 1.ª ao pavio</text></svg><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela não fecha acima da abertura da primeira: a caixa vai do fecho da segunda ao pavio dela"><rect x="52" y="70" width="130" height="76" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="20" y2="126" stroke="var(--mut)"/><rect x="9" y="48" width="26" height="58" fill="var(--bear)"/><line x1="52" x2="52" y1="44" y2="146" stroke="var(--mut)"/><rect x="39" y="70" width="26" height="35" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª não chega lá</text><text x="9" y="195">Fecho da 2.ª ao pavio dela</text></svg></div>
@@ -36,13 +36,13 @@
 </dl></section>
 
 <section id="gamma"><h2>Zonas de gamma</h2>
-<figure><img src="tv/gamma_nq.png?v=5" width="2250" height="1230" alt="NQ a 5 minutos a 14 de dezembro com faixas de gamma: o máximo do dia bate na faixa do strike 650 e o mínimo na do 635" loading="lazy"><figcaption>14 de dezembro, refeito com o gamma que o site guardou nesse dia às 10:32 de Nova Iorque. É uma aproximação, porque nessa altura só se guardava um resumo das opções.</figcaption></figure>
+<figure><img src="tv/gamma_nq.png?v=8" width="2250" height="1230" alt="NQ a 5 minutos a 14 de dezembro com faixas de gamma: o máximo do dia bate na faixa do strike 650 e o mínimo na do 635" loading="lazy"><figcaption>14 de dezembro, refeito com o gamma que o site guardou nesse dia às 10:32 de Nova Iorque. É uma aproximação, porque nessa altura só se guardava um resumo das opções.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="gamma_nq">Copiar o código das zonas de gamma</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Faixa</dt><dd>Um strike do QQQ em preço do NQ. Quanto mais grossa, mais gamma há ali. Engrossa quando o preço se aproxima.</dd></div>
 <div><dt>Cor</dt><dd>Roxo quando pesam mais as calls, cinzento quando pesam mais as puts.</dd></div>
 <div><dt>Íman e repulsor</dt><dd>O strike com mais calls a mais e o strike com mais puts a mais.</dd></div>
-<div><dt>Todos os dias</dt><dd>O código já leva o texto de hoje. Nos outros dias, copia só o texto em <a class="lnk" href="gamma.html?v=5#zc">Gamma</a> e cola-o nas definições do indicador. O TradingView não deixa ir buscar as opções sozinho.</dd></div>
+<div><dt>Todos os dias</dt><dd>O código já leva o texto de hoje. Nos outros dias, copia só o texto em <a class="lnk" href="gamma.html?v=8#zc">Gamma</a> e cola-o nas definições do indicador. O TradingView não deixa ir buscar as opções sozinho.</dd></div>
 </dl></section>
 
 <section><h2>Como instalar</h2>
@@ -65,7 +65,7 @@
 </tbody></table></div>
 <p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
 </main>
-<script src="app.js?v=7"></script><script src="sync.js?v=5"></script>
+<script src="app.js?v=8"></script><script src="sync.js?v=8"></script>
 <script>
 document.querySelectorAll('button[data-f]').forEach(function(b){
   var ok=b.nextElementSibling,t='',f=b.dataset.f;b.disabled=true;

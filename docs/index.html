@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NQ Hub</title>
-<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=5')})()</script>
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=5">
+<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=8')})()</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=8">
 <style>
 .call{font-size:clamp(46px,6.4vw,76px);line-height:.95;letter-spacing:-.03em;font-weight:700;margin:0 0 14px}
 .live{display:flex;gap:10px;align-items:end;margin:0 0 18px}.live label{margin:0;flex:1}.live input{margin-top:4px}
@@ -11,7 +11,7 @@
 .fac{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.fac p{margin:0}.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}
 </style></head><body data-p="index">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=7"></script><script src="sync.js?v=5"></script>
+<script src="app.js?v=8"></script><script src="sync.js?v=8"></script>
 <script>
 var H,H0,G,EV=[];
 function target2(h){var b=h.bias;if(!b||b.side==='dividido')return null;var up=b.side==='cima',v=up?b.up.v:b.dn.v,m=.1*h.rh;
@@ -50,7 +50,7 @@ function start(){
    (old?'<p class="note">Estes dados ainda não são de hoje. A primeira atualização sai por volta das 7h.</p>':'')+(h.warn.length?'<p class="note">'+h.warn.map(esc).join(' ')+'</p>':'')+
    '<div class="top"><div><div class="live"><label for="pin">Preço agora (escreve para recalcular)<input id="pin" inputmode="decimal" autocomplete="off" placeholder="'+nf(h.px,2)+'"></label><button type="button" id="prs" hidden>Limpar</button></div><div id="call"></div></div>'+
    '<div><div class="chart" id="pc"></div><p class="n" style="margin:10px 0 0">Velas de 15 minutos. Metade dos dias passa a sombra escura de cada lado; um em cada quatro passa a clara. '+(h.session?esc(h.session):'')+'</p></div></div>'+
-   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=5">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
+   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=8">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
    (h.ctx.length?'<section><h2>Pano de fundo</h2><p class="mut">Não entra na conta do bias. Serve para saberes em que ambiente estás.</p>'+'<div class="facs">'+h.ctx.map(function(f){return '<div class="fac"><b class="'+(f.s>0?'up':f.s<0?'dn':'mut')+'" title="'+(f.s>0?'A favor da alta':f.s<0?'A favor da baixa':'Neutro')+'">'+(f.s>0?'+':f.s<0?'−':'0')+'</b><p>'+esc(f.name)+'<br><span class="n">'+esc(f.txt)+'</span></p></div>'}).join('')+'</div></section>':'');
   dyn();redraw=priceChart($('pc'),function(){return H});
   $('pin').oninput=function(){var v=parseFloat(this.value.replace(/[\s.](?=\d{3}(\D|$))/g,'').replace(',','.'));$('prs').hidden=!this.value;H=v>H0.px*.9&&v<H0.px*1.1&&G?recalc(H0,G,v):H0;dyn()};

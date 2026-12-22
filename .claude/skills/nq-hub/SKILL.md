@@ -1,0 +1,70 @@
+---
+name: nq-hub
+description: Regras de trading de NQ/MNQ do dono do NQ Hub (AMD, IDM, BOS, DOL, order blocks, volume profile, zonas de gamma), o que já foi testado e como o site e os indicadores funcionam. Usar sempre que se fale de NQ, MNQ, bias, gamma, TDA, order blocks, do NQ Hub, dos indicadores do TradingView ou quando chegar um print de um gráfico.
+---
+
+# NQ Hub
+
+Responder em português de Portugal, curto e sem jargão técnico. A pessoa é trader e não programa. Se pedir uma coisa clara, fazer e publicar; não devolver código para ela montar.
+
+## A estratégia
+
+- **AMD:** acumulação, manipulação, distribuição. O ciclo procura-se na Ásia, em Londres e em Nova Iorque.
+- **IDM:** a liquidez que induz antes do movimento. **BOS:** quebra de estrutura que confirma. Sem IDM e BOS não há entrada.
+- **DOL:** onde o preço vai buscar liquidez. É o alvo do dia (PDH/PDL, ONH/ONL, EQH/EQL, OB de 4H).
+- **Order blocks de 1H e 4H:** do corpo ao pavio. O OB de entrada do AMD é de pavio a pavio.
+- **Volume profile:** o POC segura? VAH e VAL rejeitam?
+- **SMT:** divergência com o ES. Atenção ao IDM falso (só tirou o mínimo e enganou).
+- **Nunca operar no meio do range**, sempre numa extremidade.
+- Killzones em hora de Nova Iorque: Londres 02:00–05:00, NY AM 08:30–11:00, NY PM 13:30–16:00.
+- A checklist completa está em `docs/plano.js`. As regras exatas do AMD estão em `docs/tv/vp_amd.pine`.
+
+## O que os testes dizem (dezembro de 2026)
+
+Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora estão em `docs/data/`.
+
+| O quê | Resultado | Leitura |
+|---|---|---|
+| Zonas de gamma, 5 mais fortes | viraram em 68% de 28 toques; níveis à mesma distância, 45% | promete, só 14 dias |
+| Zonas de gamma, 6.ª à 10.ª | 58% de 31 toques, contra 44% | mais fracas, não inúteis |
+| OB de 1H | 35% contra 34% ao acaso | igual ao acaso |
+| OB de 4H | 37% contra 38% ao acaso | igual ao acaso |
+| AMD + VP | 64 entradas, 9 no alvo, 52 no stop, média +0,28R | poucos ganhos grandes, muitas perdas seguidas |
+| Stop de 20 pontos na abertura de NY | tocado em 30 minutos em 91% das entradas ao acaso | apertado demais para a volatilidade atual |
+
+## Quando chega um print
+
+1. Ler o eixo do preço, a hora (o gráfico está em hora de Nova Iorque) e o texto do indicador. Confirmar se o texto de gamma é de hoje e de depois da abertura.
+2. Comparar com `docs/data/hub.json` e `docs/data/rails.json`.
+3. Dizer o que está certo, o que mudar e o que falta. Uma zona abaixo do preço é suporte, uma acima é resistência.
+4. "Íman" é onde há mais calls a mais e "repulsor" onde há mais puts a mais. O íman não puxa de longe.
+5. Dar níveis, probabilidades e condições. Não dizer "compra" nem "vende agora". A entrada é o IDM e o BOS dentro da zona.
+
+## Risco vem primeiro
+
+- Em contas de prop firm, a perda máxima manda mais do que o acerto. Antes de falar de alvos, falar de quanto se arrisca.
+- `docs/risco.html` faz o tamanho, o ruído por hora, a simulação da conta e as estatísticas do Journal.
+- Se já bateu no limite do dia, dizer para parar.
+- Avisar quando há uma notícia forte por perto (`docs/data/calendar.json`, `imp` 3).
+
+## Como o site funciona
+
+- GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) e `horas.py` (ruído por hora).
+- `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho.
+- O Journal e o Plano vivem no browser da pessoa (`nqj`, `plano-*`), nunca no repositório.
+- `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
+- Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
+- Testar no browser a 1280 e a 390 de largura, claro e escuro, antes de publicar.
+- Indicadores em `docs/tv/*.pine` (Pine v6). O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
+
+## Armadilhas já conhecidas
+
+- O contrato contínuo do Yahoo salta no rollover (14 de dezembro de 2026, cerca de 280 pontos). Usar `hub.unroll`.
+- O CBOE bloqueia o GitHub. As opções vêm do Yahoo.
+- Os contratos em aberto só mudam uma vez por dia, de manhã. O texto de gamma feito de madrugada fica velho para a abertura.
+- O gamma cresce sempre que o preço se aproxima. Só conta o que já estava carregado antes.
+- Comparar sempre com o acaso, à mesma distância e à mesma hora. Sem isso, qualquer nível parece funcionar.
+
+## Privacidade
+
+O repositório é público. Nunca lá pôr nomes, saldos, números de conta, trades ou prints da pessoa.
