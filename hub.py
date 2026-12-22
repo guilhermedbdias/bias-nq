@@ -376,6 +376,19 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Ruído por hora indisponível nesta atualização: " + str(e)[:90])
+    top = []
+    try:
+        import mercado
+        top = [x["k"] for x in mercado.run(d5, day, prev, now, px, L["PDC"][0], m_now, close_m, OUT)["top"]]
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Mercado indisponível nesta atualização: " + str(e)[:90])
+    try:
+        import noticias
+        noticias.run(OUT, top)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Notícias indisponíveis nesta atualização: " + str(e)[:90])
 
     c = call(L, px, rh, g, m_now < 480)
     lv = []
@@ -450,7 +463,7 @@ def main():
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
            "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
-           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
+           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
     wr("hub.json", out)
     wr("grid.json", MODEL["grid"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
@@ -481,6 +494,17 @@ def backfill(d5, T, vix, vxn, day):
         if r:
             out.append(r)
     return out
+
+
+def tv_dia(c, rng, ev, now, day, close_at):
+    """Texto para o indicador Painel do dia: bias, amplitude esperada e notícias fortes da semana."""
+    lim = lambda t: re.sub(r"[;|~\"\\\\]", " ", str(t))[:40].strip()
+    b = ";".join([{"cima": "c", "baixo": "b"}.get(c["side"], "d"), str(c["p"]), f'{c["up"]["v"]:g}', lim(c["up"]["name"]), f'{c["dn"]["v"]:g}', lim(c["dn"]["name"])]) if c and c.get("up") and c.get("dn") else ""
+    N = {}
+    for e in ev:
+        if e["imp"] >= 3:
+            N.setdefault(int(pd.Timestamp(e["t"]).timestamp()), []).append(lim(re.sub(r"\s+[mqy]/[mqy]$", "", e["name"])))
+    return "|".join([f"D1;{int(now.timestamp())};{day.strftime('%Y%m%d')};{int(close_at.timestamp())}", b, ";".join(str(round(rng[i])) for i in (1, 2, 3)), "~".join(f"{t};{v[0]}" + (f" e mais {len(v) - 1}" if len(v) > 1 else "") for t, v in sorted(N.items()))])
 
 
 def tv(lv, gam, d5, d1h, now, px):

@@ -1,0 +1,32 @@
+name: Notícias
+
+on:
+  schedule:            # de hora a hora, todos os dias: a cripto não fecha
+    - cron: "27 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: noticias
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python noticias.py
+      - run: |
+          git config user.name "bias-bot"
+          git config user.email "bias-bot@users.noreply.github.com"
+          git add docs/data/noticias.json docs/data/cripto.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "dados"
+          for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep 4; done; exit 1

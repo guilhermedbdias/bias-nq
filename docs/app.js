@@ -1,5 +1,5 @@
 /* NQ Hub · partes comuns a todas as páginas */
-var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['risco','Risco'],['journal','Journal'],['recap','Semana'],['indicadores','Indicadores'],['mesa','Mesa'],['robo','Robô'],['metodo','Método']];
+var MENU=[['NQ',[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['mercado','Mercado']]],['Preparar',[['tda','TDA'],['plano','Plano'],['risco','Risco']]],['Registo',[['journal','Journal'],['recap','Semana']]],['Cripto',[['cripto','Preços e notícias'],['mesa','Mesa'],['robo','Robô']]],['Ferramentas',[['indicadores','Indicadores'],['metodo','Método']]]];
 var PAGE=document.body.dataset.p;
 var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',H5:'Máx. 5d',L5:'Mín. 5d',H20:'Máx. 20d',L20:'Mín. 20d',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
 var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres',H5:'máximo de 5 dias',L5:'mínimo de 5 dias',H20:'máximo de 20 dias',L20:'mínimo de 20 dias'};
@@ -18,19 +18,31 @@ function J(f){return fetch('data/'+f+'?'+Math.floor(Date.now()/60000)).then(func
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WEIGHT.indexOf(b)}).map(function(x){return SHORT[x]||x});return o.filter(function(x,i){return o.indexOf(x)===i})}
 
-/* cabeçalho e rodapé */
+/* menu à esquerda, cabeçalho e rodapé */
 (function(){
+  var R=document.documentElement,wide=matchMedia('(min-width:1000px)'),K='nqmenu',get=function(){try{return localStorage.getItem(K)}catch(e){return null}};
+  var ic='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>';
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=8">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=8"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=9">NQ Hub</a><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
+  var sd=document.createElement('aside');sd.className='side';sd.id='side';
+  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=9">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=9"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
+  document.body.insertBefore(sd,document.body.firstChild);
+  var sc=document.createElement('div');sc.className='scrim';document.body.appendChild(sc);
   var ft=document.createElement('footer');
   ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';
   document.body.appendChild(ft);
-  var nv=hd.querySelector('nav'),on=nv.querySelector('.on'),mv=function(){if(on)nv.scrollLeft=on.getBoundingClientRect().left-nv.getBoundingClientRect().left+nv.scrollLeft-(nv.clientWidth-on.offsetWidth)/2};mv();if(document.fonts)document.fonts.ready.then(mv);
+  var mb=$('mb'),open=function(){return R.classList.contains('menu')};
+  function set(v,user){R.classList.toggle('menu',v);sd.inert=!v;mb.setAttribute('aria-expanded',v);sc.hidden=wide.matches;if(user&&wide.matches)try{localStorage.setItem(K,v?'1':'0')}catch(e){}
+    if(user){if(v)(sd.querySelector('.on')||sd.querySelector('a')).focus({preventScroll:true});else mb.focus({preventScroll:true})}}
+  mb.onclick=function(){set(!open(),true)};$('mx').onclick=sc.onclick=function(){set(false,true)};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open()&&!wide.matches)set(false,true)});
+  var ini=function(){set(wide.matches&&get()!=='0')};wide.addEventListener('change',ini);ini();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){R.classList.add('mov')})});
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'){var sc=document.createElement('script');sc.src='risco.js?v=8';document.body.appendChild(sc)}
+  if(PAGE!=='risco'){var sc=document.createElement('script');sc.src='risco.js?v=9';document.body.appendChild(sc)}
   if(PAGE!=='gamma'&&PAGE!=='zonas')return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);

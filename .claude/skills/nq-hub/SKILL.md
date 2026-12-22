@@ -30,6 +30,10 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | OB de 1H | 35% contra 34% ao acaso | igual ao acaso |
 | OB de 4H | 37% contra 38% ao acaso | igual ao acaso |
 | AMD + VP | 64 entradas, 9 no alvo, 52 no stop, média +0,28R | poucos ganhos grandes, muitas perdas seguidas |
+| Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
+| Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
+| SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
+| BTC, ES, VIX, juros, dólar, ouro | nenhum antecipa a meia hora seguinte do NQ | explicam, não preveem |
 | Stop de 20 pontos na abertura de NY | tocado em 30 minutos em 91% das entradas ao acaso | apertado demais para a volatilidade atual |
 
 ## Quando chega um print
@@ -49,13 +53,14 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 
 ## Como o site funciona
 
-- GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) e `horas.py` (ruído por hora).
+- GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) `horas.py` (ruído por hora), `mercado.py` (quem empurra o NQ, outros mercados, primeira hora) e `noticias.py` (notícias e preços de cripto; também corre sozinho de hora a hora em `noticias.yml`).
+- O menu lateral está em `docs/app.js` (`MENU`). As listas de notícias usam `docs/news.js`: só título, hora e ligação.
 - `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho.
 - O Journal e o Plano vivem no browser da pessoa (`nqj`, `plano-*`), nunca no repositório.
 - `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
 - Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
 - Testar no browser a 1280 e a 390 de largura, claro e escuro, antes de publicar.
-- Indicadores em `docs/tv/*.pine` (Pine v6). O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
+- Indicadores em `docs/tv/*.pine` (Pine v6): `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`. O painel lê o campo `tv` do `hub.json`. O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
 
 ## Armadilhas já conhecidas
 

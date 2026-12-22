@@ -1,0 +1,307 @@
+//@version=6
+// NQ Hub · Painel do dia
+// Quanto o dia já andou, se o teu stop aguenta o ruído a esta hora, quantos contratos, a primeira hora e as notícias fortes.
+// Tudo é medido no próprio gráfico, nas últimas 20 sessões. Só o bias e as notícias vêm no texto do site.
+indicator("NQ Hub · Painel do dia", "Painel do dia", overlay = true, max_lines_count = 60, max_labels_count = 60, max_boxes_count = 5)
+
+G1 = "Dados do site"
+string txt   = input.text_area("", "Texto de hoje (copia no site, em Indicadores)", group = G1)
+G2 = "O teu risco"
+float  risco = input.float(200, "Risco por trade ($)", minval = 1, group = G2)
+float  stp   = input.float(40, "Stop (pontos)", minval = 1, group = G2)
+G3 = "O que mostrar"
+bool   vEx   = input.bool(true, "Até onde costuma ir (desde as 9:30 de Nova Iorque)", group = G3)
+bool   vH1   = input.bool(true, "Primeira hora (9:30 às 10:30)", group = G3)
+bool   vNt   = input.bool(true, "Notícias fortes", group = G3)
+bool   vVw   = input.bool(false, "VWAP do dia", group = G3)
+string posT  = input.string("Cima, direita", "Painel", options = ["Cima, direita", "Baixo, direita", "Baixo, esquerda", "Cima, esquerda"], group = G3)
+string tamT  = input.string("Normal", "Tamanho da letra", options = ["Pequena", "Normal", "Grande"], group = G3)
+color  cUp   = input.color(#2f9e78, "Para cima", group = G3, inline = "c")
+color  cDn   = input.color(#d6503f, "Para baixo", group = G3, inline = "c")
+G4 = "Alertas"
+bool   aH1   = input.bool(true, "Rompeu a primeira hora", group = G4)
+bool   aEx   = input.bool(true, "Chegou onde só 1 em cada 5 dias passa", group = G4)
+bool   aNt   = input.bool(true, "10 minutos antes de uma notícia forte", group = G4)
+
+string NY  = "America/New_York"
+int    N   = 20
+int    MIN = 60000
+
+// ───── Texto do site: D1;feito;dia;fecho | lado;p;cima;nome;baixo;nome | amplitudes | hora;notícia~… ─────
+var int    feito = na
+var int    fecho = na
+var string bLado = ""
+var float  bP    = na
+var float  bUp   = na
+var float  bDn   = na
+var string bUn   = ""
+var string bDnn  = ""
+var array<int>    nT = array.new<int>()
+var array<string> nN = array.new<string>()
+if barstate.isfirst and str.startswith(str.trim(txt), "D1;")
+    array<string> R = str.split(str.trim(txt), "|")
+    array<string> H = str.split(R.get(0), ";")
+    if H.size() >= 4 and R.size() >= 4
+        feito := int(str.tonumber(H.get(1))) * 1000
+        fecho := int(str.tonumber(H.get(3))) * 1000
+        array<string> B = str.split(R.get(1), ";")
+        if B.size() >= 6
+            bLado := B.get(0)
+            bP    := str.tonumber(B.get(1))
+            bUp   := str.tonumber(B.get(2))
+            bUn   := B.get(3)
+            bDn   := str.tonumber(B.get(4))
+            bDnn  := B.get(5)
+        for s in str.split(R.get(3), "~")
+            array<string> E = str.split(s, ";")
+            if E.size() >= 2
+                nT.push(int(str.tonumber(E.get(0))) * 1000)
+                nN.push(E.get(1))
+
+// ───── Medidas em velas de 15 minutos. O dia começa às 18:00 de Nova Iorque: quarto 62 = 9:30, 66 = 10:30, 88 = 16:00. ─────
+f_q(int t) =>
+    ((hour(t, NY) + 6) % 24) * 4 + math.floor(minute(t, NY) / 15)
+
+f_perc(array<float> a, float p) =>
+    float r = na
+    int n = a.size()
+    if n > 0
+        array<float> b = a.copy()
+        b.sort()
+        float k = (n - 1) * p
+        int i = int(math.floor(k))
+        r := i + 1 < n ? b.get(i) + (b.get(i + 1) - b.get(i)) * (k - i) : b.get(n - 1)
+    r
+
+// mediana da linha q, só com dias completos e sem o de hoje
+f_tip(matrix<float> M, array<bool> ok, int q, int hoje) =>
+    array<float> a = array.new<float>()
+    if q >= 0
+        for c = 0 to N
+            if c != hoje and ok.get(c) and not na(M.get(q, c))
+                a.push(M.get(q, c))
+    a.size() >= 10 ? f_perc(a, 0.5) : na
+
+f_med(float s) =>
+    var matrix<float> A  = matrix.new<float>(48, N * 4, na)
+    var array<int>    pA = array.new<int>(48, 0)
+    var matrix<float> MR = matrix.new<float>(92, N + 1, na)
+    var matrix<float> MV = matrix.new<float>(92, N + 1, na)
+    var array<bool>   ok = array.new<bool>(N + 1, false)
+    var array<float>  D  = array.new<float>()
+    var array<float>  U  = array.new<float>()
+    var array<float>  L  = array.new<float>()
+    var int   col = 0
+    var int   nb  = 0
+    var float hi  = na
+    var float lo  = na
+    var float vo  = 0.0
+    var float o9  = na
+    var float h9  = na
+    var float l9  = na
+    var int   t9  = na
+    var float h1  = na
+    var float l1  = na
+    int  q  = f_q(time)
+    bool nv = na(q[1]) or q < q[1] or time - time[1] > 20 * 60 * MIN
+    if nv
+        // fecha o dia anterior: só conta se foi completo
+        bool full = nb >= 82
+        ok.set(col, full)
+        if full
+            D.push(hi - lo)
+            if D.size() > N
+                D.shift()
+            if not na(o9)
+                U.push(h9 - o9)
+                L.push(o9 - l9)
+                if U.size() > N
+                    U.shift()
+                    L.shift()
+        if full
+            col := (col + 1) % (N + 1)
+        ok.set(col, false)
+        for i = 0 to 91
+            MR.set(i, col, na)
+            MV.set(i, col, na)
+        nb := 0
+        hi := na
+        lo := na
+        vo := 0.0
+        o9 := na
+        h9 := na
+        l9 := na
+        t9 := na
+        h1 := na
+        l1 := na
+    if q < 88
+        nb += 1
+        hi := na(hi) ? high : math.max(hi, high)
+        lo := na(lo) ? low : math.min(lo, low)
+        vo += nz(volume)
+        MR.set(q, col, hi - lo)
+        MV.set(q, col, vo)
+        if q >= 62
+            if q == 62
+                o9 := open
+                t9 := time
+            h9 := na(h9) ? high : math.max(h9, high)
+            l9 := na(l9) ? low : math.min(l9, low)
+            if q < 66
+                h1 := h9
+                l1 := l9
+    // ruído: entrada ao fecho de uma vela, e quanto foi contra nos 30 minutos seguintes (só velas fechadas)
+    if time - time[1] == 15 * MIN and time[1] - time[2] == 15 * MIN and time[2] - time[3] == 15 * MIN
+        int k = int(f_q(time[2]) / 2)
+        int p = pA.get(k)
+        A.set(k, p, math.max(close[3] - math.min(low[2], low[1]), 0))
+        A.set(k, p + 1, math.max(math.max(high[2], high[1]) - close[3], 0))
+        pA.set(k, (p + 2) % (N * 4))
+    int cn = 0
+    int ch = 0
+    int kq = int(q / 2)
+    for i = 0 to N * 4 - 1
+        float v = A.get(kq, i)
+        if not na(v)
+            cn += 1
+            ch += v >= s ? 1 : 0
+    int maior = 0
+    for v in D
+        maior += v > hi - lo ? 1 : 0
+    [cn >= 40 ? ch * 100.0 / cn : na, hi - lo, f_tip(MR, ok, q - 1, col), f_tip(MR, ok, math.min(q, 87), col), f_perc(D, 0.5), D.size() >= 10 ? maior * 100.0 / D.size() : na, vo, f_tip(MV, ok, q - 1, col), f_tip(MV, ok, math.min(q, 87), col), o9, t9, h1, l1, q, U.size() >= 10 ? f_perc(U, 0.5) : na, U.size() >= 10 ? f_perc(U, 0.8) : na, L.size() >= 10 ? f_perc(L, 0.5) : na, L.size() >= 10 ? f_perc(L, 0.8) : na]
+
+[pStop, amp, ampA, ampB, ampD, pMais, vol, volA, volB, o930, t930, hH1, lH1, q15, u50, u80, d50, d80] = request.security(syminfo.tickerid, "15", f_med(stp))
+
+// ───── Hoje no gráfico ─────
+bool  h1ok   = q15 >= 66 or (q15 == 65 and time_close >= t930 + 60 * MIN)
+bool  rth    = not na(o930) and q15 < 88
+var bool rUp = false
+var bool rDn = false
+var bool xUp = false
+var bool xDn = false
+bool  novo   = na(t930[1]) and not na(t930) or (not na(t930) and t930 != t930[1])
+if novo or na(t930)
+    rUp := false
+    rDn := false
+    xUp := false
+    xDn := false
+bool  dep    = rth and h1ok and time >= t930 + 60 * MIN
+bool  agUp   = dep and high > hH1 and not rUp
+bool  agDn   = dep and low < lH1 and not rDn
+if agUp
+    rUp := true
+if agDn
+    rDn := true
+bool  agXu   = rth and time >= t930 and not na(u80) and high >= o930 + u80 and not xUp
+bool  agXd   = rth and time >= t930 and not na(d80) and low <= o930 - d80 and not xDn
+if agXu
+    xUp := true
+if agXd
+    xDn := true
+
+f_n(float v) =>
+    str.tostring(v, "#")
+f_1(float v) =>
+    str.replace(str.tostring(v, "0.0"), ".", ",")
+
+if aH1 and agUp and not rDn
+    alert("NQ: rompeu a primeira hora por cima, em " + f_n(hH1) + ". Só em 17% dos dias rompe também " + f_n(lH1) + ".", alert.freq_once_per_bar)
+if aH1 and agDn and not rUp
+    alert("NQ: rompeu a primeira hora por baixo, em " + f_n(lH1) + ". Só em 17% dos dias rompe também " + f_n(hH1) + ".", alert.freq_once_per_bar)
+if aEx and agXu
+    alert("NQ: chegou a " + f_n(o930 + u80) + ". Só 1 em cada 5 dias sobe mais do que isto desde a abertura.", alert.freq_once_per_bar)
+if aEx and agXd
+    alert("NQ: chegou a " + f_n(o930 - d80) + ". Só 1 em cada 5 dias desce mais do que isto desde a abertura.", alert.freq_once_per_bar)
+
+// próxima notícia
+int    agora = barstate.isrealtime ? timenow : time_close
+int    pT    = na
+string pN    = ""
+if nT.size() > 0
+    for i = 0 to nT.size() - 1
+        if na(pT) and nT.get(i) > agora - 5 * MIN
+            pT := nT.get(i)
+            pN := nN.get(i)
+var int avisei = 0
+if aNt and not na(pT) and pT - agora <= 10 * MIN and pT > agora and avisei != pT
+    avisei := pT
+    alert("NQ: " + pN + " às " + str.format_time(pT, "HH:mm", "Europe/Lisbon") + ", daqui a pouco.", alert.freq_once_per_bar)
+
+float vw = ta.vwap(hlc3, timeframe.change("1D"))
+plot(vVw ? vw : na, "VWAP do dia", color.new(chart.fg_color, 35), 1)
+
+// ───── Linhas: só as do último dia ─────
+var array<line>  ln = array.new<line>()
+var array<label> lb = array.new<label>()
+var box cx = na
+f_lin(int a, int b, float y, color c, string t, string est) =>
+    ln.push(line.new(a, y, b, y, xloc = xloc.bar_time, color = c, width = 1, style = est))
+    if t != ""
+        lb.push(label.new(b, y, t, xloc = xloc.bar_time, style = label.style_label_left, color = color.new(c, 100), textcolor = c, size = size.small))
+
+if barstate.islast
+    for x in ln
+        line.delete(x)
+    for x in lb
+        label.delete(x)
+    ln.clear()
+    lb.clear()
+    box.delete(cx)
+    color cz = color.new(chart.fg_color, 45)
+    if not na(o930)
+        int fim = math.min(t930 + 390 * MIN, math.max(time + 12 * timeframe.in_seconds() * 1000, t930 + 60 * MIN))     // acaba logo a seguir ao preço, para se ler a etiqueta
+        if vEx and not na(u80)
+            f_lin(t930, fim, o930 + u80, cUp, f_n(o930 + u80) + "  1 em 5 dias passa", line.style_solid)
+            f_lin(t930, fim, o930 + u50, color.new(cUp, 35), f_n(o930 + u50) + "  metade chega", line.style_dashed)
+            f_lin(t930, fim, o930, cz, f_n(o930) + "  abertura", line.style_dotted)
+            f_lin(t930, fim, o930 - d50, color.new(cDn, 35), f_n(o930 - d50) + "  metade chega", line.style_dashed)
+            f_lin(t930, fim, o930 - d80, cDn, f_n(o930 - d80) + "  1 em 5 dias passa", line.style_solid)
+        if vH1 and not na(hH1)
+            cx := box.new(t930, hH1, t930 + 60 * MIN, lH1, xloc = xloc.bar_time, border_color = cz, bgcolor = color.new(chart.fg_color, 93))
+            if h1ok
+                f_lin(t930 + 60 * MIN, fim, hH1, cz, "", line.style_solid)
+                f_lin(t930 + 60 * MIN, fim, lH1, cz, "", line.style_solid)
+    if vNt and nT.size() > 0
+        for i = 0 to nT.size() - 1
+            int t = nT.get(i)
+            if t > time - 12 * 60 * MIN and t < time + math.min(24 * 60 * MIN, 400 * timeframe.in_seconds() * 1000)
+                ln.push(line.new(t, low, t, high, xloc = xloc.bar_time, extend = extend.both, color = color.new(cDn, 40), style = line.style_dotted))
+                lb.push(label.new(t, high, nN.get(i) + " " + str.format_time(t, "HH:mm", "Europe/Lisbon"), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cDn, 100), textcolor = cDn, size = size.small))
+
+// ───── Painel ─────
+string pos = posT == "Cima, direita" ? position.top_right : posT == "Baixo, direita" ? position.bottom_right : posT == "Baixo, esquerda" ? position.bottom_left : position.top_left
+string sz  = tamT == "Pequena" ? size.small : tamT == "Grande" ? size.large : size.normal
+var table T = table.new(pos, 2, 8, bgcolor = color.new(chart.bg_color, 8), frame_color = color.new(chart.fg_color, 70), frame_width = 1)
+f_row(int r, string a, string b, color c) =>
+    table.cell(T, 0, r, a, text_color = color.new(chart.fg_color, 35), text_halign = text.align_left, text_size = sz)
+    table.cell(T, 1, r, b, text_color = c, text_halign = text.align_left, text_size = sz)
+
+if barstate.islast
+    color fg = chart.fg_color
+    // bias
+    bool   serve = not na(fecho) and time < fecho and time > fecho - 23 * 60 * MIN
+    string lado  = bLado == "c" ? "Cima" : bLado == "b" ? "Baixo" : "Dividido"
+    string alvo  = bLado == "c" ? bUn + " " + f_n(bUp) : bLado == "b" ? bDnn + " " + f_n(bDn) : bUn + " " + f_n(bUp) + " ou " + bDnn + " " + f_n(bDn)
+    string tb    = na(feito) ? "cola o texto do site" : not serve ? "texto de outro dia, copia o de hoje" : bLado == "" ? "sem lado claro" : lado + " " + f_n(bP) + "%, " + alvo
+    f_row(0, "Bias" + (serve ? " das " + str.format_time(feito, "HH:mm", "Europe/Lisbon") : ""), tb, serve and bLado == "c" ? cUp : serve and bLado == "b" ? cDn : fg)
+    // amplitude e volume, comparados com a mesma hora
+    float fr  = barstate.isrealtime ? (agora % (15 * MIN)) / (15.0 * MIN) : 1.0
+    float tA  = na(ampA) ? ampB : ampA + (ampB - ampA) * fr
+    float tV  = (na(volA) ? 0 : volA) + (volB - (na(volA) ? 0 : volA)) * fr
+    f_row(1, "Já andou", na(ampD) ? "faltam dias no gráfico" : f_n(amp) + " pts. Normal a esta hora: " + f_n(tA) + ", no dia: " + f_n(ampD), fg)
+    f_row(2, "Ainda pode andar", na(pMais) ? "–" : "em " + f_n(pMais) + "% dos dias andou mais do que isto", not na(pMais) and pMais <= 20 ? cDn : fg)
+    f_row(3, "Volume", na(volB) or volB == 0 ? "–" : f_1(vol / tV) + " vezes o normal a esta hora", fg)
+    // risco
+    bool  mini = syminfo.pointvalue == 20
+    float pv   = mini ? 20 : 2
+    int   nc   = int(math.floor(risco / (stp * pv)))
+    int   nm   = int(math.floor(risco / (stp * 2)))
+    f_row(4, "Stop de " + f_n(stp), na(pStop) ? "–" : "tocado em " + f_n(pStop) + "% das vezes em 30 min", not na(pStop) and pStop >= 70 ? cDn : fg)
+    f_row(5, "Contratos", nc > 0 ? str.tostring(nc) + (mini ? " NQ" : " MNQ") + ", arriscas $" + f_n(nc * stp * pv) : nm > 0 ? "0 NQ. Em MNQ cabem " + str.tostring(nm) : "nenhum: stop grande para $" + f_n(risco), nc > 0 ? fg : cDn)
+    // primeira hora
+    string t1 = na(o930) ? "começa às " + str.format_time(timestamp(NY, year(timenow, NY), month(timenow, NY), dayofmonth(timenow, NY), 9, 30), "HH:mm", "Europe/Lisbon") : not h1ok ? "a formar, " + f_n(lH1) + " a " + f_n(hH1) : rUp and rDn ? "rompeu os dois lados" : rUp ? "rompeu por cima. 17% rompe também " + f_n(lH1) : rDn ? "rompeu por baixo. 17% rompe também " + f_n(hH1) : "dentro, " + f_n(lH1) + " a " + f_n(hH1)
+    f_row(6, "Primeira hora", t1, rUp and not rDn ? cUp : rDn and not rUp ? cDn : fg)
+    // notícias
+    int    mn = na(pT) ? na : int(math.round((pT - agora) / MIN))
+    string tn = na(feito) ? "–" : na(pT) ? "nenhuma forte marcada" : mn <= 0 ? pN + " agora" : mn < 90 ? pN + " em " + str.tostring(mn) + " min" : pN + ", " + str.format_time(pT, "dd/MM HH:mm", "Europe/Lisbon")
+    f_row(7, "Notícia", tn, not na(mn) and mn <= 20 ? cDn : fg)
