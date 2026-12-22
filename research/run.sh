@@ -1,1 +1,1 @@
-cd research && ln -sfn ../cache cache && python s1.py
+cd research && ln -sfn ../cache cache && python build.py
