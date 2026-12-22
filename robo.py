@@ -7,7 +7,8 @@ e faz as contas como se tivesse negociado. Regras de entrada (as do post):
   3. o BTC não está a ir contra (mais de 0,05% em 5 minutos);
   4. stop a 1,5% da entrada.
 O post não diz como sai. Aqui sai no alvo de 3%, no stop ou ao fim de 24 horas. Só usa o que se sabia em cada minuto.
-Corre três contas ao mesmo tempo (ver CONTAS). O robo_exame.py diz se alguma merece dinheiro. Não conta o funding."""
+Corre três contas ao mesmo tempo (ver CONTAS). O robo_exame.py diz se alguma merece dinheiro.
+O funding só entra no exame: a Binance publica-o no fim de cada mês."""
 import io, json, os, urllib.error, urllib.request, zipfile
 import numpy as np
 import pandas as pd

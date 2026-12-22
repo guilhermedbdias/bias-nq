@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de cripto · NQ Hub</title><link rel="stylesheet" href="app.css?v=5"><style>td.r{white-space:nowrap}</style></head><body data-p="mesa">
+<main id="app"><p class="n">A carregar os dados…</p></main>
+<script src="app.js?v=7"></script><script src="sync.js?v=5"></script>
+<script>
+function pc(v,d){return v==null?'':(v<0?'−':v>0?'+':'')+nf(Math.abs(v),d==null?1:d)+'%'}
+function cor(v){return v>0?'up':v<0?'dn':''}
+function nm(s){return esc(s.replace(/USDT$/,''))}
+function us(v){return (v<0?'−':'')+'$'+nf(Math.abs(v),2)}
+function tab(cab,l,vazio){return l.length?'<div class="scroll"><table><tr>'+cab+'</tr>'+l.join('')+'</table></div>':'<p class="mut">'+vazio+'</p>'}
+Promise.all([J('mesa.json'),J('estudos.json'),J('robo_exame.json'),J('hub.json').catch(function(){return null})]).then(function(r){
+  var M=r[0],E=r[1],X=r[2],p=M.panico,b=M.btc;if(r[3])tick(r[3]);
+  var vol=M.volume.slice(0,10).map(function(x){return '<tr><td><b>'+nm(x.m)+'</b></td><td class="r">'+nf(x.vol,x.vol<10?1:0)+'x</td><td class="r '+cor(x.ret)+'">'+pc(x.ret)+'</td><td class="r hm">$'+nf(x.usd)+' M</td></tr>'});
+  var fun=M.funding.slice(0,10).map(function(x){return '<tr><td><b>'+nm(x.m)+'</b></td><td class="r">'+pc(x.fund,2)+'</td><td>'+(x.fund>0?'quem compra':'quem vende')+'</td><td class="r '+cor(x.ret)+'">'+pc(x.ret)+'</td></tr>'});
+  var oi=M.oi.slice(0,10).map(function(x){return '<tr><td><b>'+nm(x.m)+'</b></td><td class="r">'+pc(x.oi,0)+'</td><td class="r '+cor(x.ret)+'">'+pc(x.ret)+'</td></tr>'});
+  var g={},ord=[];E.estudos.forEach(function(e){var k=e.nome+'|'+e.op;if(!g[k]){g[k]={e:e,h:{}};ord.push(k)}g[k].h[e.h]=e});
+  var est=ord.map(function(k){var q=g[k],c=function(h){var a=q.h[h].tudo;return '<td class="r"><span class="'+cor(a.med)+'">'+pc(a.med,2)+'</span><br><small class="mut">t '+(a.t==null?'':nf(a.t,1).replace('-','−'))+'</small></td>'};
+    return '<tr><td>'+esc(q.e.nome)+'<br><small class="mut">'+q.e.op+', '+nf(q.h[4].tudo.n)+' casos</small></td>'+c(4)+c(12)+c(24)+'</tr>'});
+  var ops=p.ops.slice(-8).reverse().map(function(o){return '<tr><td>'+new Date(o.t.replace(' ','T')+'Z').toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Lisbon'})+'</td><td>'+nm(o.m)+'</td><td class="r '+cor(o.r)+'">'+pc(o.r)+'</td></tr>'});
+  $('app').innerHTML='<h1>Mesa de cripto</h1><p class="lead">'+cap(dday(M.dia))+': '+M.volume.length+' moedas com volume fora do normal e '+M.funding.length+' com funding extremo, em '+M.todos+' vistas.'+(b?' A Bitcoin fez '+pc(b.ret,2)+'.':'')+'</p>'+
+   '<p class="mut" style="max-width:68ch">São coisas fora do normal, não são sinais de compra ou venda. Os estudos em baixo mostram o que costuma acontecer depois.</p>'+
+   '<div class="two" style="margin-top:26px"><section><h2>Volume 3 vezes acima do normal</h2>'+tab('<th>Moeda</th><th class="r">Volume</th><th class="r">No dia</th><th class="r hm">Negociado</th>',vol,'Nenhuma.')+'</section>'+
+   '<section><h2>Contratos em aberto, 20% ou mais</h2>'+tab('<th>Moeda</th><th class="r">Em aberto</th><th class="r">Preço</th>',oi,'Nenhuma.')+'</section></div>'+
+   '<section><h2>Funding extremo</h2><p style="max-width:68ch">O que um lado paga ao outro para manter a posição, por cada 8 horas. É uma estimativa ao fecho do dia.</p>'+tab('<th>Moeda</th><th class="r">Por 8 horas</th><th>Quem paga</th><th class="r">Preço no dia</th>',fun,'Nenhuma.')+'</section>'+
+   '<section><h2>O que costuma acontecer depois</h2><p style="max-width:68ch">'+E.n+' estudos em '+E.moedas+' moedas, de janeiro de 2023 a '+dday(E.fim,{month:'long',year:'numeric'})+'. É a média por dia, já com comissões e funding. '+(E.passam?E.passam+' passam':'Nenhum passa')+' a fasquia: t acima de 3 e ganhar nos dois períodos, 2023-25 e 2026.</p>'+
+   '<p style="max-width:68ch">Depois de a Bitcoin cair mais de 3% numa hora ('+E.btc.n+' vezes), voltou ao preço de onde caiu em '+E.btc.volta[4]+'% dos casos em 4 horas, '+E.btc.volta[12]+'% em 12 horas e '+E.btc.volta[24]+'% em 24 horas.</p>'+
+   tab('<th>Acontecimento</th><th class="r">4 h</th><th class="r">12 h</th><th class="r">24 h</th>',est,'')+'</section>'+
+   '<section><h2>Em simulação: comprar o pânico</h2><p style="max-width:68ch">Compra quando uma moeda cai mais de 3% numa hora com volume 5 vezes acima do normal, e vende 12 horas depois. Usa 5% da conta de cada vez. Foi a pista mais forte dos estudos, mas não passou. Começou com $1.000 a 1 de dezembro.</p><p class="lead"><b class="'+cor(p.cap-1000)+'">'+us(p.cap)+'</b>, '+p.ganhas+' ganhas em '+p.n+(p.abertas.length?', '+p.abertas.length+(p.abertas.length>1?' abertas':' aberta'):'')+'</p>'+tab('<th>Entrada (Lisboa)</th><th>Moeda</th><th class="r">Resultado</th>',ops,'Ainda sem operações.')+'</section>'+
+   '<section><h2>Como funciona</h2><p style="max-width:68ch">Todas as manhãs lê os ficheiros públicos da Binance, procura anomalias, atualiza as contas simuladas e escreve o relatório. Uma vez por mês repete os estudos e o <a class="lnk" href="robo.html?v=5">exame das ideias</a>. No total já foram testadas '+(E.n+X.n)+' ideias e aprovadas '+(E.passam+X.passam)+'. Nada aqui envia ordens.</p></section>';
+}).catch(fail);
+</script></body></html>
