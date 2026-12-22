@@ -4,9 +4,7 @@ on:
   schedule:            # UTC. Minutos fora da hora certa: o GitHub atrasa menos.
     - cron: "11 6 * * 1-5"
     - cron: "41 9 * * 1-5"
-    - cron: "13,43 11-13 * * 1-5"
-    - cron: "7,37 14-16 * * 1-5"
-    - cron: "17 18,20 * * 1-5"
+    - cron: "13,43 11-20 * * 1-5"   # de 30 em 30 minutos, de antes da abertura ao fecho de NY
     - cron: "23 21 * * 1-5"
     - cron: "33 23 * * 0-4"
   workflow_dispatch:
