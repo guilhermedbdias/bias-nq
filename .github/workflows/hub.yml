@@ -33,7 +33,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - run: echo saltar
       - if: github.ref_name == 'hub2'
-        run: python dump.py && gzip -9 dump.pkl
+        run: python dump.py && gzip -9f dump.pkl
       - run: |
           git config user.name "bias-bot"
           git config user.email "bias-bot@users.noreply.github.com"

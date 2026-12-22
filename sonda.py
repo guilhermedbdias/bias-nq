@@ -29,3 +29,4 @@ t("yf_hold", lambda: yf.Ticker("QQQ").funds_data.top_holdings.reset_index().asty
 t("yf_cal", lambda: {s: str(yf.Ticker(s).calendar) for s in ("NVDA", "AAPL", "MU")})
 t("yf_px", lambda: {s: yf.Ticker(s).history(period="5d", interval="5m", prepost=True)["Close"].tail(2).to_string() for s in ("NVDA", "BTC-USD", "ES=F", "RTY=F", "^TNX", "DX-Y.NYB", "GC=F", "CL=F", "^VIX", "^SOX")})
 json.dump(R, open("sonda.json", "w"), indent=1, ensure_ascii=False, default=str)
+# 2
