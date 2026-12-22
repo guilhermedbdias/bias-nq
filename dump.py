@@ -1,0 +1,5 @@
+import pickle, hub
+D = {}
+for a in (("NQ=F", "60d", "5m"), ("NQ=F", "7d", "1m"), ("^NDX", "60d", "5m"), ("^NDX", "5d", "1m"), ("QQQ", "5d", "1m"), ("^VIX", "1y", "1d"), ("^VXN", "1y", "1d"), ("^VIX3M", "1y", "1d"), ("NQ=F", "100d", "60m")):
+    D[a] = hub.yf_bars(*a)
+pickle.dump({k: (v.reset_index().to_dict("list"), v.index.name, str(v.index.tz) if v.index.tz is not None else None) for k, v in D.items()}, open("dump.pkl", "wb"))
