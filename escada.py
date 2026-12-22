@@ -41,7 +41,7 @@ def run(q, px, f, now, day, last_rth, preco, out):
     for nome, sym in SYMS:
         try:
             s = px / f if nome == "QQQ" else float(preco(sym if sym != "^SPX" else "^GSPC"))
-            o = q if nome == "QQQ" else options.load(sym, s, now, last_rth, DAYS)[0]
+            o = q if nome == "QQQ" else options.load(sym, s, now, last_rth, DAYS, True)[0]
             t = tabela(o, s, day)
             if len(t["rows"]) >= 10:
                 T[nome] = t
