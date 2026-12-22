@@ -3,15 +3,17 @@
 // Cada faixa é um strike do QQQ em preço do NQ. Grossura = gamma total ali (calls + puts, milhões de $ por 1%).
 // Cor = o que pesa mais: calls (positivo) ou puts (negativo).
 // Os contratos em aberto vêm no texto do site (uma vez por dia). O resto é calculado aqui, vela a vela.
+// Os dias anteriores vão dentro do código, para o replay funcionar.
 indicator("NQ Hub · Zonas de gamma", "Gamma", overlay = true, max_polylines_count = 100, max_lines_count = 100, max_labels_count = 100)
 
 G1 = "Dados"
-string txt    = input.text_area("", "Texto de hoje (copia no site, em Gamma)", group = G1)
+string txt    = input.text_area("", "Texto de hoje (copia no site, em Gamma)", group = G1, tooltip = "Os dias anteriores já vêm no código. Para juntar os mais recentes, copia outra vez o código no site.")
 G2 = "O que mostrar"
 int    nZ     = input.int(5, "Zonas carregadas", minval = 1, maxval = 10, group = G2)
 bool   outras = input.bool(true, "Mostrar também as 5 seguintes, mais claras", group = G2)
 bool   soHoje = input.bool(false, "Contar só as opções que vencem hoje", group = G2, tooltip = "Desligado: conta os vencimentos até 7 dias. Foi assim que as zonas foram testadas.")
 bool   etiq   = input.bool(true, "Etiquetas com preço e tamanho", group = G2)
+int    nAnt   = input.int(3, "Dias anteriores no gráfico", minval = 0, maxval = 8, group = G2, tooltip = "Mostra as 5 zonas mais carregadas na abertura de cada um desses dias.")
 float  larg   = input.float(14, "Grossura máxima (pontos para cada lado)", minval = 2, step = 1, group = G2)
 color  cPos   = input.color(#6a5be0, "Mais calls", group = G2, inline = "c")
 color  cNeg   = input.color(#7d8088, "Mais puts", group = G2, inline = "c")
@@ -19,7 +21,31 @@ G3 = "Alertas"
 bool   aviso  = input.bool(true, "Quando o preço chega a uma zona carregada", group = G3)
 float  folga  = input.float(5, "Distância para avisar (pontos)", minval = 0, group = G3)
 
-// ───── Ler o texto: NQHUB;data;razão;hora | E;vencimentos | K;strike;calls:puts:volatilidade;… ─────
+// ───── Dias que o indicador conhece ─────
+// Um texto por dia: NQHUB;data;razão;hora | E;vencimentos | K;strike;calls:puts:volatilidade;…
+var array<string> dias = array.new<string>()
+var array<int>    fins = array.new<int>()      // 16:00 de Nova Iorque de cada dia
+f_junta(string s) =>
+    string x = str.trim(s)
+    array<string> H = str.split(array.get(str.split(x + "|", "|"), 0), ";")
+    if H.size() >= 4 and H.get(0) == "NQHUB"
+        array<string> D = str.split(H.get(1), "-")
+        int q = timestamp("America/New_York", int(str.tonumber(D.get(0))), int(str.tonumber(D.get(1))), int(str.tonumber(D.get(2))), 16, 0)
+        int j = 0
+        if fins.size() > 0
+            for k = 0 to fins.size() - 1
+                if fins.get(k) < q
+                    j := k + 1
+        if fins.indexof(q) >= 0
+            dias.set(j, x)
+        else
+            fins.insert(j, q)
+            dias.insert(j, x)
+    fins.size()
+if barstate.isfirst
+    // DIAS ANTERIORES
+    f_junta(txt)
+
 var array<int>   eT  = array.new<int>()
 var array<float> kK  = array.new<float>()
 var array<float> cC  = array.new<float>()
@@ -29,15 +55,112 @@ var float fTxt = na
 var int   fecho = na
 var int   feito = na
 var string dataT = ""
-if barstate.isfirst and str.length(txt) > 10
-    array<string> R = str.split(str.trim(txt), "|")
+var bool  refeito = false
+var array<float> gA = array.new<float>()   // total desta vela, com o sinal de calls − puts
+var array<float> gN = array.new<float>()   // calls − puts
+var array<int>   hT = array.new<int>()     // horas guardadas (no máximo uma por 5 minutos)
+var array<float> hG = array.new<float>()   // valores guardados, um por strike e por hora
+
+// ───── Quantos pontos de NQ vale 1 QQQ ─────
+// Vem do texto. Se o gráfico estiver noutro contrato (semana do rollover), usa a razão medida aqui.
+float qq = request.security("NASDAQ:QQQ", timeframe.period, close, gaps = barmerge.gaps_on, ignore_invalid_symbol = true)
+var array<float> rz = array.new<float>()
+if not na(qq)
+    rz.push(close / qq)
+    if rz.size() > 40
+        rz.shift()
+float viva  = rz.size() >= 10 ? rz.median() : na
+
+// ───── Faixa de um strike: contorno de cima para a frente, de baixo para trás; troca de cor quando troca de sinal ─────
+// gz = valor desta vela (na num dia já fechado)
+f_faixa(array<polyline> onde, int i, float y, float gz, float mx, int tr) =>
+    array<chart.point> cima  = array.new<chart.point>()
+    array<chart.point> baixo = array.new<chart.point>()
+    int   n   = kK.size()
+    int   nH  = hT.size()
+    int   ate = na(gz) ? nH - 1 : nH
+    float ant = 0.0
+    if ate >= 0
+        for h = 0 to ate
+            float g  = h < nH ? hG.get(h * n + i) : gz
+            int   t  = h < nH ? hT.get(h) : time
+            if h > 0 and g * ant < 0 and cima.size() > 0
+                float w = math.max(larg * math.abs(g) / mx, 0.4)
+                cima.push(chart.point.from_time(t, y + w))
+                baixo.push(chart.point.from_time(t, y - w))
+                baixo.reverse()
+                cima.concat(baixo)
+                onde.push(polyline.new(cima, closed = true, xloc = xloc.bar_time, line_color = color.new(ant > 0 ? cPos : cNeg, 100), fill_color = color.new(ant > 0 ? cPos : cNeg, tr)))
+                cima  := array.new<chart.point>()
+                baixo := array.new<chart.point>()
+            float a = math.max(larg * math.abs(g) / mx, 0.4)
+            cima.push(chart.point.from_time(t, y + a))
+            baixo.push(chart.point.from_time(t, y - a))
+            ant := g
+    if cima.size() > 1
+        baixo.reverse()
+        cima.concat(baixo)
+        onde.push(polyline.new(cima, closed = true, xloc = xloc.bar_time, line_color = color.new(ant > 0 ? cPos : cNeg, 100), fill_color = color.new(ant > 0 ? cPos : cNeg, tr)))
+    onde.size()
+
+// ───── Mudar de dia ─────
+var int   cur    = -1
+var bool  aberto = false       // há um dia a meio, ainda por arrumar
+var float rUlt   = na
+var array<polyline> velhas = array.new<polyline>()
+var array<int>      quant  = array.new<int>()
+int prox = cur
+if cur + 1 < fins.size()
+    for k = cur + 1 to fins.size() - 1
+        if time >= fins.get(k) - 22 * 3600000
+            prox := k
+// O dia que fechou fica no gráfico com as zonas que estavam mais carregadas na abertura, não no fecho.
+if aberto and (prox != cur or time >= fecho + 3600000)
+    aberto := false
+    int n  = kK.size()
+    int nH = hT.size()
+    if nAnt > 0 and nH > 1
+        int h0 = nH - 1
+        for h = nH - 1 to 0
+            if hT.get(h) >= fecho - 23400000
+                h0 := h
+        array<float> ab = array.new<float>()
+        for i = 0 to n - 1
+            ab.push(math.abs(hG.get(h0 * n + i)))
+        array<int> od = ab.sort_indices(order.descending)
+        int   nM = math.min(n, nZ)
+        float mx = 1.0
+        for q = 0 to nM - 1
+            for h = 0 to nH - 1
+                mx := math.max(mx, math.abs(hG.get(h * n + od.get(q))))
+        int antes = velhas.size()
+        for q = 0 to nM - 1
+            f_faixa(velhas, od.get(q), kK.get(od.get(q)) * rUlt, na, mx, 55)
+        quant.push(velhas.size() - antes)
+        if quant.size() > nAnt
+            int fora = quant.shift()
+            if fora > 0
+                for k = 1 to fora
+                    polyline.delete(velhas.shift())
+if prox != cur
+    cur := prox
+    eT.clear()
+    kK.clear()
+    cC.clear()
+    cP.clear()
+    cV.clear()
+    gA.clear()
+    gN.clear()
+    hT.clear()
+    hG.clear()
+    array<string> R = str.split(dias.get(cur), "|")
     array<string> H = str.split(R.get(0), ";")
-    if H.size() >= 4 and H.get(0) == "NQHUB" and R.size() > 2
-        array<string> D = str.split(H.get(1), "-")
-        fecho := timestamp("America/New_York", int(str.tonumber(D.get(0))), int(str.tonumber(D.get(1))), int(str.tonumber(D.get(2))), 16, 0)
-        dataT := D.get(2) + "/" + D.get(1)
-        fTxt  := str.tonumber(H.get(2))
-        feito := int(str.tonumber(H.get(3))) * 1000
+    fecho   := fins.get(cur)
+    dataT   := str.format_time(fecho, "dd/MM", "America/New_York")
+    fTxt    := str.tonumber(H.get(2))
+    feito   := int(str.tonumber(H.get(3))) * 1000
+    refeito := H.size() > 4
+    if R.size() > 2
         array<string> V = str.split(R.get(1), ";")
         for i = 1 to V.size() - 1
             eT.push(int(str.tonumber(V.get(i))) * 1000)
@@ -51,17 +174,8 @@ if barstate.isfirst and str.length(txt) > 10
                 cV.push(P.size() > 2 ? str.tonumber(P.get(2)) / 1000 : 0)
 int nK = kK.size()
 int nE = eT.size()
-
-// ───── Quantos pontos de NQ vale 1 QQQ ─────
-// Vem do texto. Se o gráfico estiver noutro contrato (semana do rollover), usa a razão medida aqui.
-float qq = request.security("NASDAQ:QQQ", timeframe.period, close, gaps = barmerge.gaps_on, ignore_invalid_symbol = true)
-var array<float> rz = array.new<float>()
-if not na(qq)
-    rz.push(close / qq)
-    if rz.size() > 300
-        rz.shift()
-float viva  = rz.size() >= 30 ? rz.median() : na
 float razao = not na(viva) and math.abs(viva / fTxt - 1) > 0.004 ? viva : fTxt
+
 
 // ───── Gamma de cada strike nesta vela: calls e puts ─────
 bool sessao = nK > 0 and not na(fecho) and time >= fecho - 22 * 3600000 and time < fecho + 3600000
@@ -80,21 +194,21 @@ f_gamma(int i, float S, int t) =>
             b += cP.get(i * nE + e) * g
     [a, b]
 
-var array<float> gA = array.new<float>()   // total desta vela, com o sinal de calls − puts
-var array<float> gN = array.new<float>()   // calls − puts
-var array<int>   hT = array.new<int>()     // horas guardadas (no máximo uma por 5 minutos)
-var array<float> hG = array.new<float>()   // valores guardados, nK por hora
 bool guarda = timeframe.in_seconds() >= 300 or timeframe.change("5")
 if sessao
     if guarda and gA.size() == nK
         hT.push(time)
         hG.concat(gA)
-    gA.clear()
-    gN.clear()
-    for i = 0 to nK - 1
-        [a, b] = f_gamma(i, close / razao, time_close)
-        gA.push(a >= b ? a + b : -(a + b))
-        gN.push(a - b)
+    aberto := true
+    rUlt   := razao
+    // Abaixo de 5 minutos só se faz a conta na última vela de cada 5 minutos e na vela atual.
+    if timeframe.in_seconds() >= 300 or time_close % 300000 == 0 or barstate.islast or barstate.isrealtime
+        gA.clear()
+        gN.clear()
+        for i = 0 to nK - 1
+            [a, b] = f_gamma(i, close / razao, time_close)
+            gA.push(a >= b ? a + b : -(a + b))
+            gN.push(a - b)
 
 // ───── Ordem: as mais carregadas primeiro ─────
 array<int> ordem = array.new<int>()
@@ -140,30 +254,7 @@ if barstate.islast
             float y     = kK.get(i) * razao
             float gz    = gA.get(i)
             int   tr    = forte ? 35 : 78
-            // faixa: contorno de cima para a frente, de baixo para trás; troca de cor quando troca de sinal
-            array<chart.point> cima  = array.new<chart.point>()
-            array<chart.point> baixo = array.new<chart.point>()
-            float ant = 0.0
-            for h = 0 to nH
-                float g  = h < nH ? hG.get(h * nK + i) : gz
-                int   t  = h < nH ? hT.get(h) : time
-                if h > 0 and g * ant < 0 and cima.size() > 0
-                    float w = math.max(larg * math.abs(g) / mx, 0.4)
-                    cima.push(chart.point.from_time(t, y + w))
-                    baixo.push(chart.point.from_time(t, y - w))
-                    baixo.reverse()
-                    cima.concat(baixo)
-                    pls.push(polyline.new(cima, closed = true, xloc = xloc.bar_time, line_color = color.new(ant > 0 ? cPos : cNeg, 100), fill_color = color.new(ant > 0 ? cPos : cNeg, tr)))
-                    cima  := array.new<chart.point>()
-                    baixo := array.new<chart.point>()
-                float a = math.max(larg * math.abs(g) / mx, 0.4)
-                cima.push(chart.point.from_time(t, y + a))
-                baixo.push(chart.point.from_time(t, y - a))
-                ant := g
-            if cima.size() > 1
-                baixo.reverse()
-                cima.concat(baixo)
-                pls.push(polyline.new(cima, closed = true, xloc = xloc.bar_time, line_color = color.new(ant > 0 ? cPos : cNeg, 100), fill_color = color.new(ant > 0 ? cPos : cNeg, tr)))
+            f_faixa(pls, i, y, gz, mx, tr)
             color cor = gz >= 0 ? cPos : cNeg
             lns.push(line.new(time, y, fim, y, xloc = xloc.bar_time, color = color.new(cor, forte ? 30 : 75), style = line.style_dotted))
             if etiq
@@ -183,8 +274,14 @@ if aviso and ordem.size() > 0
 // ───── Avisos ─────
 if barstate.islast
     // Os contratos em aberto mudam de manhã: um texto feito antes das 8h de Nova Iorque já não serve para a abertura.
-    bool velho = sessao and feito < fecho - 8 * 3600000 and time_close >= fecho - 7 * 3600000
-    string av = nK == 0 ? "Gamma: cola o texto de hoje nas definições" : not sessao ? "Gamma: o texto é de " + dataT + ". Copia o de hoje no site" : velho ? "Gamma: este texto é de antes da abertura (" + str.format_time(feito, "HH:mm", "Europe/Lisbon") + "). Copia o novo no site" : ""
-    if av != ""
-        var table tb = table.new(position.top_right, 1, 1)
-        tb.cell(0, 0, av, text_color = chart.fg_color, text_size = size.normal)
+    int  oito  = nz(fecho) - 8 * 3600000
+    bool velho = sessao and feito < oito and time_close >= oito + 3600000
+    bool cedo  = sessao and feito >= oito and time_close < oito
+    string av = fins.size() == 0 ? "Gamma: cola o texto de hoje nas definições" :
+     cur < 0 ? "Gamma: só há dados a partir de " + str.format_time(fins.get(0), "dd/MM", "America/New_York") :
+     not sessao ? (cur < fins.size() - 1 ? "Gamma: não há dados deste dia" : "Gamma: o texto é de " + dataT + ". Copia o de hoje no site") :
+     velho ? "Gamma: este texto é de antes da abertura (" + str.format_time(feito, "HH:mm", "Europe/Lisbon") + "). Copia o novo no site" :
+     cedo ? "Gamma: a esta hora os contratos deste dia ainda não tinham saído" :
+     refeito ? "Gamma: dia refeito a partir de um resumo, valores aproximados" : ""
+    var table tb = table.new(position.top_right, 1, 1)
+    tb.cell(0, 0, av, text_color = chart.fg_color, text_size = size.normal)

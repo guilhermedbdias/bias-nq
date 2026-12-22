@@ -60,6 +60,19 @@ def text(ch, f, day, now, limit=3900):
     return head + "".join(rows[k] for k in sorted(rows))
 
 
+def curto(t, limit=1600):
+    """O mesmo texto só com os strikes com mais contratos, para guardar muitos dias dentro do indicador."""
+    head, exps, *K = t.split("|")
+    n = lambda r: sum(int(a) + int(b) for a, b, *_ in (x.split(":") for x in r.split(";")[2:] if ":" in x))
+    size, keep = len(head) + len(exps) + 1, []
+    for r in sorted(K, key=n, reverse=True):
+        size += len(r) + 1
+        if size > limit:
+            break
+        keep.append(r)
+    return "|".join([head, exps] + sorted(keep, key=lambda r: float(r.split(";")[1])))
+
+
 def snapshot(q, f, d5, px, now, day):
     """q = opções do QQQ (options.load); f = NQ por QQQ; d5 = velas de 5 minutos do NQ."""
     ini = pd.Timestamp(day, tz=NY) - timedelta(hours=6)     # 18:00 da véspera
@@ -156,7 +169,13 @@ def run(q, f, d5, px, now, day, q5, out):
     log = json.load(open(p)) if os.path.exists(p) else []
     m = now.hour * 60 + now.minute
     # uma fotografia por dia, já com os contratos em aberto dessa manhã e antes ou logo depois da abertura
-    if now.date() == day and 535 <= m <= 660 and not any(z["d"] == str(day) for z in log):
+    manha = now.date() == day and 535 <= m <= 660
+    ph = os.path.join(out, "gamma_hist.json")            # um texto por dia, para o replay do TradingView
+    hist = json.load(open(ph)) if os.path.exists(ph) else []
+    if manha and not any(t.split(";")[1] == str(day) for t in hist):
+        hist.append(curto(snap["text"]))
+        json.dump(sorted(hist, key=lambda t: t.split(";")[1])[-30:], open(ph, "w"), separators=(",", ":"))
+    if manha and not any(z["d"] == str(day) for z in log):
         log.append({"d": str(day), "m": int(math.ceil(max(m, 570) / 5) * 5), "k": [z["k"] for z in snap["zones"] if z["top"]]})
     snap["test"] = score(log, q5)
     json.dump(log, open(p, "w"), separators=(",", ":"))
