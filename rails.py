@@ -1,0 +1,164 @@
+"""Zonas carregadas: gamma de cada strike do QQQ (vencimentos até 7 dias) ao longo da sessão, em preço do NQ.
+
+A mesma ideia das plataformas pagas: grossura = gamma total ali (calls + puts, milhões por 1% de movimento), cor = sinal de calls − puts.
+Os contratos em aberto só mudam uma vez por dia; o que muda de vela para vela é o preço e o tempo que falta."""
+import json
+import math
+import os
+from datetime import timedelta
+import numpy as np
+import pandas as pd
+
+NY = "America/New_York"
+DAYS = 7             # vencimentos até uma semana depois da sessão
+WIDTH = 0.03         # só strikes a menos de 3% do preço
+TOP = 5              # as "carregadas"
+SHOW = 10
+FLOOR = 3 / 8760     # abaixo de 3 horas o gamma de hoje explode e deixa de dizer alguma coisa
+CARRY = 0.034
+MOVE = 0.003         # teste: vira 0,3% antes de passar 0,3%
+
+
+def chain(q, spot, day):
+    """Linhas (strike, vencimento, calls − puts em aberto, volatilidade)."""
+    w = q[(q.exp <= str(day + timedelta(days=DAYS))) & ((q.K / spot - 1).abs() <= WIDTH)]
+    w = w.assign(n=w.sgn * w.oi, c=np.where(w.sgn > 0, w.oi, 0), p=np.where(w.sgn < 0, w.oi, 0))
+    g = w.groupby(["K", "exp"], as_index=False).agg(n=("n", "sum"), c=("c", "sum"), p=("p", "sum"), iv=("iv", "first"))
+    return g[g.c + g.p > 0].reset_index(drop=True)
+
+
+def gamma_at(ch, S, ts, col="n"):
+    """Matriz [tempo, linha] em $ por 1%. S = preço do QQQ em cada instante."""
+    S, ts = np.asarray(S, float)[:, None], pd.DatetimeIndex(ts)
+    end = pd.DatetimeIndex([pd.Timestamp(e + " 16:00", tz=NY) for e in ch.exp])
+    sec = lambda x: x.tz_convert("UTC").tz_localize(None).astype("datetime64[s]").astype("int64").values
+    T = np.maximum((sec(end)[None, :] - sec(ts)[:, None]) / 31536000, FLOOR)
+    K, iv = ch.K.values[None, :], ch.iv.values[None, :]
+    s = iv * np.sqrt(T)
+    d1 = (np.log(S / K) + CARRY * T) / s + s / 2
+    return ch[col].values[None, :] * np.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) / s * S  # n·γ·100·S²·1%, com γ = φ/(S·s)
+
+
+def by_strike(ch, m):
+    ks = np.array(sorted(ch.K.unique()))
+    return ks, np.column_stack([m[:, (ch.K == k).values].sum(1) for k in ks])
+
+
+def text(ch, f, day, now, limit=3900):
+    """Texto para o indicador do TradingView: data, razão, vencimentos e, por strike, calls:puts:volatilidade (‰)."""
+    exps = sorted(ch.exp.unique())
+    head = f"NQHUB;{day};{f:.4f};{int(now.timestamp())}|E;" + ";".join(str(int(pd.Timestamp(e + ' 16:00', tz=NY).timestamp())) for e in exps)
+    w = ch.assign(a=ch.c + ch.p).groupby("K").a.sum().sort_values(ascending=False)
+    rows, size = {}, len(head)
+    for k in w.index:
+        z = ch[ch.K == k].set_index("exp")
+        r = f"|K;{k:g};" + ";".join(f"{int(z.c[e])}:{int(z.p[e])}:{round(z.iv[e] * 1000)}" if e in z.index else "0" for e in exps)
+        if size + len(r) > limit:
+            break
+        rows[k] = r
+        size += len(r)
+    return head + "".join(rows[k] for k in sorted(rows))
+
+
+def snapshot(q, f, d5, px, now, day):
+    """q = opções do QQQ (options.load); f = NQ por QQQ; d5 = velas de 5 minutos do NQ."""
+    ini = pd.Timestamp(day, tz=NY) - timedelta(hours=6)     # 18:00 da véspera
+    s, ant = d5[d5.index >= ini], d5[d5.index >= ini - timedelta(hours=9)]
+    spot = px / f
+    ch = chain(q, spot, day)
+    if len(ch) < 20:
+        raise ValueError("poucas opções do QQQ")
+    today = (ch.exp == str(day)).values
+    ks, C = by_strike(ch, gamma_at(ch, [spot], [now], "c"))
+    P = by_strike(ch, gamma_at(ch, [spot], [now], "p"))[1]
+    tot, net = (C + P)[0], (C - P)[0]
+    day_m = np.where(today, gamma_at(ch, [spot], [now], "c") + gamma_at(ch, [spot], [now], "p"), 0)
+    dtot = by_strike(ch, day_m)[1][0]
+    if len(s):
+        t, S = s.index + timedelta(minutes=5), s.Close.values / f
+        sc, sp = by_strike(ch, gamma_at(ch, S, t, "c"))[1], by_strike(ch, gamma_at(ch, S, t, "p"))[1]
+        ser = np.where(sc >= sp, 1, -1) * (sc + sp)
+    else:
+        ser = np.zeros((0, len(ks)))
+    zones = []
+    m = lambda x: round(float(x) / 1e6, 1)
+    for r, i in enumerate(np.argsort(-tot)[:SHOW]):
+        v = ks[i] * f
+        w = (s.High.values >= v) & (s.Low.values <= v)
+        zones.append({"k": float(ks[i]), "nq": round(v * 4) / 4, "tot": m(tot[i]), "net": m(net[i]), "day": m(dtot[i]), "top": r < TOP,
+                      "hit": int(s.index[int(np.argmax(w))].timestamp()) if len(w) and w.any() else None, "s": [m(x) for x in ser[:, i]]})
+    return {"updated": now.isoformat(), "day": str(day), "f": round(f, 4), "until": max(ch.exp), "zones": zones,
+            "bars": [[int(i.timestamp())] + [round(float(x) * 4) / 4 for x in (a, b, c, d)] for i, a, b, c, d in zip(ant.index, ant.Open, ant.High, ant.Low, ant.Close)], "start": int(ini.timestamp()),
+            "text": text(ch, f, day, now)}
+
+
+# ---- registo: as 5 zonas gravadas de manhã seguram mais do que níveis à mesma distância noutros dias? ----
+def react(h, l, v, up):
+    """1 = virou MOVE antes de passar MOVE para lá; 0 = passou; None = não tocou ou ficou a meio."""
+    hit = np.flatnonzero(h >= v if up else l <= v)
+    if not len(hit):
+        return None
+    i = hit[0]
+    lose = np.flatnonzero(h[i:] >= v * (1 + MOVE) if up else l[i:] <= v * (1 - MOVE))
+    win = np.flatnonzero(l[i + 1:] <= v * (1 - MOVE) if up else h[i + 1:] >= v * (1 + MOVE))
+    a, b = (lose[0] if len(lose) else 10 ** 9), (win[0] + 1 if len(win) else 10 ** 9)
+    return None if a == b == 10 ** 9 else int(b < a)
+
+
+def score(log, q5):
+    """log = [{d, m, k:[...]}], m = minuto de NY da fotografia. q5 = QQQ 5 minutos, 60 dias."""
+    D = {str(d): x for d, x in q5.groupby(q5.index.date)}
+    mins = {d: (x.index.hour * 60 + x.index.minute).values for d, x in D.items()}
+    for z in log:
+        x = D.get(z["d"])
+        if z.get("r") is not None or x is None or mins[z["d"]][-1] < 770:
+            continue
+        o = x[mins[z["d"]] >= z["m"]]
+        if len(o) < 20:
+            continue
+        s0, R, C = float(o.Open.iloc[0]), [], []
+        for k in z["k"]:
+            dist = k / s0 - 1
+            if abs(dist) < 0.0015:
+                continue
+            r = react(o.High.values, o.Low.values, k, dist > 0)
+            if r is None:
+                continue
+            c = []
+            for e, y in D.items():
+                if e == z["d"]:
+                    continue
+                y = y[mins[e] >= z["m"]]
+                if len(y) < 20:
+                    continue
+                y0 = float(y.Open.iloc[0])
+                for sg in (1, -1):
+                    w = react(y.High.values, y.Low.values, y0 * (1 + sg * abs(dist)), sg > 0)
+                    if w is not None:
+                        c.append(w)
+            R.append(r)
+            C.append(round(float(np.mean(c)), 3))
+        z["r"], z["c"] = R, C
+    r = [a for z in log for a in z.get("r") or []]
+    c = [a for z in log for a in z.get("c") or []]
+    if not r:
+        return None
+    G = [(np.array(z["r"]) - np.array(z["c"])) for z in log if z.get("r")]
+    rng = np.random.default_rng(1)
+    b = [np.concatenate([G[i] for i in rng.integers(0, len(G), len(G))]).mean() for _ in range(3000)]
+    return {"n": len(r), "days": len(G), "hit": round(float(np.mean(r)), 3), "base": round(float(np.mean(c)), 3),
+            "lo": round(float(np.quantile(b, .05)), 3), "hi": round(float(np.quantile(b, .95)), 3), "from": min(z["d"] for z in log), "to": max(z["d"] for z in log if z.get("r"))}
+
+
+def run(q, f, d5, px, now, day, q5, out):
+    snap = snapshot(q, f, d5, px, now, day)
+    p = os.path.join(out, "zonas_log.json")
+    log = json.load(open(p)) if os.path.exists(p) else []
+    m = now.hour * 60 + now.minute
+    # uma fotografia por dia, já com os contratos em aberto dessa manhã e antes ou logo depois da abertura
+    if now.date() == day and 535 <= m <= 660 and not any(z["d"] == str(day) for z in log):
+        log.append({"d": str(day), "m": int(math.ceil(max(m, 570) / 5) * 5), "k": [z["k"] for z in snap["zones"] if z["top"]]})
+    snap["test"] = score(log, q5)
+    json.dump(log, open(p, "w"), separators=(",", ":"))
+    json.dump(snap, open(os.path.join(out, "rails.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    return snap
