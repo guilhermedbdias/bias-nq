@@ -1,0 +1,451 @@
+"""Motor do NQ Hub: corre tudo de uma vez e grava docs/data/hub.json (mais tv_levels.txt e o registo).
+
+Bias = que liquidez é tomada primeiro (cima ou baixo), com probabilidade. O modelo (model.json) foi treinado
+com velas de 1 minuto de 2011 a 2026 e testado sempre em anos que não viu."""
+import json, math, os, re, sys, traceback
+from datetime import datetime, timedelta, timezone
+import numpy as np
+import pandas as pd
+
+NY = "America/New_York"
+LX = "Europe/Lisbon"
+OUT = "docs/data"
+OPEN, CLOSE = 930, 1320          # minutos desde as 18:00 NY: 9:30 e 16:00
+MODEL = json.load(open("model.json"))
+Q = np.linspace(0, 1, 101)
+MIN_DIST = 0.08                  # distância mínima (em amplitudes previstas) para um nível contar no bias
+SIDE = 0.60                      # abaixo disto o bias fica "dividido"
+
+
+# ------------------------------------------------------------------ dados
+def yf_bars(t, period, interval, **k):
+    import yfinance as yf
+    d = yf.download(t, period=period, interval=interval, auto_adjust=True, progress=False, **k)
+    if isinstance(d.columns, pd.MultiIndex):
+        d.columns = d.columns.get_level_values(0)
+    d = d.dropna(subset=["Close"])
+    if interval[-1] in "mh":
+        d.index = d.index.tz_convert(NY)
+    else:
+        d.index = pd.to_datetime(d.index).tz_localize(None)
+    return d
+
+
+def tag(d):
+    """acrescenta sessão (dia CME) e minuto desde as 18:00 NY."""
+    loc = d.index.tz_localize(None) + pd.Timedelta(hours=6)
+    d = d.copy()
+    d["day"] = loc.normalize()
+    d["m"] = ((loc - pd.DatetimeIndex(d["day"])).total_seconds() // 60).astype(int)
+    return d
+
+
+def unroll(nq, ndx):
+    """Junta contratos: quando a base NQ/NDX salta de um dia para o outro, ajusta as velas anteriores. Devolve (velas, base por dia)."""
+    j = nq[["Close"]].join(ndx[["Close"]], rsuffix="x", how="inner")
+    j = j[(j.index.hour * 60 + j.index.minute).to_series(index=j.index).between(600, 950)]
+    b = (j.Close / j.Closex).groupby(j.index.tz_localize(None).normalize()).median()
+    d, rolls = nq.copy(), []
+    for i in range(1, len(b)):
+        k = b.iloc[i] / b.iloc[i - 1]
+        if abs(k - 1) > 0.004:
+            rolls.append({"d": str(b.index[i].date()), "pts": round(float((b.iloc[i] - b.iloc[i - 1]) * j.Closex.iloc[-1]))})
+            m = d["day"] < b.index[i]
+            for c in ("Open", "High", "Low", "Close"):
+                d.loc[m, c] *= k
+    return d, b, rolls
+
+
+def schedule(now):
+    """Próxima sessão regular ainda não terminada e a anterior, com o fecho (há dias curtos)."""
+    import pandas_market_calendars as mc
+    s = mc.get_calendar("NYSE").schedule((now - timedelta(days=12)).date(), (now + timedelta(days=12)).date())
+    s = s.tz_localize(None) if s.index.tz is not None else s
+    close = s["market_close"].dt.tz_convert(NY)
+    nxt = s[close > now].index[0]
+    return nxt, close[nxt], s[s.index < nxt].index[-1], close
+
+
+# ------------------------------------------------------------------ níveis e modelo
+def tpo(h, l, nb=60):
+    lo, hi = l.min(), h.max()
+    st = (hi - lo) / nb
+    v = np.zeros(nb + 1)
+    for a, b in zip(((l - lo) / st).astype(int), ((h - lo) / st).astype(int)):
+        v[a:b + 1] += 1
+    v = v[:nb]
+    p = a = b = int(v.argmax())
+    acc, T = v[p], v.sum() * 0.7
+    while acc < T:
+        u = v[b + 1] if b + 1 < nb else -1
+        w = v[a - 1] if a > 0 else -1
+        if u < 0 and w < 0:
+            break
+        if u >= w:
+            b += 1; acc += u
+        else:
+            a -= 1; acc += w
+    return lo + (p + .5) * st, lo + (b + 1) * st, lo + a * st
+
+
+def rth_table(d5):
+    r = d5[(d5.m >= OPEN) & (d5.m < CLOSE)]
+    g = r.groupby("day").agg(o=("Open", "first"), h=("High", "max"), l=("Low", "min"), c=("Close", "last"), n=("Close", "size"))
+    return g[g.n >= 36]
+
+
+def grid_t(m, close_m=CLOSE):
+    """hora do modelo a usar; em dias curtos usa a hora com o mesmo tempo até ao fecho."""
+    m = m + (CLOSE - close_m)
+    ks = sorted(int(k) for k in MODEL["grid"])
+    return max([k for k in ks if k <= max(m, ks[0])])
+
+
+def predict(t, p, R, r1, r5, vix, vxn, hs, ls, wd):
+    g = MODEL["grid"][str(t)]
+    x = [math.log(R / p), math.log(r1 / p), math.log(r5 / p), math.log(vix / 100), math.log(vxn / 100), math.log(max(hs - ls, p * 5e-4) / p), wd == 0, wd == 4]
+    rh = math.exp(g["b0"] + sum(a * float(b) for a, b in zip(g["b"], x))) * p
+    return rh, g
+
+
+def p_touch(v, p, rh, g):
+    z = (v - p) / rh
+    q = g["qu"] if z > 0 else g["qd"]
+    return float(1 - np.interp(abs(z), q, Q))
+
+
+NAMES = {"ONH": "Máx. overnight", "ONL": "Mín. overnight", "HOD": "Máx. da sessão", "LOD": "Mín. da sessão", "ASH": "Máx. Ásia", "ASL": "Mín. Ásia", "LOH": "Máx. Londres", "LOL": "Mín. Londres",
+         "PDH": "PDH", "PDL": "PDL", "PDC": "Fecho de ontem", "POC": "POC de ontem", "VAH": "VAH de ontem", "VAL": "VAL de ontem", "PWH": "PWH", "PWL": "PWL",
+         "WOPEN": "Abertura da semana", "DOPEN": "Abertura do dia", "MOPEN": "Abertura 00h NY", "CW": "Call wall", "PW": "Put wall", "ZG": "Zero gamma", "GX": "Gamma alto"}
+GROUP = {"PDH": "ontem", "PDL": "ontem", "PDC": "ontem", "POC": "perfil", "VAH": "perfil", "VAL": "perfil", "PWH": "semana", "PWL": "semana", "WOPEN": "semana", "CW": "gamma", "PW": "gamma", "ZG": "gamma", "GX": "gamma"}
+LIQ = ("ONH", "ONL", "HOD", "LOD", "PDH", "PDL", "PWH", "PWL")
+
+
+def levels_at(d5, d1, day, prev, m1=None):
+    """Níveis conhecidos na sessão `day` até ao minuto m1 (exclusive). Devolve {código: (preço, minuto em que ficou definido)}."""
+    s = d5[d5.day == day]
+    if m1 is not None:
+        s = s[s.m < m1]
+    L = {}
+    pr = d5[(d5.day == prev) & (d5.m >= OPEN) & (d5.m < CLOSE)]
+    p1 = d1[(d1.day == prev) & (d1.m >= OPEN) & (d1.m < CLOSE)] if d1 is not None else pr
+    if len(p1) < 200:
+        p1 = pr
+    L["PDH"], L["PDL"], L["PDC"] = (float(pr.High.max()), -1), (float(pr.Low.min()), -1), (float(pr.Close.iloc[-1]), -1)
+    for k, v in zip(("POC", "VAH", "VAL"), tpo(p1.High.values, p1.Low.values)):
+        L[k] = (float(v), -1)
+    wk = d5["day"].dt.to_period("W")
+    w = d5[wk == day.to_period("W") - 1]
+    if len(w):
+        L["PWH"], L["PWL"] = (float(w.High.max()), -1), (float(w.Low.min()), -1)
+    w = d5[(wk == day.to_period("W")) & (d5.day <= day)]
+    if len(w) and day.weekday() > 0:
+        L["WOPEN"] = (float(w.Open.iloc[0]), -1)
+    if len(s):
+        L["DOPEN"] = (float(s.Open.iloc[0]), 0)
+        x = s[s.m >= 360]
+        if len(x):
+            L["MOPEN"] = (float(x.Open.iloc[0]), 360)
+        last = int(s.m.max()) + 5
+        for a, b, hi, lo in ((60, 480, "ASH", "ASL"), (480, 840, "LOH", "LOL"), (0, OPEN, "ONH", "ONL")):
+            x = s[(s.m >= a) & (s.m < b)]
+            if len(x) and last > a:
+                e = min(b, last)
+                L[hi], L[lo] = (float(x.High.max()), e), (float(x.Low.min()), e)
+        if last > OPEN:
+            L["HOD"], L["LOD"] = (float(s.High.max()), last), (float(s.Low.min()), last)
+    return L
+
+
+def pick(L, p, rh):
+    """Par principal: extremos da sessão; se o preço estiver colado a um deles, PDH/PDL; senão a liquidez livre mais próxima de cada lado."""
+    ok = lambda u, d: u in L and d in L and (L[u][0] - p) > MIN_DIST * rh and (p - L[d][0]) > MIN_DIST * rh
+    pairs = [("HOD", "LOD")] if "HOD" in L else [("ONH", "ONL")]
+    pairs.append(("PDH", "PDL"))
+    for u, d in pairs:
+        if ok(u, d):
+            return u, d
+    ups = [k for k in LIQ if k in L and L[k][0] - p > MIN_DIST * rh]
+    dns = [k for k in LIQ if k in L and p - L[k][0] > MIN_DIST * rh]
+    if ups and dns:
+        return min(ups, key=lambda k: L[k][0]), max(dns, key=lambda k: L[k][0])
+    return None
+
+
+def side(L, u, d, p):
+    a, b = L[u][0] - p, p - L[d][0]
+    return b / (a + b)
+
+
+def call(L, p, rh, g):
+    """O bias, num dicionário."""
+    k = pick(L, p, rh)
+    if not k:
+        return None
+    u, d = k
+    up = side(L, u, d, p)
+    s = "cima" if up >= SIDE else "baixo" if up <= 1 - SIDE else "dividido"
+    c = {"side": s, "p": round(max(up, 1 - up) * 100), "p_up": round(up * 100),
+         "up": {"k": u, "name": NAMES[u], "v": L[u][0], "touch": round(p_touch(L[u][0], p, rh, g) * 100)},
+         "dn": {"k": d, "name": NAMES[d], "v": L[d][0], "touch": round(p_touch(L[d][0], p, rh, g) * 100)}}
+    if (u, d) != ("PDH", "PDL") and L["PDL"][0] < p < L["PDH"][0]:
+        c["pd"] = round(side(L, "PDH", "PDL", p) * 100)
+    return c
+
+
+# ------------------------------------------------------------------ registo (o que o hub disse e o que aconteceu)
+def first_taken(x, u, d):
+    a, b = np.flatnonzero(x.High.values >= u), np.flatnonzero(x.Low.values <= d)
+    a, b = a[0] if len(a) else 10**6, b[0] if len(b) else 10**6
+    return None if a == b == 10**6 else "ambos" if a == b else "cima" if a < b else "baixo"
+
+
+def reaction(x, v, p, R):
+    """1 = segurou (voltou 0,15 amplitudes antes de passar 0,15), 0 = rompeu, None = sem toque ou sem decisão."""
+    up = v > p
+    h, l = x.High.values, x.Low.values
+    i = np.flatnonzero(h >= v if up else l <= v)
+    if not len(i):
+        return None, False
+    h, l = h[i[0]:], l[i[0]:]
+    bad = np.flatnonzero((h - v if up else v - l) >= .15 * R)
+    fav = (v - l if up else h - v).copy()
+    fav[0] = 0
+    good = np.flatnonzero(fav >= .15 * R)
+    a, b = bad[0] if len(bad) else 10**6, good[0] if len(good) else 10**6
+    return (None if a == b else int(b < a)), True
+
+
+def grade(c, d1):
+    """Compara uma chamada guardada com o que o preço fez até às 16:00 NY."""
+    day = pd.Timestamp(c["d"])
+    x = d1[(d1.day == day) & (d1.m >= c["m"]) & (d1.m < CLOSE)]
+    if len(x) < 30 or x.m.max() < CLOSE - 10:
+        return None
+    r = {"d": c["d"], "m": c["m"], "px": c["px"], "side": c["side"], "p": c["p"], "up": c["up"], "dn": c["dn"], "src": c.get("src", "direto"),
+         "first": first_taken(x, c["up"][1], c["dn"][1]), "range": round(float(x.High.max() - x.Low.min())), "exp": c["exp"]}
+    r["hit"] = None if c["side"] == "dividido" or r["first"] in (None, "ambos") else int(r["first"] == c["side"])
+    r["lv"] = []
+    for k, v, pt in c["lv"]:
+        b, t = reaction(x, v, c["px"], c["R"])
+        r["lv"].append([k, round(v), pt, int(t), b])
+    return r
+
+
+# ------------------------------------------------------------------ calendário
+EV = {"CPI": "Inflação (CPI)", "Core CPI": "Inflação subjacente (Core CPI)", "PPI": "Preços no produtor (PPI)", "Core PPI": "PPI subjacente", "Non-Farm Employment Change": "Emprego (NFP)", "Unemployment Rate": "Taxa de desemprego",
+      "Unemployment Claims": "Pedidos de subsídio de desemprego", "Federal Funds Rate": "Decisão da Fed", "FOMC Statement": "Comunicado da Fed", "FOMC Press Conference": "Conferência da Fed", "FOMC Meeting Minutes": "Atas da Fed",
+      "Retail Sales": "Vendas a retalho", "Core Retail Sales": "Vendas a retalho (núcleo)", "Core PCE Price Index": "Inflação PCE subjacente", "Prelim GDP": "PIB (preliminar)", "Final GDP": "PIB (final)", "Advance GDP": "PIB (1.ª leitura)",
+      "ISM Manufacturing PMI": "ISM indústria", "ISM Services PMI": "ISM serviços", "CB Consumer Confidence": "Confiança do consumidor (CB)", "JOLTS Job Openings": "Vagas de emprego (JOLTS)", "ADP Non-Farm Employment Change": "Emprego privado (ADP)",
+      "Bank Holiday": "Feriado nos EUA", "Pending Home Sales": "Venda de casas pendentes", "New Home Sales": "Venda de casas novas", "Existing Home Sales": "Venda de casas usadas", "Durable Goods Orders": "Bens duradouros", "Core Durable Goods Orders": "Bens duradouros (núcleo)"}
+
+
+def calendar():
+    import requests
+    r = requests.get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    out = []
+    for e in r.json():
+        if e.get("country") != "USD" or e.get("impact") not in ("High", "Medium", "Holiday"):
+            continue
+        t = pd.Timestamp(e["date"]).tz_convert(LX)
+        b = re.sub(r"\s+[mqy]/[mqy]$", "", e["title"])
+        suf = e["title"][len(b):].strip()
+        out.append({"t": t.isoformat(), "name": EV.get(b, b) + (f" {suf}" if suf else ""), "imp": {"High": 3, "Medium": 2, "Holiday": 0}[e["impact"]], "f": e.get("forecast") or "", "prev": e.get("previous") or ""})
+    return sorted(out, key=lambda e: e["t"])
+
+
+# ------------------------------------------------------------------ principal
+def rd(f, d):
+    try:
+        return json.load(open(f"{OUT}/{f}"))
+    except Exception:
+        return d
+
+
+def wr(f, o):
+    with open(f"{OUT}/{f}", "w") as fh:
+        json.dump(o, fh, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def rounded(x):
+    return round(float(x) * 4) / 4
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    now = pd.Timestamp.now(tz=NY)
+    day, close_at, prev, closes = schedule(now)
+    warn = []
+    d5 = tag(yf_bars("NQ=F", "60d", "5m"))
+    d1 = tag(yf_bars("NQ=F", "7d", "1m"))
+    n5, n1, q1 = yf_bars("^NDX", "60d", "5m"), yf_bars("^NDX", "5d", "1m"), yf_bars("QQQ", "5d", "1m")
+    d5, base, rolls = unroll(d5, n5)
+    if rolls:
+        k = pd.Timestamp(rolls[-1]["d"])
+        if (d1.day < k).any():      # as velas de 1 minuto recebem o mesmo ajuste
+            f = base[base.index >= k].iloc[0] / base[base.index < k].iloc[-1]
+            for c in ("Open", "High", "Low", "Close"):
+                d1.loc[d1.day < k, c] *= f
+    px = float(d1.Close.iloc[-1])
+    px_t = d1.index[-1]
+    T = rth_table(d5)
+    done = T[T.index < day]
+    prev = done.index[-1]
+    R, r1, r5 = float((done.h - done.l).tail(20).mean()), float((done.h - done.l).iloc[-1]), float((done.h - done.l).tail(5).mean())
+    vix, vxn, v3 = (yf_bars(s, "1y", "1d")["Close"] for s in ("^VIX", "^VXN", "^VIX3M"))
+    vclose = lambda s: float(s[s.index < day].iloc[-1])
+    s = d5[d5.day == day]
+    m_now = int(s.m.max()) + 5 if len(s) else 0
+    phase = "sem sessão" if not len(s) else "pre" if m_now < OPEN else "rth"
+    close_m = int((close_at.hour + 6) * 60 + close_at.minute)
+    L = levels_at(d5, d1, day, prev)
+    hs, ls = (float(s.High.max()), float(s.Low.min())) if len(s) else (px * 1.002, px * .998)
+    t = grid_t(m_now, close_m)
+    rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday())
+
+    gam = None
+    try:
+        import options
+        j = n1[["Close"]].join(q1[["Close"]], rsuffix="q", how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
+        b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
+        last_rth = j.index[-1].date()
+        gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date())
+        gam.update(basis=round(b, 5), ratio=round(b * qr, 4), updated=now.isoformat(), px=rounded(px))
+        for k, v in (("CW", gam["day"]["call_wall"]), ("PW", gam["day"]["put_wall"]), ("ZG", gam["all"]["zero"])):
+            if v:
+                L[k] = (float(v), m_now)
+        used = [v[0] for k, v in L.items() if k in ("CW", "PW", "ZG")]
+        for z in gam["all"]["top"]:
+            if len([k for k in L if k.startswith("GX")]) < 2 and all(abs(z["p"] - u) > 30 for u in used):
+                L["GX" + str(len(used))] = (float(z["p"]), m_now)
+                used.append(z["p"])
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Gamma indisponível nesta atualização: " + str(e)[:90])
+        old = rd("hub.json", {}).get("gamma")
+        if old:
+            gam = {**old, "stale": True}
+
+    c = call(L, px, rh, g)
+    lv = []
+    for k, (v, m) in L.items():
+        n = "GX" if k.startswith("GX") else k
+        if abs(v - px) > 2.2 * rh:
+            continue
+        after = s[s.m >= max(m, 0)] if m < m_now else s.iloc[:0]
+        taken = bool(len(after) and after.High.max() >= v >= after.Low.min()) and n not in ("HOD", "LOD")
+        st = MODEL["levels"].get({"HOD": "ONH", "LOD": "ONL"}.get(n, n))
+        lv.append({"k": n, "name": NAMES[n], "v": rounded(v), "g": GROUP.get(n, "sessão"), "p": round(p_touch(v, px, rh, g) * 100), "taken": taken,
+                   "hold": st["hold"] if st else None, "rnd": st["rnd"] if st else None, "z": st["z"] if st else None, "n": st["n"] if st else None})
+    if "HOD" in L:      # durante a sessão os extremos do dia substituem o overnight se forem o mesmo preço
+        for a, b in (("ONH", "HOD"), ("ONL", "LOD")):
+            if a in L and L[a][0] == L[b][0]:
+                lv = [z for z in lv if z["k"] != b]
+    lv.sort(key=lambda z: -z["v"])
+
+    rng = [round(rh * q) for q in g["qr"]]
+    q = lambda a, f: rounded(px + (1 if a == "qu" else -1) * rh * float(np.interp(f, Q, g[a])))
+    sweep = None
+    if "LOH" in L and m_now > 480:
+        up, dn = L["LOH"][0] > L["ASH"][0], L["LOL"][0] < L["ASL"][0]
+        inside = L["ASL"][0] <= px <= L["ASH"][0]
+        sweep = ("Londres tomou os dois lados da Ásia." if up and dn else
+                 f"Londres tomou o máximo da Ásia e o preço {'voltou para dentro' if px < L['ASH'][0] else 'continua acima'}." if up else
+                 f"Londres tomou o mínimo da Ásia e o preço {'voltou para dentro' if px > L['ASL'][0] else 'continua abaixo'}." if dn else
+                 "Londres ainda não tomou nenhum lado da Ásia.")
+
+    ev = rd("calendar.json", [])
+    try:
+        ev = calendar()
+        wr("calendar.json", ev)
+    except Exception as e:
+        warn.append("Calendário económico não atualizado: " + str(e)[:80])
+
+    ctx = []
+    try:
+        import panel
+        P = panel.build(px)
+        ctx = [{"name": f["name"], "s": f["score"], "txt": f["reason"], "asof": f["asof"], "src": f["src"]} for f in P["factors"]]
+    except Exception as e:
+        warn.append("Contexto macro indisponível: " + str(e)[:80])
+
+    days = sorted(d5.day[d5.day <= day].unique())[-3:]
+    b15 = d5[d5.day.isin(days)].resample("15min").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+    bars = [[int(i.timestamp()), rounded(a), rounded(b), rounded(cc), rounded(dd)] for i, a, b, cc, dd in zip(b15.index, b15.Open, b15.High, b15.Low, b15.Close)]
+
+    # registo: guarda a última chamada antes da abertura e avalia as que já fecharam
+    calls, rec = rd("calls.json", {}), rd("record.json", [])
+    if c and phase == "pre" and 780 <= m_now < OPEN and close_m == CLOSE:
+        calls[str(day.date())] = {"d": str(day.date()), "m": m_now, "px": px, "side": c["side"], "p": c["p"], "up": [c["up"]["k"], c["up"]["v"]], "dn": [c["dn"]["k"], c["dn"]["v"]],
+                                  "R": R, "exp": rng, "lv": [[z["k"], z["v"], z["p"]] for z in lv if not z["taken"]]}
+    if not rec:
+        rec = backfill(d5, T, vix, vxn, day)
+    have = {r["d"] for r in rec if r["src"] == "direto"}
+    for k in list(calls):
+        if k not in have:
+            r = grade(calls[k], d1)
+            if r:
+                rec = [z for z in rec if z["d"] != k] + [r]
+        if pd.Timestamp(k) < day - pd.Timedelta(days=6):
+            del calls[k]
+    rec.sort(key=lambda r: r["d"])
+    wr("calls.json", calls)
+    wr("record.json", rec)
+
+    out = {"updated": now.tz_convert("UTC").isoformat(), "px": rounded(px), "px_t": px_t.tz_convert("UTC").isoformat(), "day": str(day.date()), "prev": str(prev.date()), "phase": phase,
+           "open": pd.Timestamp(f"{day.date()} 09:30", tz=NY).tz_convert(LX).strftime("%H:%M"), "close": close_at.tz_convert(LX).strftime("%H:%M"), "short": close_m < CLOSE,
+           "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
+           "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
+           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
+    wr("hub.json", out)
+    wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
+    tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
+    print(day.date(), phase, m_now, "px", px, "rh", round(rh), c and (c["side"], c["p"], c["up"], c["dn"]), rng, warn)
+
+
+def backfill(d5, T, vix, vxn, day):
+    """Reconstitui as sessões já fechadas com o que se sabia às 9:25 NY. Só depois do fim do treino do modelo."""
+    out = []
+    for i, k in enumerate(T.index):
+        if i < 20 or k <= pd.Timestamp("2026-11-13") or k >= day:
+            continue
+        h = T.iloc[i - 20:i]
+        s = d5[(d5.day == k) & (d5.m < 925)]
+        if len(s) < 150:
+            continue
+        p = float(s.Close.iloc[-1])
+        L = levels_at(d5, None, k, T.index[i - 1], 925)
+        g_ = h.h - h.l
+        v = lambda z: float(z[z.index < k].iloc[-1])
+        rh, g = predict(925, p, float(g_.mean()), float(g_.iloc[-1]), float(g_.tail(5).mean()), v(vix), v(vxn), float(s.High.max()), float(s.Low.min()), k.weekday())
+        c = call(L, p, rh, g)
+        if not c:
+            continue
+        r = grade({"d": str(k.date()), "m": 925, "px": p, "side": c["side"], "p": c["p"], "up": [c["up"]["k"], c["up"]["v"]], "dn": [c["dn"]["k"], c["dn"]["v"]], "R": float(g_.mean()), "src": "reconstituído",
+                   "exp": [round(rh * q) for q in g["qr"]], "lv": [[n, x[0], round(p_touch(x[0], p, rh, g) * 100)] for n, x in L.items()]}, d5)
+        if r:
+            out.append(r)
+    return out
+
+
+def tv(lv, gam, d5, d1h, now, px):
+    """Texto para o indicador "Níveis" do TradingView. Mantém o formato nome=preço e os nomes antigos."""
+    from vp import profile, value_area
+    L = [(z["name"], z["v"]) for z in lv if z["g"] != "gamma"]
+    for d, n in ((d5[d5.index >= now - timedelta(days=30)], "VP30"), (d1h[d1h.index >= now - timedelta(days=90)], "VP90")):
+        mi = d.index.hour * 60 + d.index.minute
+        for x, tagn in ((d, "ETH"), (d[(mi >= 570) & (mi < 960)], "RTH")):
+            va = value_area(profile(x)) if len(x) else None
+            if va:
+                L += [(f"{n} {tagn} VAH", va["vah"]), (f"{n} {tagn} POC", va["poc"]), (f"{n} {tagn} VAL", va["val"])]
+    if gam:
+        for s, n in (("day", "Gamma 1d"), ("all", "Gamma 45d")):
+            L += [(f"{n} {b}", gam[s][a]) for a, b in (("call_wall", "Call Wall"), ("put_wall", "Put Wall"), ("zero", "Zero Gamma")) if gam[s].get(a)]
+    L = sorted(((n, round(float(p), 2)) for n, p in L), key=lambda z: -z[1])
+    with open(f"{OUT}/tv_levels.txt", "w") as fh:
+        fh.write("\n".join(f"{n}={p}" for n, p in L))
+
+
+if __name__ == "__main__":
+    main()
