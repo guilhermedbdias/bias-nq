@@ -21,7 +21,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 /* cabeçalho e rodapé */
 (function(){
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=3">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=3"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><a class="logo" href="index.html?v=4">NQ Hub</a><nav aria-label="Páginas">'+PAGES.map(function(p){return '<a href="'+p[0]+'.html?v=4"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</nav><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
   var ft=document.createElement('footer');
   ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';

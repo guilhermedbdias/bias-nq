@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=3">
-<style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}</style></head><body data-p="indicadores">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=4">
+<style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}.ob2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px 40px;margin:0 0 6px}@media(max-width:520px){.ob2{gap:14px}.ob2 text{font-size:14px}}</style></head><body data-p="indicadores">
 <main id="app">
 <h1>Indicadores para o TradingView</h1>
 <p class="lead">Dois indicadores feitos com as tuas regras: o AMD com volume profile e os order blocks de 1H e 4H.</p>
@@ -22,9 +22,14 @@
 </dl></section>
 
 <section><h2>Order blocks de 1H e 4H</h2>
-<figure><img src="tv/ob_htf.png" width="2250" height="1230" alt="NQ a 15 minutos com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 15 minutos, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<figure><img src="tv/ob_htf.png?v=4" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código</button><span class="mut" role="status"></span></div>
+<h3>Como marca um OB de compra</h3>
+<div class="ob2"><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela fecha acima da abertura da primeira: a caixa vai da abertura da primeira ao pavio mais baixo"><rect x="22" y="62" width="160" height="70" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="28" y2="122" stroke="var(--mut)"/><rect x="9" y="62" width="26" height="40" fill="var(--bear)"/><line x1="52" x2="52" y1="14" y2="132" stroke="var(--mut)"/><rect x="39" y="40" width="26" height="62" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª fecha acima da abertura</text><text x="9" y="195">Abertura da 1.ª ao pavio</text></svg><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela não fecha acima da abertura da primeira: a caixa vai do fecho da segunda ao pavio dela"><rect x="52" y="70" width="130" height="76" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="20" y2="126" stroke="var(--mut)"/><rect x="9" y="48" width="26" height="58" fill="var(--bear)"/><line x1="52" x2="52" y1="44" y2="146" stroke="var(--mut)"/><rect x="39" y="70" width="26" height="35" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª não chega lá</text><text x="9" y="195">Fecho da 2.ª ao pavio dela</text></svg></div>
+<p class="n" style="margin-bottom:16px">Na venda é igual, ao contrário.</p>
 <dl>
+<div><dt>Qual é a vela</dt><dd>A última vela contrária antes de um movimento forte que faz BOS.</dd></div>
+<div><dt>Corpo ao pavio</dt><dd>É assim que vem. Em "Como marcar" podes mudar para pavio a pavio (caixa maior, toca mais) ou corpo a corpo (caixa menor, mais RR).</dd></div>
 <div><dt>★</dt><dd>Alta probabilidade pela tua regra: varreu o IDM, fez BOS e saiu com força (deixou FVG).</dd></div>
 <div><dt>Tocado</dt><dd>O preço já lá voltou. Fica mais claro.</dd></div>
 <div><dt>Desaparece</dt><dd>Quando uma vela do timeframe do OB fecha do outro lado.</dd></div>
@@ -43,12 +48,13 @@
 <p style="max-width:68ch">Usa-os para marcar o gráfico depressa e sempre da mesma maneira. Entrar às cegas em todos os sinais não tem vantagem provada.</p>
 <div class="scroll"><table><thead><tr><th>Teste</th><th>Resultado</th></tr></thead><tbody>
 <tr><td>AMD + VP a 5 minutos, 12 de outubro a 21 de dezembro, alvo −2</td><td>64 entradas: 9 no alvo, 52 no stop, 3 fechadas às 16:00. Média de +0,28R por entrada, mas quase tudo vem de poucos trades grandes. Com tão poucos casos, a média real pode ir de −0,3R a +1R.</td></tr>
-<tr><td>OB de 1H, agosto de 2024 a dezembro de 2026</td><td>1232 tocados: 39% seguraram, contra 38% em zonas iguais escolhidas ao acaso. Com ★: 38% contra 37%.</td></tr>
-<tr><td>OB de 4H, mesmo período</td><td>347 tocados: 42% seguraram, contra 43% ao acaso. Com ★: 44% contra 43%.</td></tr>
+<tr><td>OB de 1H, agosto de 2024 a dezembro de 2026</td><td>918 tocados: 35% seguraram, contra 34% em zonas iguais escolhidas ao acaso. Com ★: 37% contra 39%.</td></tr>
+<tr><td>OB de 4H, mesmo período</td><td>254 tocados: 37% seguraram, contra 38% ao acaso. Com ★: 44% contra 39%, mas são só 71 casos.</td></tr>
+<tr><td>Os mesmos OB, pavio a pavio</td><td>1H: 43% contra 43%. 4H: 47% contra 46%.</td></tr>
 </tbody></table></div>
 <p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
 </main>
-<script src="app.js?v=3"></script><script src="sync.js?v=3"></script>
+<script src="app.js?v=4"></script><script src="sync.js?v=4"></script>
 <script>
 document.querySelectorAll('button[data-f]').forEach(function(b){
   var ok=b.nextElementSibling,t='';b.disabled=true;

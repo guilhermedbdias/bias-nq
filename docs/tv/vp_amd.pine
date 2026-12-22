@@ -263,6 +263,37 @@ f_perfis() =>
 [pdh, pdl] = request.security(syminfo.tickerid, "1D", [high[1], low[1]], lookahead = barmerge.lookahead_on)
 [pwh, pwl, aberturaW] = request.security(syminfo.tickerid, "1W", [high[1], low[1], open], lookahead = barmerge.lookahead_on)
 
+// ───── Como se marca o OB (as 2 velas da viragem) ─────
+// a = última vela a favor da perna · b = primeira vela contrária · te = hora da vela do extremo
+// b fecha para lá da abertura de a: o OB é a, até ao pavio mais longe das duas. Não fecha: o OB é b.
+f_zona(array<float> O, array<float> H, array<float> L, array<float> C, array<int> T, int te, bool compra, string modo) =>
+    int n = T.size()
+    int e = math.max(T.lastindexof(te), 0)
+    int a = e
+    int b = e
+    if compra ? C.get(e) <= O.get(e) : C.get(e) >= O.get(e)
+        while b < n - 1 and (compra ? C.get(b) <= O.get(b) : C.get(b) >= O.get(b))
+            a := b
+            b += 1
+    else
+        while a > 0 and e - a < 50 and (compra ? C.get(a) > O.get(a) : C.get(a) < O.get(a))
+            a -= 1
+        b := math.min(a + 1, n - 1)
+    float oa = nz(O.get(a), O.get(b))
+    float ha = nz(H.get(a), H.get(b))
+    float la = nz(L.get(a), L.get(b))
+    float ca = nz(C.get(a), O.get(b))
+    float ob = O.get(b)
+    float cb = C.get(b)
+    bool  engole = compra ? cb > oa : cb < oa
+    float perto  = engole ? oa : cb
+    float longe  = compra ? math.min(la, L.get(b), L.get(e)) : math.max(ha, H.get(b), H.get(e))
+    if modo == "Pavio a pavio"
+        perto := compra ? (engole ? ha : H.get(b)) : (engole ? la : L.get(b))
+    if modo == "Corpo a corpo"
+        longe := not engole ? ob : compra ? math.min(ca, ob) : math.max(ca, ob)
+    [perto, longe, engole ? T.get(a) : T.get(b)]
+
 // ───── Direção de 4H e 1H (último BOS) e OB de 4H mais perto ─────
 f_htf() =>
     float o1 = open[1]
@@ -271,9 +302,27 @@ f_htf() =>
     float c1 = close[1]
     int   t1 = time[1]
     var int dir = 0
+    var int ultS = 0
+    var int ultB = 0
     var array<float> zH = array.new<float>()
     var array<float> zL = array.new<float>()
     var array<int>   zK = array.new<int>()
+    var array<float> vO = array.new<float>()
+    var array<float> vH = array.new<float>()
+    var array<float> vL = array.new<float>()
+    var array<float> vC = array.new<float>()
+    var array<int>   vT = array.new<int>()
+    vO.push(o1)
+    vH.push(h1)
+    vL.push(l1)
+    vC.push(c1)
+    vT.push(t1)
+    if vT.size() > 2000
+        vO.shift()
+        vH.shift()
+        vL.shift()
+        vC.shift()
+        vT.shift()
     [s, sE, sZ, sT, sI, sIt, sB, sBt, sF] = f_lado(o1, h1, l1, c1, t1, 2, true)
     [b, bE, bZ, bT, bI, bIt, bB, bBt, bF] = f_lado(-o1, -l1, -h1, -c1, t1, 2, true)
     if zH.size() > 0
@@ -285,15 +334,21 @@ f_htf() =>
     if s
         dir := -1
         if not na(sI)
-            zH.push(sE)
-            zL.push(sZ)
-            zK.push(-1)
+            [sP, sX, sA] = f_zona(vO, vH, vL, vC, vT, sT, false, "Corpo ao pavio")
+            if sA > ultS
+                zH.push(sX)
+                zL.push(sP)
+                zK.push(-1)
+                ultS := sA
     if b
         dir := 1
         if not na(bI)
-            zH.push(-bZ)
-            zL.push(-bE)
-            zK.push(1)
+            [bP, bX, bA] = f_zona(vO, vH, vL, vC, vT, bT, true, "Corpo ao pavio")
+            if bA > ultB
+                zH.push(bP)
+                zL.push(bX)
+                zK.push(1)
+                ultB := bA
     float aT = na
     float aB = na
     float bT2 = na
