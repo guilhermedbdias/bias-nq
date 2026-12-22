@@ -1,10 +1,10 @@
 /* NQ Hub · partes comuns a todas as páginas */
 var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['journal','Journal'],['recap','Semana'],['metodo','Método']];
 var PAGE=document.body.dataset.p;
-var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
-var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres'};
-var WEIGHT=['PDH','PDL','ONH','ONL','HOD','LOD','PWH','PWL','POC','CW','PW','ZG','VAH','VAL','GX','ASH','ASL','LOH','LOL','PDC','MOPEN','DOPEN','WOPEN'];
-var LIQ=['ONH','ONL','HOD','LOD','PDH','PDL','PWH','PWL'];
+var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',H5:'Máx. 5d',L5:'Mín. 5d',H20:'Máx. 20d',L20:'Mín. 20d',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
+var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres',H5:'máximo de 5 dias',L5:'mínimo de 5 dias',H20:'máximo de 20 dias',L20:'mínimo de 20 dias'};
+var WEIGHT=['PDH','PDL','ONH','ONL','HOD','LOD','PWH','PWL','H20','L20','H5','L5','POC','CW','PW','ZG','VAH','VAL','GX','ASH','ASL','LOH','LOL','PDC','MOPEN','DOPEN','WOPEN'];
+var LIQ=['ONH','ONL','HOD','LOD','PDH','PDL','PWH','PWL','H5','L5','H20','L20'];
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -45,7 +45,7 @@ function recalc(h,G,p,at){
   var ok=function(u,d){return u in L&&d in L&&L[u]-p>md&&p-L[d]>md},pr=['HOD' in L?['HOD','LOD']:['ONH','ONL']];
   if(m<480)pr.unshift(['PDH','PDL']);else pr.push(['PDH','PDL']);
   var k=pr.filter(function(a){return ok(a[0],a[1])})[0];
-  if(!k){var up=LIQ.filter(function(q){return q in L&&L[q]-p>md}).sort(function(a,b){return L[a]-L[b]}),dn=LIQ.filter(function(q){return q in L&&p-L[q]>md}).sort(function(a,b){return L[b]-L[a]});k=up.length&&dn.length?[up[0],dn[0]]:null}
+  if(!k){var up=LIQ.filter(function(q){return q in L&&L[q]-p>md}).sort(function(a,b){return L[a]-L[b]}),dn=LIQ.filter(function(q){return q in L&&p-L[q]>md}).sort(function(a,b){return L[b]-L[a]});k=up.length&&dn.length&&Math.min(1-interp((L[up[0]]-p)/rh,g.qu,Q101),1-interp((p-L[dn[0]])/rh,g.qd,Q101))>=.1?[up[0],dn[0]]:null}
   var sd=function(u,d){return (p-L[d])/(L[u]-L[d])},c=null;
   if(k){var s=sd(k[0],k[1]);c={side:s>=.6?'cima':s<=.4?'baixo':'dividido',p:Math.round(Math.max(s,1-s)*100),p_up:Math.round(s*100),
     up:{k:k[0],v:L[k[0]],touch:touchP(L[k[0]],p,rh,g)},dn:{k:k[1],v:L[k[1]],touch:touchP(L[k[1]],p,rh,g)}};

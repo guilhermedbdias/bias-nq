@@ -20,7 +20,8 @@ function regime(h){var g=h.gamma;if(!g)return null;var z=g.all.zero,P=g.all.prof
   return {pos:n>0,z:z,t:n>0?'Positivo: costuma travar os movimentos':'Negativo: costuma acelerar os movimentos'}}
 function row(a,b){return '<div><dt>'+a+'</dt><dd>'+b+'</dd></div>'}
 function call(h){
-  var b=h.bias,s='';if(!b)return '<h1 class="call">Sem lado</h1><p class="lead">Não há liquidez livre dos dois lados do preço.</p>';
+  var b=h.bias,s='';if(!b){var q=h.levels.filter(function(z){return LIQ.indexOf(z.k)>=0&&Math.abs(z.v-h.px)>.02*h.rh}),c1=q.filter(function(z){return z.v>h.px}).pop(),c2=q.filter(function(z){return z.v<h.px})[0],nl=function(z){return z?pt(z.v)+' <span class="mut">('+sgn(z.v-h.px)+' pts)</span><small>'+esc(z.name)+', '+z.p+'% de ser tocado até às '+h.close+'</small>':'<span class="mut">nada ao alcance hoje</span>'};
+    return '<h1 class="call">Sem lado</h1><p class="lead">O preço saiu da zona dos máximos e mínimos recentes. Só há liquidez ao alcance de um dos lados, por isso não há duas hipóteses para comparar.</p><dl>'+row('Por cima',nl(c1))+row('Por baixo',nl(c2))+tail(h)+'</dl>'}
   var up=b.side==='cima',dv=b.side==='dividido',a=up?b.up:b.dn,o=up?b.dn:b.up,t2=target2(h);
   if(dv){a=b.p_up>=50?b.up:b.dn;o=b.p_up>=50?b.dn:b.up;
     s='<h1 class="call">Dividido</h1><p class="lead">'+b.p+'% para tomar primeiro o <b>'+LONG[a.k]+' ('+pt(a.v)+')</b> e '+(100-b.p)+'% para o <b>'+LONG[o.k]+' ('+pt(o.v)+')</b>. É quase cara ou coroa: não há bias.</p>'}
@@ -31,10 +32,11 @@ function call(h){
     if(t2)s+=row('Alvo 2',pt(t2.v)+' <span class="mut">('+sgn(t2.v-h.px)+' pts)</span><small>'+esc(t2.name)+', '+t2.p+'% de ser tocado</small>');
     s+=row('Deixa de valer','se tomar primeiro '+pt(o.v)+' <span class="mut">('+sgn(o.v-h.px)+' pts)</span>')}
   if(b.pd!=null)s+=row('PDH ou PDL',(b.pd>=50?b.pd+'% para o PDH primeiro':100-b.pd+'% para o PDL primeiro')+(b.agree===false?'<small>Discorda do bias: menos confiança</small>':b.agree?'<small>Concorda com o bias</small>':''));
-  var e=h.range.exp;s+=row('Falta andar',pt(e[2])+' pts<small>De máximo a mínimo até às '+h.close+'. Em 8 de cada 10 dias, entre '+pt(e[0])+' e '+pt(e[4])+'</small>');
+  return s+tail(h)+'</dl>'}
+function tail(h){var s='',e=h.range.exp;s+=row('Falta andar',pt(e[2])+' pts<small>De máximo a mínimo até às '+h.close+'. Em 8 de cada 10 dias, entre '+pt(e[0])+' e '+pt(e[4])+'</small>');
   var g=regime(h);if(g)s+=row('Gamma',g.t+(g.z?'<small>Zero gamma em '+pt(g.z)+(h.gamma.stale?'. Dados da atualização anterior':'')+'</small>':''));
   s+=row('Volatilidade','VXN '+nf(h.vol.vxn,1)+', VIX '+nf(h.vol.vix,1)+'<small>'+(h.vol.term<.95?'Mercado calmo: VIX abaixo do de 3 meses':h.vol.term>1?'Mercado em stress: VIX acima do de 3 meses':'VIX perto do de 3 meses')+'</small>');
-  return s+'</dl>'}
+  return s}
 function near(h){var a=h.zones.filter(function(z){return (z.hi+z.lo)/2>=h.px}),b=h.zones.filter(function(z){return (z.hi+z.lo)/2<h.px});return a.slice(-4).concat(b.slice(0,4))}
 function events(h){
   var t0=Date.now(),D={};EV.forEach(function(e){var d=e.t.slice(0,10);if(d>=lx(t0))(D[d]=D[d]||[]).push(e)});var k=Object.keys(D).sort().slice(0,3);

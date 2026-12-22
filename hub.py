@@ -116,9 +116,9 @@ def p_touch(v, p, rh, g):
 
 NAMES = {"ONH": "Máx. overnight", "ONL": "Mín. overnight", "HOD": "Máx. da sessão", "LOD": "Mín. da sessão", "ASH": "Máx. Ásia", "ASL": "Mín. Ásia", "LOH": "Máx. Londres", "LOL": "Mín. Londres",
          "PDH": "PDH", "PDL": "PDL", "PDC": "Fecho de ontem", "POC": "POC de ontem", "VAH": "VAH de ontem", "VAL": "VAL de ontem", "PWH": "PWH", "PWL": "PWL",
-         "WOPEN": "Abertura da semana", "DOPEN": "Abertura do dia", "MOPEN": "Abertura 00h NY", "CW": "Call wall", "PW": "Put wall", "ZG": "Zero gamma", "GX": "Gamma alto"}
-GROUP = {"PDH": "ontem", "PDL": "ontem", "PDC": "ontem", "POC": "perfil", "VAH": "perfil", "VAL": "perfil", "PWH": "semana", "PWL": "semana", "WOPEN": "semana", "CW": "gamma", "PW": "gamma", "ZG": "gamma", "GX": "gamma"}
-LIQ = ("ONH", "ONL", "HOD", "LOD", "PDH", "PDL", "PWH", "PWL")
+         "H5": "Máx. 5 dias", "L5": "Mín. 5 dias", "H20": "Máx. 20 dias", "L20": "Mín. 20 dias", "WOPEN": "Abertura da semana", "DOPEN": "Abertura do dia", "MOPEN": "Abertura 00h NY", "CW": "Call wall", "PW": "Put wall", "ZG": "Zero gamma", "GX": "Gamma alto"}
+GROUP = {"PDH": "ontem", "PDL": "ontem", "PDC": "ontem", "POC": "perfil", "VAH": "perfil", "VAL": "perfil", "PWH": "semana", "PWL": "semana", "H5": "semana", "L5": "semana", "H20": "semana", "L20": "semana", "WOPEN": "semana", "CW": "gamma", "PW": "gamma", "ZG": "gamma", "GX": "gamma"}
+LIQ = ("ONH", "ONL", "HOD", "LOD", "PDH", "PDL", "PWH", "PWL", "H5", "L5", "H20", "L20")
 
 
 def levels_at(d5, d1, day, prev, m1=None):
@@ -141,6 +141,14 @@ def levels_at(d5, d1, day, prev, m1=None):
     w = d5[(wk == day.to_period("W")) & (d5.day <= day)]
     if len(w) and day.weekday() > 0:
         L["WOPEN"] = (float(w.Open.iloc[0]), -1)
+    past = [k for k in sorted(d5["day"].unique()) if k < day and k <= prev]
+    for n, hi, lo in ((5, "H5", "L5"), (20, "H20", "L20")):
+        w = d5[d5["day"].isin(past[-n:])]
+        a, b = float(w.High.max()), float(w.Low.min())
+        if all(abs(a - v[0]) > 1 for v in L.values()):
+            L[hi] = (a, -1)
+        if all(abs(b - v[0]) > 1 for v in L.values()):
+            L[lo] = (b, -1)
     if len(s):
         L["DOPEN"] = (float(s.Open.iloc[0]), 0)
         x = s[s.m >= 360]
@@ -157,8 +165,9 @@ def levels_at(d5, d1, day, prev, m1=None):
     return L
 
 
-def pick(L, p, rh, early=False):
-    """Par principal: extremos da sessão; se o preço estiver colado a um deles, PDH/PDL; senão a liquidez livre mais próxima de cada lado."""
+def pick(L, p, rh, g, early=False):
+    """Par principal: extremos da sessão; se o preço estiver colado a um deles, PDH/PDL; senão a liquidez livre mais próxima
+    de cada lado, desde que as duas estejam ao alcance hoje."""
     ok = lambda u, d: u in L and d in L and (L[u][0] - p) > MIN_DIST * rh and (p - L[d][0]) > MIN_DIST * rh
     pairs = [("HOD", "LOD")] if "HOD" in L else [("ONH", "ONL")]
     pairs.insert(0 if early else 1, ("PDH", "PDL"))   # antes das 7h de Lisboa a noite ainda mal tem extremos
@@ -168,7 +177,9 @@ def pick(L, p, rh, early=False):
     ups = [k for k in LIQ if k in L and L[k][0] - p > MIN_DIST * rh]
     dns = [k for k in LIQ if k in L and p - L[k][0] > MIN_DIST * rh]
     if ups and dns:
-        return min(ups, key=lambda k: L[k][0]), max(dns, key=lambda k: L[k][0])
+        u, d = min(ups, key=lambda k: L[k][0]), max(dns, key=lambda k: L[k][0])
+        if min(p_touch(L[u][0], p, rh, g), p_touch(L[d][0], p, rh, g)) >= .1:
+            return u, d
     return None
 
 
@@ -179,7 +190,7 @@ def side(L, u, d, p):
 
 def call(L, p, rh, g, early=False):
     """O bias, num dicionário."""
-    k = pick(L, p, rh, early)
+    k = pick(L, p, rh, g, early)
     if not k:
         return None
     u, d = k
