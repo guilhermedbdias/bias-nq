@@ -1,0 +1,23 @@
+== cboe _NDX ERRO HTTPError('403 Client Error: Forbidden for url: https://cdn-api.cboe.com/api/global/delayed_quotes/options/_NDX.json')
+== cboe QQQ ERRO HTTPError('403 Client Error: Forbidden for url: https://cdn-api.cboe.com/api/global/delayed_quotes/options/QQQ.json')
+== cboe _VIX ERRO HTTPError('403 Client Error: Forbidden for url: https://cdn-api.cboe.com/api/global/delayed_quotes/options/_VIX.json')
+== duka (2012, 3, 6) (503, 107) 13.2s
+== duka (2014, 3, 6) (503, 107) 17.5s
+== duka (2018, 3, 6) (503, 107) 0.5s
+== duka (2024, 3, 6) (503, 107) 8.0s
+== duka (2026, 12, 18) (503, 107) 0.4s
+== yf ('^NDX', 'max', '1d') (10386, '1985-10-01 00:00:00', '2026-12-21 00:00:00') 0.4s
+== yf ('QQQ', 'max', '1d') (6990, '1999-03-10 00:00:00', '2026-12-21 00:00:00') 0.3s
+== yf ('NQ=F', 'max', '1d') (6630, '2000-09-18 00:00:00', '2026-12-21 00:00:00') 0.2s
+== yf ('NQ=F', '730d', '1h') (13706, '2024-07-31 00:00:00-04:00', '2026-12-21 18:00:00-05:00') 0.2s
+== yf ('NQ=F', '60d', '5m') (13514, '2026-10-12 00:00:00-04:00', '2026-12-21 18:50:00-05:00') 0.2s
+== yf ('NQ=F', '7d', '1m') (7908, '2026-12-14 00:00:00-05:00', '2026-12-21 18:54:00-05:00') 0.1s
+== yf ('QQQ', '5d', '1m') (1950, '2026-12-15 09:30:00-05:00', '2026-12-21 15:59:00-05:00') 0.1s
+== yf ('^VXN', 'max', '1d') (6517, '2001-01-23 00:00:00', '2026-12-21 00:00:00') 0.3s
+== yf ('^VIX3M', 'max', '1d') (5141, '2006-07-17 00:00:00', '2026-12-21 00:00:00') 0.2s
+== yf ('^VIX9D', 'max', '1d') (4015, '2011-01-04 00:00:00', '2026-12-21 00:00:00') 0.2s
+== yf ('^VVIX', 'max', '1d') (5015, '2007-01-03 00:00:00', '2026-12-21 00:00:00') 0.2s
+== yf ('ES=F', '60d', '5m') (13516, '2026-10-12 00:00:00-04:00', '2026-12-21 18:50:00-05:00') 0.2s
+== yf ('^NDX', '5d', '1m') (1950, '2026-12-15 09:30:00-05:00', '2026-12-21 15:59:00-05:00') 0.1s
+== yf QQQ prepost (4601, '2026-12-15 04:00:00-05:00', '2026-12-21 19:04:41-05:00') 0.1s
+== calendar (200, '[{"title":"Private Sector Credit m\\/m","country":"AUD","date":"2026-12-20T19:30:00-05:00","impact":"Low","forecast":"0.4%","previous":"0.4%"},{"title":"1-y Loan Prime Rate","country":"CNY","date":"2026-12-20T20:00:00-05:00","impact":"Low","forecast":"3.00%","previous":"3.00%"},{"title":"5-y Loan Prime Rate","country":"CNY","date":"2026-12-20T20:00:00-05:00","impact":"Low","forecast":"3.50%","previous":"3.50%"},{"title":"Credit Card Spending y\\/y","country":"NZD","date":"2026-12-20T21:00:00-05:00","impact":"Low","forecast":"","previous":"5.0%"},{"title":"German Buba Monthly Report","country":"E') 0.1s
