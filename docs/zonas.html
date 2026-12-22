@@ -2,7 +2,7 @@
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zonas · NQ Hub</title><link rel="stylesheet" href="app.css?v=5"></head><body data-p="zonas">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=5"></script><script src="sync.js?v=5"></script>
+<script src="app.js?v=6"></script><script src="sync.js?v=5"></script>
 <script>
 Promise.all([J('hub.json'),fetch('data/tv_levels.txt?'+Date.now()).then(function(r){return r.ok?r.text():''})]).then(function(r){
   var h=r[0],t=r[1];tick(h);

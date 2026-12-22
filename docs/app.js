@@ -1,5 +1,5 @@
 /* NQ Hub · partes comuns a todas as páginas */
-var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['journal','Journal'],['recap','Semana'],['indicadores','Indicadores'],['metodo','Método']];
+var PAGES=[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['tda','TDA'],['plano','Plano'],['journal','Journal'],['recap','Semana'],['indicadores','Indicadores'],['robo','Robô'],['metodo','Método']];
 var PAGE=document.body.dataset.p;
 var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',H5:'Máx. 5d',L5:'Mín. 5d',H20:'Máx. 20d',L20:'Mín. 20d',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
 var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres',H5:'máximo de 5 dias',L5:'mínimo de 5 dias',H20:'máximo de 20 dias',L20:'mínimo de 20 dias'};
