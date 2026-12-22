@@ -43,16 +43,14 @@
   var pill;
   function say(t){if(!pill)return;pill.textContent=t}
   function ui(){
-    pill=document.createElement('button');
-    pill.style.cssText='position:fixed;left:12px;bottom:12px;z-index:60;font:600 12px system-ui;padding:6px 12px;border-radius:99px;border:1px solid #8b93a1;background:rgba(21,26,33,.92);color:#e8ebf0;cursor:pointer';
-    pill.onclick=setup;document.body.appendChild(pill);
-    say(cfg().token?'☁ ligado':'☁ ligar sincronização')}
+    pill=document.getElementById('sync');if(!pill)return;pill.hidden=false;pill.onclick=setup;
+    say(cfg().token?'Sincronização ligada':'Ligar sincronização entre aparelhos')}
   function setup(){
     var c=cfg();
-    if(c.token){if(confirm('A sincronização está ligada. Queres desligá-la neste aparelho?')){delete c.token;saveCfg(c);say('☁ ligar sincronização')}return}
+    if(c.token){if(confirm('A sincronização está ligada. Queres desligá-la neste aparelho?')){delete c.token;saveCfg(c);say('Ligar sincronização entre aparelhos')}return}
     alert('1) Vai a github.com/settings/tokens/new?scopes=gist&description=nq-hub\n2) Em Expiration escolhe "No expiration" e carrega em Generate token.\n3) Copia o token (começa por ghp_) e cola-o na próxima caixa.');
     var t=prompt('Cola aqui o token do GitHub:');
-    if(t&&t.trim()){c.token=t.trim();delete c.gist;saveCfg(c);say('☁ a ligar…');run(true)}}
+    if(t&&t.trim()){c.token=t.trim();delete c.gist;saveCfg(c);say('A ligar…');run(true)}}
   function api(path,opt){
     var c=cfg();opt=opt||{};
     opt.headers={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
@@ -73,7 +71,7 @@
   function later(){if(!cfg().token)return;clearTimeout(timer);timer=setTimeout(function(){run(false)},2000)}
   function typing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
   function run(manual){
-    if(!cfg().token)return;if(busy){again=true;return}busy=true;say('☁ a sincronizar…');
+    if(!cfg().token)return;if(busy){again=true;return}busy=true;say('A sincronizar…');
     ensureGist().then(function(id){return readRemote(id).then(function(R){
       var r=merge(snapshot(),{days:R.days||{},plans:R.plans||{}});
       var p=Promise.resolve();
@@ -82,9 +80,9 @@
         if(r.toLocal){applyLocal(r.m);
           var last=+sessionStorage.getItem('hubsync-r')||0;
           if(!typing()&&Date.now()-last>15000){sessionStorage.setItem('hubsync-r',Date.now());location.reload();return}
-          say('☁ há dados novos: recarrega a página');return}
-        say('☁ sincronizado ✓')})})
-    }).catch(function(e){say('☁ erro ('+(e&&e.message||'?')+')')})
+          say('Há dados novos: recarrega a página');return}
+        say('Sincronizado')})})
+    }).catch(function(e){say('Erro na sincronização ('+(e&&e.message||'?')+')')})
     .then(function(){busy=false;if(again){again=false;later()}})}
   function start(){ui();if(cfg().token)run(false)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

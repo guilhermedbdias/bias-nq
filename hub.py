@@ -42,7 +42,7 @@ def tag(d):
 
 def unroll(nq, ndx):
     """Junta contratos: quando a base NQ/NDX salta de um dia para o outro, ajusta as velas anteriores. Devolve (velas, base por dia)."""
-    j = nq[["Close"]].join(ndx[["Close"]], rsuffix="x", how="inner")
+    j = nq[["Close"]].join(ndx[["Close"]].rename(columns={"Close": "Closex"}), how="inner")
     j = j[(j.index.hour * 60 + j.index.minute).to_series(index=j.index).between(600, 950)]
     b = (j.Close / j.Closex).groupby(j.index.tz_localize(None).normalize()).median()
     d, rolls = nq.copy(), []
@@ -326,7 +326,7 @@ def main():
     gam = None
     try:
         import options
-        j = n1[["Close"]].join(q1[["Close"]], rsuffix="q", how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
+        j = n1[["Close"]].join(q1[["Close"]].rename(columns={"Close": "Closeq"}), how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
         b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
         last_rth = j.index[-1].date()
         gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date())
@@ -417,8 +417,10 @@ def main():
            "open": pd.Timestamp(f"{day.date()} 09:30", tz=NY).tz_convert(LX).strftime("%H:%M"), "close": close_at.tz_convert(LX).strftime("%H:%M"), "short": close_m < CLOSE,
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
-           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
+           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
+           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "warn": warn}
     wr("hub.json", out)
+    wr("grid.json", MODEL["grid"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
     tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
     print(day.date(), phase, m_now, "px", px, "rh", round(rh), c and (c["side"], c["p"], c["up"], c["dn"]), rng, warn)

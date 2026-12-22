@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano · NQ Hub</title><link rel="stylesheet" href="app.css"></head><body data-p="plano">
+<main id="app"><p class="n">A carregar…</p></main>
+<script src="app.js"></script><script src="sync.js"></script><script src="plano.js"></script>
+<script>
+function hubTxt(h){var b=h.bias;return !b?'sem lado':b.side==='dividido'?'dividido, sem bias':b.side+', '+b.p+'% de '+SHORT[b.side==='cima'?b.up.k:b.dn.k]+' '+pt(b.side==='cima'?b.up.v:b.dn.v)+' primeiro'}
+function vPlano(b){
+  var key=todayKey(),p=loadPlan(key);p.c=p.c||{};
+  var done=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
+  var h='<h1>Plano de hoje</h1><p class="mut">'+cap(new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+'. Fica guardado neste browser. Para o Notion, usa "Copiar resumo".</p><div class="half"><div>';
+  h+='<section class="card"><h2>A tua leitura</h2><label>O meu bias</label><div class="btns seg" id="bb">';
+  ['Alta','Baixa','Neutro'].forEach(function(x){h+='<button data-b="'+x+'" class="'+(p.bias===x?'sel '+(x==='Alta'?'go':x==='Baixa'?'no':''):'')+'">'+x+'</button>'});
+  h+='</div>'+(b?'<p class="n" style="margin:8px 0 0">Hub: '+hubTxt(b)+'</p>':'')+
+   '<label for="dol">DOL principal</label><input type="text" id="dol" value="'+esc(p.dol||'')+'" placeholder="ex.: PDL, EQL, OB 4H…">'+
+   '<label for="que">O que quero que aconteça</label><textarea id="que">'+esc(p.que||'')+'</textarea>'+
+   '<label for="nota">Notas / POI (OB, IDM, BOS)</label><textarea id="nota">'+esc(p.nota||'')+'</textarea></section>';
+  h+='</div><div><section class="card"><h2>Checklist: <span id="cnt">'+done+' / '+CHK_TOTAL+'</span></h2><div class="prog"><i id="pb" style="width:'+(done/CHK_TOTAL*100)+'%"></i></div>';
+  CHK.forEach(function(g,gi){h+='<h3 style="margin:18px 0 6px">'+g[0]+'</h3>';g[1].forEach(function(t,i){var k=gi+'-'+i;h+='<label class="chk'+(p.c[k]?' done':'')+'"><input type="checkbox" data-k="'+k+'"'+(p.c[k]?' checked':'')+'><span>'+t+'</span></label>'})});
+  h+='</section><section class="card"><h2>Decisão de hoje</h2><div class="btns seg" id="dd"><button data-d="TRADE" class="'+(p.dec==='TRADE'?'sel go':'')+'">TRADE</button><button data-d="NO TRADE" class="'+(p.dec==='NO TRADE'?'sel no':'')+'">NO TRADE</button></div><p class="mut" style="margin:12px 0">Se a checklist não está completa ou o preço está no meio do range, a tua regra diz NO TRADE.</p><p><button id="cp">Copiar resumo</button> <span class="n" id="ok" role="status"></span></p></section></div></div>';
+  setTimeout(function(){
+    function upd(){savePlan(p,key);var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;var e=document.getElementById('cnt');if(e){e.textContent=n+' / '+CHK_TOTAL;document.getElementById('pb').style.width=(n/CHK_TOTAL*100)+'%'}}
+    document.querySelectorAll('input[data-k]').forEach(function(el){el.onchange=function(){p.c[el.dataset.k]=el.checked;el.parentNode.classList.toggle('done',el.checked);upd()}});
+    document.querySelectorAll('#bb button').forEach(function(el){el.onclick=function(){p.bias=el.dataset.b;upd();show()}});
+    document.querySelectorAll('#dd button').forEach(function(el){el.onclick=function(){p.dec=el.dataset.d;upd();show()}});
+    ['dol','que','nota'].forEach(function(id){var e=document.getElementById(id);e.oninput=function(){p[id]=e.value;upd()}});
+    document.getElementById('cp').onclick=function(){
+      var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
+      var t='Plano '+new Date().toLocaleDateString('pt-PT')+'\nO meu bias: '+(p.bias||'-')+(b?' (hub: '+hubTxt(b)+')':'')+'\nDOL: '+(p.dol||'-')+'\nO que quero que aconteça: '+(p.que||'-')+'\nNotas: '+(p.nota||'-')+'\nChecklist: '+n+'/'+CHK_TOTAL+'\nDecisão: '+(p.dec||'-');
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById('ok').textContent='copiado'}).catch(function(){document.getElementById('ok').textContent='não deu para copiar'})}
+  },0);
+  return h}
+var HUB=null,shown='';
+function show(){shown=todayKey();$('app').innerHTML=vPlano(HUB)}
+show();
+J('hub.json').then(function(h){HUB=lx(h.updated)===lx(Date.now())?h:null;tick(h);var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))show()}).catch(function(){});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&shown!==todayKey())show()});
+</script></body></html>
