@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escada de strikes · NQ Hub</title><link rel="stylesheet" href="app.css?v=11"><style>
+.esc{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;align-items:start}.esc h3{display:flex;justify-content:space-between;font-size:17px;margin:0 0 6px}
+.esc table{font-size:14.5px}.esc td{padding:3px 8px;border:0;border-bottom:1px solid var(--bg);vertical-align:middle}.esc td.v{width:44%;text-align:right}.esc td.t{font-size:13px;color:var(--mut);white-space:nowrap}.esc tr.w td{font-weight:650}.esc tr.w td.t{color:var(--ink)}
+.esc tr.now td{background:var(--ink);color:var(--bg);font-weight:650;padding-block:2px}#mob{display:none}
+@media(max-width:860px){.esc{grid-template-columns:1fr}.esc>div{display:none}.esc>div.on{display:block}#mob{display:flex}#s2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#s2 button{margin:0;padding:9px 4px;border:1px solid var(--mut)}}</style></head><body data-p="escada">
+<main id="app"><p class="n">A carregar os dados…</p></main>
+<script src="app.js?v=11"></script><script src="sync.js?v=11"></script>
+<script>
+Promise.all([J('escada.json'),J('hub.json')]).then(function(R){
+  var E=R[0],h=R[1],T_=E.t,N=Object.keys(T_),met='g',sel=null,mob=N[0],YR=31536000000,now=Date.now();tick(h);
+  /* 16:00 de Nova Iorque do dia e, em ms */
+  function fecho(e){var t=Date.parse(e+'T20:00:00Z');return +nyF.format(new Date(t)).slice(0,2)===16?t:t+3600000}
+  var EX=T_[N[0]].exps.filter(function(e){return fecho(e)>now});if(!EX.length)EX=T_[N[0]].exps.slice(-1);sel=EX[0];
+  var t0=Math.min(Math.max(now,Date.parse(E.updated)),fecho(EX[0])-60000);
+  /* exposição de um strike: g = $ por 1% de movimento, v = $ por 1 ponto de volatilidade. Calls contam a favor, puts contra. */
+  function expo(S,K,o,fim,t,min,m){if(!o)return 0;var Y=Math.max(fim-t,min)/YR,s=o[2]/1000*Math.sqrt(Y);if(!(s>0))return 0;var d=(Math.log(S/K)+.034*Y)/s+s/2,f=Math.exp(-d*d/2)/2.5066283,n=o[0]-o[1];
+    return m==='g'?n*f/s*S:-n*100*f*(d-s)/(o[2]/1000)*S*.01}
+  function usa(x){return x.exps.map(function(e,i){return [i,fecho(e),e]}).filter(function(q){return q[1]>t0&&(sel==='*'||q[2]===sel)})}
+  function linhas(n){var x=T_[n],U=usa(x);return x.rows.map(function(r){return [r[0],U.reduce(function(a,u){return a+expo(x.spot,r[0],r[1][u[0]],u[1],t0,10800000,met)},0)/1e6]}).sort(function(a,b){return b[0]-a[0]})}
+  function fm(v){var a=Math.abs(v),s=v<0?'−':'+';return a>=1000?s+nf(a/1000,1)+' mil M$':s+nf(a,a<10?1:0)+' M$'}
+  function col(n){
+    if(!usa(T_[n]).length)return '<div data-n="'+n+'"'+(n===mob?' class="on"':'')+'><h3>'+n+'</h3><p class="mut">Sem preços para este vencimento.</p></div>';
+    var x=T_[n],L=linhas(n),mx=Math.max.apply(0,L.map(function(r){return Math.abs(r[1])}))||1,top=null,cw=null,pw=null,done=false,b='';
+    var i0=L.findIndex(function(r){return r[0]<x.spot}),TT=tot(L);if(i0<0)i0=L.length;
+    L.forEach(function(r){if(!top||Math.abs(r[1])>Math.abs(top[1]))top=r;if(r[0]>x.spot&&r[1]>0&&(!cw||r[1]>cw[1]))cw=r;if(r[0]<x.spot&&r[1]<0&&(!pw||r[1]<pw[1]))pw=r});
+    if(cw&&cw[1]<.1*mx)cw=null;if(pw&&-pw[1]<.1*mx)pw=null;
+    L.slice(Math.max(0,i0-20),i0+20).forEach(function(r){
+      if(!done&&r[0]<x.spot){b+='<tr class="now"><td>'+nf(x.spot,2)+'</td><td></td><td>'+(n==='QQQ'?'NQ '+pt(x.spot*E.f):'')+'</td></tr>';done=true}
+      var g=[];if(met==='g'){if(r===cw)g.push('call wall');if(r===pw)g.push('put wall')}if(r===top)g.push('o maior');
+      b+='<tr'+(g.length?' class="w"':'')+'><td>'+nf(r[0])+(n==='QQQ'?' <span class="mut" style="font-weight:400">'+pt(r[0]*E.f)+'</span>':'')+'</td><td class="v" style="background:color-mix(in srgb,var('+(r[1]<0?'--bear':'--gam')+') '+Math.round(Math.pow(Math.abs(r[1])/mx,.7)*48)+'%,transparent)">'+(Math.abs(r[1])<.05?'':(r[1]<0?'−':'')+nf(Math.abs(r[1]),Math.abs(r[1])<10?1:0))+'</td><td class="t">'+g.join(', ')+'</td></tr>'});
+    return '<div data-n="'+n+'"'+(n===mob?' class="on"':'')+'><h3><span>'+n+'</span><span class="'+(TT<0?'dn':'gm')+'">'+fm(TT)+'</span></h3><table><tbody>'+b+'</tbody></table></div>'}
+  function tot(L){return L.reduce(function(a,r){return a+r[1]},0)}
+  function dd(e){return dday(e,{day:'numeric',month:'short'}).replace('.','')}
+  function seg(id,A,v){return '<div class="btns seg" id="'+id+'" style="margin:0 0 14px">'+A.map(function(a){return '<button type="button" data-v="'+a[0]+'" aria-pressed="'+(a[0]===v)+'"'+(a[0]===v?' class="sel"':'')+'>'+a[1]+'</button>'}).join('')+'</div>'}
+  var TX={g:['Gamma','Quanto os market makers têm de comprar ou vender por cada 1% de movimento. Azul trava o preço, vermelho acelera.'],v:['Vanna','Quanto têm de comprar ou vender se a volatilidade mudar 1 ponto. Azul e vermelho são lados contrários.']};
+  function head(){
+    var V=N.filter(function(n){return usa(T_[n]).length}).map(function(n){return [n,tot(linhas(n))]}),ng=V.filter(function(x){return x[1]<0}).length,q=met==='g'?'Gamma':'Vanna';
+    $('h').textContent=ng===0?q+' positiv'+(met==='g'?'o':'a')+(V.length>1?' em todos':''):ng===V.length?q+' negativ'+(met==='g'?'o':'a')+(V.length>1?' em todos':''):q+' dividid'+(met==='g'?'o':'a');
+    $('l').textContent=met!=='g'?TX.v[1]:ng===0?'O mercado tende a ficar mais preso e a voltar ao meio.':ng===V.length?'Os movimentos tendem a ser mais rápidos e mais longos.':V.map(function(x){return x[0]}).join(', ').replace(/, (\w+)$/,' e $1')+' não dizem o mesmo. O sinal vale menos.'}
+  function mapa(el,W){
+    var x=T_.QQQ||T_[N[0]],U=usa(x),H=W<620?330:400,L=8,Rr=66,B=26,tp=8,f0=fecho(EX[0]),dur=f0-t0;
+    if(dur<1800000){el.innerHTML='<p class="mut">Falta menos de meia hora para o fecho. O mapa volta na próxima sessão.</p>';return}
+    var nx=W<620?20:36,ny=W<620?40:50,lo=x.spot*.98,hi=x.spot*1.02,V=[],mx=1,s='',cw=(W-L-Rr)/nx,ch=(H-B-tp)/ny;
+    for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var S=hi-(j+.5)*(hi-lo)/ny,t=t0+(i+.5)*dur/nx,v=0;x.rows.forEach(function(r){U.forEach(function(u){v+=expo(S,r[0],r[1][u[0]],u[1],t,2700000,met)})});v/=1e6;V.push([i,j,v,S,t]);mx=Math.max(mx,Math.abs(v))}
+    V.forEach(function(q){var X0=Math.round(L+q[0]*cw),Y0=Math.round(tp+q[1]*ch);s+='<rect x="'+X0+'" y="'+Y0+'" width="'+(Math.round(L+(q[0]+1)*cw)-X0)+'" height="'+(Math.round(tp+(q[1]+1)*ch)-Y0)+'" shape-rendering="crispEdges" fill="var('+(q[2]<0?'--bear':'--gam')+')" opacity="'+(Math.pow(Math.abs(q[2])/mx,.7)*.8).toFixed(3)+'"/>'});
+    var y=function(S){return tp+(hi-S)/(hi-lo)*(H-B-tp)},st=W<620?200:100;
+    for(var p=Math.ceil(lo*E.f/st)*st;p<hi*E.f;p+=st)if(Math.abs(y(p/E.f)-y(x.spot))>12)s+=T(W-Rr+8,y(p/E.f)+4,pt(p));
+    s+=Ln(L,y(x.spot),W-Rr,y(x.spot),'var(--ink)',1.5)+T(W-Rr+8,y(x.spot)+4,pt(x.spot*E.f),'','k b');
+    var last=-99;for(var c=Math.ceil(t0/3600000)*3600000;c<=f0;c+=3600000){var X=L+(c-t0)/dur*(W-L-Rr);if(X-last>(W<620?60:74)&&X<W-Rr-10){s+=T(X,H-6,hm(c),X<20?'start':'middle');last=X}}
+    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+TX[met][0]+' por preço do NQ e por hora até ao fecho">'+s+'</svg><div class="tip"></div>';
+    var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-L)/cw),j=Math.floor((e.clientY-r.top-tp)/ch),q=i>=0&&j>=0&&i<nx&&j<ny?V[i*ny+j]:null;if(!q){tip.style.display='none';return}tipAt(tip,el,e.clientX-r.left,e.clientY-r.top,'NQ '+pt(q[3]*E.f)+' às '+hm(q[4])+'<br><b>'+fm(q[2])+'</b>')};svg.onpointerleave=function(){tip.style.display='none'}}
+  $('app').innerHTML='<h1 id="h"></h1><p class="lead" id="l"></p><p class="n">Opções das '+hm(E.updated)+' de '+dday(lx(E.updated),{day:'numeric',month:'long'})+'. Os contratos em aberto mudam uma vez por dia, de manhã.</p><div id="c1"></div><div id="c2"></div><div id="c3"></div>'+
+    '<section style="margin-top:12px"><h2>Strikes</h2><p class="n" id="u"></p><div class="esc" id="e"></div></section>'+
+    '<section><h2>Até ao fecho</h2><p style="max-width:70ch">O mesmo cálculo do QQQ para cada preço do NQ e cada hora até às '+hm(fecho(EX[0]))+'. Mostra onde o mercado tende a travar (azul) ou a acelerar (vermelho) se lá chegar.</p><div class="chart" id="m"></div></section>'+
+    '<section><h2>O que isto vale</h2><p style="max-width:70ch">As zonas de gamma do QQQ estão a ser testadas todos os dias e os resultados estão em <a class="lnk" href="gamma.html?v=11#zc">Gamma</a>. O SPY, o SPX, a vanna e o mapa ainda não têm teste nenhum: usa-os como contexto, não como entrada. A conta assume que os market makers compram calls e vendem puts. Ninguém de fora sabe se é verdade em cada dia.</p></section>';
+  function up(){
+    $('c1').innerHTML=seg('s1',[['g','Gamma'],['v','Vanna']],met);
+    $('c2').innerHTML=seg('s2',EX.map(function(e,i){return [e,dd(e)]}).concat([['*','Todos']]),sel);
+    $('c3').innerHTML=N.length>1?seg('mob',N.map(function(n){return [n,n]}),mob):'';
+    $('u').textContent=TX[met][1]+' Milhões de dólares.';$('e').innerHTML=N.map(col).join('');head();mapa($('m'),$('m').clientWidth)}
+  $('app').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;var p=b.parentNode.id,v=b.dataset.v;if(p==='s1')met=v;else if(p==='s2')sel=v;else mob=v;up();var n=document.querySelector('#'+p+' [data-v="'+v+'"]');if(n)n.focus({preventScroll:true})};
+  up();onSize($('m'),function(W){mapa($('m'),W)});
+}).catch(fail);
+</script></body></html>

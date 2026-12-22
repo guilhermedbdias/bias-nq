@@ -369,6 +369,13 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
+    try:
+        import escada
+        if len(keep.get("q", ())):
+            escada.run(keep["q"], px, b * qr, now, day.date(), last_rth, lambda y: yf_bars(y, "5d", "1m").Close.iloc[-1], OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Escada de strikes indisponível nesta atualização: " + str(e)[:90])
 
     try:
         import horas

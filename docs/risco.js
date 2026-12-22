@@ -37,7 +37,7 @@ function rSim(c,risco,N){
 function rSerie(win,n){var r=rng(3),o=[];for(var i=0;i<3000;i++){var m=0,k=0;for(var j=0;j<n;j++){if(r()<win/100)k=0;else if(++k>m)m=k}o.push(m)}o.sort(function(a,b){return a-b});return [o[1500],o[2700]]}
 /* percentagem de entradas ao acaso em que um stop de s pontos é tocado em 30 minutos */
 function rNoise(H,h,s){var S=H.stops,p=h.p;if(s<=S[0])return p[0];for(var i=1;i<S.length;i++)if(s<=S[i])return Math.round(p[i-1]+(p[i]-p[i-1])*(s-S[i-1])/(S[i]-S[i-1]));return p[p.length-1]}
-if(PAGE==='risco')Object.assign(window,{rCfg:rCfg,rSave:rSave,jDays:jDays,dKey:dKey,jPnl:jPnl,jR:jR,jTrades:jTrades,rHoje:rHoje,rSim:rSim,rSerie:rSerie,rNoise:rNoise});
+if(PAGE==='risco'||PAGE==='verificar')Object.assign(window,{rCfg:rCfg,rSave:rSave,jDays:jDays,dKey:dKey,jPnl:jPnl,jR:jR,jTrades:jTrades,rHoje:rHoje,rSim:rSim,rSerie:rSerie,rNoise:rNoise});
 /* aviso no topo: limite do dia e notícias fortes */
   var ev=[],el;
   function show(){

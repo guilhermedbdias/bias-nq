@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar resultados · NQ Hub</title><link rel="stylesheet" href="app.css?v=11"><link rel="stylesheet" href="journal.css?v=11"></head><body data-p="verificar">
+<main><h1 id="h"></h1><p class="lead" id="l"></p>
+<section style="margin-top:26px"><h2>Os números que te mostraram</h2><div class="f" id="f"></div><div class="btns"><button type="button" id="ex">Ver um exemplo</button><button type="button" id="jr" hidden>Usar o meu Journal</button></div><p class="n" id="o" style="margin-top:10px"></p></section>
+<div class="two"><section><h2>Podia ser sorte?</h2><div class="chart" id="c"></div><p id="s" style="margin-top:10px"></p></section><section><h2>As contas</h2><dl id="d"></dl></section></div>
+<section><h2>O que pedir a quem te mostra isto</h2><ul style="max-width:70ch;padding-left:20px;margin:0"><li>O extrato da corretora com todas as trades, e não uma imagem.</li><li>As datas de início e de fim. Um mês bom escolhe-se a dedo.</li><li>As trades a zero e as comissões. Muita gente deixa-as de fora.</li><li>Quantas contas rebentaram pelo caminho.</li><li>Se os resultados são em direto ou marcados no gráfico depois.</li></ul></section></main>
+<script src="app.js?v=11"></script><script src="sync.js?v=11"></script><script src="risco.js?v=11"></script>
+<script>
+var CP=[['g','Trades ganhas',1],['p','Trades perdidas',1],['z','Trades a zero',1],['mg','Ganho médio',.1],['mp','Perda média',.1],['net','Total que dizem ter (opcional)',1]],EX={g:161,p:47,z:14,mg:69.6,mp:23.2,net:7006},X=Object.assign({},EX),orig='Exemplo: um cartão de resultados que anda nas redes, em pontos.';
+$('f').innerHTML=CP.map(function(c){return '<div><label for="i_'+c[0]+'">'+c[1]+'</label><input id="i_'+c[0]+'" type="number" inputmode="decimal" min="'+(c[0]==='net'?'':0)+'" step="'+c[2]+'"></div>'}).join('');
+function lg(n){for(var s=0,i=2;i<=n;i++)s+=Math.log(i);return s}
+/* log10 da hipótese de ganhar g ou mais em n, com probabilidade q em cada */
+function cauda(n,g,q){var m=-Infinity,A=[],a=lg(n);for(var k=g;k<=n;k++){var v=a-lg(k)-lg(n-k)+k*Math.log(q)+(n-k)*Math.log(1-q);A.push(v);m=Math.max(m,v)}return (m+Math.log(A.reduce(function(s,v){return s+Math.exp(v-m)},0)))/Math.LN10}
+function num(v,d){return (v<0?'−':'')+nf(Math.abs(v),d==null?(Math.abs(v)<100&&v%1?1:0):d)}
+function calc(x){var n=x.g+x.p;if(!(n>0&&x.mg>0&&x.mp>0))return null;var rr=x.mg/x.mp,q=1/(1+rr),sd=Math.sqrt(n*q*(1-q)),bruto=x.g*x.mg,perd=x.p*x.mp;
+  return {n:n,rr:rr,q:q,sd:sd,med:n*q,w:x.g/n,z:(x.g-n*q)/sd,lp:cauda(n,x.g,q),pf:perd>0?bruto/perd:Infinity,net:bruto-perd,ev:(bruto-perd)/x.mp/(n+(x.z||0)),serie:x.p?Math.max(1,Math.round(Math.log(n*x.g/n)/-Math.log(x.p/n))):0}}
+function inteiro(x){x.g=Math.min(20000,Math.round(x.g||0));x.p=Math.min(20000,Math.round(x.p||0));x.z=Math.round(x.z||0);return x}
+function up(){
+  inteiro(X);$('o').textContent=orig;var r=calc(X);
+  if(!r){$('h').textContent='Verificar resultados';$('l').textContent='Escreve quantas ganhou, quantas perdeu e as médias. Serve para o cartão de um mentor, para o teste de um indicador ou para ti.';$('d').innerHTML='';$('s').textContent='';$('c').innerHTML='';return}
+  var tem=X.net!=null&&!isNaN(X.net),dif=tem?X.net-r.net:0,mau=tem&&Math.abs(dif)>Math.max(Math.abs(r.net)*.03,(X.g+X.p)*.05),lim=r.pf>=4&&r.n>=100,sorte=r.lp>Math.log10(.05),pouco=r.n<30;
+  $('h').textContent=mau?'As contas não batem':lim?'Bom de mais para ser verdade':r.net<=0?'Perde dinheiro':pouco?'Poucas trades para saber':sorte?'Pode ser só sorte':'Não parece sorte';
+  $('l').textContent=mau?'Pelos números deles dava '+num(r.net,0)+', mas dizem '+num(X.net,0)+'.'+(lim?' E mesmo os números deles são bons de mais.':''):lim?'Ganhar '+nf(r.pf,1)+' por cada 1 que se perde, em '+nf(r.n)+' trades, é raríssimo. Pede o extrato antes de acreditares.':r.net<=0?'Com estas médias, o acerto de '+nf(r.w*100)+'% não chega: são precisos '+nf(r.q*100)+'%.':pouco?'Com '+nf(r.n)+(r.n===1?' trade':' trades')+' ninguém sabe se há vantagem. A partir de 30 já dá uma pista, e a partir de 100 já se pode confiar mais.':sorte?'Quem entrasse ao acaso com o mesmo ganho e a mesma perda conseguia isto em '+nf(Math.pow(10,r.lp)*100,Math.pow(10,r.lp)<.1?1:0)+'% das vezes.':'Se os números forem verdadeiros e completos, há aqui vantagem. Falta saber se foram escolhidos.';
+  var R=function(a,b,c){return '<div><dt>'+a+'</dt><dd>'+b+(c?'<small>'+c+'</small>':'')+'</dd></div>'};
+  $('d').innerHTML=R('Acerto',nf(r.w*100,1)+'%','Para empatar bastavam '+nf(r.q*100,1)+'%')+R('Ganho por perda',nf(r.rr,1)+' para 1')+R('Fator de lucro',r.pf===Infinity?'sem perdas':nf(r.pf,2),'Ganho total a dividir pela perda total. Abaixo de 1 perde')+
+    R('Total pelas contas','<span class="'+(r.net<0?'dn':'')+'">'+num(r.net,0)+'</span>',nf(X.g)+' × '+num(X.mg)+' menos '+nf(X.p)+' × '+num(X.mp))+(tem?R('Total que dizem',num(X.net,0),mau?'<b class="dn">'+(dif<0?'Faltam ':'Sobram ')+num(Math.abs(dif),0)+'</b>':'Bate certo'):'')+
+    R('Média por trade',(r.ev<0?'−':'+')+nf(Math.abs(r.ev),2)+'R',X.z?'Já com as '+nf(X.z)+' a zero':'')+(X.p?R('Perdas seguidas','perto de '+r.serie,'A maior série que é normal com este acerto. Se não te mostram nenhuma, desconfia'):'');
+  var e=-r.lp;$('s').innerHTML=r.net<=0?'Está abaixo do que daria entrar ao acaso.':e<1.3?'Dentro do que o acaso faz. Com '+nf(r.n)+' trades ainda não se distingue da sorte.':'Ao acaso, a hipótese é de <b>1 em '+(e<6?nf(Math.round(Math.pow(10,e))):nf(Math.pow(10,e-Math.floor(e)),1)+' × 10<sup>'+Math.floor(e)+'</sup>')+'</b> ('+nf(r.z,1)+' desvios). Isto só diz que não foi sorte. Não diz que os números são verdadeiros.';
+  if(red)red()}
+function graf(W){
+  var r=calc(X);if(!r){$('c').innerHTML='';return}var H=230,B=30,tp=34,a=Math.max(0,Math.min(r.med-4.5*r.sd,X.g-r.sd)),b=Math.min(r.n,Math.max(r.med+4.5*r.sd,X.g+Math.max(r.sd,r.n*.05))),x=function(v){return 12+(v-a)/(b-a||1)*(W-24)},y=function(v){return H-B-v*(H-B-tp)},f=function(v){var z=(v-r.med)/r.sd;return Math.exp(-z*z/2)},p='',s='';
+  for(var i=0;i<=160;i++){var v=a+(b-a)*i/160;p+=(i?'L':'M')+x(v).toFixed(1)+' '+y(f(v)).toFixed(1)}
+  s='<path d="'+p+'L'+x(b)+' '+y(0)+'L'+x(a)+' '+y(0)+'Z" fill="var(--wash)"/><path d="'+p+'" fill="none" stroke="var(--mut)" stroke-width="1.5"/>'+Ln(12,y(0),W-12,y(0),'var(--ink)');
+  var g=x(X.g),m=x(r.med),jt=Math.abs(g-m)<150;s+=T(m,y(0)+20,nf(r.med),'middle')+(jt&&Math.abs(g-m)<26?'':T(g,y(0)+20,nf(X.g),g>W-30?'end':g<30?'start':'middle','k b'));
+  s+=Ln(g,tp-10,g,y(0),'var(--gam)',2.5)+T(g>W/2?g-8:g+8,tp-4,nf(X.g)+' ganhas',g>W/2?'end':'start','k b')+(jt?'':T(m,y(1)-8,'ao acaso: '+nf(r.med),'middle'));
+  $('c').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Trades ganhas ao acaso, à volta de '+nf(r.med)+', e as '+nf(X.g)+' anunciadas">'+s+'</svg>'}
+var red=function(){var w=$('c').clientWidth;if(w>150)graf(w)};
+function put(){CP.forEach(function(c){var v=X[c[0]];$('i_'+c[0]).value=v==null||isNaN(v)?'':v})}
+CP.forEach(function(c){$('i_'+c[0]).oninput=function(){var v=parseFloat(this.value.replace(',','.'));X[c[0]]=isNaN(v)?(c[0]==='net'?null:0):c[0]==='net'?v:Math.abs(v);orig='';up()}});
+$('ex').onclick=function(){X=Object.assign({},EX);orig='Exemplo: um cartão de resultados que anda nas redes, em pontos.';put();up()};
+var D=jDays(),A=[];Object.keys(D).forEach(function(k){jTrades(D[k]).forEach(function(t){var r=jR(t);if(r!==null)A.push(r)})});
+if(A.length>=5){$('jr').hidden=false;$('jr').onclick=function(){var g=A.filter(function(r){return r>.05}),p=A.filter(function(r){return r<-.05}),m=function(a){return a.length?Math.round(Math.abs(a.reduce(function(s,v){return s+v},0)/a.length)*100)/100:0};X={g:g.length,p:p.length,z:A.length-g.length-p.length,mg:m(g),mp:m(p)||1,net:null};orig='As tuas '+A.length+' trades com stop no Journal, em R.';put();up()}}
+put();up();onSize($('c'),graf);J('hub.json').then(tick).catch(function(){});
+</script></body></html>

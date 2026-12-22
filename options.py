@@ -66,21 +66,32 @@ def smile(o, F, T):
     return co, lo, hi, int(keep.sum()), int(good.values[ok].sum())
 
 
+def plana(o, F, T):
+    """Perto do fecho sobram poucas opções com preço: usa a mediana das que há, igual para todos os strikes."""
+    mid = (o.bid + o.ask) / 2
+    good = (o.bid > 0) & (o.ask > 0) & ((o.ask - o.bid) < 0.6 * mid)
+    ok = (np.where(o.call, o.strike > F, o.strike <= F) & good & (mid > 0.02)).values
+    if ok.sum() < 3:
+        return None
+    iv = implied(mid.values[ok], F, o.strike.values[ok].astype(float), T, o.call.values[ok])
+    return None if np.isnan(iv).all() else (np.array([float(np.nanmedian(iv)), 0.0, 0.0]), -9.0, 9.0, int(ok.sum()), int(good.sum()))
+
+
 def iv_at(sm, K, F, T):
     co, lo, hi = sm[:3]
     k = np.clip(np.log(K / F) / math.sqrt(T), lo, hi)
     return np.clip(co[0] + co[1] * k + co[2] * k * k, 0.04, 2.0)
 
 
-def load(sym, ref, now, last_rth):
-    """Cadeias do símbolo até MAX_DAYS. ref = preço do subjacente à hora das cotações."""
+def load(sym, ref, now, last_rth, days=MAX_DAYS, recurso=False):
+    """Cadeias do símbolo até days dias. ref = preço do subjacente à hora das cotações."""
     import yfinance as yf
     t = yf.Ticker(sym)
     out, info = [], []
     for e in t.options:
         exp = pd.Timestamp(e + " 16:00", tz="America/New_York")
         T = (exp - now).total_seconds() / 31536000
-        if T <= 0 or T > MAX_DAYS / 365:
+        if T <= 0 or T > days / 365:
             continue
         try:
             c = t.option_chain(e)
@@ -93,7 +104,7 @@ def load(sym, ref, now, last_rth):
         o["fresh"] = pd.to_datetime(o.lastTradeDate, utc=True).dt.tz_convert("America/New_York").dt.date >= last_rth
         Tq = max((exp - min(now, pd.Timestamp(datetime.combine(last_rth, datetime.min.time()), tz="America/New_York") + timedelta(hours=16))).total_seconds() / 31536000, 1 / 8760)
         F = ref * math.exp(CARRY * Tq)
-        sm = smile(o, F, Tq)
+        sm = smile(o, F, Tq) or (plana(o, F, Tq) if recurso else None)
         info.append({"sym": sym, "exp": e, "oi": int(o.openInterest.sum()), "ok": sm is not None, "n": sm[3] if sm else 0,
                      "atm": round(float(iv_at(sm, np.array([F]), F, Tq)[0]), 4) if sm else None})
         if sm is None:
