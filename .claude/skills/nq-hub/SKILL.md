@@ -7,7 +7,25 @@ description: Regras de trading de NQ/MNQ do dono do NQ Hub (AMD, IDM, BOS, DOL, 
 
 Responder em português de Portugal, curto e sem jargão técnico. A pessoa é trader e não programa. Se pedir uma coisa clara, fazer e publicar; não devolver código para ela montar.
 
-Há skills próprias para as tarefas do dia a dia. Se estiverem instaladas, usá-las: `nq-ler-grafico` (print e plano), `nq-rever` (trades e Journal), `nq-testar-ideia` (isto funciona?), `nq-conta` (prop firms e contratos), `nq-lit` (LIT, inducement, trendlines e treino) e `nq-travao` (perdeu e quer recuperar, tem prioridade).
+Há skills próprias para cada tarefa. Se estiverem instaladas, usá-las:
+
+| Quando | Skill |
+|---|---|
+| perdeu, quer recuperar (tem prioridade) | `nq-travao` |
+| preparar o dia | `nq-manha` |
+| notícias fortes | `nq-noticias` |
+| chega um print | `nq-ler-grafico` |
+| walls, gamma, opções | `nq-gamma` |
+| heatmap, footprint, CVD, absorção | `nq-ordens` |
+| LIT, inducement, trendlines, treino | `nq-lit` |
+| contratos e prop firms | `nq-conta` |
+| rever trades e Journal | `nq-rever` |
+| "isto funciona?" | `nq-testar-ideia` |
+| indicadores do TradingView | `nq-indicador` |
+| site, dados, publicar | `nq-projeto` |
+| "melhora", "mete mais coisas" | `nq-melhorar` |
+
+O que esta pessoa quer: ver as coisas no gráfico, perceber para que servem e poder usá-las já. Estatísticas de velas e de pontos só quando perguntar se uma coisa funciona.
 
 ## A estratégia
 
@@ -60,13 +78,14 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 ## Como o site funciona
 
 - GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) `horas.py` (ruído por hora), `mercado.py` (quem empurra o NQ, outros mercados, primeira hora) e `noticias.py` (notícias e preços de cripto; também corre sozinho de hora a hora em `noticias.yml`).
+- `docs/ordens.html` explica as ordens e compara ferramentas. `docs/heatmap.html` mostra as ordens reais da Binance, direto no browser. `docs/gamma.html#para` explica as walls com os números do dia.
 - O menu lateral está em `docs/app.js` (`MENU`). As listas de notícias usam `docs/news.js`: só título, hora e ligação.
 - `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho.
 - O Journal e o Plano vivem no browser da pessoa (`nqj`, `plano-*`), nunca no repositório.
 - `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
 - Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
 - Testar no browser a 1280 e a 390 de largura, claro e escuro, antes de publicar.
-- Indicadores em `docs/tv/*.pine` (Pine v6): `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`. O painel lê o campo `tv` do `hub.json`. O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
+- Indicadores em `docs/tv/*.pine` (Pine v6): `ordens_nq` (stops, varridelas, absorção, VWAP), `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`. O painel lê o campo `tv` do `hub.json`. O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
 
 ## Armadilhas já conhecidas
 
