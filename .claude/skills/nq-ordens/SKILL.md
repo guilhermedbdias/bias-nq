@@ -51,12 +51,11 @@ Se no ponto 3 há volume grande e o preço **continua a andar**, a varridela nã
 
 ## Que ferramenta usar
 
-Começar pelo que é grátis e só pagar quando a pessoa já lê bem. A tabela com preços está em `https://guilhermedbdias.github.io/bias-nq/ordens.html` (dezembro de 2026). Antes de recomendar uma compra, confirmar o preço no site oficial, porque muda.
+Começar pelo que é grátis e só pagar quando a pessoa já lê bem. Os preços são de dezembro de 2026. Antes de recomendar uma compra, confirmar no site oficial, porque mudam.
 
 1. Indicador **Ordens e liquidez** do NQ Hub (`ordens_nq`), em qualquer plano do TradingView.
-2. **Heatmap ao vivo** do NQ Hub, com ordens reais de Bitcoin, Ethereum e Solana, para treinar o olho.
-3. Footprint do TradingView, nos planos Premium ou Ultimate.
-4. Bookmap (heatmap) ou ATAS e Quantower (footprint). O NQ precisa de dados pagos da CME. Perguntar primeiro à prop firm: algumas incluem a plataforma.
+2. Footprint do TradingView, nos planos Premium ou Ultimate: 60 a 70 $ por mês.
+3. Bookmap (heatmap, uns 83 $ por mês com os dados) ou ATAS e Quantower (footprint). O NQ precisa de dados pagos da CME. Perguntar primeiro à prop firm: algumas incluem a plataforma.
 
 Os dados do Bitcoin não servem para decidir trades de NQ.
 

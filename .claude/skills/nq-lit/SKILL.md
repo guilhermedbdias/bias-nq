@@ -46,7 +46,7 @@ Um exercício de cada vez, no replay do TradingView. Escolher pelo erro que apar
 | Parar | Respeitar os limites da página Risco | 20 dias |
 | Rever | Ler a página Semana e escolher uma coisa | 8 semanas |
 
-Os contadores estão em https://guilhermedbdias.github.io/bias-nq/lit.html. Só faz sentido pagar uma avaliação depois dos 100 trades com média acima de zero, já com custos.
+Só faz sentido pagar uma avaliação depois dos 100 trades com média acima de zero, já com custos.
 
 Num exercício por conversa: pedir um print sem o resultado à vista, deixar a pessoa marcar primeiro, e só depois corrigir. Se ela vir a resposta antes, não treina nada.
 

@@ -78,7 +78,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 ## Como o site funciona
 
 - GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) `horas.py` (ruído por hora), `mercado.py` (quem empurra o NQ, outros mercados, primeira hora) e `noticias.py` (notícias e preços de cripto; também corre sozinho de hora a hora em `noticias.yml`).
-- `docs/ordens.html` explica as ordens e compara ferramentas. `docs/heatmap.html` mostra as ordens reais da Binance, direto no browser. `docs/gamma.html#para` explica as walls com os números do dia.
+- `docs/gamma.html#para` explica as walls com os números do dia.
+- As páginas LIT, Ordens e Heatmap ao vivo foram retiradas a pedido, a 23 de dezembro de 2026. Não as voltar a criar sem ser pedido. Só ficaram os endereços a encaminhar para outra página.
 - O menu lateral está em `docs/app.js` (`MENU`). As listas de notícias usam `docs/news.js`: só título, hora e ligação.
 - `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho.
 - O Journal e o Plano vivem no browser da pessoa (`nqj`, `plano-*`), nunca no repositório.

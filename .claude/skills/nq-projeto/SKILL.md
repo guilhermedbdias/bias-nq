@@ -22,12 +22,11 @@ Diz a idade de cada ficheiro de dados, os avisos, se os indicadores têm botão 
 | indicador de gamma parado | o TradingView não vai buscar valores. É preciso colar os novos |
 | página antiga no telemóvel | falta subir o `?v=` |
 | preço absurdo numa vela | `hub.limpa` já tira os erros do Yahoo. Ver a lista `limpas` no `hub.json` |
-| heatmap ao vivo sem ligar | a Binance pode estar bloqueada nessa rede |
 
 ## Mudar ou criar uma página
 
 1. `git pull --rebase` primeiro. Outra conversa pode estar a trabalhar no mesmo repositório. `robo.*` e `mesa.*` são dela: não mexer sem ser pedido.
-2. Copiar a estrutura de uma página pequena, como `docs/lit.html`: `<body data-p="nome">`, um `main`, e no fim `app.js` e `sync.js`. O menu está em `MENU`, no topo do `docs/app.js`.
+2. Copiar a estrutura de uma página pequena, como `docs/zonas.html`: `<body data-p="nome">`, um `main`, e no fim `app.js` e `sync.js`. O menu está em `MENU`, no topo do `docs/app.js`.
 3. Usar só o que já existe em `docs/app.css`: secções com linha por cima, `.two`, `.half`, `dl`, `table`, `.btns`. As cores são `--ink`, `--mut`, `--bull`, `--bear`, `--gam`. O estilo é o de um jornal: sem caixas, sombras, gradientes, emojis ou frases de marketing.
 4. Textos em português de Portugal, frases curtas, com "o que é" e "o que fazes".
 5. Dados que venham de fora entram sempre com `esc()`.

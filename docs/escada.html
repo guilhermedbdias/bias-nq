@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escada de strikes · NQ Hub</title><link rel="stylesheet" href="app.css?v=14"><style>
+<title>Escada de strikes · NQ Hub</title><link rel="stylesheet" href="app.css?v=15"><style>
 .esc{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;align-items:start}.esc h3{display:flex;justify-content:space-between;font-size:17px;margin:0 0 6px}
 .esc table{font-size:14.5px}.esc td{padding:3px 8px;border:0;border-bottom:1px solid var(--bg);vertical-align:middle}.esc td.v{width:44%;text-align:right}.esc td.t{font-size:13px;color:var(--mut);white-space:nowrap}.esc tr.w td{font-weight:650}.esc tr.w td.t{color:var(--ink)}
 .esc tr.now td{background:var(--ink);color:var(--bg);font-weight:650;padding-block:2px}#mob{display:none}
 @media(max-width:860px){.esc{grid-template-columns:1fr}.esc>div{display:none}.esc>div.on{display:block}#mob{display:flex}#s2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#s2 button{margin:0;padding:9px 4px;border:1px solid var(--mut)}}</style></head><body data-p="escada">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=14"></script><script src="sync.js?v=14"></script>
+<script src="app.js?v=15"></script><script src="sync.js?v=15"></script>
 <script>
 Promise.all([J('escada.json'),J('hub.json')]).then(function(R){
   var E=R[0],h=R[1],T_=E.t,N=Object.keys(T_),met='g',sel=null,mob=N[0],YR=31536000000,now=Date.now();tick(h);
@@ -54,7 +54,7 @@ Promise.all([J('escada.json'),J('hub.json')]).then(function(R){
   $('app').innerHTML='<h1 id="h"></h1><p class="lead" id="l"></p><p class="n">Opções das '+hm(E.updated)+' de '+dday(lx(E.updated),{day:'numeric',month:'long'})+'. Os contratos em aberto mudam uma vez por dia, de manhã.</p><div id="c1"></div><div id="c2"></div><div id="c3"></div>'+
     '<section style="margin-top:12px"><h2>Strikes</h2><p class="n" id="u"></p><div class="esc" id="e"></div></section>'+
     '<section><h2>Até ao fecho</h2><p style="max-width:70ch">O mesmo cálculo do QQQ para cada preço do NQ e cada hora até às '+hm(fecho(EX[0]))+'. Mostra onde o mercado tende a travar (azul) ou a acelerar (vermelho) se lá chegar.</p><div class="chart" id="m"></div></section>'+
-    '<section><h2>O que isto vale</h2><p style="max-width:70ch">As zonas de gamma do QQQ estão a ser testadas todos os dias e os resultados estão em <a class="lnk" href="gamma.html?v=14#zc">Gamma</a>. O SPY, o SPX, a vanna e o mapa ainda não têm teste nenhum: usa-os como contexto, não como entrada. A conta assume que os market makers compram calls e vendem puts. Ninguém de fora sabe se é verdade em cada dia.</p></section>';
+    '<section><h2>O que isto vale</h2><p style="max-width:70ch">As zonas de gamma do QQQ estão a ser testadas todos os dias e os resultados estão em <a class="lnk" href="gamma.html?v=15#zc">Gamma</a>. O SPY, o SPX, a vanna e o mapa ainda não têm teste nenhum: usa-os como contexto, não como entrada. A conta assume que os market makers compram calls e vendem puts. Ninguém de fora sabe se é verdade em cada dia.</p></section>';
   function up(){
     $('c1').innerHTML=seg('s1',[['g','Gamma'],['v','Vanna']],met);
     $('c2').innerHTML=seg('s2',EX.map(function(e,i){return [e,dd(e)]}).concat([['*','Todos']]),sel);
