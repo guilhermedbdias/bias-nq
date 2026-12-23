@@ -1,0 +1,464 @@
+//@version=6
+// NQ Hub · Protegido ou isco
+// Protegido: um máximo que varreu outro máximo, voltou para dentro e quebrou a estrutura com fecho. Isco: um máximo que ainda ninguém tirou.
+// Nos mínimos é igual, ao contrário. Só usa velas de 1H e 4H já fechadas: o que aparece não muda depois.
+// A ideia vem dos vídeos do trader hrrymm (youtube.com/@hrrymm). As regras exatas são do NQ Hub.
+indicator("NQ Hub · Protegido ou isco", "Protegido", overlay = true, max_boxes_count = 20, max_lines_count = 200, max_labels_count = 200, max_bars_back = 500)
+
+G1 = "O que mostrar"
+bool  on1   = input.bool(true, "1H", group = G1, inline = "a")
+bool  on4   = input.bool(true, "4H", group = G1, inline = "a")
+int   maxG  = input.int(2, "Gaps para esperar o preço", minval = 0, maxval = 4, group = G1, tooltip = "Os gaps que o movimento deixou depois do protegido. São os da 1H, ou os da 4H se a 1H estiver desligada.")
+int   maxI  = input.int(2, "Iscos de cada lado", minval = 0, maxval = 5, group = G1)
+bool  verA  = input.bool(true, "Mostrar os que já foram passados", group = G1)
+bool  verT  = input.bool(true, "Mostrar quadro", group = G1)
+string onde = input.string("Em baixo, à esquerda", "Posição do quadro", options = ["Em cima, à direita", "Em cima, à esquerda", "Em baixo, à direita", "Em baixo, à esquerda"], group = G1)
+G2 = "Regras"
+int   nPiv  = input.int(2, "Velas de cada lado para marcar um máximo ou mínimo", minval = 1, maxval = 5, group = G2)
+float minG  = input.float(0.25, "Tamanho mínimo do gap", minval = 0, maxval = 2, step = 0.05, group = G2, tooltip = "Em ATR do timeframe. Mais alto mostra só os gaps grandes.")
+G3 = "Cores"
+color cS    = input.color(#d64545, "Máximo protegido", group = G3, inline = "c")
+color cB    = input.color(#2e9e6b, "Mínimo protegido", group = G3, inline = "c")
+color cI    = input.color(#8a6d1d, "Isco", group = G3, inline = "c")
+G4 = "Alertas"
+bool  aNovo = input.bool(true, "Quando há um protegido novo", group = G4)
+bool  aGap  = input.bool(true, "Quando o preço chega ao gap", group = G4)
+bool  aPerd = input.bool(true, "Quando um protegido é passado", group = G4)
+
+// ───── Estrutura: um lado de cada vez. Escrito para o topo; para o fundo entram os preços com sinal trocado. ─────
+// A = início da perna · E = extremo · IDM = máximo interno da perna, varrido por E · B = último mínimo antes de E · BOS = fecho abaixo de B
+f_lado(float o, float h, float l, float c, int t, int n, bool corre) =>
+    var array<float> phP = array.new<float>()
+    var array<int>   phB = array.new<int>()
+    var array<int>   phT = array.new<int>()
+    var array<float> plP = array.new<float>()
+    var array<int>   plB = array.new<int>()
+    var array<int>   plT = array.new<int>()
+    var float A  = na
+    var int   Ab = 0
+    var int   At = 0
+    var float E  = na
+    var int   Eb = 0
+    var int   Et = 0
+    var float Eo = na
+    var float El = na
+    var float Ec = na
+    var bool  fvg = false
+    float ph  = ta.pivothigh(h, n, n)
+    float pl  = ta.pivotlow(l, n, n)
+    float atr = ta.rma(math.max(h - l, math.abs(h - nz(c[1], c)), math.abs(l - nz(c[1], c))), 14)
+    float oN = o[n]
+    float lN = l[n]
+    float cN = c[n]
+    int   tN = t[n]
+    float l2 = l[2]
+    bool  ev   = false
+    float xE   = na
+    float xZ   = na
+    int   xEt  = na
+    float xI   = na
+    int   xIt  = na
+    float xB   = na
+    int   xBt  = na
+    bool  xF   = false
+    if corre and not na(h)
+        if not na(ph)
+            phP.push(ph)
+            phB.push(bar_index - n)
+            phT.push(tN)
+            if phP.size() > 30
+                phP.shift()
+                phB.shift()
+                phT.shift()
+        if not na(pl)
+            plP.push(pl)
+            plB.push(bar_index - n)
+            plT.push(tN)
+            if plP.size() > 30
+                plP.shift()
+                plB.shift()
+                plT.shift()
+        if na(E)
+            A  := l
+            Ab := bar_index
+            At := t
+            E  := h
+            Eb := bar_index
+            Et := t
+            Eo := o
+            El := l
+            Ec := c
+        else
+            if h > E
+                E  := h
+                Eb := bar_index
+                Et := t
+                Eo := o
+                El := l
+                Ec := c
+                fvg := false
+            else if not na(ph) and Eb < Ab and bar_index - n > Ab
+                E  := ph
+                Eb := bar_index - n
+                Et := tN
+                Eo := oN
+                El := lN
+                Ec := cN
+                fvg := false
+            float B  = A
+            int   Bt = At
+            if plP.size() > 0
+                for i = plP.size() - 1 to 0
+                    if plB.get(i) < Eb
+                        if plB.get(i) >= Ab
+                            B  := plP.get(i)
+                            Bt := plT.get(i)
+                        break
+            if bar_index - Eb >= 2 and h < l2
+                fvg := true
+            if c < B and bar_index > Eb
+                float I  = na
+                int   It = na
+                if phP.size() > 0
+                    // o máximo mais alto dentro da perna; se não houver, o último antes dela
+                    for i = 0 to phP.size() - 1
+                        if phB.get(i) < Eb and phB.get(i) > Ab and phP.get(i) < E and (na(I) or phP.get(i) > I)
+                            I  := phP.get(i)
+                            It := phT.get(i)
+                    if na(I)
+                        for i = phP.size() - 1 to 0
+                            if phB.get(i) < Eb
+                                if phP.get(i) < E
+                                    I  := phP.get(i)
+                                    It := phT.get(i)
+                                break
+                if E - B >= atr
+                    ev  := true
+                    xE  := E
+                    // zona = vela do extremo; se for enorme, só o pavio (mínimo meio ATR)
+                    xZ  := E - El > 1.5 * atr ? math.min(math.max(Eo, Ec), E - 0.5 * atr) : El
+                    xEt := Et
+                    xI  := I
+                    xIt := It
+                    xB  := B
+                    xBt := Bt
+                    xF  := fvg
+                A  := l
+                Ab := bar_index
+                At := t
+                E  := h
+                Eb := bar_index
+                Et := t
+                Eo := o
+                El := l
+                Ec := c
+                fvg := false
+            else if l < A
+                A  := l
+                Ab := bar_index
+                At := t
+    [ev, xE, xZ, xEt, xI, xIt, xB, xBt, xF]
+
+// ───── Dentro da 1H ou da 4H: último protegido de cada lado e lista de iscos ─────
+f_tf(int n, float mg) =>
+    float o1 = open[1]
+    float h1 = high[1]
+    float l1 = low[1]
+    float c1 = close[1]
+    int   t1 = time[1]
+    var float sP = na
+    var int   sQ = na
+    var float sL = na
+    var float bP = na
+    var int   bQ = na
+    var float bH = na
+    var array<float> hP = array.new<float>()
+    var array<int>   hT = array.new<int>()
+    var array<float> lP = array.new<float>()
+    var array<int>   lT = array.new<int>()
+    var array<float> vA = array.new<float>()
+    var array<float> vB = array.new<float>()
+    var array<int>   vT = array.new<int>()
+    var array<float> cA = array.new<float>()
+    var array<float> cC = array.new<float>()
+    var array<int>   cT = array.new<int>()
+    float at = ta.rma(math.max(h1 - l1, math.abs(h1 - nz(c1[1], c1)), math.abs(l1 - nz(c1[1], c1))), 14)
+    [s, sE, sZ, sT, sI, sIt, sB, sBt, sF] = f_lado(o1, h1, l1, c1, t1, n, true)
+    [b, bE, bZ, bT, bI, bIt, bB, bBt, bF] = f_lado(-o1, -l1, -h1, -c1, t1, n, true)
+    // só conta se varreu um máximo anterior e fechou outra vez para dentro dele
+    if s and not na(sI) and c1 < sI
+        sP := sE
+        sQ := sT
+        sL := l1
+        for i = 1 to 300
+            if na(time[i]) or time[i] < sT
+                break
+            sL := math.min(sL, low[i])
+    if b and not na(bI) and c1 > -bI
+        bP := -bE
+        bQ := bT
+        bH := h1
+        for i = 1 to 300
+            if na(time[i]) or time[i] < bT
+                break
+            bH := math.max(bH, high[i])
+    float ph = ta.pivothigh(h1, n, n)
+    float pl = ta.pivotlow(l1, n, n)
+    if hP.size() > 0
+        for i = hP.size() - 1 to 0
+            if h1 > hP.get(i)
+                hP.remove(i)
+                hT.remove(i)
+    if lP.size() > 0
+        for i = lP.size() - 1 to 0
+            if l1 < lP.get(i)
+                lP.remove(i)
+                lT.remove(i)
+    if not na(ph)
+        hP.push(ph)
+        hT.push(t1[n])
+    if not na(pl)
+        lP.push(pl)
+        lT.push(t1[n])
+    if hP.size() > 40
+        hP.shift()
+        hT.shift()
+    if lP.size() > 40
+        lP.shift()
+        lT.shift()
+    // gaps: o espaço entre a primeira e a terceira vela. Morre quando uma vela fecha do outro lado.
+    if vA.size() > 0
+        for i = vA.size() - 1 to 0
+            if c1 > vB.get(i)
+                vA.remove(i)
+                vB.remove(i)
+                vT.remove(i)
+    if cA.size() > 0
+        for i = cA.size() - 1 to 0
+            if c1 < cA.get(i)
+                cA.remove(i)
+                cC.remove(i)
+                cT.remove(i)
+    if l1[2] - h1 >= mg * at and l1[2] > h1
+        vA.push(h1)
+        vB.push(l1[2])
+        vT.push(t1[1])
+    if l1 - h1[2] >= mg * at and l1 > h1[2]
+        cA.push(h1[2])
+        cC.push(l1)
+        cT.push(t1[1])
+    if vA.size() > 30
+        vA.shift()
+        vB.shift()
+        vT.shift()
+    if cA.size() > 30
+        cA.shift()
+        cC.shift()
+        cT.shift()
+    [sP, sQ, sL, bP, bQ, bH, hP.copy(), hT.copy(), lP.copy(), lT.copy(), vA.copy(), vB.copy(), vT.copy(), cA.copy(), cC.copy(), cT.copy()]
+
+[s1P, s1Q, s1L, b1P, b1Q, b1H, h1P, h1T, l1P, l1T, v1A, v1B, v1T, c1A, c1B, c1T] = request.security(syminfo.tickerid, "60", f_tf(nPiv, minG), lookahead = barmerge.lookahead_on)
+[s4P, s4Q, s4L, b4P, b4Q, b4H, h4P, h4T, l4P, l4T, v4A, v4B, v4T, c4A, c4B, c4T] = request.security(syminfo.tickerid, "240", f_tf(nPiv, minG), lookahead = barmerge.lookahead_on)
+
+int  tfs = timeframe.in_seconds()
+bool ok1 = on1 and tfs <= 3600
+bool ok4 = on4 and tfs <= 14400
+f_num(float x) => str.tostring(x, format.mintick)
+
+// ───── No gráfico: cada protegido vive até o preço o passar ─────
+type Prot
+    float p
+    int   t
+    float x
+    bool  alto
+    string nome
+    line  l
+    label e
+
+f_segue(Prot v, int visto, float p, int t, float x, bool alto, string nome, bool ok) =>
+    Prot  r  = v
+    int   vt = visto
+    int   ev = 0
+    color c  = alto ? cS : cB
+    if ok and not na(t) and (na(visto) or t != visto)
+        vt := t
+        if alto ? high <= p : low >= p
+            if not na(r)
+                r.l.set_x2(time)
+            r := Prot.new(p, t, x, alto, nome, line.new(t, p, time, p, xloc = xloc.bar_time, color = c, width = nome == "4H" ? 3 : 2), label.new(t, p, "Protegido " + nome, xloc = xloc.bar_time, style = alto ? label.style_label_down : label.style_label_up, color = color.new(c, 100), textcolor = c, size = size.small, tooltip = (alto ? "Varreu um máximo, voltou para dentro e quebrou a estrutura em " : "Varreu um mínimo, voltou para dentro e quebrou a estrutura em ") + nome + ". Enquanto o preço não o passar, " + (alto ? "procuram-se vendas." : "procuram-se compras.")))
+            ev := 1
+    if not na(r)
+        r.x := alto ? math.min(r.x, low) : math.max(r.x, high)
+        r.l.set_x2(time)
+        if alto ? high > r.p : low < r.p
+            if verA
+                r.l.set_color(color.new(c, 65))
+                r.l.set_width(1)
+                r.e.set_textcolor(color.new(c, 50))
+                r.e.set_text(str.replace(r.e.get_text(), "Protegido", "Passado"))
+            else
+                r.l.delete()
+                r.e.delete()
+            r  := na
+            ev := -1
+    [r, vt, ev]
+
+var Prot S1 = na
+var Prot B1 = na
+var Prot S4 = na
+var Prot B4 = na
+var int  vS1 = na
+var int  vB1 = na
+var int  vS4 = na
+var int  vB4 = na
+[rS1, wS1, eS1] = f_segue(S1, vS1, s1P, s1Q, s1L, true, "1H", ok1)
+S1 := rS1
+vS1 := wS1
+[rB1, wB1, eB1] = f_segue(B1, vB1, b1P, b1Q, b1H, false, "1H", ok1)
+B1 := rB1
+vB1 := wB1
+[rS4, wS4, eS4] = f_segue(S4, vS4, s4P, s4Q, s4L, true, "4H", ok4)
+S4 := rS4
+vS4 := wS4
+[rB4, wB4, eB4] = f_segue(B4, vB4, b4P, b4Q, b4H, false, "4H", ok4)
+B4 := rB4
+vB4 := wB4
+
+// o mesmo máximo em 1H e 4H: uma etiqueta só
+f_junta(Prot a, Prot b) =>
+    if not na(a) and not na(b)
+        if a.p == b.p and b.e.get_text() != ""
+            a.e.set_text("Protegido 1H e 4H")
+            b.e.set_text("")
+f_junta(S1, S4)
+f_junta(B1, B4)
+
+// quem manda é o último a ser confirmado que ainda está de pé: 1 compras, −1 vendas
+f_manda(int antes, Prot s, Prot b, int es, int eb) =>
+    int r = es == 1 ? -1 : eb == 1 ? 1 : antes
+    r == -1 and na(s) ? (na(b) ? 0 : 1) : r == 1 and na(b) ? (na(s) ? 0 : -1) : r
+var int m1 = 0
+var int m4 = 0
+m1 := f_manda(m1, S1, B1, eS1, eB1)
+m4 := f_manda(m4, S4, B4, eS4, eB4)
+
+int  mz = ok1 ? m1 : m4
+Prot zz = mz == -1 ? (ok1 ? S1 : S4) : mz == 1 ? (ok1 ? B1 : B4) : na
+
+// ───── Gaps depois do protegido: é onde se espera pelo preço ─────
+// devolve os índices, do mais perto para o mais longe
+f_gaps(array<float> A, array<float> B, array<int> T, Prot v) =>
+    array<int> R = array.new<int>()
+    if not na(v) and not na(A)
+        array<float> D = array.new<float>()
+        array<int>   I = array.new<int>()
+        if A.size() > 0
+            for i = 0 to A.size() - 1
+                if T.get(i) >= v.t and (v.alto ? close <= B.get(i) and B.get(i) <= v.p : close >= A.get(i) and A.get(i) >= v.p)
+                    D.push(v.alto ? A.get(i) - close : close - B.get(i))
+                    I.push(i)
+        array<int> O = D.sort_indices(order.ascending)
+        if O.size() > 0
+            for k in O
+                R.push(I.get(k))
+    R
+array<float> gA = mz == -1 ? (ok1 ? v1A : v4A) : (ok1 ? c1A : c4A)
+array<float> gB = mz == -1 ? (ok1 ? v1B : v4B) : (ok1 ? c1B : c4B)
+array<int>   gT = mz == -1 ? (ok1 ? v1T : v4T) : (ok1 ? c1T : c4T)
+array<int>   gI = f_gaps(gA, gB, gT, zz)
+float g1 = gI.size() > 0 ? gA.get(gI.first()) : na
+float g2 = gI.size() > 0 ? gB.get(gI.first()) : na
+bool  noGap = not na(g1) and (mz == -1 ? high >= g1 : low <= g2)
+
+// ───── Iscos: os mais perto do preço ─────
+var array<line>  li = array.new<line>()
+var array<label> lb = array.new<label>()
+var array<box>   bx = array.new<box>()
+float atrG = ta.atr(50)
+
+f_iscos(array<float> P, array<int> T, bool alto, Prot fora, Prot fora4, bool ds) =>
+    float prim = na
+    if not na(P)
+        array<float> D = array.new<float>()
+        array<int>   I = array.new<int>()
+        if P.size() > 0
+            for i = 0 to P.size() - 1
+                float p = P.get(i)
+                bool  eProt = false
+                if not na(fora)
+                    eProt := fora.p == p
+                if not na(fora4) and not eProt
+                    eProt := fora4.p == p
+                if (alto ? p > math.max(close, high) : p < math.min(close, low)) and not eProt
+                    D.push(math.abs(p - close))
+                    I.push(i)
+        array<int> O = D.sort_indices(order.ascending)
+        int   n  = 0
+        float ul = na
+        if O.size() > 0
+            for k in O
+                float p = P.get(I.get(k))
+                if na(prim)
+                    prim := p
+                if ds and n < maxI and (na(ul) or math.abs(p - ul) > 1.5 * atrG)
+                    int fim = time + 10 * tfs * 1000
+                    li.push(line.new(T.get(I.get(k)), p, fim, p, xloc = xloc.bar_time, color = cI, style = line.style_dashed))
+                    lb.push(label.new(fim, p, "Isco  " + f_num(p), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cI, 100), textcolor = cI, size = size.small, tooltip = "Um " + (alto ? "máximo" : "mínimo") + " que ainda ninguém tirou e que não provou nada. Serve de alvo, não de sítio para o stop."))
+                    ul := p
+                    n  += 1
+    prim
+
+var table tb = table.new(onde == "Em cima, à direita" ? position.top_right : onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : position.bottom_left, 2, 5, bgcolor = color.new(chart.bg_color, 8), border_width = 0, frame_width = 1, frame_color = color.new(color.gray, 60))
+f_lin(int l, string a, string b, color c, string dz) =>
+    table.cell(tb, 0, l, a, text_color = color.gray, text_size = size.small, text_halign = text.align_left, tooltip = dz)
+    table.cell(tb, 1, l, b, text_color = chart.fg_color, text_size = size.small, text_halign = text.align_left, bgcolor = c, tooltip = dz)
+f_diz(int m, Prot s, Prot b) =>
+    string d = "Nada confirmado"
+    if m == -1 and not na(s)
+        d := "Vendas, " + f_num(s.p) + " protegido"
+    if m == 1 and not na(b)
+        d := "Compras, " + f_num(b.p) + " protegido"
+    d
+
+if barstate.islast
+    while li.size() > 0
+        line.delete(li.pop())
+    while lb.size() > 0
+        label.delete(lb.pop())
+    while bx.size() > 0
+        box.delete(bx.pop())
+    color nd = color.new(color.gray, 100)
+    float iC = f_iscos(ok1 ? h1P : h4P, ok1 ? h1T : h4T, true, S1, S4, ok1 or ok4)
+    float iB = f_iscos(ok1 ? l1P : l4P, ok1 ? l1T : l4T, false, B1, B4, ok1 or ok4)
+    if maxG > 0 and gI.size() > 0
+        color c = mz == -1 ? cS : cB
+        for k = 0 to math.min(maxG, gI.size()) - 1
+            int i = gI.get(k)
+            bx.push(box.new(gT.get(i), gB.get(i), time + 10 * tfs * 1000, gA.get(i), xloc = xloc.bar_time, bgcolor = color.new(c, k == 0 ? 82 : 91), border_color = color.new(c, 70), text = k == 0 ? (mz == -1 ? "Esperar aqui para vender" : "Esperar aqui para comprar") : "", text_size = size.small, text_color = chart.fg_color, text_halign = text.align_right))
+    if verT
+        f_lin(0, "4H", ok4 ? f_diz(m4, S4, B4) : "Desligado", m4 == -1 ? color.new(cS, 75) : m4 == 1 ? color.new(cB, 75) : nd, "O último máximo ou mínimo protegido em 4H que ainda não foi passado.")
+        f_lin(1, "1H", ok1 ? f_diz(m1, S1, B1) : "Desligado", m1 == -1 ? color.new(cS, 75) : m1 == 1 ? color.new(cB, 75) : nd, "O último máximo ou mínimo protegido em 1H que ainda não foi passado.")
+        float dg = na(g1) ? na : mz == -1 ? g1 - close : close - g2
+        f_lin(2, "Agora", mz == 0 ? "Espera por um protegido" : na(g1) ? "Sem gap, espera" : noGap ? "No gap, procura a varridela" : "A " + str.tostring(math.round(math.max(dg, 0))) + " pts do gap, espera", noGap ? color.new(cI, 65) : nd, "O movimento que saiu do protegido deixou gaps. O preço costuma voltar lá antes de continuar. É aí que se procura a varridela e a quebra em 5 e 1 minuto.")
+        f_lin(3, "Entrada", mz == 0 ? "Nenhuma" : ok1 and ok4 and m4 != 0 and m1 != m4 ? "Contra a 4H: alvo curto" : ok1 and ok4 and m4 == m1 ? "A favor da 4H: alvo longo" : "Sem confirmação da 4H", nd, "A favor: espera o fecho da vela de 1 minuto depois da varridela. Contra: só com nível alinhado e alvo no gap, não no outro extremo.")
+        float al = mz == -1 ? iB : mz == 1 ? iC : na
+        f_lin(4, "Alvo", na(al) ? "Nenhum isco perto" : f_num(al) + " · " + str.tostring(math.round(math.abs(al - close))) + " pts", nd, "O isco mais perto do lado para onde o preço deve ir.")
+    if tfs > 14400 or (tfs > 3600 and not on4)
+        f_lin(0, "Aviso", "Usa um gráfico de 1H ou menos", color.new(cI, 65), "")
+
+// ───── Alertas ─────
+f_avisa(int e, Prot v, bool alto, string nome) =>
+    if e == 1 and aNovo and not na(v)
+        alert(syminfo.ticker + ": " + (alto ? "máximo" : "mínimo") + " protegido em " + nome + ", " + f_num(v.p), alert.freq_once_per_bar)
+    if e == -1 and aPerd
+        alert(syminfo.ticker + ": o " + (alto ? "máximo" : "mínimo") + " protegido em " + nome + " foi passado", alert.freq_once_per_bar)
+f_avisa(eS1, S1, true, "1H")
+f_avisa(eB1, B1, false, "1H")
+f_avisa(eS4, S4, true, "4H")
+f_avisa(eB4, B4, false, "4H")
+var float gAv = na
+bool gNovo = noGap and (na(gAv) or gAv != g1)
+if gNovo
+    gAv := g1
+if aGap and gNovo
+    alert(syminfo.ticker + ": preço no gap para " + (mz == -1 ? "vender" : "comprar") + ", " + f_num(g1) + " a " + f_num(g2), alert.freq_once_per_bar)

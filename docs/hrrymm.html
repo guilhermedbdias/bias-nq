@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estratégia do hrrymm · NQ Hub</title><link rel="stylesheet" href="app.css?v=16"><style>
+.ps{list-style:none;margin:0;padding:0}.ps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ps li:last-child{border-bottom:1px solid var(--line)}.ps b{display:block}.ps .q{font-weight:650;font-variant-numeric:tabular-nums}.ps small{color:var(--mut);font-size:14.5px;display:block}
+figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}
+.pv{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:44px;align-items:start}@media(max-width:760px){.pv{grid-template-columns:1fr;gap:18px}}
+#d svg text,#c svg text,.pv text{font-size:13px}</style></head><body data-p="hrrymm">
+<main><h1>A estratégia do hrrymm</h1><p class="lead">Um máximo protegido por cima, um alvo por baixo e paciência até o preço voltar ao gap. Só depois se procura a entrada.</p>
+<div class="btns seg" id="ls" style="max-width:300px;margin:18px 0 22px"><button type="button" data-v="-1">Short</button><button type="button" data-v="1">Long</button></div>
+<div class="two"><section><h2>O desenho</h2><div class="chart" id="c"></div></section><section><h2>Por esta ordem</h2><ol class="ps" id="p"></ol></section></div>
+
+<section><h2>Protegido ou isco?</h2><p style="max-width:70ch">É a pergunta que ele faz antes de tudo. Se não souberes dizer que máximo te protege, não há venda.</p>
+<div class="half"><div><h3>Protegido</h3><p>Varreu um máximo anterior, fechou para dentro, caiu com força e quebrou a estrutura. O stop fica atrás dele. Só vale até o preço chegar ao alvo: depois pode ser tirado.</p></div><div><h3>Isco</h3><p>Máximos iguais, ou um máximo que ninguém tirou e que não provou nada. Mais cedo ou mais tarde o preço vai lá. Serve de alvo e é mau sítio para o stop.</p></div></div></section>
+
+<section><h2>A favor ou contra?</h2><p style="max-width:70ch">O preço anda, corrige e volta a andar. Antes de entrar, decide qual dos dois movimentos queres apanhar, porque a entrada e o alvo mudam.</p>
+<div class="scroll"><table style="max-width:860px"><thead><tr><th></th><th>A favor da 1H e da 4H</th><th>Contra, só a correção</th></tr></thead><tbody>
+<tr><td class="mut">Esperas que</td><td>o preço volte ao gap</td><td>o preço chegue a um nível alinhado</td></tr>
+<tr><td class="mut">Entrada</td><td>no fecho da vela de 1 minuto, depois da varridela</td><td>ordem limite no pavio, com a quebra já feita</td></tr>
+<tr><td class="mut">Alvo</td><td>o grande: abertura da semana ou mínimo antigo</td><td>curto: só até à zona onde a correção costuma acabar</td></tr>
+<tr><td class="mut">Para começar</td><td><b>é este</b></td><td>deixa para mais tarde</td></tr></tbody></table></div></section>
+
+<section><h2>Como escolhe o nível</h2><div class="pv"><svg viewBox="0 0 300 250" role="img" aria-label="Vela com um pavio comprido em baixo. A faixa entre 62% e 79% do pavio é onde fica a entrada">
+<rect x="96" y="141" width="150" height="24" fill="var(--gam)" fill-opacity=".2"/><g stroke="var(--line)"><line x1="96" x2="246" y1="60" y2="60"/><line x1="96" x2="246" y1="125" y2="125"/><line x1="96" x2="246" y1="190" y2="190"/></g><g stroke="var(--gam)"><line x1="96" x2="246" y1="141" y2="141"/><line x1="96" x2="246" y1="165" y2="165"/></g>
+<line x1="60" x2="60" y1="10" y2="190" stroke="var(--ink)" stroke-width="2"/><rect x="42" y="24" width="36" height="36" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<text x="252" y="64">0%</text><text x="252" y="129">50%</text><text x="252" y="145">62%</text><text x="252" y="169">79%</text><text x="252" y="194">100%</text><text x="104" y="157">entrada aqui</text><text x="24" y="222">Corpo em 0%, ponta do pavio em 100%.</text></svg>
+<ol class="ps"><li><span class="q">1</span><span><b>Procura um pavio que se veja em vários timeframes</b><small>4H, 1H e 15 minutos com a rejeição no mesmo sítio. É a isto que ele chama nível alinhado.</small></span></li><li><span class="q">2</span><span><b>Mede o pavio de 15 minutos</b><small>Do corpo à ponta. A entrada fica entre 62% e 79%. É o OTE, mas dentro do pavio.</small></span></li><li><span class="q">3</span><span><b>Afina em 5 e 1 minuto</b><small>Se o meio de um OB de 1 minuto cair dentro dessa faixa, é esse o preço.</small></span></li></ol></div></section>
+
+<section id="dias"><h2>Em dois dias reais</h2><div class="btns seg" id="ds" style="max-width:340px;margin:0 0 16px"><button type="button" data-v="dez">4 de dezembro</button><button type="button" data-v="nov">5 de novembro</button></div>
+<div class="two"><div><div class="chart" id="d"><p class="n">A carregar o gráfico…</p></div><p class="n" style="margin-top:8px">NQ a 5 minutos, horas de Lisboa. Entrada, stop e alvo aproximados. Foram escolhidos porque resultaram.</p></div><ol class="ps" id="dp"></ol></div></section>
+
+<section id="indicador"><h2>No teu gráfico</h2>
+<figure><img src="tv/protegido_nq.png?v=16" width="2250" height="1230" alt="NQ a 5 minutos: máximo protegido a vermelho, gap de 1H com o texto Esperar aqui para vender, iscos a tracejado e um quadro com a leitura" loading="lazy"><figcaption>4 de dezembro às 14:35 de Lisboa, antes da queda, desenhado pelo código do indicador com os preços reais. Horas de Nova Iorque.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" id="cp" disabled>Copiar o código do Protegido ou isco</button><span class="mut" role="status" id="ok"></span></div>
+<dl>
+<div><dt>Linha cheia</dt><dd>Máximo protegido a vermelho, mínimo protegido a verde. Quando o preço o passa, fica apagada e diz "Passado".</dd></div>
+<div><dt>Caixa</dt><dd>O gap de 1H que o movimento deixou. É aí que se espera pelo preço.</dd></div>
+<div><dt>Tracejado</dt><dd>Os iscos mais perto. São os alvos.</dd></div>
+<div><dt>Quadro</dt><dd>Diz o lado em 4H e em 1H, a que distância está o gap, se vais a favor ou contra, e o alvo.</dd></div>
+<div><dt>Alertas</dt><dd>Quando há um protegido novo, quando o preço chega ao gap e quando um protegido é passado.</dd></div>
+<div><dt>Com o AMD + VP</dt><dd>Este diz-te onde esperar. O <a class="lnk" href="indicadores.html?v=16">AMD + VP</a> marca o IDM, o BOS e o OB para entrar.</dd></div>
+</dl></section>
+
+<section><h2>Antes de usares</h2><div class="half"><div><h3>Chegar ao gap não chega</h3><p>Testei as marcas do indicador de 12 de outubro a 21 de dezembro: em 86 toques no gap, o preço virou em 52%. Ao acaso são 50%. O que ele faz a seguir, a varridela e a quebra, é decidido a olho e ainda não está testado.</p></div><div><h3>Os stops dele são muito curtos</h3><p id="st">Usa por vezes 10 pontos ou menos. Se o stop certo não couber no teu risco, baixa os contratos.</p></div></div>
+<p class="n">Resumo feito pelo NQ Hub a partir dos vídeos do trader. O NQ Hub não tem ligação a ele. O original está no <a class="lnk" href="https://www.youtube.com/@hrrymm" rel="noopener" target="_blank">canal do hrrymm no YouTube</a>.</p></section></main>
+<script src="app.js?v=16"></script><script src="sync.js?v=16"></script>
+<script>
+var S=-1,W0=0,DIA='dez',D0=null,WD=0;
+var ST=[['Alvo','Escolhe-o na vela do dia e da semana: abertura da semana, mínimo antigo ou gap por fechar.','Escolhe-o na vela do dia e da semana: abertura da semana, máximo antigo ou gap por fechar.'],
+['Protegido','Em 1H ou 4H, o preço varre um máximo, fecha para dentro, cai com força e quebra a estrutura.','Em 1H ou 4H, o preço varre um mínimo, fecha para dentro, sobe com força e quebra a estrutura.'],
+['Volta ao gap','Deixa o preço subir até ao gap de 1H que a queda deixou. Não compres essa subida.','Deixa o preço descer até ao gap de 1H que a subida deixou. Não vendas essa descida.'],
+['Varridela','Dentro do gap, o preço tira um máximo pequeno. É o teu IDM.','Dentro do gap, o preço tira um mínimo pequeno. É o teu IDM.'],
+['Quebra','Uma vela de 5 ou 1 minuto fecha abaixo do último mínimo. É o teu BOS.','Uma vela de 5 ou 1 minuto fecha acima do último máximo. É o teu BOS.'],
+['Entrada','No regresso ao OB da quebra, com o stop acima do último máximo.','No regresso ao OB da quebra, com o stop abaixo do último mínimo.'],
+['Até ao alvo','Quando houver outra quebra a favor, o stop passa para a entrada. Depois não se mexe mais.','Quando houver outra quebra a favor, o stop passa para a entrada. Depois não se mexe mais.']];
+var li=function(n,a,b){return '<li><span class="q">'+n+'</span><span><b>'+a+'</b><small>'+b+'</small></span></li>'};
+var bola=function(X,Y,n){return '<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="10" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="'+X.toFixed(1)+'" y="'+(Y+4.5).toFixed(1)+'" text-anchor="middle" style="fill:var(--bg);font-weight:650">'+n+'</text>'};
+function des(W){W0=W;
+  var H=W<520?310:Math.min(540,Math.round(W*.93)),t=14,b=14,x=function(v){return v/100*W},y=function(v){v=t+v/100*(H-t-b);return S<0?v:H-v},ln=function(a,c,p,q,e){return Ln(x(a),y(c),x(p),y(c),q,1.6,e||'')};
+  var P=[[2,46],[9,31],[14,39],[20,23],[25,33],[29,12],[33,32],[36,27],[43,74],[48,63],[53,70],[60,49],[64,54],[69,34],[72,48],[75,58],[79,40],[82,54],[85,48],[90,77],[93,70],[98,95]],r=function(a,c,p,q,f,o){return '<rect x="'+x(a)+'" y="'+Math.min(y(c),y(q))+'" width="'+(x(p)-x(a))+'" height="'+Math.abs(y(c)-y(q))+'" fill="'+f+'" opacity="'+o+'"/>'};
+  var s=r(37,34,86,46,'var(--gam)',.16)+r(79,40,98,94,'var(--bull)',.1)+r(79,32,98,40,'var(--bear)',.16)+ln(20,23,33,'var(--mut)',' stroke-dasharray="5 4"')+ln(25,33,42,'var(--mut)',' stroke-dasharray="5 4"')+ln(64,54,76,'var(--mut)',' stroke-dasharray="5 4"')+ln(2,94,99,'var(--bull)');
+  s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>';
+  [[1,6,87],[2,29,5],[3,47,40],[4,69,26],[5,75,65],[6,81,33],[7,96,64]].forEach(function(q){s+=bola(Math.max(11,Math.min(W-11,x(q[1]))),Math.max(11,Math.min(H-11,y(q[2]))),q[0])});
+  $('c').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema '+(S<0?'de venda':'de compra')+' com os sete passos numerados">'+s+'</svg>'}
+function up(){document.querySelectorAll('#ls button').forEach(function(b){var o=+b.dataset.v===S;b.className=o?'sel':'';b.setAttribute('aria-pressed',o)});$('p').innerHTML=ST.map(function(q,i){return li(i+1,q[0],q[S<0?1:2])}).join('');if(W0)des(W0)}
+$('ls').onclick=function(e){var b=e.target.closest('button');if(b){S=+b.dataset.v;up()}};up();onSize($('c'),des);
+
+var DI={dez:{z:[27288.5,27615.25,'2026-12-04T02:00Z','2026-12-04T14:40Z'],e:27258,s:27292,a:26822,te:'2026-12-04T14:40Z',ta:'2026-12-04T20:28Z',
+ n:[[1,'2026-12-03T17:50Z',27792.75,-18],[2,'2026-12-04T05:55Z',26931,20],[3,'2026-12-04T13:30Z',27333,-18],[4,'2026-12-04T14:00Z',27046,20],[5,'2026-12-04T14:36Z',27306,-18,14],[6,'2026-12-04T20:10Z',26822,-16,-14]],
+ p:[['Máximo protegido, 27 792,75','A queda da noite quebra a estrutura em 1H e confirma-o. A partir daqui só vendas.'],['Isco e alvo por baixo','A queda deixa um gap de 1H que começa em 27 288,5. O alvo é a abertura da semana.'],['13:30, a notícia','Um pavio entra no gap e fecha para fora. É a manipulação. Aqui não se entra.'],['A quebra','O preço perde o mínimo dessa vela. Agora o pavio também está protegido.'],['14:37, a entrada','Volta ao gap, varre o máximo pequeno e fecha para baixo. Stop de uns 34 pontos.'],['20:25, o alvo','Abertura da semana. Uns 436 pontos, perto de 13 vezes o risco.']]},
+ nov:{z:[28463,28518.25,'2026-11-05T00:00Z','2026-11-05T13:25Z'],e:28461,s:28471,a:28299,te:'2026-11-05T11:50Z',ta:'2026-11-05T12:55Z',
+ n:[[1,'2026-11-04T15:15Z',28969,-18],[2,'2026-11-05T01:20Z',28180,20],[3,'2026-11-05T09:20Z',28275,24],[4,'2026-11-05T11:50Z',28518,-18],[5,'2026-11-05T12:50Z',28299,22]],
+ p:[['Máximo protegido, 28 969','É também o máximo da semana.'],['A quebra em 1H','A queda da noite confirma-o e deixa um gap de 1H que começa em 28 463.'],['O regresso, em Londres','O preço sobe devagar até ao gap. Não é uma compra.'],['11:50, a entrada','Ordem limite no início do gap, com 10 pontos de stop. O preço ainda foi 4 pontos contra.'],['12:50, o alvo','O mínimo de onde a subida tinha partido. Uns 162 pontos, 16 vezes o risco.']]}};
+function dia(W){WD=W;if(!D0)return;var q=DI[DIA],B=D0[DIA],H=W<520?320:Math.min(520,Math.round(W*.84)),R=52,n=B.length,st=(W-R)/n,hi=Math.max.apply(0,B.map(function(b){return b[2]/4})),lo=Math.min.apply(0,B.map(function(b){return b[3]/4})),pd=(hi-lo)*.09;hi+=pd;lo-=pd;
+  var y=function(p){return 6+(hi-p)/(hi-lo)*(H-32)},ix=function(t){var m=Date.parse(t)/6e4,i=0;while(i<n-1&&B[i][0]<m)i++;return (i+.5)*st},s='';
+  var r=function(a,c,p,z,f,o){return '<rect x="'+a+'" y="'+y(c)+'" width="'+Math.max(2,p-a)+'" height="'+Math.max(2,y(z)-y(c))+'" fill="'+f+'" opacity="'+o+'"/>'};
+  s+=r(ix(q.z[2]),q.z[1],ix(q.z[3]),q.z[0],'var(--gam)',.16)+r(ix(q.te),q.e,ix(q.ta),q.a,'var(--bull)',.17)+r(ix(q.te),q.s,ix(q.ta),q.e,'var(--bear)',.4);
+  s+='<text x="'+(ix(q.z[2])*.45+ix(q.te)*.55)+'" y="'+(y(q.z[1])+(y(q.z[0])-y(q.z[1])>34?18:-6))+'" text-anchor="middle">gap de 1H</text>'+Ln(ix(q.n[0][1]),y(q.n[0][2]),W-R,y(q.n[0][2]),'var(--bear)',1.6)+Ln(ix(q.te),y(q.a),ix(q.ta),y(q.a),'var(--bull)',1.6);
+  B.forEach(function(b,i){var X=(i+.5)*st,o=b[1]/4,c=b[4]/4,u=c>=o;s+='<line x1="'+X.toFixed(1)+'" x2="'+X.toFixed(1)+'" y1="'+y(b[2]/4).toFixed(1)+'" y2="'+y(b[3]/4).toFixed(1)+'" stroke="var(--mut)"/>';if(st>1.6)s+='<rect x="'+(X-st*.34).toFixed(1)+'" y="'+y(Math.max(o,c)).toFixed(1)+'" width="'+(st*.68).toFixed(1)+'" height="'+Math.max(1,Math.abs(y(o)-y(c))).toFixed(1)+'" fill="'+(u?'var(--bg)':'var(--mut)')+'" stroke="var(--mut)" stroke-width=".7"/>'});
+  for(var p=Math.ceil(lo/200)*200;p<hi;p+=200)s+='<text x="'+(W-R+6)+'" y="'+(y(p)+4)+'">'+pt(p)+'</text>';
+  var pas=W<620?6:3;B.forEach(function(b,i){if(b[0]%(pas*60)===0&&(i+.5)*st>18&&(i+.5)*st<W-R-18)s+='<text x="'+(i+.5)*st+'" y="'+(H-6)+'" text-anchor="middle">'+hm(b[0]*6e4)+'</text>'});
+  q.n.forEach(function(k){s+=bola(Math.max(11,ix(k[1])+(k[4]||0)),Math.max(11,Math.min(H-34,y(k[2])+k[3])),k[0])});
+  $('d').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="NQ a 5 minutos com os passos numerados, explicados na lista">'+s+'</svg>'}
+function upd(){document.querySelectorAll('#ds button').forEach(function(b){var o=b.dataset.v===DIA;b.className=o?'sel':'';b.setAttribute('aria-pressed',o)});$('dp').innerHTML=DI[DIA].p.map(function(q,i){return li(i+1,q[0],q[1])}).join('');if(WD)dia(WD)}
+$('ds').onclick=function(e){var b=e.target.closest('button');if(b){DIA=b.dataset.v;upd()}};upd();onSize($('d'),dia);
+J('hrrymm_dias.json').then(function(d){D0=d;if(WD)dia(WD)}).catch(function(){$('d').innerHTML='<p class="mut">Não consegui ler o gráfico. Recarrega a página.</p>'});
+fetch('tv/protegido_nq.pine?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){$('cp').disabled=false;$('cp').onclick=function(){copyTo(t,$('ok'),'Copiado. Agora cola no Pine Editor.')}}).catch(function(){$('ok').textContent='Não consegui ler o código. Recarrega a página.'});
+J('horas.json').then(function(h){var i=h.stops.indexOf(10),q=h.horas.filter(function(x){return x.t==='14:30'})[0];if(i>=0&&q)$('st').textContent='Usa por vezes 10 pontos ou menos. Na abertura das 14:30, um stop de 10 pontos é tocado em meia hora em '+q.p[i]+'% das entradas ao acaso. Se o stop certo não couber no teu risco, baixa os contratos.'}).catch(function(){});
+J('hub.json').then(tick).catch(function(){});
+</script></body></html>
