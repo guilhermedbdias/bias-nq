@@ -1,2 +1,36 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-104632
+minutos 5333500 2010-11-14 18:01:00 2026-11-13 16:13:00 9 s
+estrutura 12 s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/corre.py", line 7, in um
+    def um(a): return K.dias(P,passos=(3,5),k_d=a[2],ini=a[0],fim=a[1]).assign(kd=a[2])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/ciclos.py", line 134, in dias
+    pc=o[i830-a]; ob8,lr8,_=niveis(i830,pc); z=(M>=NA)&(M<OP); mn=(X1[z]*s).min()*s
+                                                                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/_core/_methods.py", line 45, in _amin
+    return umr_minimum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation minimum which has no identity
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/bias-nq/bias-nq/research/corre.py", line 13, in <module>
+    with Pool(4) as p: r=pd.concat(p.map(um,Y,chunksize=1))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 774, in get
+    raise self._value
+ValueError: zero-size array to reduction operation minimum which has no identity
