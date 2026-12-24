@@ -3,16 +3,19 @@
 indicator("Pre market high e low", "Pre market", overlay = true, max_lines_count = 500, max_labels_count = 500)
 
 int   dias = input.int(20, "Quantos dias mostrar", minval = 1, maxval = 200)
+int   fim  = input.int(16, "A linha acaba às (hora de Nova Iorque)", minval = 10, maxval = 17)
 bool  para = input.bool(false, "Parar a linha quando é varrida")
-color cor  = input.color(#2962ff, "Cor")
-int   larg = input.int(2, "Grossura", minval = 1, maxval = 4)
+color cor  = input.color(#000000, "Cor")
+int   larg = input.int(1, "Grossura", minval = 1, maxval = 4)
+string tam = input.string("Pequeno", "Texto", options = ["Pequeno", "Normal", "Grande"])
+string letra = tam == "Pequeno" ? size.small : tam == "Normal" ? size.normal : size.large
 
 // Horas sempre de Nova Iorque, seja qual for o fuso do gráfico
 string NY = "America/New_York"
 int  m     = hour(time, NY) * 60 + minute(time, NY)
 bool serve = timeframe.isintraday and timeframe.in_seconds() <= 1800
 bool pre   = serve and m >= 300 and m < 570
-bool rth   = serve and m >= 570 and m < 960
+bool rth   = serve and m >= 570 and m < fim * 60
 bool novo  = pre and bar_index > 0 and (not pre[1] or dayofmonth(time, NY) != dayofmonth(time[1], NY))
 
 var array<line>  ls = array.new<line>()
@@ -34,8 +37,9 @@ nova(float p) =>
         line.delete(ls.shift())
     l
 
-texto(string t, string estilo) =>
-    label b = label.new(bar_index, close, t, color = color.new(cor, 100), textcolor = cor, style = estilo, size = size.normal)
+// Por cima da linha, encostado à ponta direita, a negrito e itálico
+texto(string t) =>
+    label b = label.new(bar_index, close, t, color = color.new(cor, 100), textcolor = cor, style = label.style_label_lower_right, size = letra, text_formatting = text.format_bold + text.format_italic)
     bs.push(b)
     if bs.size() > dias * 2
         label.delete(bs.shift())
@@ -56,8 +60,8 @@ if novo
     on := true
     lh := nova(high)
     ll := nova(low)
-    bh := texto("High pre market", label.style_label_lower_right)
-    bl := texto("Low pre market", label.style_label_upper_right)
+    bh := texto("High pre market")
+    bl := texto("Low pre market")
 else if pre and on
     if high > hi
         hi := high
@@ -77,7 +81,7 @@ if on and (pre or rth)
     if not (para and vl)
         mexe(ll, bl, lo, para and sl ? bar_index : x)
 else if on
-    // Passou das 16:00: a linha fica onde o dia acabou
+    // Passou a hora: a linha fica onde o dia acabou
     if not (para and vh)
         mexe(lh, bh, hi, bar_index - 1)
     if not (para and vl)

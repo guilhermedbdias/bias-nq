@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verificar resultados · NQ Hub</title><link rel="stylesheet" href="app.css?v=20"><link rel="stylesheet" href="journal.css?v=20"></head><body data-p="verificar">
+<title>Verificar resultados · NQ Hub</title><link rel="stylesheet" href="app.css?v=21"><link rel="stylesheet" href="journal.css?v=21"></head><body data-p="verificar">
 <main><h1 id="h"></h1><p class="lead" id="l"></p>
 <section style="margin-top:26px"><h2>Os números que te mostraram</h2><div class="f" id="f"></div><div class="btns"><button type="button" id="ex">Ver um exemplo</button><button type="button" id="jr" hidden>Usar o meu Journal</button></div><p class="n" id="o" style="margin-top:10px"></p></section>
 <div class="two"><section><h2>Podia ser sorte?</h2><div class="chart" id="c"></div><p id="s" style="margin-top:10px"></p></section><section><h2>As contas</h2><dl id="d"></dl></section></div>
 <section><h2>O que pedir a quem te mostra isto</h2><ul style="max-width:70ch;padding-left:20px;margin:0"><li>O extrato da corretora com todas as trades, e não uma imagem.</li><li>As datas de início e de fim. Um mês bom escolhe-se a dedo.</li><li>As trades a zero e as comissões. Muita gente deixa-as de fora.</li><li>Quantas contas rebentaram pelo caminho.</li><li>Se os resultados são em direto ou marcados no gráfico depois.</li></ul></section></main>
-<script src="app.js?v=20"></script><script src="sync.js?v=20"></script><script src="risco.js?v=20"></script>
+<script src="app.js?v=21"></script><script src="sync.js?v=21"></script><script src="risco.js?v=21"></script>
 <script>
 var CP=[['g','Trades ganhas',1],['p','Trades perdidas',1],['z','Trades a zero',1],['mg','Ganho médio',.1],['mp','Perda média',.1],['net','Total que dizem ter (opcional)',1]],EX={g:161,p:47,z:14,mg:69.6,mp:23.2,net:7006},X=Object.assign({},EX),orig='Exemplo: um cartão de resultados que anda nas redes, em pontos.';
 $('f').innerHTML=CP.map(function(c){return '<div><label for="i_'+c[0]+'">'+c[1]+'</label><input id="i_'+c[0]+'" type="number" inputmode="decimal" min="'+(c[0]==='net'?'':0)+'" step="'+c[2]+'"></div>'}).join('');

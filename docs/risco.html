@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Risco · NQ Hub</title><link rel="stylesheet" href="app.css?v=20"><link rel="stylesheet" href="journal.css?v=20"><style>td.r{white-space:nowrap}</style></head><body data-p="risco">
+<title>Risco · NQ Hub</title><link rel="stylesheet" href="app.css?v=21"><link rel="stylesheet" href="journal.css?v=21"><style>td.r{white-space:nowrap}</style></head><body data-p="risco">
 <main id="app"></main>
-<script src="app.js?v=20"></script><script src="sync.js?v=20"></script><script src="risco.js?v=20"></script>
+<script src="app.js?v=21"></script><script src="sync.js?v=21"></script><script src="risco.js?v=21"></script>
 <script>
 var C=rCfg(),HO=null,HB=null;
 function usd(v){return (v<0?'−':'')+'$'+nf(Math.abs(v))}
@@ -18,7 +18,7 @@ function grupos(A){
   return G.map(function(g){var m={};A.forEach(function(x){var k=g[1](x);if(k)(m[k]=m[k]||[]).push(x)});
     return [g[0],Object.keys(m).map(function(k){var a=m[k],r=a.filter(function(x){return x.r!==null});return {k:k,n:a.length,w:a.filter(function(x){return x.p>0}).length/a.length,r:r.length?r.reduce(function(s,x){return s+x.r},0)/r.length:null,p:a.reduce(function(s,x){return s+x.p},0)}}).sort(function(a,b){return g[0]==='Hora'?(a.k<b.k?-1:1):b.p-a.p})]}).filter(function(g){return g[1].length>1})}
 function vTrades(){
-  var A=todas();if(!A.length)return '<p class="mut">Ainda não há trades com PnL neste browser. Preenche o <a class="lnk" href="journal.html?v=20">Journal</a> com hora, stop e resultado, e isto mostra-te onde ganhas e onde perdes.</p>';
+  var A=todas();if(!A.length)return '<p class="mut">Ainda não há trades com PnL neste browser. Preenche o <a class="lnk" href="journal.html?v=21">Journal</a> com hora, stop e resultado, e isto mostra-te onde ganhas e onde perdes.</p>';
   var G=grupos(A),all=[];G.forEach(function(g){g[1].forEach(function(x){if(x.n>=10&&x.n<A.length&&g[0]!=='Qualidade')all.push([g[0],x])})});all.sort(function(a,b){return a[1].p-b[1].p});
   var pior=all[0],bom=all[all.length-1],h='';
   if(pior&&pior[1].p<0)h+='<p class="lead">Onde perdes mais: <b>'+pior[0].toLowerCase()+' '+esc(pior[1].k)+'</b> ('+usd(pior[1].p)+' em '+pior[1].n+' trades).'+(bom&&bom[1].p>0?' Onde ganhas mais: <b>'+bom[0].toLowerCase()+' '+esc(bom[1].k)+'</b> ('+usd(bom[1].p)+' em '+bom[1].n+').':'')+'</p>';
