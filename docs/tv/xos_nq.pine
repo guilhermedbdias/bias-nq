@@ -1,0 +1,909 @@
+//@version=6
+// NQ Hub · Apostles + XOS
+// Um modelo por dia, por esta ordem: coroa (FBOS) → RBOS → regresso ao POI → 2 de 3 sinais → alvos.
+// As regras seguem o manual "Fries & Apostles × XOS Framework", de ArcticRunsXD. O código é do NQ Hub, sem ligação ao autor.
+// Só decide com velas fechadas: o que está marcado não muda depois.
+// O TradingView não dá o footprint nem o DOM a este código. As ordens são estimadas pelas velas de 1 minuto.
+indicator("NQ Hub · Apostles + XOS", "XOS", overlay = true, max_boxes_count = 200, max_lines_count = 300, max_labels_count = 300, max_bars_back = 2000)
+
+G0 = "GAMMA DE HOJE (OPCIONAL)"
+string txt   = input.text_area("", "Valores", group = G0, tooltip = "No site, na página Apostles + XOS, carrega em Copiar o gamma de hoje e cola aqui por cima do que cá estiver. Sem isto o indicador funciona na mesma, só não diz o regime de gamma.")
+G1 = "Modelo"
+int    nDias = input.int(2, "Dias no gráfico", minval = 1, maxval = 10, group = G1)
+int    mins  = input.int(45, "Minutos que pode estar fora do nível", minval = 5, maxval = 240, step = 5, group = G1, tooltip = "FBOS: passa o nível e fecha outra vez para dentro. Se ficar lá fora mais tempo do que isto, foi uma quebra verdadeira e não conta.")
+int    nPiv  = input.int(3, "Velas de cada lado de um máximo ou mínimo", minval = 1, maxval = 10, group = G1)
+string modoR = input.string("Fecho", "RBOS com", options = ["Fecho", "Pavio"], group = G1, tooltip = "O manual aceita os dois. Com fecho há menos quebras falsas.")
+float  rrMin = input.float(2, "R mínimo até ao alvo 1", minval = 0, step = 0.5, group = G1, tooltip = "Abaixo disto não há gatilho, mesmo com os sinais todos.")
+int    folga = input.int(4, "Folga do stop (ticks)", minval = 0, group = G1)
+string symE  = input.symbol("CME_MINI:ES1!", "Comparar com", group = G1, tooltip = "Se o NQ varreu um nível e o ES não varreu o dele, é um dos três sinais.")
+G2 = "O que se vê"
+bool   vSe   = input.bool(true, "Sessões", group = G2, inline = "a")
+bool   vNi   = input.bool(true, "Níveis do dia", group = G2, inline = "a")
+bool   vVp   = input.bool(true, "Volume de ontem", group = G2, inline = "a")
+bool   vRe   = input.bool(true, "Reentradas", group = G2, inline = "b", tooltip = "Depois do POI principal, marca no máximo duas zonas mais pequenas a favor. À terceira o manual manda deixar passar.")
+bool   vVw   = input.bool(false, "VWAP", group = G2, inline = "b")
+bool   vOr   = input.bool(false, "Primeiros 5 minutos de NY", group = G2, inline = "b")
+bool   vPn   = input.bool(true, "Quadro", group = G2, inline = "c")
+string onde  = input.string("Em baixo, à esquerda", "", options = ["Em cima, à direita", "Em cima, à esquerda", "Em baixo, à direita", "Em baixo, à esquerda"], group = G2, inline = "c")
+bool   curto = input.bool(false, "curto", group = G2, inline = "c", tooltip = "Curto: só o modelo, o que fazer agora e os sinais.")
+color  cA    = input.color(#c8963e, "Cor de destaque", group = G2, tooltip = "Só há uma cor. Tudo o resto usa a cor do teu gráfico, em cinzento.")
+G3 = "Alertas"
+bool   aF    = input.bool(true, "FBOS", group = G3, inline = "a")
+bool   aR    = input.bool(true, "RBOS", group = G3, inline = "a")
+bool   aP    = input.bool(true, "Chegou ao POI", group = G3, inline = "a")
+bool   aG    = input.bool(true, "Gatilho", group = G3, inline = "a", tooltip = "Depois cria um alerta no TradingView com este indicador e a condição Qualquer chamada da função alert().")
+
+color FG = chart.fg_color
+color BG = chart.bg_color
+f_c(int tr) => color.new(FG, tr)
+f_n(float x) => str.tostring(math.round_to_mintick(x), format.mintick)
+f_h(int t) => str.format_time(t, "HH:mm", "Europe/Lisbon")
+
+// ───── Tempo: o dia começa às 18:00 de Nova Iorque ─────
+TZ = "America/New_York"
+int  nyT  = time + 21600000
+int  dia  = math.round(timestamp("UTC", year(nyT, TZ), month(nyT, TZ), dayofmonth(nyT, TZ), 0, 0) / 86400000)
+int  mn   = hour(nyT, TZ) * 60 + minute(nyT, TZ)
+int  sem  = math.floor((dia + 3) / 7)
+int  tfM  = math.max(1, math.round(timeframe.in_seconds() / 60))
+bool nova = na(dia[1]) or dia != dia[1]
+bool asia = mn >= 120 and mn < 360
+bool lon  = mn >= 480 and mn < 660
+bool nyo  = mn >= 930 and mn < 1020
+bool pm   = mn >= 1170 and mn < 1320
+bool ok   = barstate.isconfirmed
+float atr = nz(ta.atr(50), high - low)
+
+// ───── Outros dados ─────
+[pdh, pdl] = request.security(syminfo.tickerid, "1D", [high[1], low[1]], lookahead = barmerge.lookahead_on)
+[pwh, pwl] = request.security(syminfo.tickerid, "1W", [high[1], low[1]], lookahead = barmerge.lookahead_on)
+[eH, eL] = request.security(symE, timeframe.period, [high, low], ignore_invalid_symbol = true)
+[ePdh, ePdl] = request.security(symE, "1D", [high[1], low[1]], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+[ePwh, ePwl] = request.security(symE, "1W", [high[1], low[1]], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+
+// Direção: último fecho para lá de um máximo ou mínimo confirmado
+f_dir() =>
+    var int d = 0
+    float a = fixnan(ta.pivothigh(high, 2, 2))
+    float b = fixnan(ta.pivotlow(low, 2, 2))
+    d := not na(a) and close > a ? 1 : not na(b) and close < b ? -1 : d
+    d
+f_dirAnt() =>
+    int d = f_dir()
+    d[1]
+int dD  = request.security(syminfo.tickerid, "1D", f_dirAnt(), lookahead = barmerge.lookahead_on)
+int d4  = request.security(syminfo.tickerid, "240", f_dirAnt(), lookahead = barmerge.lookahead_on)
+int d15 = request.security(syminfo.tickerid, timeframe.in_seconds() < 900 ? "15" : timeframe.period, f_dirAnt(), lookahead = barmerge.lookahead_on)
+
+// ───── Volume profile do dia anterior: VAH, POC e VAL com 70% ─────
+f_perfil() =>
+    var array<float> vh = array.new<float>()
+    var array<float> vl = array.new<float>()
+    var array<float> vv = array.new<float>()
+    var float poc = na
+    var float vah = na
+    var float val = na
+    var int   ch  = na
+    var bool  inteiro = false
+    int nt = time + 21600000
+    int k  = year(nt, "America/New_York") * 10000 + month(nt, "America/New_York") * 100 + dayofmonth(nt, "America/New_York")
+    if na(ch) or k != ch
+        if vv.size() > 0 and inteiro
+            float hi = vh.max()
+            float lo = vl.min()
+            float ps = math.max(syminfo.mintick * 2, (hi - lo) / 240)
+            int   nr = int(math.max(1, math.ceil((hi - lo) / ps)))
+            array<float> r = array.new<float>(nr, 0.0)
+            for i = 0 to vv.size() - 1
+                int a = int(math.min(nr - 1, math.floor((vl.get(i) - lo) / ps)))
+                int b = int(math.min(nr - 1, math.floor((vh.get(i) - lo) / ps)))
+                float parte = vv.get(i) / (b - a + 1)
+                for j = a to b
+                    r.set(j, r.get(j) + parte)
+            float tot = r.sum()
+            if tot > 0
+                int ip = r.indexof(r.max())
+                int up = ip
+                int dn = ip
+                float ac = r.get(ip)
+                while ac < 0.7 * tot and (up < nr - 1 or dn > 0)
+                    float u = up < nr - 1 ? r.get(up + 1) : -1.0
+                    float w = dn > 0 ? r.get(dn - 1) : -1.0
+                    if u >= w
+                        up += 1
+                        ac += u
+                    else
+                        dn -= 1
+                        ac += w
+                poc := lo + (ip + 0.5) * ps
+                vah := lo + (up + 1) * ps
+                val := lo + dn * ps
+        inteiro := not na(ch)
+        ch := k
+        vh.clear()
+        vl.clear()
+        vv.clear()
+    if not na(volume) and volume > 0
+        vh.push(high)
+        vl.push(low)
+        vv.push(volume)
+    [poc, vah, val]
+[poc, vah, val] = request.security(syminfo.tickerid, timeframe.in_seconds() > 60 ? "1" : timeframe.period, f_perfil())
+
+// ───── Quem ataca: estimativa pelo sítio onde fecha cada vela de 1 minuto ─────
+f_lado() => high > low ? volume * (2 * (close - low) / (high - low) - 1) : 0.0
+[LH, LL, LD] = request.security_lower_tf(syminfo.tickerid, timeframe.in_seconds() > 60 ? "1" : timeframe.period, [high, low, f_lado()])
+// Últimas velas de 1 minuto: máximo, mínimo e delta somado. Sem velas de 1 minuto, usa as do gráfico.
+var array<float> uH = array.new<float>()
+var array<float> uL = array.new<float>()
+var array<float> uC = array.new<float>()
+var float cvd = 0.0
+if ok
+    int nv = LD.size()
+    for i = 0 to math.max(nv - 1, 0)
+        cvd += nv > 0 ? LD.get(i) : f_lado()
+        uH.push(nv > 0 ? LH.get(i) : high)
+        uL.push(nv > 0 ? LL.get(i) : low)
+        uC.push(cvd)
+    while uH.size() > 90
+        uH.shift()
+        uL.shift()
+        uC.shift()
+
+// Delta contra o preço: extremo novo nesta vela, com menos força do que no máximo ou mínimo anterior
+f_contra(int s) =>
+    bool r = false
+    int n  = uH.size()
+    int nv = math.max(LD.size(), 1)
+    if n > nv + 8
+        int e = n - 1
+        for i = n - nv to n - 1
+            if s < 0 ? uH.get(i) > uH.get(e) : uL.get(i) < uL.get(e)
+                e := i
+        int  j = e - 3
+        bool visto = false
+        while j >= 3 and not visto
+            bool q = true
+            for k = 1 to 3
+                if s < 0 ? (uH.get(j - k) >= uH.get(j) or uH.get(j + k) > uH.get(j)) : (uL.get(j - k) <= uL.get(j) or uL.get(j + k) < uL.get(j))
+                    q := false
+            if q
+                visto := true
+                r := s < 0 ? uH.get(e) > uH.get(j) and uC.get(e) < uC.get(j) : uL.get(e) < uL.get(j) and uC.get(e) > uC.get(j)
+            j -= 1
+    r
+// Volume contra o normal desta hora nos dias anteriores
+var array<float> vh0 = array.new<float>(1440, na)
+float vNor = vh0.get(mn)
+if ok
+    vh0.set(mn, na(vNor) ? volume : vNor + 0.15 * (volume - vNor))
+
+// ───── VWAP (opcional) ─────
+var float sPV = 0.0
+var float sV  = 0.0
+var float sP2 = 0.0
+sPV := (nova ? 0.0 : sPV) + hlc3 * volume
+sV  := (nova ? 0.0 : sV) + volume
+sP2 := (nova ? 0.0 : sP2) + hlc3 * hlc3 * volume
+float vw = sV > 0 ? sPV / sV : na
+float dp = sV > 0 ? math.sqrt(math.max(sP2 / sV - vw * vw, 0)) : na
+plot(vVw ? vw : na, "VWAP", f_c(40), 1, plot.style_linebr)
+plot(vVw ? vw + 2 * dp : na, "+2 desvios", f_c(75), 1, plot.style_linebr)
+plot(vVw ? vw - 2 * dp : na, "−2 desvios", f_c(75), 1, plot.style_linebr)
+
+// ───── Sessões ─────
+type Sessao
+    float h
+    float l
+    float eh
+    float el
+    int   d
+    box   b
+type Dia
+    float h
+    float l
+    int   t0
+    float a18
+    float a00
+    float a930
+    float oH
+    float oL
+    int   tO
+    float pH
+    float pL
+    string ab = ""
+var Dia    D  = Dia.new()
+var Sessao SF = Sessao.new()
+var Sessao SA = Sessao.new()
+var Sessao SL = Sessao.new()
+var Sessao SN = Sessao.new()
+var array<box> caixas  = array.new<box>()
+var array<int> caixasD = array.new<int>()
+
+f_sessao(Sessao S, bool inicio, bool dentro, string nome, string dz, int tr) =>
+    if inicio
+        S.h  := high
+        S.l  := low
+        S.eh := eH
+        S.el := eL
+        S.d  := dia
+        if vSe and nome != ""
+            S.b := box.new(time, high, time_close, low, xloc = xloc.bar_time, bgcolor = f_c(tr), border_color = f_c(100), text = nome, text_size = size.small, text_color = f_c(45), text_halign = text.align_left, text_valign = text.align_top)
+            caixas.push(S.b)
+            caixasD.push(dia)
+    else if dentro and not na(S.h)
+        S.h  := math.max(S.h, high)
+        S.l  := math.min(S.l, low)
+        S.eh := na(S.eh) ? eH : math.max(S.eh, nz(eH, S.eh))
+        S.el := na(S.el) ? eL : math.min(S.el, nz(eL, S.el))
+        if vSe and nome != "" and not na(S.b)
+            S.b.set_top(S.h)
+            S.b.set_bottom(S.l)
+            S.b.set_right(time_close)
+    S.h
+
+int  mnA = nz(mn[1], -1)
+bool flo = mn >= 1260 or mn < 120
+if nova
+    D.h    := high
+    D.l    := low
+    D.t0   := time
+    D.a18  := open
+    D.a00  := na
+    D.a930 := na
+    D.ab   := ""
+else
+    D.h := math.max(D.h, high)
+    D.l := math.min(D.l, low)
+if mn >= 360 and (nova or mnA < 360)
+    D.a00 := open
+f_sessao(SF, mn >= 1260 and (mnA < 1260 or nova), flo, "", "", 100)
+f_sessao(SA, asia and (mnA < 120 or nova), asia, "Ásia", "", 94)
+f_sessao(SL, lon and (mnA < 480 or nova), lon, "Londres", "", 95)
+f_sessao(SN, nyo and (mnA < 930 or nova), nyo, "Nova Iorque", "", 96)
+
+// ───── Abertura de Nova Iorque: primeiros 30 minutos ─────
+if mn >= 930 and (mnA < 930 or nova)
+    D.a930 := open
+    D.oH   := high
+    D.oL   := low
+    D.pH   := high
+    D.pL   := low
+    D.tO   := time
+else if mn >= 930 and mn < 960 and not na(D.a930)
+    D.pH := math.max(D.pH, high)
+    D.pL := math.min(D.pL, low)
+    if mn < 935
+        D.oH := D.pH
+        D.oL := D.pL
+if ok and not na(D.a930) and D.ab == "" and mn + tfM >= 960 and mn < 1320
+    float r  = math.max(D.pH - D.pL, syminfo.mintick)
+    float up = (D.pH - D.a930) / r
+    float fe = (close - D.pL) / r
+    bool foraV = not na(vah) and (D.a930 > vah or D.a930 < val)
+    bool denV  = not na(vah) and close < vah and close > val
+    D.ab := foraV and denV ? "Rejeição: voltou para dentro do valor de ontem" : up <= 0.12 and fe <= 0.3 ? "Drive para baixo: não a contraries" : up >= 0.88 and fe >= 0.7 ? "Drive para cima: não a contraries" : up <= 0.5 and fe <= 0.25 ? "Testou em cima e caiu" : up >= 0.5 and fe >= 0.75 ? "Testou em baixo e subiu" : "Leilão: anda para os dois lados"
+
+// ───── Semana: que lado já foi feito ─────
+var float wO = na
+var float wH = na
+var float wL = na
+var int   wTH = na
+var int   wTL = na
+bool semN = nova and (na(sem[1]) or sem != sem[1])
+if semN
+    wO  := open
+if semN or high > wH
+    wH  := high
+    wTH := time
+if semN or low < wL
+    wL  := low
+    wTL := time
+
+// ───── Liquidez por varrer ─────
+type Nivel
+    string nome
+    int    tier
+    float  p
+    float  e
+    int    q = na
+    int    iq = na
+    float  ext = na
+    int    iExt = na
+    bool   es = false
+var array<Nivel> NC = array.new<Nivel>()
+var array<Nivel> NB = array.new<Nivel>()
+
+f_poe(int s, string nome, int tier, float p, float e) =>
+    if not na(p) and (s < 0 ? high <= p : low >= p)
+        if s < 0
+            NC.push(Nivel.new(nome, tier, p, e))
+        else
+            NB.push(Nivel.new(nome, tier, p, e))
+
+if ok
+    if nova
+        NC.clear()
+        NB.clear()
+        f_poe(-1, "PWH", 1, pwh, ePwh)
+        f_poe(1, "PWL", 1, pwl, ePwl)
+        f_poe(-1, "PDH", 1, pdh, ePdh)
+        f_poe(1, "PDL", 1, pdl, ePdl)
+    if mn >= 120 and (mnA < 120 or nova)
+        f_poe(-1, "máx. FLOUT", 2, SF.h, SF.eh)
+        f_poe(1, "mín. FLOUT", 2, SF.l, SF.el)
+    if mn >= 360 and mnA < 360 and not nova and SA.d == dia
+        f_poe(-1, "máx. Ásia", 2, SA.h, SA.eh)
+        f_poe(1, "mín. Ásia", 2, SA.l, SA.el)
+    if mn >= 660 and mnA < 660 and not nova and SL.d == dia
+        f_poe(-1, "máx. Londres", 2, SL.h, SL.eh)
+        f_poe(1, "mín. Londres", 2, SL.l, SL.el)
+
+// ───── Modelo ─────
+type Modelo
+    int    s
+    int    d
+    string quem
+    string nome
+    int    tier
+    float  lvl
+    float  coroa
+    int    iC
+    int    tC
+    float  eC
+    int    tF
+    bool   es
+    float  perto
+    float  longe
+    int    tP
+    float  rb
+    int    tRb0
+    int    tR = na
+    int    fase = 1
+    string fim = ""
+    bool   saiu = false
+    bool   vis = false
+    int    nT = 0
+    int    tT = na
+    float  vx = na
+    float  vol = 0.0
+    float  volN = 0.0
+    bool   abso = false
+    bool   div = false
+    float  rr = na
+    float  ent = na
+    float  stop = na
+    float  a1 = na
+    float  a2 = na
+    string n2 = ""
+    int    tG = na
+    bool   f1 = false
+    float  lo = na
+    float  zP = na
+    float  zL = na
+    bool   rz = false
+    label  lv
+    float  re = na
+    int    iRe = na
+    int    nRe = 0
+    array<box>   bx
+    array<line>  ln
+    array<label> lb
+var array<Modelo> MD = array.new<Modelo>()
+
+// Índice do modelo vivo de um lado; −1 se não houver
+f_vivo(int s) =>
+    int r = -1
+    if MD.size() > 0
+        for i = MD.size() - 1 to math.max(0, MD.size() - 6)
+            Modelo m = MD.get(i)
+            if r < 0 and m.s == s and m.d == dia and m.fase > 0 and m.fase < 5
+                r := i
+    r
+
+f_txt(Modelo m, int t, float p, string tx, bool cima, string dz) =>
+    m.lb.push(label.new(t, p, tx, xloc = xloc.bar_time, style = cima ? label.style_label_down : label.style_label_up, color = f_c(100), textcolor = f_c(15), size = size.small, tooltip = dz))
+f_lin(Modelo m, int t1, int t2, float p, color c, string est, int w) =>
+    m.ln.push(line.new(t1, p, t2, p, xloc = xloc.bar_time, color = c, style = est, width = w))
+
+f_apaga(Modelo m) =>
+    while m.bx.size() > 0
+        box.delete(m.bx.pop())
+    while m.ln.size() > 0
+        line.delete(m.ln.pop())
+    while m.lb.size() > 0
+        label.delete(m.lb.pop())
+    m.d
+
+// Acaba o modelo. Sem RBOS não chegou a existir: sai do gráfico.
+f_acaba(Modelo m, int fase, string fim) =>
+    bool ficou = not na(m.tR)
+    m.fase := fase
+    m.fim  := fim
+    if not ficou
+        f_apaga(m)
+    else if m.bx.size() > 0
+        for b in m.bx
+            b.set_right(time_close)
+            b.set_bgcolor(f_c(95))
+            b.set_border_color(f_c(85))
+            b.set_text_color(f_c(60))
+    fase
+
+// Zona do extremo há k velas: do corpo ao pavio das 2 velas da viragem
+f_zona(int s, int e) =>
+    int a = e
+    int b = e
+    if s > 0 ? close[e] <= open[e] : close[e] >= open[e]
+        while b > 0 and (s > 0 ? close[b] <= open[b] : close[b] >= open[b])
+            a := b
+            b -= 1
+    else
+        while a - e < 50 and (s > 0 ? close[a] > open[a] : close[a] < open[a])
+            a += 1
+        b := math.max(a - 1, 0)
+    bool  eng = s > 0 ? close[b] > open[a] : close[b] < open[a]
+    float per = eng ? open[a] : close[b]
+    float lon2 = s > 0 ? math.min(low[a], low[b], low[e]) : math.max(high[a], high[b], high[e])
+    [per, lon2, eng ? time[a] : time[b]]
+
+// Último mínimo (venda) ou máximo (compra) antes de começar a manipulação, ainda do outro lado do preço
+f_antes(int s, int k0) =>
+    int r = -1
+    int k = k0 + 1
+    while r < 0 and k < k0 + 300 and k + nPiv < bar_index
+        bool e = s < 0 ? low[k] < close : high[k] > close
+        if e
+            for j = 1 to nPiv
+                int dp0 = k + j
+                int an0 = math.max(k - j, 0)
+                if s < 0 ? (low[dp0] <= low[k] or low[an0] < low[k]) : (high[dp0] >= high[k] or high[an0] > high[k])
+                    e := false
+        if e
+            r := k
+        k += 1
+    r
+
+f_lado2(int s) => s < 0 ? "Venda" : "Compra"
+
+// Varre e fecha para dentro
+f_fbos(array<Nivel> A, int s) =>
+    string nome = ""
+    int   tier = 9
+    float lvl = na
+    float ext = na
+    int   iE  = na
+    int   iq  = na
+    bool  es  = false
+    bool  tem = false
+    if A.size() > 0
+        for i = A.size() - 1 to 0
+            Nivel x = A.get(i)
+            if not na(x.e) and (s < 0 ? eH > x.e : eL < x.e)
+                x.es := true
+            bool fora = s < 0 ? high > x.p : low < x.p
+            if fora and (na(x.q) or (s < 0 ? high > x.ext : low < x.ext))
+                x.ext  := s < 0 ? high : low
+                x.iExt := bar_index
+            if fora and na(x.q)
+                x.q  := time
+                x.iq := bar_index
+            if not na(x.q)
+                if s < 0 ? close < x.p : close > x.p
+                    nome := nome == "" ? x.nome : str.contains(nome, x.nome) ? nome : str.contains(x.nome, nome) ? x.nome : nome + " + " + x.nome
+                    tier := math.min(tier, x.tier)
+                    lvl  := na(lvl) ? x.p : s < 0 ? math.max(lvl, x.p) : math.min(lvl, x.p)
+                    if na(ext) or (s < 0 ? x.ext > ext : x.ext < ext)
+                        ext := x.ext
+                        iE  := x.iExt
+                    iq   := na(iq) ? x.iq : math.min(iq, x.iq)
+                    tem  := tem or not na(x.e)
+                    es   := es or x.es
+                    A.remove(i)
+                else if time_close - x.q > mins * 60000
+                    A.remove(i)
+    [nome, tier, lvl, ext, iE, iq, tem and not es]
+
+f_quem() => mn < 360 ? "Ásia" : mn < 480 ? "antes de Londres" : mn < 660 ? "Londres" : mn < 930 ? "antes da abertura" : "Nova Iorque"
+f_de(string q) => q == "Ásia" ? "coroa da Ásia" : q == "Londres" ? "coroa de Londres" : q == "Nova Iorque" ? "coroa de Nova Iorque" : "coroa " + q
+
+f_novo(int s, string nome, int tier, float lvl, float ext, int iE, int iq, bool smt, bool outra) =>
+    int k  = bar_index - iE
+    int kb = f_antes(s, bar_index - iq)
+    if kb > 0
+        [pt, lg, tp] = f_zona(s, k)
+        float eC = na
+        for j = 0 to bar_index - iq
+            eC := na(eC) ? (s < 0 ? eH[j] : eL[j]) : s < 0 ? math.max(eC, nz(eH[j], eC)) : math.min(eC, nz(eL[j], eC))
+        Modelo m = Modelo.new(s, dia, f_quem(), nome, tier, lvl, ext, iE, time[k], eC, time, smt, pt, lg, tp, s < 0 ? low[kb] : high[kb], time[kb])
+        m.lo := s < 0 ? low : high
+        m.zP := pt
+        m.zL := lg
+        m.bx := array.new<box>()
+        m.ln := array.new<line>()
+        m.lb := array.new<label>()
+        MD.push(m)
+        f_lin(m, time[bar_index - iq], time_close, lvl, f_c(35), line.style_solid, 1)
+        f_txt(m, m.tC, ext, "Coroa · " + nome, s < 0, "FBOS: passou " + nome + " e fechou outra vez para dentro.\n\nNível " + str.tostring(tier) + (tier == 1 ? ": dia ou semana anterior, o mais forte." : ": extremo de uma sessão.") + (smt ? "\nO ES não varreu o dele: é bom sinal." : "") + "\n\nIsto ainda não é entrada. Falta o RBOS.")
+        m.bx.push(box.new(m.tP, math.max(pt, lg), time_close, math.min(pt, lg), xloc = xloc.bar_time, bgcolor = color.new(cA, 86), border_color = color.new(cA, 60), text = "POI", text_size = size.small, text_color = f_c(20), text_halign = text.align_right, text_valign = text.align_center))
+        f_lin(m, m.tRb0, time_close, m.rb, color.new(cA, 10), line.style_dashed, 1)
+        if aF and not outra
+            alert(syminfo.ticker + ": FBOS de " + str.lower(f_lado2(s)) + ". Varreu " + nome + ", extremo " + f_n(ext) + ". RBOS em " + f_n(m.rb), alert.freq_once_per_bar_close)
+    kb
+
+// Alvo 1: último extremo do movimento. Alvo 2: a liquidez seguinte por varrer (dia de hoje, dia ou semana anterior).
+f_alvo2(int s, float a1) =>
+    float r = na
+    string n = ""
+    float d0 = s < 0 ? D.l : D.h
+    float d1 = s < 0 ? pdl : pdh
+    float w1 = s < 0 ? pwl : pwh
+    float mg = 0.5 * atr
+    if (d0 - a1) * s > mg
+        r := d0
+        n := s < 0 ? "mín. do dia" : "máx. do dia"
+    if (d1 - d0) * s >= 0 and (d1 - a1) * s > mg and na(r)
+        r := d1
+        n := s < 0 ? "PDL" : "PDH"
+    if (w1 - d0) * s >= 0 and (w1 - a1) * s > mg and (na(r) or (n != "mín. do dia" and n != "máx. do dia" and (r - w1) * s > 0))
+        r := w1
+        n := s < 0 ? "PWL" : "PWH"
+    [r, n]
+
+f_anda(Modelo m) =>
+    int s = m.s
+    // Extremo do movimento e maior recuo desde aí, para as reentradas
+    bool fora = s < 0 ? high < m.zP - 0.15 * atr : low > m.zP + 0.15 * atr
+    if na(m.tR)
+        if modoR == "Fecho" ? (s < 0 ? close < m.rb : close > m.rb) : (s < 0 ? low < m.rb : high > m.rb)
+            m.tR   := time
+            m.fase := math.max(m.fase, 2)
+            line.set_x2(m.ln.get(1), time_close)
+            f_txt(m, m.tRb0 + math.round((time - m.tRb0) / 2), m.rb, "RBOS", s > 0, "Quebrou o último " + (s < 0 ? "mínimo" : "máximo") + " antes da manipulação. A manipulação acabou e começa a distribuição.\n\nAgora espera pelo regresso ao POI. Não persigas o preço.")
+            if aR
+                alert(syminfo.ticker + ": RBOS de " + str.lower(f_lado2(s)) + ". Espera no POI, de " + f_n(m.perto) + " a " + f_n(m.longe), alert.freq_once_per_bar_close)
+        else
+            line.set_x2(m.ln.get(1), time_close)
+    // Trade em curso
+    if m.fase == 4 and time > m.tG
+        if s < 0 ? high >= m.stop : low <= m.stop
+            f_acaba(m, m.f1 ? 5 : 6, m.f1 ? "fez o alvo 1 e voltou à entrada" : "foi ao stop")
+        else
+            if not m.f1 and (s < 0 ? low <= m.a1 : high >= m.a1)
+                m.f1   := true
+                m.stop := m.ent
+                int q3 = na(m.a2) ? 2 : 3
+                line  sl = m.ln.get(m.ln.size() - q3)
+                label sb = m.lb.get(m.lb.size() - q3)
+                line.set_y1(sl, m.ent)
+                line.set_y2(sl, m.ent)
+                label.set_y(sb, m.ent)
+                label.set_text(sb, "Stop na entrada")
+            if (m.f1 and na(m.a2)) or (not na(m.a2) and (s < 0 ? low <= m.a2 : high >= m.a2))
+                f_acaba(m, 5, na(m.a2) ? "chegou ao alvo 1" : "chegou ao alvo 2")
+    // Regresso ao POI
+    if m.fase >= 1 and m.fase <= 3
+        if not m.saiu
+            m.saiu := fora and time > m.tF
+        else
+            bool hz = nyo or pm
+            if not fora and not m.vis
+                m.vis  := true
+                m.nT   += 1
+                m.tT   := time
+                m.vx   := s < 0 ? high : low
+                m.vol  := 0.0
+                m.volN := 0.0
+                m.abso := false
+                m.div  := false
+                m.fase := na(m.tR) ? 1 : 3
+                if aP and not na(m.tR)
+                    alert(syminfo.ticker + ": chegou " + (m.rz ? "à reentrada" : "ao POI") + " de " + str.lower(f_lado2(s)) + " (" + f_n(m.zP) + " a " + f_n(m.zL) + "). " + (hz ? "Espera por 2 de 3 sinais." : "Fora de horas: só vê."), alert.freq_once_per_bar_close)
+            if m.vis
+                m.vx   := s < 0 ? math.max(m.vx, high) : math.min(m.vx, low)
+                m.vol  += volume
+                m.volN += nz(vNor, volume)
+                // A · absorção: pelo menos 3 minutos com volume acima do normal desta hora, e o preço não fecha para lá do meio da zona
+                float meio = (m.zP + m.zL) / 2
+                bool  segura = s < 0 ? close < meio : close > meio
+                if time_close - m.tT >= 180000 and m.vol >= 1.15 * m.volN and segura
+                    m.abso := true
+                // B · delta contra o preço
+                if f_contra(s)
+                    m.div := true
+                int  n  = (m.abso ? 1 : 0) + (m.div ? 1 : 0) + (m.es ? 1 : 0)
+                bool rb = not na(m.tR)
+                float st = s < 0 ? m.vx + folga * syminfo.mintick : m.vx - folga * syminfo.mintick
+                float a1 = m.lo
+                m.rr := math.abs(st - close) > 0 ? (a1 - close) * s / math.abs(st - close) : na
+                string dz = (m.abso ? "✓" : "–") + " Absorção\n" + (m.div ? "✓" : "–") + " Delta contra o preço\n" + (m.es ? "✓" : "–") + " O ES não varreu"
+                if hz and rb
+                    if na(m.lv)
+                        m.lv := label.new(time, m.vx, "", xloc = xloc.bar_time, style = s < 0 ? label.style_label_down : label.style_label_up, color = f_c(100), textcolor = f_c(15), size = size.small)
+                        m.lb.unshift(m.lv)
+                    label.set_xy(m.lv, time, m.vx)
+                    label.set_text(m.lv, str.tostring(n) + "/3")
+                    label.set_tooltip(m.lv, dz + "\n\nSão precisos 2 de 3, a vela a fechar a favor e " + str.tostring(rrMin) + " R até ao alvo 1. Agora dá " + str.tostring(math.max(m.rr, 0), "0.0") + " R.")
+                if n >= 2 and hz and rb and segura and (s < 0 ? close < open : close > open) and m.rr >= rrMin and m.nT <= 4
+                    [a2, n2] = f_alvo2(s, a1)
+                    m.fase := 4
+                    m.tG   := time
+                    m.ent  := close
+                    m.stop := st
+                    m.a1   := a1
+                    m.a2   := a2
+                    m.n2   := n2
+                    label.set_text(m.lv, "Gatilho " + str.tostring(n) + "/3")
+                    label.set_color(m.lv, cA)
+                    label.set_y(m.lv, m.vx - 0.6 * atr * s)
+                    label.set_textcolor(m.lv, #131722)
+                    label.set_tooltip(m.lv, dz + "\n\nFecho " + f_n(close) + ", stop " + f_n(st) + ", alvo 1 " + f_n(a1) + (na(a2) ? "" : ", alvo 2 (" + n2 + ") " + f_n(a2)) + ".\nSão " + str.tostring(m.rr, "0.0") + " R até ao alvo 1." + (m.rz ? "\nÉ uma reentrada: tamanho mais pequeno." : "") + "\n\nConfirma no footprint antes de entrar.")
+                    f_lin(m, time, time_close, st, f_c(30), line.style_solid, 1)
+                    f_lin(m, time, time_close, a1, cA, line.style_solid, 1)
+                    f_txt(m, time_close, st, "Stop", s < 0, "Atrás do extremo do regresso à zona: " + f_n(st))
+                    f_txt(m, time_close, a1, "Alvo 1", s > 0, "Último extremo do movimento: " + f_n(a1) + ". Tira uma parte e passa o stop para a entrada.")
+                    if not na(a2)
+                        f_lin(m, time, time_close, a2, cA, line.style_solid, 1)
+                        f_txt(m, time_close, a2, "Alvo 2 · " + n2, s > 0, "Liquidez por varrer: " + f_n(a2))
+                    if aG
+                        alert(syminfo.ticker + ": gatilho de " + str.lower(f_lado2(s)) + " " + str.tostring(n) + "/3 em " + f_n(close) + ". Stop " + f_n(st) + ", alvo 1 " + f_n(a1) + (na(a2) ? "" : ", alvo 2 " + f_n(a2)), alert.freq_once_per_bar_close)
+                // Fim da visita
+                if m.fase != 4 and (s < 0 ? high < m.zP - 0.75 * atr : low > m.zP + 0.75 * atr)
+                    m.vis  := false
+                    m.fase := na(m.tR) ? 1 : 2
+                    m.abso := false
+                    m.div  := false
+    // Reentradas: depois de tocar no POI, cada extremo novo com fecho deixa uma zona no último recuo
+    if m.fase > 0 and m.fase < 5 and not na(m.tR)
+        if not na(m.re) and m.nT > 0 and m.nRe < 2 and vRe and (s < 0 ? close < m.lo : close > m.lo) and math.abs(m.re - m.lo) >= 1.2 * atr and m.iRe < bar_index and (s < 0 ? m.re < m.perto : m.re > m.perto)
+            [p2, l2, t2] = f_zona(s, bar_index - m.iRe)
+            // Só conta se não ficar por cima da zona que já lá está
+            bool livre = s < 0 ? math.max(p2, l2) < math.min(m.zP, m.zL) : math.min(p2, l2) > math.max(m.zP, m.zL)
+            m.nRe += livre ? 1 : 0
+            if livre and m.fase < 4
+                m.zP   := p2
+                m.zL   := l2
+                m.rz   := true
+                m.vis  := false
+                m.saiu := false
+                m.fase := 2
+            if livre
+                m.bx.push(box.new(t2, math.max(p2, l2), time_close, math.min(p2, l2), xloc = xloc.bar_time, bgcolor = color.new(cA, 93), border_color = color.new(cA, 80), text = "Reentrada " + str.tostring(m.nRe), text_size = size.small, text_color = f_c(40), text_halign = text.align_right, text_valign = text.align_center))
+        if s < 0 ? low < m.lo : high > m.lo
+            m.lo  := s < 0 ? low : high
+            m.re  := s < 0 ? high : low
+            m.iRe := bar_index
+        else if na(m.re) or (s < 0 ? high > m.re : low < m.re)
+            m.re  := s < 0 ? high : low
+            m.iRe := bar_index
+    // Zona usada: fecho para lá dela
+    if m.bx.size() > 1
+        for i = m.bx.size() - 1 to 1
+            box b = m.bx.get(i)
+            if s < 0 ? close > b.get_top() : close < b.get_bottom()
+                box.delete(m.bx.remove(i))
+                // A reentrada falhou: volta a contar a zona anterior
+                if m.rz and i == m.bx.size() and m.fase < 4
+                    box u = m.bx.last()
+                    m.rz   := m.bx.size() > 1
+                    m.zP   := m.rz ? (s < 0 ? u.get_bottom() : u.get_top()) : m.perto
+                    m.zL   := m.rz ? (s < 0 ? u.get_top() : u.get_bottom()) : m.longe
+                    m.vis  := false
+                    m.saiu := false
+                    m.fase := 2
+                    label.set_text(m.lv, "")
+    // Estende até agora
+    if m.fase > 0 and m.fase < 5
+        for b in m.bx
+            b.set_right(time_close)
+        if m.fase == 4
+            int nl = m.ln.size()
+            int nb = m.lb.size()
+            int qt = na(m.a2) ? 2 : 3
+            for i = 1 to qt
+                line.set_x2(m.ln.get(nl - i), time_close)
+                label.set_x(m.lb.get(nb - i), time_close)
+    m.fase
+
+if ok
+    bool rC = false
+    bool rB = false
+    // 1. Coroa passada: o modelo morre e a coroa passa a ser mais um nível por varrer
+    for s = -1 to 1 by 2
+        int i = f_vivo(s)
+        if i >= 0
+            Modelo m = MD.get(i)
+            if s < 0 ? high > m.coroa : low < m.coroa
+                f_acaba(m, m.fase == 4 and not m.f1 ? 6 : m.fase == 4 ? 5 : -1, m.fase == 4 ? (m.f1 ? "fez o alvo 1 e voltou" : "foi ao stop") : "passou a coroa")
+                if s < 0
+                    rC := true
+                    NC.push(Nivel.new(m.nome, m.tier, m.coroa, m.eC))
+                else
+                    rB := true
+                    NB.push(Nivel.new(m.nome, m.tier, m.coroa, m.eC))
+    // 2. Níveis varridos nesta vela
+    bool hora = mn >= 120 and mn < 1020
+    [n1, t1, l1, x1, i1, q1, z1] = f_fbos(NC, -1)
+    [n2, t2, l2, x2, i2, q2, z2] = f_fbos(NB, 1)
+    if n1 != "" and hora and f_vivo(-1) < 0
+        f_novo(-1, n1, t1, l1, x1, i1, q1, z1, rC)
+    if n2 != "" and hora and f_vivo(1) < 0
+        f_novo(1, n2, t2, l2, x2, i2, q2, z2, rB)
+    // 3. RBOS, POI, sinais e alvos
+    for s = -1 to 1 by 2
+        int i = f_vivo(s)
+        if i >= 0
+            Modelo m = MD.get(i)
+            bool antes = na(m.tR)
+            if m.tF < time
+                f_anda(m)
+            // Contra-AMD: o RBOS de um lado acaba com o outro
+            if antes and not na(m.tR)
+                int o = f_vivo(-s)
+                if o >= 0
+                    Modelo c = MD.get(o)
+                    if c.tC < m.tC
+                        f_acaba(c, c.fase == 4 ? 5 : -1, "RBOS do outro lado (contra-AMD)")
+    // 4. Fecho do dia
+    if mn + tfM >= 1320
+        for s = -1 to 1 by 2
+            int i = f_vivo(s)
+            if i >= 0
+                f_acaba(MD.get(i), MD.get(i).fase == 4 ? 5 : -1, "acabou o dia")
+
+// Só ficam os últimos dias
+var array<int> dias = array.new<int>()
+if nova
+    dias.push(dia)
+    if dias.size() > nDias
+        dias.shift()
+    int corte = dias.get(0)
+    while MD.size() > 0 and MD.first().d < corte
+        f_apaga(MD.shift())
+    while caixas.size() > 0 and caixasD.first() < corte
+        box.delete(caixas.shift())
+        caixasD.shift()
+
+// ───── Gamma colado: XOS;data;zero;call wall;put wall ─────
+var int   gD = na
+var float gZ = na
+var float gC = na
+var float gP = na
+if barstate.isfirst
+    array<string> g = str.split(str.trim(txt), ";")
+    if g.size() >= 5 and g.get(0) == "XOS"
+        array<string> q = str.split(g.get(1), "-")
+        gD := math.round(timestamp("UTC", int(str.tonumber(q.get(0))), int(str.tonumber(q.get(1))), int(str.tonumber(q.get(2))), 0, 0) / 86400000)
+        gZ := str.tonumber(g.get(2))
+        gC := str.tonumber(g.get(3))
+        gP := str.tonumber(g.get(4))
+bool gOk = not na(gD) and gD == dia
+
+// ───── Níveis à direita: os que estão colados juntam-se numa só etiqueta ─────
+var array<line>  nL = array.new<line>()
+var array<label> nT = array.new<label>()
+var array<float> yP = array.new<float>()
+var array<string> yN = array.new<string>()
+var array<int>   yF = array.new<int>()
+f_y(float p, string nome, int forte) =>
+    if not na(p) and math.abs(p - close) < 1.6 * math.max(pdh - pdl, D.h - D.l)
+        yP.push(p)
+        yN.push(nome)
+        yF.push(forte)
+f_ja(float p, bool alto) => (alto ? D.h > p : D.l < p) ? " ✓" : ""
+
+if barstate.islast
+    while nL.size() > 0
+        line.delete(nL.pop())
+    while nT.size() > 0
+        label.delete(nT.pop())
+    yP.clear()
+    yN.clear()
+    yF.clear()
+    if vNi
+        f_y(pdh, "PDH" + f_ja(pdh, true), 1)
+        f_y(pdl, "PDL" + f_ja(pdl, false), 1)
+        f_y(pwh, "PWH" + f_ja(pwh, true), 1)
+        f_y(pwl, "PWL" + f_ja(pwl, false), 1)
+        f_y(D.a18, "18h NY", 0)
+        f_y(D.a00, "00h NY", 0)
+    if vVp
+        f_y(vah, "VAH", 0)
+        f_y(poc, "POC", 0)
+        f_y(val, "VAL", 0)
+    if gOk
+        f_y(gC, "Call wall", 1)
+        f_y(gP, "Put wall", 1)
+        f_y(gZ, "Zero gamma", 0)
+    int bar = timeframe.in_seconds() * 1000
+    if yP.size() > 0
+        array<int> o = yP.sort_indices(order.descending)
+        string junto = ""
+        float  topo = na
+        for k = 0 to o.size() - 1
+            int   i = o.get(k)
+            float p = yP.get(i)
+            nL.push(line.new(D.t0, p, time + 6 * bar, p, xloc = xloc.bar_time, color = f_c(yF.get(i) == 1 ? 62 : 80), style = yF.get(i) == 1 ? line.style_solid : line.style_dotted))
+            junto := junto == "" ? yN.get(i) : junto + " · " + yN.get(i)
+            topo  := na(topo) ? p : topo
+            bool ult = k == o.size() - 1
+            float seg = ult ? na : yP.get(o.get(k + 1))
+            if ult or p - seg > 0.7 * atr
+                nT.push(label.new(time + 6 * bar, (topo + p) / 2, junto, xloc = xloc.bar_time, style = label.style_label_left, color = f_c(100), textcolor = f_c(30), size = size.small, tooltip = "Em " + f_n(p) + (topo != p ? " a " + f_n(topo) : "") + ". ✓ quer dizer que já foi varrido hoje."))
+                junto := ""
+                topo  := na
+    if vOr and not na(D.a930)
+        for p in array.from(D.oH, D.oL, (D.oH + D.oL) / 2)
+            nL.push(line.new(D.tO, p, time + 6 * bar, p, xloc = xloc.bar_time, color = f_c(55), style = p == D.oH or p == D.oL ? line.style_solid : line.style_dotted))
+
+// ───── Quadro ─────
+var table tb = table.new(onde == "Em cima, à direita" ? position.top_right : onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : position.bottom_left, 2, 12, bgcolor = color.new(BG, 6), border_width = 0, frame_width = 1, frame_color = f_c(82))
+f_cel(int l, string a, string b, string dz) =>
+    table.cell(tb, 0, l, a, text_color = f_c(50), text_size = size.small, text_halign = text.align_left, tooltip = dz)
+    table.cell(tb, 1, l, b, text_color = f_c(0), text_size = size.small, text_halign = text.align_left, tooltip = dz)
+f_s(int d) => d > 0 ? "↑" : d < 0 ? "↓" : "–"
+f_ds(int t) =>
+    int w = dayofweek(t + 21600000, TZ)
+    w == 2 ? "segunda" : w == 3 ? "terça" : w == 4 ? "quarta" : w == 5 ? "quinta" : "sexta"
+
+if barstate.islast and vPn
+    table.clear(tb, 0, 0, 1, 11)
+    int a = f_vivo(-1)
+    int b = f_vivo(1)
+    // Se os dois lados estiverem vivos, manda o que já tem RBOS; depois, o mais recente
+    int k = a < 0 ? b : b < 0 ? a : not na(MD.get(a).tR) and na(MD.get(b).tR) ? a : not na(MD.get(b).tR) and na(MD.get(a).tR) ? b : math.max(a, b)
+    string tit = "Sem modelo"
+    string ago = mn < 120 ? "Espera pela Ásia" : mn < 360 ? "A Ásia acumula. Não operes aqui." : mn < 660 ? "Espera que Londres varra um dos lados" : mn < 930 ? "Londres não varreu. Vê se é Nova Iorque a fazer a coroa." : mn < 1020 ? "Nova Iorque pode fazer a coroa. Tamanho pequeno." : "Sem coroa não há trade hoje"
+    string sin = ""
+    string var1 = ""
+    string fra = "D " + f_s(dD) + "  4H " + f_s(d4) + "  15m " + f_s(d15)
+    string es  = ""
+    string vol = na(vah) ? "" : close > vah ? "Preço acima do valor de ontem" : close < val ? "Preço abaixo do valor de ontem" : "Preço dentro do valor de ontem"
+    if k >= 0
+        Modelo m = MD.get(k)
+        int s = m.s
+        tit := f_lado2(s) + " · " + f_de(m.quem)
+        var1 := m.nome + " · nível " + str.tostring(m.tier)
+        int nf = (dD == s ? 1 : 0) + (d4 == s ? 1 : 0) + (d15 == s ? 1 : 0)
+        fra += " · " + str.tostring(nf) + " de 3" + (nf == 3 ? "" : nf == 2 ? ", reduz" : ", fica de fora")
+        int n = (m.abso ? 1 : 0) + (m.div ? 1 : 0) + (m.es ? 1 : 0)
+        sin := (m.abso ? "✓" : "–") + " absorção  " + (m.div ? "✓" : "–") + " delta  " + (m.es ? "✓" : "–") + " ES"
+        string zona = f_n(math.min(m.zP, m.zL)) + " a " + f_n(math.max(m.zP, m.zL))
+        bool hz = nyo or pm
+        ago := m.fase == 1 ? "Falta o RBOS: fecho " + (s < 0 ? "abaixo" : "acima") + " de " + f_n(m.rb) : m.fase == 2 ? (m.rz ? "Espera na reentrada, " : "Espera no POI, ") + zona : m.fase == 3 ? (not hz ? "No POI, mas fora de horas" : m.nT > 4 ? "Muitos toques. Deixa passar." : n < 2 ? "No POI. Tem " + str.tostring(n) + " de 3 sinais." : m.rr < rrMin ? "Sinais bons, mas só dá " + str.tostring(math.max(m.rr, 0), "0.0") + " R. Deixa passar." : "Sinais bons. Espera a vela fechar a favor.") : "Stop " + f_n(m.stop) + " · alvo " + f_n(m.f1 and not na(m.a2) ? m.a2 : m.a1) + (m.f1 ? " · alvo 1 feito" : " · " + str.tostring(m.rr, "0.0") + " R")
+        if not na(vah)
+            float zz = s < 0 ? vah : val
+            vol := math.max(m.perto, m.longe) + 0.5 * atr >= zz and math.min(m.perto, m.longe) - 0.5 * atr <= zz ? "POI na " + (s < 0 ? "VAH" : "VAL") + " de ontem, o melhor sítio" : (s < 0 ? math.min(m.perto, m.longe) > vah : math.max(m.perto, m.longe) < val) ? "POI fora do valor de ontem" : "POI dentro do valor, mais fraco"
+    else if MD.size() > 0
+        Modelo m = MD.last()
+        if m.d == dia and m.fim != "" and not na(m.tR)
+            tit := "Sem modelo agora"
+            var1 := f_lado2(m.s) + " de " + f_h(m.tF) + ": " + m.fim
+            ago  := mn >= 1020 ? "Por hoje está. Amanhã há outro." : ago
+    if timeframe.in_seconds() > 1800
+        ago := "Muda para 5 minutos. Funciona de 1 a 15."
+    table.cell(tb, 0, 0, tit, text_color = f_c(0), text_size = size.normal, text_halign = text.align_left, bgcolor = k >= 0 ? color.new(cA, 72) : f_c(94), text_formatting = text.format_bold, tooltip = "Um modelo de cada vez. Se aparecer um RBOS do outro lado, este deixa de valer.")
+    table.cell(tb, 1, 0, "", bgcolor = k >= 0 ? color.new(cA, 72) : f_c(94))
+    table.merge_cells(tb, 0, 0, 1, 0)
+    int l = 1
+    f_cel(l, "Agora", ago, "O próximo passo. Horas de Lisboa: Londres 07:00 às 10:00, abertura de Nova Iorque 14:30 às 16:00.")
+    l += 1
+    if sin != ""
+        f_cel(l, "Sinais no POI", sin, "Precisas de 2 de 3.\n\nAbsorção: entrou mais volume do que é normal a esta hora e o preço não passou.\nDelta: o preço fez um extremo novo com menos força do que no anterior.\nES: não varreu o nível dele.\n\nÉ uma estimativa pelas velas de 1 minuto. Se tens footprint, é ele que manda.")
+        l += 1
+    if not curto
+        if var1 != ""
+            f_cel(l, k >= 0 ? "Varreu" : "Último", var1, "Nível 1: dia ou semana anterior. Nível 2: extremo de uma sessão.")
+            l += 1
+        f_cel(l, "Fractal", fra, "Direção da estrutura no diário, em 4H e em 15 minutos.\n\n3 de 3: tamanho normal. 2 de 3: reduz. 1 ou nenhum: fica de fora.")
+        l += 1
+        if vol != ""
+            f_cel(l, "Volume", vol, "Value area de ontem. Venda na VAH e compra na VAL são os melhores sítios. Dentro do valor o preço anda mais aos solavancos.")
+            l += 1
+        f_cel(l, "Gamma", na(gD) ? "Cola os valores do site" : not gOk ? "Valores de outro dia. Copia outra vez." : close > gZ ? "Positivo: tende a travar" : "Negativo: tende a acelerar", "Acima do zero gamma os movimentos tendem a ser travados. Abaixo tendem a ir mais longe. É um regime, não é uma entrada.")
+        l += 1
+        if not na(wTH) and not na(wTL)
+            f_cel(l, "Semana", (wTL < wTH ? "Mínimo na " + f_ds(wTL) + ", máximo na " + f_ds(wTH) : "Máximo na " + f_ds(wTH) + ", mínimo na " + f_ds(wTL)) + (wTL < wTH and close > wO ? " · OLHC, de alta" : wTH < wTL and close < wO ? " · OHLC, de baixa" : ""), "OLHC: a semana faz primeiro o mínimo e depois sobe. OHLC: faz primeiro o máximo e depois desce.")
+            l += 1
+        if D.ab != ""
+            f_cel(l, "Abertura", D.ab, "O que fizeram os primeiros 30 minutos de Nova Iorque.")

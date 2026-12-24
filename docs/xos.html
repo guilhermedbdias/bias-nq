@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apostles + XOS · NQ Hub</title><link rel="stylesheet" href="app.css?v=17"><style>
+.ps{list-style:none;margin:0;padding:0}.ps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ps li:last-child{border-bottom:1px solid var(--line)}.ps b{display:block}.ps .q{font-weight:650;font-variant-numeric:tabular-nums}.ps small{color:var(--mut);font-size:14.5px;display:block}
+figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}
+#rl td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}#rl tr.on td{background:var(--wash);font-weight:600}
+#c svg text{font-size:13px}</style></head><body data-p="xos">
+<main><h1>Apostles + XOS</h1><p class="lead">Um lado é varrido, a estrutura quebra, o preço volta à zona de onde saiu. Só aí se olha para as ordens.</p>
+
+<section style="margin-top:26px"><h2>O relógio do dia</h2><div class="scroll"><table style="max-width:820px"><thead><tr><th>Lisboa</th><th>Sessão</th><th>O que fazes</th></tr></thead><tbody id="rl"></tbody></table></div></section>
+
+<section><h2>O modelo</h2><div class="btns seg" id="ls" style="max-width:300px;margin:0 0 22px"><button type="button" data-v="-1">Short</button><button type="button" data-v="1">Long</button></div>
+<div class="two"><div><div class="chart" id="c"></div></div><ol class="ps" id="p"></ol></div></section>
+
+<section id="indicador"><h2>No teu gráfico</h2>
+<figure><img src="tv/xos_nq.png?v=17" width="2250" height="1230" alt="NQ a 5 minutos: sessões a cinzento, coroa às 9:15, RBOS, regresso ao POI às 10:10 com gatilho 3 de 3, stop na entrada, dois alvos e um quadro com a leitura" loading="lazy"><figcaption>16 de dezembro às 11:20 de Nova Iorque, desenhado pelo código do indicador com os preços reais. Foi escolhido porque se vê tudo. Nesse dia o preço voltou depois à entrada, sem chegar ao alvo 2.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" id="cp" disabled>Copiar o código do indicador</button><button type="button" id="cg" disabled>Copiar o gamma de hoje</button><span class="mut" role="status" id="ok"></span></div>
+<dl>
+<div><dt>Cores</dt><dd>Só há uma, e mudas-a nas definições. Marca o que ainda vale. O que já acabou fica cinzento.</dd></div>
+<div><dt>Coroa</dt><dd>A ponta da varridela, e o nível que foi varrido. É o FBOS: passou e fechou outra vez para dentro.</dd></div>
+<div><dt>RBOS</dt><dd>O tracejado. Quando uma vela fecha para lá dele, a manipulação acabou.</dd></div>
+<div><dt>POI</dt><dd>A caixa onde se espera. Do corpo ao pavio, como os teus OB.</dd></div>
+<div><dt>1/3, 2/3</dt><dd>Quantos sinais há em cada toque no POI, em Nova Iorque.</dd></div>
+<div><dt>Gatilho</dt><dd>Pelo menos 2 de 3 sinais, a vela a fechar a favor e 2R ou mais até ao alvo 1. Aparecem o stop e os alvos.</dd></div>
+<div><dt>Quadro</dt><dd>Diz o próximo passo por palavras. Também mostra o fractal, o volume de ontem, o gamma e que lado da semana já foi feito.</dd></div>
+<div><dt>Gamma</dt><dd>O código já leva o de hoje. Nos outros dias, copia só os valores e cola em Valores, nas definições.</dd></div>
+<div><dt>Usa em</dt><dd>5 minutos. Funciona de 1 a 15.</dd></div>
+</dl></section>
+
+<section><h2>Os sinais no POI</h2><div class="scroll"><table style="max-width:860px"><thead><tr><th>Sinal</th><th>O que vês</th><th>Onde</th></tr></thead><tbody>
+<tr><td><b>Absorção</b></td><td>Muito volume contra a zona e o preço não passa.</td><td>No indicador, estimada</td></tr>
+<tr><td><b>Delta</b></td><td>O preço faz um extremo novo com menos força do que no anterior.</td><td>No indicador, estimado</td></tr>
+<tr><td><b>ES</b></td><td>O NQ varreu o nível e o ES não varreu o dele.</td><td>No indicador</td></tr>
+<tr><td><b>Imbalances</b></td><td>Três preços seguidos com 3 vezes mais ordens do mesmo lado.</td><td>Só no footprint</td></tr>
+<tr><td><b>Livro de ordens</b></td><td>Uma parede que é batida e aguenta. Se foge antes do toque, era falsa.</td><td>Só no DOM</td></tr></tbody></table></div>
+<p class="n" style="max-width:75ch">O manual pede 2 de 3: absorção, delta e imbalances. O TradingView não dá os imbalances a este código, por isso o terceiro aqui é o ES. Se tens footprint, é ele que manda.</p></section>
+
+<section><h2>Fica de fora quando</h2><div class="half"><div><h3>Não há modelo</h3><p>Londres não varreu nenhum lado e Nova Iorque também não fez a coroa. Ou só um dos três, diário, 4H e 15 minutos, está a teu favor.</p></div><div><h3>O modelo morreu</h3><p>Apareceu um RBOS do outro lado. Tudo o que estava marcado antes deixa de contar, e se estás dentro, sais.</p></div></div>
+<div class="half"><div><h3>É má hora</h3><p>Faltam menos de 30 minutos para uma notícia forte, ou o preço só chegou ao POI à hora de almoço de Nova Iorque.</p></div><div><h3>Já chega</h3><p>Três perdas seguidas e acabou o dia. Cada trade arrisca no máximo 1% da conta.</p></div></div></section>
+
+<section><h2>Antes de usares</h2><div class="half"><div><h3>O que o teste mostra</h3><p>De 12 de outubro a 21 de dezembro houve 49 toques no POI principal. Em 59% o preço andou tanto a favor como o stop, antes de o tocar. Ao acaso são 45%. Promete, mas são poucos casos.</p></div><div><h3>Aparece poucas vezes</h3><p>No mesmo período só houve 6 gatilhos: 3 foram ao alvo 1, 2 ao stop e 1 a nenhum. Não chega para saber se ganha dinheiro. Usa-o para saber onde esperar.</p></div></div>
+<p class="n">Resumo feito pelo NQ Hub a partir do manual "Fries &amp; Apostles × XOS Framework", de ArcticRunsXD. As ideias são do autor. O NQ Hub não tem ligação a ele e o código é nosso.</p></section></main>
+<script src="app.js?v=17"></script><script src="sync.js?v=17"></script>
+<script>
+var S=-1,W0=0;
+(function(){
+  var h=function(z){var p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date()),g={};p.forEach(function(x){g[x.type]=x.value});return {m:+g.hour*60+ +g.minute,d:g.weekday}};
+  var R=[[900,1200,'Fim do dia (FLOUT)','Marca o máximo e o mínimo. São os primeiros a ser varridos.'],[1200,1440,'Ásia','Acumula. Marca o máximo e o mínimo e não operes.'],[120,300,'Londres','Manipula. Vê que lado é varrido.'],[570,660,'Abertura de Nova Iorque','Distribui. É aqui que se entra, no POI.'],[810,960,'Tarde de Nova Iorque','Segunda hipótese, com tamanho mais pequeno.']];
+  function des(){var n=h('America/New_York'),l=h('Europe/Lisbon'),d=(l.m-n.m+1440)%1440,f=function(m){m=(m+d)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)},ab=n.d!=='Sat'&&!(n.d==='Fri'&&n.m>=1020)&&!(n.d==='Sun'&&n.m<1080);
+    $('rl').innerHTML=R.map(function(r){var o=ab&&n.m>=(r[0]===900?960:r[0])&&n.m<r[1];return '<tr'+(o?' class="on"':'')+'><td>'+f(r[0])+' às '+f(r[1])+'</td><td>'+r[2]+(o?' · agora':'')+'</td><td>'+r[3]+'</td></tr>'}).join('')}
+  des();setInterval(des,60000)})();
+var ST=[['A Ásia acumula','Fica um máximo e um mínimo com stops dos dois lados.','Fica um máximo e um mínimo com stops dos dois lados.'],
+['Coroa','Londres passa o máximo e fecha outra vez para dentro. Melhor ainda se varrer o PDH ou o PWH. É o FBOS.','Londres passa o mínimo e fecha outra vez para dentro. Melhor ainda se varrer o PDL ou o PWL. É o FBOS.'],
+['RBOS','Fecha abaixo do último mínimo antes da varridela. A manipulação acabou.','Fecha acima do último máximo antes da varridela. A manipulação acabou.'],
+['Volta ao POI','A zona de onde saiu a queda. Não entres só porque tocou.','A zona de onde saiu a subida. Não entres só porque tocou.'],
+['2 de 3 sinais','Absorção, delta contra o preço e o ES que não varreu. Stop acima do máximo do regresso.','Absorção, delta contra o preço e o ES que não varreu. Stop abaixo do mínimo do regresso.'],
+['Alvo 1','O último mínimo do movimento. Tira uma parte e passa o stop para a entrada.','O último máximo do movimento. Tira uma parte e passa o stop para a entrada.'],
+['Alvo 2','A liquidez seguinte: mínimo do dia, PDL ou PWL.','A liquidez seguinte: máximo do dia, PDH ou PWH.']];
+var bola=function(X,Y,n){return '<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="10" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="'+X.toFixed(1)+'" y="'+(Y+4.5).toFixed(1)+'" text-anchor="middle" style="fill:var(--bg);font-weight:650">'+n+'</text>'};
+function des(W){W0=W;
+  var H=W<520?320:Math.min(500,Math.round(W*.86)),t=16,b=16,x=function(v){return v/100*W},y=function(v){v=t+v/100*(H-t-b);return S<0?v:H-v},ln=function(a,c,p,q,e){return Ln(x(a),y(c),x(p),y(c),q,1.6,e||'')},r=function(a,c,p,q,f,o){return '<rect x="'+x(a)+'" y="'+Math.min(y(c),y(q))+'" width="'+(x(p)-x(a))+'" height="'+Math.abs(y(c)-y(q))+'" fill="'+f+'" opacity="'+o+'"/>'};
+  var P=[[2,34],[6,24],[10,37],[14,26],[18,38],[22,25],[27,36],[31,28],[36,39],[42,6],[46,20],[49,16],[56,52],[60,45],[64,60],[69,30],[72,36],[76,11],[79,20],[81,14],[88,62],[91,55],[98,92]];
+  var s=r(2,24,31,39,'var(--ink)',.06)+r(41,6,86,18,'var(--gam)',.2)+ln(2,24,46,'var(--mut)')+ln(36,39,56,'var(--gam)',' stroke-dasharray="6 4"')+ln(64,60,92,'var(--gam)')+ln(60,92,99,'var(--gam)')+ln(76,3,89,'var(--ink)');
+  s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>';
+  var tx=function(a,c,q,an){var v=y(c);return '<text x="'+x(a)+'" y="'+(v+4)+'" text-anchor="'+(an||'start')+'">'+q+'</text>'};
+  s+=tx(2,45,'Ásia')+tx(85,12,'POI','end')+tx(99,3,'stop','end');
+  [[1,16.5,31.5],[2,36,6],[3,51,46],[4,68,18],[5,81,5],[6,84,66],[7,92,86]].forEach(function(q){s+=bola(Math.max(11,Math.min(W-11,x(q[1]))),Math.max(11,Math.min(H-11,y(q[2]))),q[0])});
+  $('c').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema '+(S<0?'de venda':'de compra')+' com os sete passos numerados">'+s+'</svg>'}
+function up(){document.querySelectorAll('#ls button').forEach(function(b){var o=+b.dataset.v===S;b.className=o?'sel':'';b.setAttribute('aria-pressed',o)});$('p').innerHTML=ST.map(function(q,i){return '<li><span class="q">'+(i+1)+'</span><span><b>'+q[0]+'</b><small>'+q[S<0?1:2]+'</small></span></li>'}).join('');if(W0)des(W0)}
+$('ls').onclick=function(e){var b=e.target.closest('button');if(b){S=+b.dataset.v;up()}};up();onSize($('c'),des);
+var gam=J('hub.json').then(function(h){tick(h);return xosTxt(h)}).catch(function(){return ''});
+Promise.all([fetch('tv/xos_nq.pine?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}),gam]).then(function(x){
+  var cod=x[0].replace('input.text_area("",',function(){return 'input.text_area("'+x[1]+'",'});
+  $('cp').disabled=false;$('cp').onclick=function(){copyTo(cod,$('ok'),'Copiado. Agora cola no Pine Editor.')};
+  if(x[1]){$('cg').disabled=false;$('cg').onclick=function(){copyTo(x[1],$('ok'),'Copiado. Cola em Valores, nas definições do indicador.')}}
+}).catch(function(){$('ok').textContent='Não consegui ler o código. Recarrega a página.'});
+</script></body></html>
