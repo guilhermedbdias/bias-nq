@@ -1,6 +1,6 @@
 import time,numpy as np,pandas as pd
 from multiprocessing import Pool
-from data import minutes
+from data import minutes,transicao
 import ciclos as K
 def junta(x,n): 
     g=x.groupby(x.index.floor(f"{n}min")); return g.agg(o=("o","first"),h=("h","max"),l=("l","min"),c=("c","last"))
@@ -11,5 +11,6 @@ if __name__=="__main__":
     P["m3"]={pd.Timestamp(k[a]):(mi[a:b],*[x3[q].values[a:b] for q in "ohlc"]) for a,b in zip(np.r_[0,cut],np.r_[cut,len(k)])}; print("estrutura",round(time.time()-t),"s",flush=True)
     Y=[(pd.Timestamp(y,1,1),pd.Timestamp(y,12,31),q) for q in(.2,.15,.3) for y in range(2011,2027)]
     with Pool(4) as p: r=pd.concat(p.map(um,Y,chunksize=1),ignore_index=True)
+    r=r[~transicao(r.d)]
     r[r.kd==.2].drop(columns="kd").to_csv("ciclos.csv.gz",index=False,float_format="%.4f"); r[(r.kd!=.2)&r.prot][["d","s","kd","cls"]].to_csv("ciclos_kd.csv.gz",index=False)
     print(len(r),r.d.max(),round(time.time()-t),"s"); print(r[r.kd==.2].groupby(r.d.dt.year).d.nunique().to_dict()); print(r[(r.kd==.2)&r.prot].cls.value_counts(normalize=True).round(3).to_dict())
