@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ciclos AMD · NQ Hub</title><link rel="stylesheet" href="app.css?v=18"><style>
+<title>Ciclos AMD · NQ Hub</title><link rel="stylesheet" href="app.css?v=19"><style>
 .fl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px;margin:0 0 24px}.fl label{margin:0 0 5px}
 .bb{display:grid;grid-template-columns:210px 1fr 62px;gap:6px 16px;align-items:center;max-width:860px;margin:0 0 14px}.bb b{font-weight:650;display:block}.bb small{color:var(--mut);font-size:13.5px;display:block;line-height:1.35}.bb .t{position:relative;height:22px}.bb .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bb .t u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gam);box-shadow:0 0 0 1.5px var(--bg)}.bb .v{text-align:right;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
 .key i.m{width:3px;height:14px;background:var(--gam);vertical-align:-3px}.big{font-size:15.5px;max-width:70ch}
-@media(max-width:760px){.fl{grid-template-columns:1fr}.bb{grid-template-columns:1fr 54px;gap:4px 12px}.bb>div:nth-child(3n+1){grid-column:1/-1;margin-top:8px}}</style></head><body data-p="ciclos">
-<main id="app"><h1>Manipula ou vai direto?</h1><p class="lead">O que o NQ fez depois das 09:30 de Nova Iorque, quando a noite deixou um high ou low protegido.</p>
+#lq td:first-child{white-space:nowrap}@media(max-width:760px){#dt th:nth-child(6),#dt td:nth-child(6){display:none}#dt th,#dt td{padding-right:4px}.fl{grid-template-columns:1fr}.bb{grid-template-columns:1fr 54px;gap:4px 12px}.bb>div:nth-child(3n+1){grid-column:1/-1;margin-top:8px}}</style></head><body data-p="ciclos">
+<main id="app"><h1>Manipula ou vai direto?</h1><p class="lead">O que o NQ fez depois das 09:30 de Nova Iorque, quando a noite varreu liquidez, fez RBOS e deixou um high ou low protegido.</p>
 
 <section style="margin-top:26px"><h2 id="tt">A carregar os dados…</h2>
 <div class="fl"><div><label for="fs">Lado</label><select id="fs"><option value="">High e low</option><option value="0">High protegido (short)</option><option value="1">Low protegido (long)</option></select></div>
@@ -14,52 +14,60 @@
 <div id="bars"></div><div class="key"><span><i style="background:var(--ink)"></i>O que aconteceu</span><span><i class="m"></i>Ao acaso, à mesma distância</span></div>
 <p class="big" id="ag"></p></section>
 
-<section><h2>Por dia da semana</h2><div class="scroll"><table style="max-width:860px"><thead><tr><th>Dia</th><th class="r">Vai direto</th><th class="r">Só o LRL</th><th class="r">Vai ao OB</th><th class="r">Rebenta</th><th class="r">Casos</th></tr></thead><tbody id="dw"></tbody></table></div><p class="mut" id="dn" style="margin-top:12px;max-width:70ch"></p></section>
+<section><h2>Por dia da semana</h2><div class="scroll"><table id="dt" style="max-width:860px"><thead><tr><th>Dia</th><th class="r">Manipula</th><th class="r">Vai direto</th><th class="r">Só liquidez</th><th class="r">Até ao OB</th><th class="r">Casos</th><th class="r">Errada</th></tr></thead><tbody id="dw"></tbody></table></div><p class="mut" id="dn" style="margin-top:12px;max-width:70ch"></p></section>
+
+<section><h2>Que liquidez é varrida</h2><p class="big" id="lt"></p><div class="scroll"><table style="max-width:960px"><thead><tr><th>Por tirar às 09:30</th><th class="r">Até às 11:00</th><th class="r">Até às 16:00</th><th class="r">Seg</th><th class="r">Ter</th><th class="r">Qua</th><th class="r">Qui</th><th class="r">Sex</th></tr></thead><tbody id="lq"></tbody></table></div><p class="mut" id="ln" style="margin-top:12px;max-width:70ch"></p></section>
 
 <section><h2>O que podes usar</h2><dl id="us" style="max-width:860px"></dl></section>
 
 <div class="half"><section><h2>Faz RBOS ou não</h2><p id="rb"></p><div class="scroll"><table><thead><tr><th>RBOS antes das 09:30</th><th class="r">Seg</th><th class="r">Ter</th><th class="r">Qua</th><th class="r">Qui</th><th class="r">Sex</th></tr></thead><tbody id="rd"></tbody></table></div></section>
-<section><h2>O protegido aguenta até às 16:00?</h2><div class="scroll"><table><thead><tr><th>Distância às 09:30</th><th class="r">Aguenta</th><th class="r">Ao acaso</th></tr></thead><tbody id="di"></tbody></table></div><p class="mut" style="margin-top:12px">Em pontos do dia médio de agora. O que conta é a distância, mais do que ser protegido.</p></section></div>
+<section><h2>Protegido contra os outros</h2><div class="scroll"><table><thead><tr><th>Distância às 09:30</th><th class="r">Protegido passado</th><th class="r">Outros highs e lows</th></tr></thead><tbody id="di"></tbody></table></div><p class="mut" style="margin-top:12px">Passados até às 11:00, à mesma distância do preço. Quase não há diferença: antes da abertura, as regras não separam bem o que vai aguentar.</p></section></div>
 
 <section><h2>As entradas</h2><p class="big">Com alvo de 2R tens de acertar 1 em cada 3 só para empatar. Estas três, sem mais nenhum filtro, ficam por aí.</p><div class="scroll"><table style="max-width:760px"><thead><tr><th>Entrada</th><th class="r">Trades</th><th class="r">Fecham em ganho</th><th class="r">Média, com custos</th></tr></thead><tbody id="en"></tbody></table></div></section>
 
 <section><h2>Os últimos dias</h2><p class="mut">Abre o gráfico e confirma se a regra leu o dia como tu. Horas de Nova Iorque.</p><div class="scroll"><table style="max-width:860px"><thead><tr><th>Dia</th><th>Protegido</th><th class="r">Feito às</th><th class="r">RBOS</th><th>Depois das 09:30</th></tr></thead><tbody id="ul"></tbody></table></div></section>
 
 <section><h2>Como contei</h2><dl style="max-width:860px">
-<div><dt>Protegido</dt><dd>O máximo ou mínimo feito das 20:00 às 09:30, com um RBOS a seguir: uma vela de 5 minutos fechou para lá do último swing.</dd></div>
-<div><dt>LRL</dt><dd>O último swing de 5 minutos por varrer, entre o preço e o protegido.</dd></div>
+<div><dt>Protegido</dt><dd>O high ou low da noite que varreu liquidez do mercado e fez RBOS a seguir, com fecho de 5 minutos. Se não varreu nada, não conta.</dd></div>
+<div><dt>Liquidez</dt><dd>Highs e lows ainda por tirar às 09:30, sem contar com o protegido.</dd></div>
+<div><dt>Leitura errada</dt><dd>O preço passou o high ou low antes de andar a favor. Afinal não estava protegido. Mostro-o à parte porque às 09:30 ainda não se sabe.</dd></div>
+<div><dt>LRL</dt><dd>Um swing de 5 minutos por varrer, entre o preço e o protegido.</dd></div>
 <div><dt>OB</dt><dd>O OB de 5 minutos mais perto, do corpo ao pavio, que ainda não foi tocado.</dd></div>
 <div><dt>Vai direto</dt><dd>Andou a favor 20% de um dia médio antes de ir ao LRL ou ao OB. Conto até às 11:00.</dd></div>
 <div><dt>Ao acaso</dt><dd>O mesmo dia com o gráfico virado ao contrário. Se der igual, o nível não acrescentou nada à distância.</dd></div>
 <div><dt>Dados</dt><dd id="da"></dd></div></dl></section>
 </main>
-<script src="app.js?v=18"></script><script src="sync.js?v=18"></script>
+<script src="app.js?v=19"></script><script src="sync.js?v=19"></script>
 <script>
-var N=[['Vai direto','sem ir ao LRL nem ao OB'],['Varre só o LRL','e não chega ao OB'],['Vai ao OB','e o protegido aguenta o toque'],['Rebenta o protegido','antes de andar a favor']],DS=['Segunda','Terça','Quarta','Quinta','Sexta'];
+var N=[['Vai direto','sem varrer o LRL nem ir ao OB'],['Varre só liquidez','e não chega ao OB'],['Vai ao OB','varre quase sempre liquidez pelo caminho']],DS=['Segunda','Terça','Quarta','Quinta','Sexta'];
 var X=null,L=[];function pc(v){return nf(v,0)+'%'}function h2(m){var t=m+1080;return ('0'+Math.floor(t/60)%24).slice(-2)+':'+('0'+t%60).slice(-2)}
 function ve(){
- var s=$('fs').value,c=+$('fc').value,y=+$('fy').value,R=L.filter(function(r){return r.y>=y&&(s===''||r.s===+s)&&(r.c&c)===c}),n=R.length,A=[0,0,0,0],M=[0,0,0,0],W=DS.map(function(){return [0,0,0,0]}),h=0,hm=0,dd=0;
- R.forEach(function(r){A[r.a]++;M[r.m]++;W[r.d][r.a]++;h+=r.h;hm+=r.hm;if(r.h!==r.hm)dd++});
- $('tt').textContent=nf(n)+' níveis protegidos';
- $('bars').innerHTML='<div class="bb">'+N.map(function(q,i){var a=100*A[i]/n,m=100*M[i]/n;return '<div><b>'+q[0]+'</b><small>'+q[1]+'</small></div><div class="t" role="img" aria-label="'+q[0]+': '+pc(a)+'. Ao acaso: '+pc(m)+'"><i style="width:'+Math.min(100,a*2)+'%"></i><u style="left:calc('+Math.min(100,m*2)+'% - 1px)"></u></div><div class="v">'+pc(a)+'</div>'}).join('')+'</div>';
- var df=100*(h-hm)/n,er=196*Math.sqrt(Math.max(.01,dd/n-df*df/1e4)/n);
- $('ag').innerHTML='O protegido aguentou até às 16:00 em <b>'+pc(100*h/n)+'</b> dos casos. Ao acaso seriam '+pc(100*hm/n)+'. '+(Math.abs(df)<=er?'Na prática é igual: este contexto, sozinho, não diz para que lado vai.':df>0?'É um pouco melhor, mas ao experimentar vários filtros algum sai assim por sorte.':'Foi até um pouco pior.')+(n<400?' São poucos casos.':'');
- var T=A.map(function(a){return a/n}),x2=0;W.forEach(function(w){var k=w[0]+w[1]+w[2]+w[3];w.forEach(function(v,i){var e=k*T[i];if(e)x2+=(v-e)*(v-e)/e})});
- $('dw').innerHTML=W.map(function(w,i){var k=w[0]+w[1]+w[2]+w[3];return '<tr><td>'+DS[i]+'</td>'+w.map(function(v){return '<td class="r">'+(k?pc(100*v/k):'')+'</td>'}).join('')+'<td class="r mut">'+nf(k)+'</td></tr>'}).join('');
- $('dn').textContent=x2<21.03?'As diferenças entre os dias são do tamanho que o acaso costuma dar. O dia da semana não te diz se vai manipular.':'Aqui a diferença é maior do que o costume. Mas quem experimenta muitos filtros encontra sempre algum assim por sorte.';
+ var s=$('fs').value,c=+$('fc').value,y=+$('fy').value,R=L.filter(function(r){return r.y>=y&&(s===''||r.s===+s)&&(r.c&c)===c}),n=R.length,A=[0,0,0,0],M=[0,0,0,0],W=DS.map(function(){return [0,0,0,0]});
+ R.forEach(function(r){A[r.a]++;M[r.m]++;W[r.d][r.a]++});
+ var k=n-A[3],km=n-M[3],o=1-A[0]/k;
+ $('tt').textContent='Manipula em '+pc(100*o)+' das vezes';
+ $('bars').innerHTML='<div class="bb">'+N.map(function(q,i){var a=100*A[i]/k,m=100*M[i]/km;return '<div><b>'+q[0]+'</b><small>'+q[1]+'</small></div><div class="t" role="img" aria-label="'+q[0]+': '+pc(a)+'. Ao acaso: '+pc(m)+'"><i style="width:'+Math.min(100,a*1.6)+'%"></i><u style="left:calc('+Math.min(100,m*1.6)+'% - 1px)"></u></div><div class="v">'+pc(a)+'</div>'}).join('')+'</div>';
+ $('ag').innerHTML=nf(k)+' casos em que o protegido foi respeitado até o preço andar a favor. Noutros '+nf(A[3])+' (<b>'+pc(100*A[3]/n)+'</b>) foi passado antes: a leitura estava errada, por isso não entram nas barras. Ao acaso seriam '+pc(100*M[3]/n)+'.'+(k<300?' São poucos casos.':'');
+ var T=[0,1,2].map(function(i){return A[i]/k}),x2=0;W.forEach(function(w){var z=w[0]+w[1]+w[2];[0,1,2].forEach(function(i){var e=z*T[i];if(e)x2+=(w[i]-e)*(w[i]-e)/e})});
+ $('dw').innerHTML=W.map(function(w,i){var z=w[0]+w[1]+w[2],f=function(v,u){return '<td class="r">'+(u?pc(100*v/u):'')+'</td>'};return '<tr><td>'+DS[i]+'</td><td class="r"><b>'+(z?pc(100*(w[1]+w[2])/z):'')+'</b></td>'+f(w[0],z)+f(w[1],z)+f(w[2],z)+'<td class="r mut">'+nf(z)+'</td><td class="r mut">'+(z+w[3]?pc(100*w[3]/(z+w[3])):'')+'</td></tr>'}).join('');
+ $('dn').textContent=x2<15.51?'As diferenças entre os dias são do tamanho que o acaso costuma dar.':'Aqui a diferença é maior do que o costume. Mas quem experimenta muitos filtros encontra sempre algum assim por sorte.';
 }
 J('ciclos.json').then(function(d){X=d;var B=36,r=d.r;for(var i=0;i<r.length;i+=5){var v=[0,1,2,3,4].map(function(k){return parseInt(r[i+k],B)});L.push({y:v[0],d:v[1]>>1,s:v[1]&1,c:v[2],a:v[3]>>2,m:v[3]&3,h:v[4]>>1,hm:v[4]&1})}
  ['fs','fc','fy'].forEach(function(k){$(k).onchange=ve});ve();
- var A=[0,0,0,0];L.forEach(function(q){A[q.a]++});var fora=Math.round(100*(A[0]+A[1])/L.length);
+ var A=[0,0,0,0];L.forEach(function(q){A[q.a]++});var fora=Math.round(100*(A[0]+A[1])/(L.length-A[3]));
  $('rb').innerHTML='Quando a noite varreu um lado da Ásia, o RBOS veio antes das 09:30 em <b>'+pc(d.rbos.antes)+'</b> das vezes, depois em <b>'+pc(d.rbos.depois)+'</b>, e em '+pc(d.rbos.nunca)+' não veio até às 16:00. Em '+pc(d.asia[2])+' dos dias a noite varreu os dois lados.';
+ $('lt').innerHTML='Com a leitura certa, há LRL por varrer em '+pc(d.lrl.ha)+' das vezes, e o preço leva pelo menos um em <b>'+pc(d.lrl.um)+'</b>. Leva-os todos em '+pc(d.lrl.todos)+'. Com highs ou lows iguais varre um pouco mais: '+pc(d.lrl.ig)+' contra '+pc(d.lrl.nig)+'.';
+ $('ln').textContent='Segunda-feira é o único dia que se destaca: o high das 05:00 às 09:30 é varrido até às 11:00 em '+pc(d.liq[0].dia[0])+' das vezes, contra '+pc((d.liq[0].dia[1]+d.liq[0].dia[2]+d.liq[0].dia[3]+d.liq[0].dia[4])/4)+' nos outros dias. Acontece antes e depois de 2019, mas ao ver tantos números também pode ser sorte.';
  $('rd').innerHTML='<tr><td class="mut">Das vezes que varreu</td>'+d.rbos.dia.map(function(v){return '<td class="r">'+pc(v)+'</td>'}).join('')+'</tr>';
  $('en').innerHTML=[['Body de m3 a favor',d.ent.m3],['Body de m5 a favor',d.ent.m5],['Ordem limite no OB de 5 minutos',d.ent.ob]].map(function(q){return '<tr><td>'+q[0]+'</td><td class="r">'+nf(q[1].n)+'</td><td class="r">'+pc(q[1].g)+'</td><td class="r">'+(q[1].r<0?'−':'+')+nf(Math.abs(q[1].r),2)+'R</td></tr>'}).join('');
- $('ul').innerHTML=d.ult.map(function(u){return '<tr><td>'+dday(u.d,{day:'2-digit',month:'2-digit'})+'</td><td>'+(u.s>0?'Low ':'High ')+nf(u.p,2)+'</td><td class="r">'+h2(u.h)+'</td><td class="r">'+(u.rb?h2(u.rb):'')+'</td><td>'+N[u.c][0]+(u.pre==='ob'&&u.c<3?'<small class="mut" style="display:block">já tinha ido ao OB antes da abertura</small>':'')+'</td></tr>'}).join('');
- $('da').textContent=nf(d.niveis)+' níveis em '+nf(d.dias)+' dias, de janeiro de 2011 a 21 de dezembro de 2026. Até 13 de novembro é o índice Nasdaq-100 ao minuto (CFD). Depois é o NQ. Nos dias que há nos dois, o lado protegido é o mesmo. Faltam as semanas em que Londres e Nova Iorque mudam a hora em datas diferentes. Em '+pc(d.lados[2])+' dos dias há high e low protegidos ao mesmo tempo, e contam os dois.';
+ $('ul').innerHTML=d.ult.map(function(u){return '<tr><td>'+dday(u.d,{day:'2-digit',month:'2-digit'})+'</td><td>'+(u.s>0?'Low ':'High ')+nf(u.p,2)+'</td><td class="r">'+h2(u.h)+'</td><td class="r">'+(u.rb?h2(u.rb):'')+'</td><td>'+(u.c===3?'<span class="mut">Leitura errada, passou o '+(u.s>0?'low':'high')+'</span>':N[u.c][0])+(u.pre==='ob'&&u.c<3?'<small class="mut" style="display:block">já tinha ido ao OB antes da abertura</small>':'')+'</td></tr>'}).join('');
+ $('da').textContent=nf(d.niveis)+' protegidos em '+nf(d.dias)+' dias, de janeiro de 2011 a 21 de dezembro de 2026. Até 13 de novembro é o índice Nasdaq-100 ao minuto (CFD). Depois é o NQ. Nos dias que há nos dois, o lado protegido é o mesmo. Faltam as semanas em que Londres e Nova Iorque mudam a hora em datas diferentes. Em '+pc(d.lados[2])+' dos dias há high e low protegidos ao mesmo tempo, e contam os dois.';
  function pts(R){
-  $('di').innerHTML=d.dist.map(function(q){var a=Math.round(q.a*R),b=Math.round(q.b*R);return '<tr><td>'+(q.a===0?'Menos de '+b:q.b>5?'Mais de '+a:a+' a '+b)+' pts</td><td class="r">'+pc(q.h)+'</td><td class="r mut">'+pc(q.m)+'</td></tr>'}).join('');
+  var NM={pr:'das 05:00 às 09:30',lo:'de Londres',as:'da Ásia'};
+  $('lq').innerHTML=d.liq.map(function(q){return '<tr><td>'+(q.k==='pd'?(q.s>0?'PDL':'PDH'):(q.s>0?'Low ':'High ')+NM[q.k])+'<small class="mut" style="display:block">a cerca de '+Math.round(q.dd*R)+' pts</small></td><td class="r"><b>'+pc(q.a)+'</b></td><td class="r">'+pc(q.b)+'</td>'+q.dia.map(function(v){return '<td class="r mut">'+pc(v)+'</td>'}).join('')+'</tr>'}).join('');
+  $('di').innerHTML=d.cmp.map(function(q){var a=Math.round(q.a*R),b=Math.round(q.b*R);return '<tr><td>'+(q.a===0?'Menos de '+b:q.b>5?'Mais de '+a:a+' a '+b)+' pts</td><td class="r">'+pc(q.p[0])+'</td><td class="r">'+pc(q.o[0])+'</td></tr>'}).join('');
   var c=d.contra.map(function(v){return Math.round(v*R)});
-  $('us').innerHTML=[['Esperar pelo OB','Em '+fora+'% dos casos o preço arrancou sem lá ir. Se só entras no OB, ficas de fora nesses.'],['Quando vai ao OB','É cedo. Metade das vezes toca até às '+h2(d.toque[0])+', 3 em cada 4 até às '+h2(d.toque[1])+' e 9 em cada 10 até às '+h2(d.toque[2])+'. Depois já é raro.'],['Stop no body','Nos dias em que foi direto, andou contra a abertura até '+c[0]+' pontos em metade das vezes, até '+c[1]+' em 80% e até '+c[2]+' em 90%.'],['High ou low perto','A menos de '+Math.round(.2*R)+' pontos do preço, rebentou antes das 16:00 em '+pc(100-(d.dist[0].n*d.dist[0].h+d.dist[1].n*d.dist[1].h)/(d.dist[0].n+d.dist[1].n))+' das vezes. Um stop logo atrás dele é apanhado muitas vezes.']].map(function(q){return '<div><dt>'+q[0]+'</dt><dd>'+q[1]+'</dd></div>'}).join('')}
+  $('us').innerHTML=[['Esperar pelo OB','Mesmo com a leitura certa, em '+fora+'% das vezes o preço arrancou sem lá ir. Se só entras no OB, ficas de fora nessas.'],['Quando vai ao OB','É cedo. Metade das vezes toca até às '+h2(d.toque[0])+', 3 em cada 4 até às '+h2(d.toque[1])+' e 9 em cada 10 até às '+h2(d.toque[2])+'. Depois já é raro.'],['Stop no body','Nos dias em que foi direto, andou contra a abertura até '+c[0]+' pontos em metade das vezes, até '+c[1]+' em 80% e até '+c[2]+' em 90%.'],['Protegido perto','Quando estava a menos de '+Math.round(.2*R)+' pontos do preço às 09:30, a leitura falhou até às 16:00 em '+pc(100-(d.dist[0].n*d.dist[0].h+d.dist[1].n*d.dist[1].h)/(d.dist[0].n+d.dist[1].n))+' das vezes. Um stop logo atrás dele é apanhado muitas vezes.']].map(function(q){return '<div><dt>'+q[0]+'</dt><dd>'+q[1]+'</dd></div>'}).join('')}
  pts(500);J('hub.json').then(function(h){tick(h);if(h.range&&h.range.avg20)pts(h.range.avg20)}).catch(function(){});
 }).catch(fail);
 </script></body></html>
