@@ -1,37 +1,6 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 minutos 5333500 2010-11-14 18:01:00 2026-11-13 16:13:00 8 s
-estrutura 11 s
-22884 2026-11-13 00:00:00 18 s
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/corre.py", line 15, in <module>
-    print(len(r),r.d.max(),round(time.time()-t),"s"); print(r[r.kd==.2].groupby(r.d.dt.year).d.nunique().to_dict()); print(r[(r.kd==.2)&r.prot].cls.value_counts(normalize=True).round(3).to_dict())
-                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/util/_decorators.py", line 335, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 13788, in groupby
-    return DataFrameGroupBy(
-           ^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/groupby/groupby.py", line 849, in __init__
-    grouper, exclusions, obj = get_grouper(
-                               ^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/groupby/grouper.py", line 936, in get_grouper
-    Grouping(
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/groupby/grouper.py", line 472, in __init__
-    grouping_vector = _convert_grouper(index, grouper)
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/groupby/grouper.py", line 1027, in _convert_grouper
-    return grouper.reindex(axis)._values
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py", line 6038, in reindex
-    return super().reindex(
-           ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 5544, in reindex
-    return self._reindex_axes(
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 5566, in _reindex_axes
-    new_index, indexer = ax.reindex(
-                         ^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 4450, in reindex
-    raise ValueError("cannot reindex on an axis with duplicate labels")
-ValueError: cannot reindex on an axis with duplicate labels
+estrutura 13 s
+22884 2026-11-13 00:00:00 28 s
+{2011: 250, 2012: 244, 2013: 246, 2014: 246, 2015: 248, 2016: 251, 2017: 245, 2018: 248, 2019: 247, 2020: 242, 2021: 250, 2022: 250, 2023: 139, 2024: 243, 2025: 247, 2026: 218}
+{'rebenta': 0.328, 'nada': 0.318, 'ob': 0.262, 'lrl': 0.091}
