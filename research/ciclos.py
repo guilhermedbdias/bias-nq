@@ -110,6 +110,10 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
             r["rb"]=prot[0][4] if prot else np.nan
             r["z4"]=P["h4"].toca(T5[e],p,s,.1*adr); r["z1"]=P["h1"].toca(T5[e],p,s,.1*adr); r["t4"]=t4==s; r["t1"]=t1==s
             r["liq"]=bool((p<=pl or p<=pw[1]) if s>0 else (p>=ph or p>=pw[0])); r["swA"]=bool((p<Al) if s>0 else (p>Ah)); r["dP"]=(px-p)*s/adr
+            # liquidez do mercado que o extremo tirou: 1 IDM, 2 Ásia, 4 fim do dia (15:00-20:00), 8 PDH/PDL, 16 PWH/PWL, 32 Londres
+            a0,b0,m0=d["m5"][pv]; Z=L5 if s>0 else H5; me=m[e-a]; fl=np.r_[Z[a0:b0][m0>=1260],X[m<A0]]; g_=np.min if s>0 else np.max; ps=lambda v:v==v and (p-v)*s<0
+            lo=X[(m>=LO0)&(m<LO1)]
+            r["tir"]=int(bool(prot) and prot[0][5]==prot[0][5])+2*r["swA"]*int(me>=A1)+4*int(len(fl)>0 and ps(g_(fl)))+8*int(ps(pl if s>0 else ph))+16*int(ps(pw[1] if s>0 else pw[0]))+32*int(me>=LO1 and len(lo)>0 and ps(g_(lo)))
             # RBOS depois das 09:30, quando ainda não havia
             if not prot:
                 q=[z for z in ev[bisect_left(ei,i930):bisect_left(ei,a+len(m))] if z[1]==s and z[3]>=e and m[z[0]-a]<CL]; r["trb2"]=m[q[0][0]-a]+5 if q else np.nan
@@ -118,7 +122,7 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
                 zt=[(q[6],q[2],q[3]) for q in E if q[1]==s and q[0]<i and q[3]>=e and not ((C5[q[0]:i]-q[2])*s<0).any()]
                 pv_=[X[j-a] for j in range(e+1,i-2) if X[j-a]==f_(X[j-a-2:j-a+3]) and (X[j-a+1:i-a]-X[j-a]).min()*1>0] if s>0 else [X[j-a] for j in range(e+1,i-2) if X[j-a]==f_(X[j-a-2:j-a+3]) and (X[j-a+1:i-a]-X[j-a]).max()<0]
                 pv_=[q for q in pv_ if (pc-q)*s>0]
-                return (max(z[0]*s for z in zs)*s if zs else np.nan,max(q*s for q in pv_)*s if pv_ else np.nan,len({z[2] for z in zt}))
+                return (max(z[0]*s for z in zs)*s if zs else np.nan,max(q*s for q in pv_)*s if pv_ else np.nan,len({z[2] for z in zt}),sorted({round(float(q),4) for q in pv_},key=lambda q:-q*s))
             f_=np.min if s>0 else np.max
             M,_,BH,BL,_=B
             if ((M>=OP)&(M<CL)).sum()<70 or ((M>=NA)&(M<OP)).sum()<11: break
@@ -129,12 +133,17 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
             cand=[q for q in((Ah,op,ph,pw[0]) if s>0 else (Al,op,pl,pw[1])) if q==q and (q-px)*s>=.15*adr and (q-op)*s>=0]
             dol=min(q*s for q in cand)*s if cand else px+s*.5*adr
             oa=Ah if s>0 else Al; r.update(tX=tP,hold=tP==9999,hold11=tP>=E11,dol=dol,dD=(dol-px)*s/adr,okD=th(dol)<tP,tD=th(dol),fec=(B[4][j2-1]-px)*s/adr,meio=th(px+s*.5*adr)<tP,okA=(th(oa)<tP) if (oa-op)*s>=0 else np.nan)
+            for nm,q0,q1 in(("as",A0,A1),("lo",LO0,LO1),("pr",LO1,OP)):
+                v=g_(X[(m>=q0)&(m<q1)]) if ((m>=q0)&(m<q1)).any() else np.nan; dp=X[(m>=q1)&(m<OP)]
+                if v==v and (px-v)*s>0 and not (len(dp) and ((dp-v)*s<0).any()): r["d_"+nm]=(px-v)*s/adr; r["t_"+nm]=fs(np.flatnonzero((x-v)*s<0)); r["m_"+nm]=fs(np.flatnonzero((2*px-y-v)*s<0)); r["p_"+nm]=v==p
+            v=pl if s>0 else ph
+            if (p-v)*s>=0 and (px-v)*s>0: r["d_pd"]=(px-v)*s/adr; r["t_pd"]=fs(np.flatnonzero((x-v)*s<0)); r["m_pd"]=fs(np.flatnonzero((2*px-y-v)*s<0)); r["p_pd"]=v==p
             xm,ym=2*px-y,2*px-x; tPm=fs(np.flatnonzero((xm-p)*s<0)); r.update(holdm=tPm==9999,okDm=fs(np.flatnonzero((ym-dol)*s>=0))<tPm)
             if prot:
-                ob,lrl,ch=niveis(i930,px); r.update(ob=ob,lrl=lrl,ch=ch); 
+                ob,lrl,ch,LQ=niveis(i930,px); r.update(ob=ob,lrl=lrl,ch=ch,nl=len(LQ),eq=any(abs(u-w)<=.02*adr for u,w in zip(LQ,LQ[1:]))); 
                 # antes da abertura, 08:30 às 09:30
                 if prot[0][0]<i830:
-                    pc=o[i830-a]; ob8,lr8,_=niveis(i830,pc); z=(M>=NA)&(M<OP); mn=(X1[z]*s).min()*s
+                    pc=o[i830-a]; ob8,lr8,_,_=niveis(i830,pc); z=(M>=NA)&(M<OP); mn=(X1[z]*s).min()*s
                     r["pre"]="ob" if ob8==ob8 and (mn-ob8)*s<=0 else "lrl" if lr8==lr8 and (mn-lr8)*s<0 else "nada"
                 else: r["pre"]="extremo"
                 tO=fs(np.flatnonzero((x-ob)*s<=0)) if ob==ob else tP; tL=fs(np.flatnonzero((x-lrl)*s<0)) if lrl==lrl else 9999
@@ -144,6 +153,7 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
                 tOm=fs(np.flatnonzero((xm-ob)*s<=0)) if ob==ob else tPm; tLm=fs(np.flatnonzero((xm-lrl)*s<0)) if lrl==lrl else 9999; lm=min(fs(np.flatnonzero((ym-px)*s>=k_d*adr)),E11)
                 r["clsm"]="rebenta" if tPm<=lm and tPm<E11 else "ob" if tOm<=lm and tOm<E11 else "lrl" if tLm<=lm and tLm<E11 else "nada"
                 r["tman"]=mm[np.argmin(x[:max(1,np.searchsorted(mm,lim)+1)]*s)]
+                xs=(x[:max(1,np.searchsorted(mm,lim)+1)]*s).min()*s; r["nv"]=sum((xs-q)*s<0 for q in LQ)
                 r.update(tO=tO,tL=tL,td=td,mae=((px-(x[:max(1,np.searchsorted(mm,lim)+1)]*s).min()*s)*s)/adr)
                 hl=[q for q in((ph,pw[0]) if s>0 else (pl,pw[1])) if q==q and (q-op)*s>=0 and (q-px)*s>0]; hl=min(q*s for q in hl)*s if hl else np.nan
                 r.update(hl=hl,okH=(th(hl)<tP) if hl==hl else np.nan)
