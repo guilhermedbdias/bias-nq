@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zonas · NQ Hub</title><link rel="stylesheet" href="app.css?v=17"></head><body data-p="zonas">
+<title>Zonas · NQ Hub</title><link rel="stylesheet" href="app.css?v=18"></head><body data-p="zonas">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=17"></script><script src="sync.js?v=17"></script>
+<script src="app.js?v=18"></script><script src="sync.js?v=18"></script>
 <script>
 Promise.all([J('hub.json'),fetch('data/tv_levels.txt?'+Date.now()).then(function(r){return r.ok?r.text():''})]).then(function(r){
   var h=r[0],t=r[1];tick(h);
   $('app').innerHTML='<h1>Zonas de reação</h1><p class="lead">'+cap(dday(h.day))+'. A percentagem é a probabilidade de o preço tocar na zona até às '+h.close+', dado onde está agora e o que ainda costuma andar.</p>'+
-   '<p class="mut" style="max-width:68ch">Uma zona é onde vale a pena estar atento, não uma ordem à espera. Em 15 anos de dados, quase nenhum nível segurou mais do que um preço escolhido ao acaso. Os poucos que se afastam disso estão assinalados. <a class="lnk" href="metodo.html?v=17#niveis">Ver os testes</a></p>'+
+   '<p class="mut" style="max-width:68ch">Uma zona é onde vale a pena estar atento, não uma ordem à espera. Em 15 anos de dados, quase nenhum nível segurou mais do que um preço escolhido ao acaso. Os poucos que se afastam disso estão assinalados. <a class="lnk" href="metodo.html?v=18#niveis">Ver os testes</a></p>'+
    '<section style="margin-top:26px">'+zoneTable(h,h.zones,true)+'</section>'+
-   '<section id="tv"><h2>Copiar para o TradingView</h2><p style="max-width:68ch">Copia o texto e cola-o no indicador "Níveis", em Definições, Inputs. Inclui as zonas, o gamma e o volume profile de 30 e 90 dias. Os indicadores de AMD, volume profile e order blocks estão em <a class="lnk" href="indicadores.html?v=17">Indicadores</a>.</p><div class="btns" style="margin-bottom:12px"><button class="pri" id="cp">Copiar os níveis</button><span class="mut" id="ok" role="status"></span></div><textarea id="tx" readonly rows="8" aria-label="Níveis">'+esc(t)+'</textarea></section>';
+   '<section id="tv"><h2>Copiar para o TradingView</h2><p style="max-width:68ch">Copia o texto e cola-o no indicador "Níveis", em Definições, Inputs. Inclui as zonas, o gamma e o volume profile de 30 e 90 dias. Os indicadores de AMD, volume profile e order blocks estão em <a class="lnk" href="indicadores.html?v=18">Indicadores</a>.</p><div class="btns" style="margin-bottom:12px"><button class="pri" id="cp">Copiar os níveis</button><span class="mut" id="ok" role="status"></span></div><textarea id="tx" readonly rows="8" aria-label="Níveis">'+esc(t)+'</textarea></section>';
   $('cp').onclick=function(){var d=function(m){$('ok').textContent=m};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){d('Copiado')}).catch(function(){$('tx').select();d(document.execCommand('copy')?'Copiado':'Seleciona o texto e copia à mão')})};
   if(location.hash==='#tv')$('tv').scrollIntoView();
 }).catch(fail);
