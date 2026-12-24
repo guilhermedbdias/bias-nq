@@ -13,7 +13,7 @@ A pessoa não programa. Recebe um botão para copiar ou o código completo pront
 2. **Repinta?** Sinais de aviso: setas perfeitas nos topos e fundos, `lookahead_on` sem `[1]`, sinais que só aparecem depois de `pivothigh` e são desenhados para trás. No replay, ver se a seta aparece na hora ou só mais tarde.
 3. **Funciona no plano dela?** `request.footprint()` precisa de Premium ou Ultimate. Velas de segundos também não existem em todos os planos.
 4. **É aberto?** Código fechado e pago não se consegue verificar. Dizer isso.
-5. Já existe no NQ Hub? `ordens_nq` (stops, varridelas, absorção, VWAP), `vp_amd` (AMD, IDM, BOS e volume profile), `ob_htf` (OB de 1H e 4H), `xos_nq` (Apostles + XOS: coroa, RBOS, POI, sinais e alvos, uma só cor), `gamma_nq` (gamma), `painel_nq` (painel do dia). Dois ou três no gráfico chegam.
+5. Já existe no NQ Hub? `ordens_nq` (stops, varridelas, absorção, VWAP), `vp_amd` (AMD, IDM, BOS e volume profile), `ob_htf` (OB de 1H e 4H), `xos_nq` (Apostles + XOS: coroa, RBOS, POI, sinais e alvos, uma só cor), `gamma_nq` (gamma), `painel_nq` (painel do dia), `premarket` (só o high e o low das 05:00 às 09:30). Dois ou três no gráfico chegam.
 
 Não copiar código de outros sem ver a licença. MIT dá, com o nome do autor. "Todos os direitos reservados" não dá.
 

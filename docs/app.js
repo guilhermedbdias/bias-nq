@@ -23,10 +23,10 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
   var R=document.documentElement,wide=matchMedia('(min-width:1000px)'),K='nqmenu',get=function(){try{return localStorage.getItem(K)}catch(e){return null}};
   var ic='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>';
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=19">NQ Hub</a><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=20">NQ Hub</a><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
   var sd=document.createElement('aside');sd.className='side';sd.id='side';
-  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=19">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=19"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
+  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=20">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=20"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
   document.body.insertBefore(sd,document.body.firstChild);
   var sc=document.createElement('div');sc.className='scrim';document.body.appendChild(sc);
   var ft=document.createElement('footer');
@@ -42,7 +42,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=19';document.body.appendChild(sc)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=20';document.body.appendChild(sc)}
   if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
@@ -136,6 +136,7 @@ function priceChart(el,get){
   onSize(el,draw);return function(){draw(el.clientWidth)}}
 function railChart(el,get){
   function draw(W){
+    if(!get().bars.length){el.innerHTML='<p class="mut">O gráfico aparece quando abrir a próxima sessão.</p>';return}
     var r=get(),sm=W<620,H=sm?420:540,gut=sm?96:190,top=22,bot=24,cut=sm?r.bars.findIndex(function(q){return q[0]>=r.start}):0,B=r.bars.slice(Math.max(0,Math.min(cut,r.bars.length-60))),n=B.length,xr=W-gut,st=xr/n,i0=B.findIndex(function(q){return q[0]>=r.start});if(i0<0)i0=n;
     var px=B[n-1][4],Z=r.zones,near=Z.filter(function(z){return Math.abs(z.nq/px-1)<.014}),hi=Math.max.apply(0,B.map(function(q){return q[2]}).concat(near.map(function(z){return z.nq}))),lo=Math.min.apply(0,B.map(function(q){return q[3]}).concat(near.map(function(z){return z.nq}))),pad=(hi-lo)*.05;hi+=pad;lo-=pad;
     var y=function(v){return top+(hi-v)/(hi-lo)*(H-top-bot)},x=function(i){return (i+.5)*st},s='',mx=Math.max.apply(0,Z.map(function(z){return Math.max.apply(0,z.s.map(Math.abs).concat([z.tot]))})),lab=[],off=n-(Z[0]?Z[0].s.length:0);

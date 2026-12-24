@@ -1,0 +1,99 @@
+//@version=6
+// Pre market: uma linha no high e outra no low das 05:00 às 09:30 de Nova Iorque
+indicator("Pre market high e low", "Pre market", overlay = true, max_lines_count = 500, max_labels_count = 500)
+
+int   dias = input.int(20, "Quantos dias mostrar", minval = 1, maxval = 200)
+bool  para = input.bool(false, "Parar a linha quando é varrida")
+color cor  = input.color(#2962ff, "Cor")
+int   larg = input.int(2, "Grossura", minval = 1, maxval = 4)
+
+// Horas sempre de Nova Iorque, seja qual for o fuso do gráfico
+string NY = "America/New_York"
+int  m     = hour(time, NY) * 60 + minute(time, NY)
+bool serve = timeframe.isintraday and timeframe.in_seconds() <= 1800
+bool pre   = serve and m >= 300 and m < 570
+bool rth   = serve and m >= 570 and m < 960
+bool novo  = pre and bar_index > 0 and (not pre[1] or dayofmonth(time, NY) != dayofmonth(time[1], NY))
+
+var array<line>  ls = array.new<line>()
+var array<label> bs = array.new<label>()
+var line  lh = na
+var line  ll = na
+var label bh = na
+var label bl = na
+var float hi = na
+var float lo = na
+var bool  vh = false
+var bool  vl = false
+var bool  on = false
+
+nova(float p) =>
+    line l = line.new(bar_index, p, bar_index, p, color = cor, width = larg)
+    ls.push(l)
+    if ls.size() > dias * 2
+        line.delete(ls.shift())
+    l
+
+texto(string t, string estilo) =>
+    label b = label.new(bar_index, close, t, color = color.new(cor, 100), textcolor = cor, style = estilo, size = size.normal)
+    bs.push(b)
+    if bs.size() > dias * 2
+        label.delete(bs.shift())
+    b
+
+mexe(line l, label b, float p, int x) =>
+    l.set_x2(x)
+    l.set_y1(p)
+    l.set_y2(p)
+    b.set_xy(x, p)
+    b.set_tooltip(str.tostring(p, format.mintick))
+
+if novo
+    hi := high
+    lo := low
+    vh := false
+    vl := false
+    on := true
+    lh := nova(high)
+    ll := nova(low)
+    bh := texto("High pre market", label.style_label_lower_right)
+    bl := texto("Low pre market", label.style_label_upper_right)
+else if pre and on
+    if high > hi
+        hi := high
+        lh.set_x1(bar_index)
+    if low < lo
+        lo := low
+        ll.set_x1(bar_index)
+
+// Varrido: depois das 09:30, a primeira vela que passa o nível
+bool sh = on and rth and not vh and high > hi
+bool sl = on and rth and not vl and low < lo
+
+if on and (pre or rth)
+    int x = bar_index + (barstate.islast ? 8 : 0)
+    if not (para and vh)
+        mexe(lh, bh, hi, para and sh ? bar_index : x)
+    if not (para and vl)
+        mexe(ll, bl, lo, para and sl ? bar_index : x)
+else if on
+    // Passou das 16:00: a linha fica onde o dia acabou
+    if not (para and vh)
+        mexe(lh, bh, hi, bar_index - 1)
+    if not (para and vl)
+        mexe(ll, bl, lo, bar_index - 1)
+    on := false
+
+if sh
+    vh := true
+if sl
+    vl := true
+
+if sh
+    alert("Varreu o high pre market, " + str.tostring(hi, format.mintick), alert.freq_once_per_bar)
+if sl
+    alert("Varreu o low pre market, " + str.tostring(lo, format.mintick), alert.freq_once_per_bar)
+
+var table av = table.new(position.top_right, 1, 1)
+if barstate.islast and not serve
+    av.cell(0, 0, "Pre market: usa 30 minutos ou menos", text_color = cor)
