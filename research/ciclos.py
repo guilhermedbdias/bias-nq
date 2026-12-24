@@ -73,7 +73,7 @@ def corpo(o,h,l,c,m,passo,s,ini,fim):
     return [(m[i]+passo,min(l[i-1],l[i]) if s>0 else max(h[i-1],h[i])) for i in q]
 def trade(B,s,t0,ent,stp,alvo,espera=30,merc=False):
     """Ordem limite em ent a partir de t0. Na mesma vela conta sempre primeiro o stop. Sai às 16:00. Devolve R já com custo, ou None."""
-    m,o,h,l,c=B; rk=(ent-stp)*s
+    q=np.searchsorted(B[0],CL); m,o,h,l,c=[z[:q] for z in B]; rk=(ent-stp)*s
     if rk<=0: return None
     j=np.flatnonzero((m>=t0)&(m<t0+espera)&(((l<=ent) if s>0 else (h>=ent))|merc))
     if not len(j): return None
@@ -96,7 +96,7 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
         if len(m)<200 or D.dayofweek>4: continue
         if fim is not None and D>fim: break
         ant=D; ry=(m>=OP)&(m<CL)
-        if ry.sum()<70 or (m<A1).sum()<40: continue
+        if ry.sum()<70 or (m<A1).sum()<40 or ((m>=A0)&(m<OP)).sum()<145 or ((m>=NA)&(m<OP)).sum()<11: continue
         h,l,c,o=H5[a:b],L5[a:b],C5[a:b],O5[a:b]; rg=h[ry].max()-l[ry].min(); adr=np.mean(hist[-20:]) if len(hist)>=10 else np.nan; hist.append(rg)
         if not adr==adr or pv is None or D not in d["b"] or (ini and D<ini): continue
         ba,bb,bm=d["b"][D]; B=[bm]+[q[ba:bb] for q in(Ob,Hb,Lb,Cb)]
@@ -120,7 +120,9 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
                 pv_=[q for q in pv_ if (pc-q)*s>0]
                 return (max(z[0]*s for z in zs)*s if zs else np.nan,max(q*s for q in pv_)*s if pv_ else np.nan,len({z[2] for z in zt}))
             f_=np.min if s>0 else np.max
-            M,_,BH,BL,_=B; X1=BL if s>0 else BH; Y1=BH if s>0 else BL; j0=np.flatnonzero(M>=OP)[0]; j2=np.searchsorted(M,CL); x,y,mm=X1[j0:j2],Y1[j0:j2],M[j0:j2]
+            M,_,BH,BL,_=B
+            if ((M>=OP)&(M<CL)).sum()<70 or ((M>=NA)&(M<OP)).sum()<11: break
+            X1=BL if s>0 else BH; Y1=BH if s>0 else BL; j0=np.flatnonzero(M>=OP)[0]; j2=np.searchsorted(M,CL); x,y,mm=X1[j0:j2],Y1[j0:j2],M[j0:j2]
             fs=lambda k:mm[k[0]] if len(k) else 9999
             th=lambda v:fs(np.flatnonzero((y-v)*s>=0)); tP=fs(np.flatnonzero((x-p)*s<0)); op=((h if s>0 else l)[:i930-a]*s).max()*s
             # DOL: a liquidez mais perto do outro lado, ainda por tirar às 09:30
