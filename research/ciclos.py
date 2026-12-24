@@ -129,6 +129,7 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
             cand=[q for q in((Ah,op,ph,pw[0]) if s>0 else (Al,op,pl,pw[1])) if q==q and (q-px)*s>=.15*adr and (q-op)*s>=0]
             dol=min(q*s for q in cand)*s if cand else px+s*.5*adr
             oa=Ah if s>0 else Al; r.update(tX=tP,hold=tP==9999,hold11=tP>=E11,dol=dol,dD=(dol-px)*s/adr,okD=th(dol)<tP,tD=th(dol),fec=(B[4][j2-1]-px)*s/adr,meio=th(px+s*.5*adr)<tP,okA=(th(oa)<tP) if (oa-op)*s>=0 else np.nan)
+            xm,ym=2*px-y,2*px-x; tPm=fs(np.flatnonzero((xm-p)*s<0)); r.update(holdm=tPm==9999,okDm=fs(np.flatnonzero((ym-dol)*s>=0))<tPm)
             if prot:
                 ob,lrl,ch=niveis(i930,px); r.update(ob=ob,lrl=lrl,ch=ch); 
                 # antes da abertura, 08:30 às 09:30
@@ -140,6 +141,9 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
                 td=fs(np.flatnonzero((y-px)*s>=k_d*adr)); lim=min(td,E11)
                 # na mesma vela conta primeiro a ida contra
                 r["cls"]="rebenta" if tP<=lim and tP<9999 and tP<E11 else "ob" if tO<=lim and tO<E11 else "lrl" if tL<=lim and tL<E11 else "nada"
+                tOm=fs(np.flatnonzero((xm-ob)*s<=0)) if ob==ob else tPm; tLm=fs(np.flatnonzero((xm-lrl)*s<0)) if lrl==lrl else 9999; lm=min(fs(np.flatnonzero((ym-px)*s>=k_d*adr)),E11)
+                r["clsm"]="rebenta" if tPm<=lm and tPm<E11 else "ob" if tOm<=lm and tOm<E11 else "lrl" if tLm<=lm and tLm<E11 else "nada"
+                r["tman"]=mm[np.argmin(x[:max(1,np.searchsorted(mm,lim)+1)]*s)]
                 r.update(tO=tO,tL=tL,td=td,mae=((px-(x[:max(1,np.searchsorted(mm,lim)+1)]*s).min()*s)*s)/adr)
                 hl=[q for q in((ph,pw[0]) if s>0 else (pl,pw[1])) if q==q and (q-op)*s>=0 and (q-px)*s>0]; hl=min(q*s for q in hl)*s if hl else np.nan
                 r.update(hl=hl,okH=(th(hl)<tP) if hl==hl else np.nan)
@@ -154,6 +158,7 @@ def dias(P,passos=(5,),k_d=.2,ini=None,fim=None):
                         t,st=V[0]; pe=B[1][np.searchsorted(M,t)]; rk=max((pe-st)*s+.005*adr,.04*adr); st=pe-rk*s
                         r["g%d"%ps]="ob" if tO<t else "lrl" if tL<t else "nada"; r["tg%d"%ps]=t; r["rk%d"%ps]=rk/adr
                         for nm,al in(("R1",pe+rk*s),("R2",pe+2*rk*s),("R3",pe+3*rk*s),("D",dol)):
+                            v=trade(B,-s,t,pe,pe+rk*s,2*pe-al,merc=True) if (al-pe)*s>0 else None; r[f"v{ps}{nm}m"]=np.nan if v is None else v
                             v=trade(B,s,t,pe,st,al,merc=True) if (al-pe)*s>0 else None; r[f"v{ps}{nm}"]=np.nan if v is None else v
             out.append(r)
     return pd.DataFrame(out)
