@@ -1,0 +1,5 @@
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+dias 4131 9 s
+3626 2011-08-31 00:00:00 2026-11-13 00:00:00 349300 34 s
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+105009
