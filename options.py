@@ -104,14 +104,16 @@ def load(sym, ref, now, last_rth, days=MAX_DAYS, recurso=False):
         o["fresh"] = pd.to_datetime(o.lastTradeDate, utc=True).dt.tz_convert("America/New_York").dt.date >= last_rth
         Tq = max((exp - min(now, pd.Timestamp(datetime.combine(last_rth, datetime.min.time()), tz="America/New_York") + timedelta(hours=16))).total_seconds() / 31536000, 1 / 8760)
         F = ref * math.exp(CARRY * Tq)
-        sm = smile(o, F, Tq) or (plana(o, F, Tq) if recurso else None)
+        sm = smile(o, F, Tq)
+        rec = sm is None
+        sm = sm or (plana(o, F, Tq) if recurso else None)
         info.append({"sym": sym, "exp": e, "oi": int(o.openInterest.sum()), "ok": sm is not None, "n": sm[3] if sm else 0,
                      "atm": round(float(iv_at(sm, np.array([F]), F, Tq)[0]), 4) if sm else None})
         if sm is None:
             continue
         o = o[(o.openInterest > 0) | (o.volume > 0)]
         out.append(pd.DataFrame({"sym": sym, "vol": o.volume, "vd": pd.to_datetime(o.lastTradeDate, utc=True).dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d"), "exp": e, "T": max(T, 3 / 8760), "K": o.strike.astype(float), "oi": o.openInterest,
-                                 "sgn": np.where(o.call, 1.0, -1.0), "iv": iv_at(sm, o.strike.values.astype(float), F, Tq)}))
+                                 "sgn": np.where(o.call, 1.0, -1.0), "iv": iv_at(sm, o.strike.values.astype(float), F, Tq), "rec": rec}))
     return (pd.concat(out, ignore_index=True) if out else pd.DataFrame()), info
 
 
@@ -156,13 +158,15 @@ def summary(o, px):
 def build(px, basis, qratio, refs, now, last_rth, session, keep=None):
     """px = NQ agora; basis = NQ/NDX; qratio = NDX/QQQ, ambos com preços da mesma hora."""
     a, ia = load("^NDX", refs["ndx"], now, last_rth)
-    q, iq = load("QQQ", refs["qqq"], now, last_rth)
+    q, iq = load("QQQ", refs["qqq"], now, last_rth, recurso=True)
     for d, f in ((a, basis), (q, basis * qratio)):
         if len(d):
             d["f"] = f
             d["nq"] = d.K * f
     if keep is not None:
-        keep["q"] = q
+        keep["q"] = q          # com o vencimento de hoje até ao fim: perto do fecho há poucos preços e a curva falha
+    if len(q):
+        q = q[~q.rec]
     o = pd.concat([x for x in (a, q) if len(x)], ignore_index=True)
     if not len(o):
         raise ValueError("sem opções com cotações válidas")

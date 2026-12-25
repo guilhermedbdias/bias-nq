@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=21">
+<title>Indicadores · NQ Hub</title><link rel="stylesheet" href="app.css?v=22">
 <style>figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}ol{padding-left:20px;max-width:68ch;margin:0}ol li{margin:0 0 8px;padding-left:4px}.ob2{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px 40px;margin:0 0 6px}@media(max-width:520px){.ob2{gap:14px}.ob2 text{font-size:14px}}</style></head><body data-p="indicadores">
 <main id="app">
 <h1>Indicadores para o TradingView</h1>
-<p class="lead">Sete indicadores. O Pre market é o mais simples: só duas linhas. Se queres ver mais, começa pelo Ordens e liquidez: vê-se logo onde estão os stops e quando são varridos.</p>
+<p class="lead">Oito indicadores. O Pre market é o mais simples: só duas linhas. O Big Trades mostra onde entrou volume a sério e onde foi absorvido. Dois ou três no gráfico chegam.</p>
 
 <section id="premarket" style="margin-top:26px"><h2>Pre market</h2>
-<figure><img src="tv/premarket.png?v=21" width="2250" height="1230" alt="NQ a 5 minutos: uma linha no high e outra no low das 5:00 às 9:30, com o preço a varrer o high às 9:30 e a cair" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os preços reais. Às 9:30 varreu o high pre market e caiu. Horas de Nova Iorque.</figcaption></figure>
+<figure><img src="tv/premarket.png?v=22" width="2250" height="1230" alt="NQ a 5 minutos: uma linha no high e outra no low das 5:00 às 9:30, com o preço a varrer o high às 9:30 e a cair" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os preços reais. Às 9:30 varreu o high pre market e caiu. Horas de Nova Iorque.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="premarket">Copiar o código do Pre market</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Linhas</dt><dd>O high e o low feitos das 5:00 às 9:30 de Nova Iorque, que são 10:00 às 14:30 em Lisboa. Começam na vela que os fez e vão até às 16:00, com o nome por cima, na ponta direita.</dd></div>
@@ -16,8 +16,22 @@
 <div><dt>Timeframe</dt><dd>30 minutos ou menos. Funciona no replay.</dd></div>
 </dl></section>
 
+<section id="bigtrades"><h2>Big Trades, absorção e ordens</h2>
+<figure><img src="tv/bigtrades.png?v=22" width="2250" height="1230" alt="NQ a 1 minuto: bolas azuis e cinzentas com o número de contratos, uma absorção no mínimo das 9:29, escada de compras e vendas por preço à esquerda e perfil de volume à direita" loading="lazy"><figcaption>17 de dezembro a 1 minuto, desenhado pelo código do indicador com os preços e volumes reais. Às 9:29 venderam forte no mínimo e o preço não desceu. A seguir entraram as compras. Foi um dia bom para mostrar, não é sempre assim. Horas de Nova Iorque.</figcaption></figure>
+<div class="btns" style="margin-bottom:18px"><button class="pri" data-f="bigtrades">Copiar o código do Big Trades</button><span class="mut" role="status"></span></div>
+<dl>
+<div><dt>Bola</dt><dd>Entrou muito mais volume do que é normal àquela hora. Azul: mandaram as vendas. Cinzento, ou branco em fundo escuro: mandaram as compras. Maior bola, mais fora do normal.</dd></div>
+<div><dt>Número</dt><dd>Os contratos do lado que mandou. 2.6k são 2 600.</dd></div>
+<div><dt>Bola e o preço segue</dt><dd>Há força. É o que queres ver no BOS: bola do lado do rompimento e o preço a continuar.</dd></div>
+<div><dt>Absorção</dt><dd>Bola grande no mínimo ou no máximo e o preço não passa. Alguém ficou com tudo do outro lado. É o que queres ver numa varridela de liquidez, antes do RBOS. A linha a ponteado fica até uma vela fechar para lá dela.</dd></div>
+<div><dt>Escada à esquerda</dt><dd>Contratos comprados e vendidos em cada preço nos últimos 30 minutos. Mais escuro, mais contratos. Em baixo está a percentagem de cada lado.</dd></div>
+<div><dt>Resto</dt><dd>Perfil de volume da sessão à direita, média de 200 a azul e VWAP a cinzento. Tudo se desliga nas definições, incluindo as velas a cinzento.</dd></div>
+<div><dt>Detalhe</dt><dd>Vem em 1 minuto, que dá em qualquer plano: cada bola é um minuto forte, não uma ordem só. Se o teu plano do TradingView tiver velas de segundos, escolhe 1 segundo e fica muito mais perto do MotiveWave.</dd></div>
+<div><dt>Limite</dt><dd>O TradingView não dá ao código cada negócio nem o livro de ordens. O lado é estimado pelo sítio onde fecha cada vela pequena. Ainda não foi testado como entrada: usa-o para confirmar, com o BOS.</dd></div>
+</dl></section>
+
 <section id="ordens"><h2>Ordens e liquidez</h2>
-<figure><img src="tv/ordens_nq.png?v=21" width="2250" height="1230" alt="NQ a 5 minutos: faixas onde estão stops por varrer, etiquetas nas varridelas com absorção às 9:30, linha do VWAP com dois desvios e um quadro com a leitura" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os preços reais. Às 9:30 varreu os dois máximos com absorção e caiu até varrer o mínimo da Ásia. Foi um dia bom para mostrar, não é sempre assim. Horas de Nova Iorque.</figcaption></figure>
+<figure><img src="tv/ordens_nq.png?v=22" width="2250" height="1230" alt="NQ a 5 minutos: faixas onde estão stops por varrer, etiquetas nas varridelas com absorção às 9:30, linha do VWAP com dois desvios e um quadro com a leitura" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os preços reais. Às 9:30 varreu os dois máximos com absorção e caiu até varrer o mínimo da Ásia. Foi um dia bom para mostrar, não é sempre assim. Horas de Nova Iorque.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ordens_nq">Copiar o código do Ordens e liquidez</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Faixas</dt><dd>Stops por varrer: laranja por cima, verde por baixo. Quanto mais escura, mais razões há para lá haver liquidez. São bons alvos e maus sítios para o teu stop.</dd></div>
@@ -30,7 +44,7 @@
 </dl></section>
 
 <section id="painel"><h2>Painel do dia</h2>
-<figure><img src="tv/painel_nq.png?v=21" width="2250" height="1230" alt="NQ a 5 minutos a 18 de dezembro: o preço rompe a primeira hora por cima e passa a linha onde só 1 em cada 5 dias chega" loading="lazy"><figcaption>18 de dezembro às 13:00 de Nova Iorque, desenhado pelo código do indicador com os preços reais. O bias foi refeito depois, com os dados que havia às 9:25.</figcaption></figure>
+<figure><img src="tv/painel_nq.png?v=22" width="2250" height="1230" alt="NQ a 5 minutos a 18 de dezembro: o preço rompe a primeira hora por cima e passa a linha onde só 1 em cada 5 dias chega" loading="lazy"><figcaption>18 de dezembro às 13:00 de Nova Iorque, desenhado pelo código do indicador com os preços reais. O bias foi refeito depois, com os dados que havia às 9:25.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="painel_nq">Copiar o código do painel do dia</button><button type="button" data-t="1">Copiar só o texto de hoje</button><span class="mut" role="status"></span></div>
 <dl>
 <div><dt>Já andou</dt><dd>Quantos pontos o NQ fez hoje, contra o normal a esta hora e o normal do dia inteiro.</dd></div>
@@ -58,11 +72,11 @@
 </dl></section>
 
 <section id="xos"><h2>Apostles + XOS</h2>
-<p style="max-width:70ch">Um modelo por dia, com uma só cor: coroa, RBOS, regresso ao POI, sinais e alvos. Está explicado, com imagem, na página <a class="lnk" href="xos.html?v=21">Apostles + XOS</a>.</p>
+<p style="max-width:70ch">Um modelo por dia, com uma só cor: coroa, RBOS, regresso ao POI, sinais e alvos. Está explicado, com imagem, na página <a class="lnk" href="xos.html?v=22">Apostles + XOS</a>.</p>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="xos_nq">Copiar o código do Apostles + XOS</button><span class="mut" role="status"></span></div></section>
 
 <section><h2>Order blocks de 1H e 4H</h2>
-<figure><img src="tv/ob_htf.png?v=21" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
+<figure><img src="tv/ob_htf.png?v=22" width="2250" height="1230" alt="NQ a 1 hora com os order blocks de 1H e 4H em caixas verdes e vermelhas" loading="lazy"><figcaption>De 17 a 21 de dezembro a 1 hora, com os OB de 1H e 4H mais perto do preço.</figcaption></figure>
 <div class="btns" style="margin-bottom:18px"><button class="pri" data-f="ob_htf">Copiar o código dos OB</button><span class="mut" role="status"></span></div>
 <h3>Como marca um OB de compra</h3>
 <div class="ob2"><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela fecha acima da abertura da primeira: a caixa vai da abertura da primeira ao pavio mais baixo"><rect x="22" y="62" width="160" height="70" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="28" y2="122" stroke="var(--mut)"/><rect x="9" y="62" width="26" height="40" fill="var(--bear)"/><line x1="52" x2="52" y1="14" y2="132" stroke="var(--mut)"/><rect x="39" y="40" width="26" height="62" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª fecha acima da abertura</text><text x="9" y="195">Abertura da 1.ª ao pavio</text></svg><svg viewBox="0 0 200 200" role="img" aria-label="A segunda vela não fecha acima da abertura da primeira: a caixa vai do fecho da segunda ao pavio dela"><rect x="52" y="70" width="130" height="76" fill="var(--gam)" fill-opacity=".16"/><line x1="22" x2="22" y1="20" y2="126" stroke="var(--mut)"/><rect x="9" y="48" width="26" height="58" fill="var(--bear)"/><line x1="52" x2="52" y1="44" y2="146" stroke="var(--mut)"/><rect x="39" y="70" width="26" height="35" fill="var(--bull)"/><text x="9" y="178" class="k">2.ª não chega lá</text><text x="9" y="195">Fecho da 2.ª ao pavio dela</text></svg></div>
@@ -76,18 +90,20 @@
 </dl></section>
 
 <section id="gamma"><h2>Zonas de gamma</h2>
-<figure><img src="tv/gamma_nq.png?v=21" width="2250" height="1230" alt="NQ a 5 minutos: faixas de gamma com o strike do QQQ e o nome de cada zona, os três strikes mais negociados a tracejado, e um quadro com a lista" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os valores das 20:43 de Lisboa. O tracejado são os três strikes mais negociados nesse dia.</figcaption></figure>
+<figure><img src="tv/gamma_nq.png?v=22" width="2250" height="1230" alt="NQ a 5 minutos: faixas de gamma com o strike do QQQ e o nome de cada zona, linhas Magnet, Repeller e walls, e um quadro com a lista" loading="lazy"><figcaption>21 de dezembro, desenhado pelo código do indicador com os contratos desse dia, refeitos a partir de um resumo. Horas de Nova Iorque.</figcaption></figure>
 <div class="half" style="margin-bottom:22px"><div><h3>Todos os dias: só os valores</h3><p>Duplo clique no nome do indicador, cola em <b>Valores</b> e carrega em Ok. Há novos de 30 em 30 minutos.</p><div class="btns"><button class="pri" data-t="rails">Copiar só os valores</button><span class="mut" role="status"></span></div></div>
 <div><h3>Só uma vez: o código</h3><p>Cola no Pine Editor, por cima do antigo, e guarda. Já leva os valores deste momento.</p><div class="btns"><button data-f="gamma_nq">Copiar o código</button><span class="mut" role="status"></span></div></div></div>
 <dl>
-<div><dt>Faixa</dt><dd>Um strike do QQQ em preço do NQ. Quanto mais grossa, mais gamma há ali. Engrossa quando o preço se aproxima.</dd></div>
-<div><dt>Cor</dt><dd>Roxo quando pesam mais as calls, cinzento quando pesam mais as puts.</dd></div>
-<div><dt>Nome</dt><dd>"QQQ 670 · Call wall · 27856" quer dizer: strike 670 do QQQ, o que é, e o preço no NQ.</dd></div>
+<div><dt>Faixa</dt><dd>Um strike do QQQ em preço do NQ. Quanto mais grossa, mais gamma há ali. Engrossa quando o preço se aproxima. A grossura muda-se nas definições.</dd></div>
+<div><dt>Cor</dt><dd>Violeta quando pesam mais as calls, cinzento quando pesam mais as puts.</dd></div>
+<div><dt>Número à direita</dt><dd>"Call wall · 680 · 28266" quer dizer: o que é, o strike do QQQ e o preço no NQ. As zonas mais fracas levam só o strike.</dd></div>
+<div><dt>Magnet</dt><dd>O strike com mais gamma onde pesam mais as calls. O preço tende a ficar por perto.</dd></div>
+<div><dt>Repeller</dt><dd>O strike com mais gamma onde pesam mais as puts. Em teoria, o preço acelera ali.</dd></div>
 <div><dt>Call wall</dt><dd>Onde há mais calls acima do preço. Em teoria, trava a subida.</dd></div>
 <div><dt>Put wall</dt><dd>Onde há mais puts abaixo do preço. Em teoria, segura a queda. Se perder, a queda acelera.</dd></div>
-<div><dt>Mais calls, mais puts</dt><dd>As outras zonas carregadas. Em teoria, o preço abranda onde há mais calls e acelera onde há mais puts.</dd></div>
-<div><dt>Quadro</dt><dd>No canto está a lista das zonas, com o preço no meio, e de que dia são os contratos. Podes mudá-lo de canto ou escondê-lo nas definições.</dd></div>
-<div><dt>Tracejado laranja</dt><dd>Os strikes do QQQ onde se negociaram mais contratos hoje, com o número. Muda quando colas valores novos. Ainda não está testado.</dd></div>
+<div><dt>Zero gamma</dt><dd>Linha a tracejado violeta. Acima dela é normal ir e voltar, abaixo os movimentos correm mais. Aparece com os valores copiados a partir de agora.</dd></div>
+<div><dt>Quadro</dt><dd>No canto está a lista das zonas, com o preço no meio, de que dia são os contratos e quantos se negociaram hoje. Podes mudá-lo de canto ou escondê-lo.</dd></div>
+<div><dt>Velas</dt><dd>Ficam a cinzento para as faixas se verem. Desliga em "Velas a cinzento" se preferires as tuas cores.</dd></div>
 <div><dt>Valores</dt><dd>As faixas mexem sozinhas com o preço, mas o TradingView não deixa ir buscar as opções. O volume sai de 30 em 30 minutos. Os contratos em aberto a bolsa só publica uma vez por dia, e entram por volta das 13h13. Se te esqueceres de colar, o indicador continua com os últimos durante 5 sessões e avisa no quadro. De um dia para o outro mantêm-se, em média, 3 das 5 zonas.</dd></div>
 <div><dt>Na página Hoje</dt><dd>A call wall e a put wall de lá contam só as opções que vencem nesse dia. Aqui contam as dos próximos 7 dias, por isso podem ser diferentes.</dd></div>
 <div><dt>Replay</dt><dd>O código já leva os dias anteriores, desde 27 de novembro, por isso as zonas aparecem no replay e nos últimos 3 dias do gráfico. Até 21 de dezembro são refeitos a partir de um resumo e são aproximados. Para juntar os dias mais recentes, copia o código outra vez, por exemplo ao fim de semana. Antes das 8h de Nova Iorque aparece um aviso, porque a essa hora os contratos desse dia ainda não tinham saído.</dd></div>
@@ -117,7 +133,7 @@
 </tbody></table></div>
 <p class="n" style="margin-top:12px;max-width:75ch">R é o risco até ao stop. Sem comissões nem derrapagem. Um OB "segurou" quando o preço andou 1 ATR a favor antes de passar o extremo.</p></section>
 </main>
-<script src="app.js?v=21"></script><script src="sync.js?v=21"></script>
+<script src="app.js?v=22"></script><script src="sync.js?v=22"></script>
 <script>
 document.querySelectorAll('button[data-f]').forEach(function(b){
   var ok=b.parentNode.querySelector('[role=status]'),t='',f=b.dataset.f;b.disabled=true;
@@ -126,7 +142,7 @@ document.querySelectorAll('button[data-f]').forEach(function(b){
   b.onclick=function(){copyTo(t,ok,'Copiado. Agora cola no Pine Editor.')};
 });
 J('rails.json').then(function(r){if(r.test)$('tg').textContent=r.test.n+' toques em '+r.test.days+' dias: o preço virou em '+nf(r.test.hit*100)+'%, contra '+nf(r.test.base*100)+'% em níveis à mesma distância noutros dias. Promete, mas são poucos dias.'}).catch(function(){});
-if(/^#(premarket|gamma|ordens|painel|xos)$/.test(location.hash))$(location.hash.slice(1)).scrollIntoView();
+if(/^#(premarket|bigtrades|gamma|ordens|painel|xos)$/.test(location.hash))$(location.hash.slice(1)).scrollIntoView();
 document.querySelector('button[data-t=rails]').onclick=function(){var s=this.parentNode.querySelector('[role=status]');J('rails.json').then(function(r){copyTo(r.text,s,'Copiado: valores das '+hm(r.updated)+'.')}).catch(function(){s.textContent='Não consegui ler os valores. Tenta daqui a pouco.'})};
 document.querySelector('button[data-t]:not([data-t=rails])').onclick=function(){var s=this.parentNode.querySelector('[role=status]');J('hub.json').then(function(r){if(!r.tv)throw 0;copyTo(r.tv,s,'Copiado. Cola-o nas definições do indicador.')}).catch(function(){s.textContent='O texto de hoje ainda não está pronto. Tenta daqui a pouco.'})};
 J('hub.json').then(tick).catch(function(){});

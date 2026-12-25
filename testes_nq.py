@@ -49,6 +49,21 @@ def t_texto_do_gamma():
     assert len(v) == 3 and v[0][1] <= 7 * 700           # só conta vencimentos até 7 dias
 
 
+def t_painel_do_gamma():
+    dia, now = date(2026, 12, 21), pd.Timestamp("2026-12-21 11:13", tz=NY)
+    ch = pd.DataFrame([{"exp": str(dia + timedelta(days=e)), "K": float(k), "c": 100 * (k > 675), "p": 100 * (k <= 675), "iv": .2, "vc": 0, "vp": 0} for e in (0, 1, 9) for k in range(650, 700)])
+    t = rails.text(ch, 41.5, dia, now, zero=27453)
+    assert t.split("|")[0].endswith(";V;Z:27453") and "Z:" not in rails.curto(t)
+    volta = rails.destexto(t)
+    assert len(volta) and set(volta.columns) == {"K", "exp", "c", "p", "iv"} and volta.iv.max() == .2
+    s = velas([28012.0] * 6, "2026-12-21 10:00")
+    x = rails.painel(volta, 41.5, s, dia)
+    i, j = x["k"].index(675.0), x["k"].index(676.0)
+    assert x["s0"][i][0] < 0 < x["s0"][j][0] and len(x["s0"][i]) == 6           # puts a cinzento, calls a violeta
+    assert abs(x["s7"][j][0]) > abs(x["s0"][j][0])                              # até 7 dias conta mais vencimentos
+    assert rails.painel(volta, 41.5, s.iloc[:0], dia) is None
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada"):
         json.load(open(f"docs/data/{f}.json"))

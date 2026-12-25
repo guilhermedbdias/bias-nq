@@ -397,7 +397,7 @@ def main():
     try:
         import rails
         if len(keep.get("q", ())):
-            rails.run(keep["q"], b * qr, d5, px, now, day.date(), limpa(yf_bars("QQQ", "60d", "5m"), n5)[0], OUT)
+            rails.run(keep["q"], b * qr, d5, px, now, day.date(), limpa(yf_bars("QQQ", "60d", "5m"), n5)[0], OUT, ((gam or {}).get("all") or {}).get("zero"))
     except Exception as e:
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])

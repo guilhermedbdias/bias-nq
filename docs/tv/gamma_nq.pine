@@ -1,7 +1,7 @@
 //@version=6
 // NQ Hub · Zonas de gamma
 // Cada faixa é um strike do QQQ em preço do NQ. Grossura = gamma total ali (calls + puts, milhões de $ por 1%).
-// Cor = o que pesa mais: calls (positivo) ou puts (negativo).
+// Violeta = pesam mais as calls (positivo). Cinzento = pesam mais as puts (negativo).
 // Os contratos em aberto vêm do site e só mudam uma vez por dia. O resto é calculado aqui, vela a vela.
 // O dia de hoje e os anteriores vão dentro do código. Depois do fecho continua com os últimos contratos conhecidos.
 indicator("NQ Hub · Zonas de gamma", "Gamma", overlay = true, max_polylines_count = 100, max_lines_count = 100, max_labels_count = 100)
@@ -15,9 +15,11 @@ bool   soHoje = input.bool(false, "Contar só as opções que vencem hoje", grou
 bool   etiq   = input.bool(true, "Etiquetas com o strike do QQQ e o que é", group = G2)
 bool   quadro = input.bool(true, "Quadro com as zonas", group = G2, inline = "q")
 string onde   = input.string("Em baixo, à esquerda", "", options = ["Em cima, à direita", "Em cima, à esquerda", "Em baixo, à direita", "Em baixo, à esquerda"], group = G2, inline = "q")
-int    nV     = input.int(3, "Strikes mais negociados hoje", minval = 0, maxval = 5, group = G2, tooltip = "Onde se negociaram mais contratos do QQQ desde a abertura. Muda de 30 em 30 minutos, quando colas valores novos.")
+int    nV     = input.int(0, "Linhas nos strikes mais negociados hoje", minval = 0, maxval = 5, group = G2, tooltip = "0 = sem linhas, os números ficam só no quadro. Onde se negociaram mais contratos do QQQ desde a abertura. Muda de 30 em 30 minutos, quando colas valores novos.")
 int    nAnt   = input.int(3, "Dias anteriores no gráfico", minval = 0, maxval = 8, group = G2, tooltip = "Mostra as 5 zonas mais carregadas na abertura de cada um desses dias.")
-float  larg   = input.float(14, "Grossura máxima (pontos para cada lado)", minval = 2, step = 1, group = G2)
+float  larg   = input.float(3, "Grossura máxima (pontos para cada lado)", minval = 0.5, step = 0.5, group = G2, tooltip = "Mais pequeno, faixas mais finas.")
+bool   niveis = input.bool(true, "Linhas Magnet, Repeller, Zero gamma e walls", group = G2, tooltip = "Magnet: o strike com mais gamma onde pesam mais as calls. Repeller: o strike com mais gamma onde pesam mais as puts. Zero gamma: abaixo dele, em teoria, o preço anda mais solto.")
+bool   velasC = input.bool(true, "Velas a cinzento", group = G2, tooltip = "Desliga para ficares com as cores das tuas velas.")
 color  cPos   = input.color(#6a5be0, "Mais calls", group = G2, inline = "c")
 color  cNeg   = input.color(#7d8088, "Mais puts", group = G2, inline = "c")
 color  cVol   = input.color(#d98324, "Mais negociados", group = G2, inline = "c")
@@ -59,6 +61,7 @@ var array<float> cC  = array.new<float>()
 var array<float> cP  = array.new<float>()
 var array<float> cV  = array.new<float>()
 var float fTxt = na
+var float zero = na            // zero gamma, em preço do NQ
 var int   fecho = na           // 16:00 de Nova Iorque da sessão que está a decorrer
 var int   salto = 0            // sessões passadas desde o dia do texto
 var int   feito = na
@@ -96,7 +99,7 @@ f_faixa(array<polyline> sitio, int i, float y, float gz, float mx, int tr) =>
             float g  = h < nH ? hG.get(h * n + i) : gz
             int   t  = h < nH ? hT.get(h) : time
             if h > 0 and g * ant < 0 and cima.size() > 0
-                float w = math.max(larg * math.abs(g) / mx, 0.4)
+                float w = math.max(larg * math.abs(g) / mx, 0.15)
                 cima.push(chart.point.from_time(t, y + w))
                 baixo.push(chart.point.from_time(t, y - w))
                 baixo.reverse()
@@ -104,7 +107,7 @@ f_faixa(array<polyline> sitio, int i, float y, float gz, float mx, int tr) =>
                 sitio.push(polyline.new(cima, closed = true, xloc = xloc.bar_time, line_color = color.new(ant > 0 ? cPos : cNeg, 100), fill_color = color.new(ant > 0 ? cPos : cNeg, tr)))
                 cima  := array.new<chart.point>()
                 baixo := array.new<chart.point>()
-            float a = math.max(larg * math.abs(g) / mx, 0.4)
+            float a = math.max(larg * math.abs(g) / mx, 0.15)
             cima.push(chart.point.from_time(t, y + a))
             baixo.push(chart.point.from_time(t, y - a))
             ant := g
@@ -154,9 +157,9 @@ if aberto and (prox != cur or time >= fecho + 3600000)
             int   i  = od.get(q)
             float y  = kK.get(i) * rUlt
             float g0 = hG.get(h0 * n + i)
-            f_faixa(velhas, i, y, na, mx, 55)
+            f_faixa(velhas, i, y, na, mx, 70)
             if etiq
-                nomes.push(label.new(hT.get(nH - 1), y, "QQQ " + str.tostring(kK.get(i)) + " · " + f_lado(g0), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(cPos, 100), textcolor = chart.fg_color, size = size.small, tooltip = "Zona do dia " + str.format_time(fecho, "dd/MM", "America/New_York") + ": " + f_mi(g0) + " na abertura"))
+                nomes.push(label.new(hT.get(nH - 1), y, str.tostring(kK.get(i)), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(cPos, 100), textcolor = color.new(chart.fg_color, 45), size = size.small, tooltip = "QQQ " + str.tostring(kK.get(i)) + ". Zona do dia " + str.format_time(fecho, "dd/MM", "America/New_York") + ": " + f_mi(g0) + " na abertura, " + str.lower(f_lado(g0))))
         quant.push(velhas.size() - antes)
         quantN.push(etiq ? nM : 0)
         if quant.size() > nAnt
@@ -187,6 +190,7 @@ if prox != cur
     fTxt    := str.tonumber(H.get(2))
     feito   := int(str.tonumber(H.get(3))) * 1000
     refeito := H.size() > 4 and H.get(4) != "V"
+    zero    := na
     vK.clear()
     vC.clear()
     vP.clear()
@@ -197,6 +201,8 @@ if prox != cur
                 vK.push(str.tonumber(P.get(0)))
                 vC.push(str.tonumber(P.get(1)))
                 vP.push(str.tonumber(P.get(2)))
+            else if P.size() == 2 and P.get(0) == "Z"
+                zero := str.tonumber(P.get(1))
     if R.size() > 2
         array<string> V = str.split(R.get(1), ";")
         for i = 1 to V.size() - 1
@@ -219,6 +225,7 @@ if nK > 0 and salto < 5 and time >= fecho + 2 * 3600000
     while salto < 5 and time >= fecho + 2 * 3600000
         fecho := f_seguinte(fecho)
         salto += 1
+    zero := na
     vK.clear()
     vC.clear()
     vP.clear()
@@ -282,7 +289,16 @@ if nM > 0
             iC := i
         if kK.get(i) * razao < close and -g > (iP < 0 ? minimo : -gN.get(iP))
             iP := i
-f_nome(int i) => i == iC ? "Call wall" : i == iP ? "Put wall" : f_lado(gA.get(i))
+int iM = -1      // magnet: mais gamma do lado das calls
+int iR = -1      // repeller: mais gamma do lado das puts
+if ordem.size() > 0
+    for q = 0 to ordem.size() - 1
+        int i = ordem.get(q)
+        if iM < 0 and gA.get(i) > 0
+            iM := i
+        if iR < 0 and gA.get(i) < 0
+            iR := i
+f_nome(int i) => i == iC ? "Call wall" : i == iP ? "Put wall" : i == iM ? "Magnet" : i == iR ? "Repeller" : f_lado(gA.get(i))
 f_diz(int i) => i == iC ? "Onde há mais calls acima do preço. Em teoria, trava a subida." : i == iP ? "Onde há mais puts abaixo do preço. Em teoria, segura a queda. Se perder, a queda acelera." : gA.get(i) >= 0 ? "Pesam mais as calls. Em teoria, o preço abranda aqui." : "Pesam mais as puts. Em teoria, o preço acelera aqui."
 f_pr(float x) => str.tostring(math.round(x))
 f_mil(float x) => x >= 1000 ? str.tostring(x / 1000, "0") + " mil" : str.tostring(x, "0")
@@ -320,11 +336,20 @@ if barstate.islast
             bool  forte = q < nZ or i == iC or i == iP
             float y     = kK.get(i) * razao
             float gz    = gA.get(i)
-            f_faixa(pls, i, y, gz, mx, forte ? 35 : 78)
-            color cor = gz >= 0 ? cPos : cNeg
-            lns.push(line.new(time, y, fim, y, xloc = xloc.bar_time, color = color.new(cor, forte ? 30 : 75), style = line.style_dotted))
+            f_faixa(pls, i, y, gz, mx, forte ? 50 : 84)
+            // Um strike com nome leva linha e etiqueta à direita. Os outros levam só o número.
+            string nome = not niveis ? "" : (i == iM ? "Magnet · " : i == iR ? "Repeller · " : "") + (i == iC ? "Call wall · " : i == iP ? "Put wall · " : "")
+            color  cor  = gz >= 0 ? cPos : cNeg
+            if nome != ""
+                lns.push(line.new(fecho - 79200000, y, fim, y, xloc = xloc.bar_time, color = color.new(cor, i == iM or i == iR ? 45 : 55), style = i == iM or i == iR ? line.style_solid : line.style_dashed))
             if etiq
-                lbs.push(label.new(fim, y, "QQQ " + str.tostring(kK.get(i)) + (forte ? " · " + f_nome(i) + " · " + f_pr(y) : "") + (f_topo(kK.get(i)) ? " · " + f_mil(f_hoje(kK.get(i))) + " hoje" : ""), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cor, 100), textcolor = color.new(chart.fg_color, forte ? 0 : 45), size = size.small, tooltip = f_nome(i) + ", " + f_mi(gz) + ". " + f_diz(i)))
+                string txq = str.tostring(kK.get(i)) + (forte or nome != "" ? " · " + f_pr(y) : "") + (f_topo(kK.get(i)) ? " · " + f_mil(f_hoje(kK.get(i))) + " hoje" : "")
+                lbs.push(label.new(fim, y, nome + txq, xloc = xloc.bar_time, style = label.style_label_left, color = color.new(chart.fg_color, nome != "" ? 92 : 100), textcolor = nome != "" ? (gz >= 0 ? cPos : chart.fg_color) : color.new(chart.fg_color, forte ? 25 : 50), size = size.small, tooltip = "QQQ " + str.tostring(kK.get(i)) + ". " + f_nome(i) + ", " + f_mi(gz) + ". " + f_diz(i)))
+        if niveis and not na(zero)
+            float y = zero * razao / fTxt
+            lns.push(line.new(fecho - 79200000, y, fim, y, xloc = xloc.bar_time, color = color.new(cPos, 45), style = line.style_dashed))
+            if etiq
+                lbs.push(label.new(fim, y, "Zero gamma · " + f_pr(y), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(chart.fg_color, 92), textcolor = cPos, size = size.small, tooltip = "Em teoria, acima dele os market makers travam os movimentos e abaixo empurram-nos."))
 
     // Os mais negociados hoje: uma linha a tracejado desde a abertura
     if nVol > 0
@@ -340,6 +365,8 @@ if barstate.islast
                         tem := true
             if etiq and not tem
                 lbs.push(label.new(f2, y, "QQQ " + str.tostring(vK.get(j)) + " · " + f_mil(vC.get(j) + vP.get(j)) + " hoje · " + f_pr(y), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cVol, 100), textcolor = chart.fg_color, size = size.small, tooltip = "Contratos negociados hoje: " + f_mil(vC.get(j)) + " calls e " + f_mil(vP.get(j)) + " puts."))
+
+barcolor(velasC ? (close >= open ? #a2a2aa : #3a3a42) : na, title = "Velas a cinzento")
 
 // ───── Alerta ─────
 if aviso and ordem.size() > 0

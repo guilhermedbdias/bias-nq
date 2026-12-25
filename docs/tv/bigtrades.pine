@@ -1,0 +1,328 @@
+//@version=6
+// NQ Hub · Big Trades, absorção e ordens
+// Bolas onde entrou muito mais volume do que o normal, absorção quando esse volume não levou o preço, e uma escada com compras e vendas por preço.
+// O TradingView não dá ao código cada negócio nem o livro de ordens. Compras e vendas são estimadas pelo sítio onde fecha cada vela pequena.
+// Com velas de 1 segundo fica muito perto dos negócios verdadeiros. Com velas de 1 minuto, cada bola é um minuto forte, não uma ordem só.
+indicator("NQ Hub · Big Trades, absorção e ordens", "Big Trades", overlay = true, max_labels_count = 500, max_lines_count = 100, max_polylines_count = 20)
+
+G1 = "Bolas"
+bool   verB  = input.bool(true, "Mostrar", group = G1)
+string det   = input.string("1 minuto", "Detalhe", options = ["1 minuto", "30 segundos", "15 segundos", "5 segundos", "1 segundo"], group = G1, tooltip = "Quanto mais pequeno, mais perto dos negócios verdadeiros. Os segundos só funcionam nos planos do TradingView que têm velas de segundos. Se der erro, volta a 1 minuto.")
+float  porH  = input.float(8, "Quantas por hora, mais ou menos", minval = 1, maxval = 60, step = 1, group = G1, tooltip = "Menos, só as maiores. O normal é o da mesma hora nos dias anteriores, acertado ao ritmo do próprio dia. Assim a abertura e a hora de almoço têm cada uma o seu.")
+bool   numer = input.bool(true, "Escrever os contratos nas maiores", group = G1, tooltip = "São os contratos do lado que mandou nesse minuto, ou segundo. 2.6k são 2 600.")
+int    minC  = input.int(0, "Mínimo de contratos", minval = 0, group = G1, tooltip = "Se quiseres um filtro fixo, como no MotiveWave. 0 = não usar.")
+color  cV    = input.color(#2b7fb8, "Vendas", group = G1, inline = "c")
+color  cCe   = input.color(#d9dce2, "Compras em fundo escuro", group = G1, inline = "c")
+color  cCc   = input.color(#4a4d57, "Compras em fundo claro", group = G1, inline = "c")
+G2 = "Absorção"
+bool   verA  = input.bool(true, "Marcar absorção", group = G2, tooltip = "Muita venda num mínimo e o preço não desce mais, ou muita compra num máximo e o preço não sobe mais. A linha fica até uma vela fechar do outro lado.")
+int    espera = input.int(3, "Velas para confirmar", minval = 1, maxval = 10, group = G2)
+int    perto  = input.int(10, "Tem de ser o extremo das últimas velas", minval = 3, maxval = 50, group = G2)
+G3 = "Ordens por preço"
+bool   verE  = input.bool(true, "Mostrar a escada", group = G3, tooltip = "Quantos contratos se compraram e venderam em cada preço nos últimos minutos.")
+int    minu  = input.int(30, "Últimos minutos", minval = 5, maxval = 240, group = G3)
+int    linhas = input.int(9, "Preços para cada lado", minval = 3, maxval = 20, group = G3)
+float  altura = input.float(0, "Pontos de cada linha (0 = automático)", minval = 0, step = 0.25, group = G3)
+string onde  = input.string("Ao meio, à esquerda", "Posição", options = ["Ao meio, à esquerda", "Em cima, à esquerda", "Em baixo, à esquerda", "Em cima, à direita", "Em baixo, à direita"], group = G3)
+G4 = "Resto do gráfico"
+bool   verP  = input.bool(true, "Perfil de volume da sessão, à direita", group = G4)
+bool   verM  = input.bool(true, "Média de 200 (EMA)", group = G4)
+bool   verW  = input.bool(true, "VWAP da sessão", group = G4)
+bool   velasC = input.bool(true, "Velas a cinzento", group = G4, tooltip = "Desliga para ficares com as cores das tuas velas.")
+G5 = "Alertas"
+bool   avB   = input.bool(false, "Nas bolas com número", group = G5)
+bool   avA   = input.bool(true, "Quando há absorção", group = G5, tooltip = "Depois cria um alerta no TradingView com este indicador e a opção Qualquer chamada da função alert().")
+
+bool  escuro = color.r(chart.bg_color) + color.g(chart.bg_color) + color.b(chart.bg_color) < 380
+color cC     = escuro ? cCe : cCc
+color fg     = chart.fg_color
+
+// ───── Sessão da CME: começa às 18:00 de Nova Iorque ─────
+int  nyT  = time + 21600000
+int  dia  = year(nyT, "America/New_York") * 10000 + month(nyT, "America/New_York") * 100 + dayofmonth(nyT, "America/New_York")
+bool nova = na(dia[1]) or dia != dia[1]
+float atr = nz(ta.atr(20), high - low)
+float fundo = ta.lowest(low, perto)
+float topo  = ta.highest(high, perto)
+
+// ───── Média, VWAP e velas ─────
+float ema = ta.ema(close, 200)
+var float sPV = 0.0
+var float sV  = 0.0
+sPV := (nova ? 0.0 : sPV) + hlc3 * volume
+sV  := (nova ? 0.0 : sV) + volume
+plot(verM ? ema : na, "EMA 200", cV, 1)
+plot(verW and sV > 0 and not nova ? sPV / sV : na, "VWAP", color.new(fg, 45), 1, plot.style_linebr)
+barcolor(velasC ? (close >= open ? #a2a2aa : #5a5a63) : na, title = "Velas a cinzento")
+
+// ───── Velas pequenas dentro de cada vela ─────
+string pq = det == "1 segundo" ? "1S" : det == "5 segundos" ? "5S" : det == "15 segundos" ? "15S" : det == "30 segundos" ? "30S" : "1"
+string tf = timeframe.in_seconds() > timeframe.in_seconds(pq) ? pq : timeframe.period
+array<float> LH = request.security_lower_tf(syminfo.tickerid, tf, high)
+array<float> LL = request.security_lower_tf(syminfo.tickerid, tf, low)
+array<float> LC = request.security_lower_tf(syminfo.tickerid, tf, close)
+array<float> LV = request.security_lower_tf(syminfo.tickerid, tf, volume)
+array<int>   LT = request.security_lower_tf(syminfo.tickerid, tf, time)
+
+var float passo = na           // altura de cada linha de preço: 5 pontos no NQ, 1 no ES
+if na(passo)
+    passo := altura
+    if altura == 0
+        for x in array.from(0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0)
+            if x >= syminfo.mintick and (passo == 0 or math.abs(math.log(x / (close * 0.00018))) < math.abs(math.log(passo / (close * 0.00018))))
+                passo := x
+
+// ───── O que é normal: volume da mesma meia hora nos dias anteriores ─────
+int   meia = int((hour(time, "America/New_York") * 60 + minute(time, "America/New_York")) / 30)
+int   seg  = timeframe.in_seconds(tf)
+var array<float> hM = array.new<float>(48, 0.0)    // média do logaritmo do volume, por meia hora
+var array<int>   hN = array.new<int>(48, 0)        // dias com que foi feita
+var float sM = 0.0
+var int   sN = 0
+var float rM = na              // o mesmo, só com a última meia hora (quando ainda há poucos dias)
+var float rz = 0.0             // ritmo de hoje em relação aos dias anteriores
+var float dp = 0.6             // desvio
+var float mG = na              // média do dia inteiro
+if meia != nz(meia[1], meia) or nova
+    int m1 = nz(meia[1], meia)
+    if sN > 0
+        int n = math.min(hN.get(m1), 9)
+        hM.set(m1, (hM.get(m1) * n + sM / sN) / (n + 1))
+        hN.set(m1, hN.get(m1) + 1)
+    sM := 0.0
+    sN := 0
+// Normal desta meia hora, puxado para a média da sessão de Nova Iorque ou da noite: a abertura fica com mais bolas e o almoço com menos
+f_normal(int k) =>
+    bool ny = k >= 19 and k < 32
+    float s = 0.0
+    int   n = 0
+    for i = 0 to 47
+        if (i >= 19 and i < 32) == ny and hN.get(i) > 0
+            s += hM.get(i)
+            n += 1
+    n > 0 ? 0.6 * hM.get(k) + 0.4 * s / n : na
+float nmH = f_normal(meia)
+// De "quantas por hora" para "quantos desvios acima do normal"
+f_desvios(float q) =>
+    float k = math.sqrt(-2 * math.log(math.min(0.5, q * seg / 3600)))
+    k - (2.515517 + 0.802853 * k + 0.010328 * k * k) / (1 + 1.432788 * k + 0.189269 * k * k + 0.001308 * k * k * k)
+float zB = f_desvios(porH)
+float zN = f_desvios(porH / 4)
+var float ult    = na          // último fecho pequeno, para saber o lado quando a vela não tem corpo
+var array<float> vB = array.new<float>()   // perfil da sessão: contratos por linha
+var int   base = na
+if nova
+    vB.clear()
+    base := na
+// Últimos minutos, para a escada
+var array<int>   eT = array.new<int>()
+var array<float> eL = array.new<float>()
+var array<float> eH = array.new<float>()
+var array<float> eC = array.new<float>()
+var array<float> eV = array.new<float>()
+// Bolas à espera de confirmar absorção
+var array<float> aL = array.new<float>()
+var array<float> aH = array.new<float>()
+var array<int>   aS = array.new<int>()
+var array<int>   aB = array.new<int>()
+var array<int>   aT = array.new<int>()
+var array<float> aN = array.new<float>()
+// Linhas de absorção ainda por furar
+var array<line>  nL = array.new<line>()
+var array<int>   nS = array.new<int>()
+
+f_num(float v) => v >= 1000 ? str.tostring(v / 1000, v >= 10000 ? "0" : "0.0") + "k" : str.tostring(v, "0")
+f_soma(float lo, float hi, float v) =>
+    int a = int(math.floor(lo / passo))
+    int b = int(math.floor(hi / passo))
+    int j = na(base) ? a : base
+    if vB.size() == 0
+        vB.push(0.0)
+    while a < j
+        vB.unshift(0.0)
+        j -= 1
+    while b >= j + vB.size()
+        vB.push(0.0)
+    float q = v / (b - a + 1)
+    for k = a to b
+        vB.set(k - j, vB.get(k - j) + q)
+    j
+
+varip int avisada = 0
+int nI = LV.size()
+// Só a maior bola de cada vela leva número
+float maior = nI > 0 ? 0.0 : na
+if nI > 0
+    for i = 0 to nI - 1
+        float v = nz(LV.get(i))
+        float a = LH.get(i) > LL.get(i) ? math.abs(2 * (LC.get(i) - LL.get(i)) / (LH.get(i) - LL.get(i)) - 1) : 1.0
+        maior := math.max(maior, v * (1 + a) / 2)
+f_bola(float p, float d, float x, float nm, bool venda, bool num, int t) =>
+    int tam = num ? int(math.min(13, 8 + (x - zN) * 3)) : int(math.min(14, 5 + (x - zB) * 7))
+    label.new(time, p, num ? f_num(d) : "", xloc = xloc.bar_time, style = label.style_circle, color = color.new(venda ? cV : cC, num ? 25 : 40), textcolor = venda or not escuro ? color.white : color.black, size = tam, tooltip = (venda ? "Vendas: " : "Compras: ") + f_num(d) + " contratos às " + str.format_time(t, "HH:mm:ss", "Europe/Lisbon") + ", " + str.tostring(d / math.exp(nm), "0.0") + " vezes o normal desta hora")
+int   bI = na
+float bP = na
+float bD = na
+float bX = na
+float bN = na
+bool  bV = false
+if nI > 0
+    for i = 0 to nI - 1
+        float h  = LH.get(i)
+        float l  = LL.get(i)
+        float c  = LC.get(i)
+        float v  = nz(LV.get(i))
+        float fr = h > l ? (c - l) / (h - l) : na(ult) or c >= ult ? 1.0 : 0.0     // parte que foi compra
+        float comp = v * fr
+        float vend = v - comp
+        ult := c
+        if v > 0
+            base := f_soma(l, h, v)
+            eT.push(LT.get(i))
+            eL.push(l)
+            eH.push(h)
+            eC.push(comp)
+            eV.push(vend)
+            float d = math.max(comp, vend)
+            float g = math.log(d)
+            bool  dh = hN.get(meia) >= 3
+            float nm = dh ? nmH + rz : rM                             // normal desta hora, ao ritmo de hoje
+            float x  = na(rM) ? 0.0 : (g - nm) / dp                   // desvios acima do normal
+            if x >= zB and d >= minC and d >= 0.7 * mG
+                bool  venda = vend > comp
+                bool  num   = numer and x >= zN and d >= 1.2 * mG and d >= maior * 0.999
+                float p     = (h + l + c) / 3
+                if num              // a que leva número fica para o fim, por cima das outras
+                    bI := i
+                    bP := p
+                    bD := d
+                    bX := x
+                    bN := nm
+                    bV := venda
+                else if verB
+                    f_bola(p, d, x, nm, venda, false, LT.get(i))
+                // Só conta para absorção se foi no extremo: vendas no mínimo ou compras no máximo
+                if verA and (venda ? l <= fundo + 0.3 * atr : h >= topo - 0.3 * atr)
+                    aL.push(l)
+                    aH.push(h)
+                    aS.push(venda ? -1 : 1)
+                    aB.push(bar_index)
+                    aT.push(time)
+                    aN.push(d)
+            if not na(rM)
+                float e = g - nm
+                dp := math.sqrt(dp * dp + (math.min(e * e, 9 * dp * dp) - dp * dp) / math.min(3000, 400 + bar_index))
+            rz := hN.get(meia) >= 3 ? rz + (g - hM.get(meia) - rz) * 2 / (5400 / seg + 1) : rz
+            rM := na(rM) ? g : rM + (g - rM) * 2 / (1800 / seg + 1)
+            mG := na(mG) ? d : mG + (d - mG) * seg / 86400
+            sM += g
+            sN += 1
+if not na(bI)
+    if verB
+        f_bola(bP, bD, bX, bN, bV, true, LT.get(bI))
+    if avB and barstate.isrealtime and LT.get(bI) > avisada and (bI < nI - 1 or barstate.isconfirmed)
+        avisada := LT.get(bI)
+        alert(syminfo.ticker + ": big trade de " + (bV ? "venda" : "compra") + ", " + f_num(bD) + " contratos em " + str.tostring(bP, format.mintick), alert.freq_all)
+while eT.size() > 0 and eT.get(0) < time_close - minu * 60000
+    eT.shift()
+    eL.shift()
+    eH.shift()
+    eC.shift()
+    eV.shift()
+
+// ───── Absorção: o esforço não deu resultado ─────
+string av = ""
+if nova
+    nL.clear()          // as linhas da sessão anterior ficam onde pararam
+    nS.clear()
+if barstate.isconfirmed
+    if nL.size() > 0
+        for i = nL.size() - 1 to 0
+            line z = nL.get(i)
+            z.set_x2(time_close)
+            if nS.get(i) < 0 ? close < z.get_y1() : close > z.get_y1()
+                z.set_color(color.new(fg, 80))
+                nL.remove(i)
+                nS.remove(i)
+    if aL.size() > 0
+        for i = aL.size() - 1 to 0
+            int   s = aS.get(i)
+            float l = aL.get(i)
+            float h = aH.get(i)
+            bool foi  = s < 0 ? close < l : close > h             // o preço seguiu: não houve absorção
+            bool ok   = not foi and bar_index > aB.get(i) and (s < 0 ? close > h : close < l)
+            bool tarde = bar_index - aB.get(i) >= espera
+            if ok
+                float y = s < 0 ? low : high          // o extremo desde a bola
+                for k = 0 to bar_index - aB.get(i)
+                    y := s < 0 ? math.min(y, low[k]) : math.max(y, high[k])
+                bool rep = false
+                if nL.size() > 0
+                    for z in nL
+                        if math.abs(z.get_y1() - y) < 0.5 * atr
+                            rep := true
+                if not rep
+                    nL.push(line.new(aT.get(i), y, time_close, y, xloc = xloc.bar_time, color = color.new(fg, 35), style = line.style_dotted))
+                    nS.push(s)
+                    label.new(aT.get(i), y, "Absorção", xloc = xloc.bar_time, style = s < 0 ? label.style_label_up : label.style_label_down, color = color.new(fg, 100), textcolor = fg, size = size.small, tooltip = f_num(aN.get(i)) + (s < 0 ? " contratos vendidos no mínimo e o preço não desceu. Alguém comprou tudo." : " contratos comprados no máximo e o preço não subiu. Alguém vendeu tudo."))
+                    av := (s < 0 ? "vendas absorvidas em " : "compras absorvidas em ") + str.tostring(y, format.mintick)
+            if ok or foi or tarde
+                aL.remove(i)
+                aH.remove(i)
+                aS.remove(i)
+                aB.remove(i)
+                aT.remove(i)
+                aN.remove(i)
+if avA and av != ""
+    alert(syminfo.ticker + ": " + av, alert.freq_once_per_bar_close)
+
+// ───── Perfil da sessão, encostado à direita ─────
+var polyline pf = na
+if barstate.islast and verP and vB.size() > 1
+    polyline.delete(pf)
+    int   u  = timeframe.in_seconds() * 1000
+    int   xD = time + 30 * u
+    float mx = vB.max()
+    array<chart.point> P = array.new<chart.point>()
+    P.push(chart.point.from_time(xD, base * passo))
+    for i = 0 to vB.size() - 1
+        int xE = xD - int(vB.get(i) / mx * 18 * u)
+        P.push(chart.point.from_time(xE, (base + i) * passo + passo * 0.08))
+        P.push(chart.point.from_time(xE, (base + i + 1) * passo - passo * 0.08))
+        P.push(chart.point.from_time(xD, (base + i + 1) * passo - passo * 0.08))
+        P.push(chart.point.from_time(xD, (base + i + 1) * passo + passo * 0.08))
+    pf := polyline.new(P, closed = true, xloc = xloc.bar_time, line_color = color.new(fg, 100), fill_color = color.new(fg, 78))
+
+// ───── Escada: compras e vendas por preço nos últimos minutos ─────
+string pos = onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à esquerda" ? position.bottom_left : onde == "Em cima, à direita" ? position.top_right : onde == "Em baixo, à direita" ? position.bottom_right : position.middle_left
+var table tb = table.new(pos, 3, 45, bgcolor = color.new(chart.bg_color, 10))
+if barstate.islast and verE and eT.size() > 0
+    int   n  = 2 * linhas + 1
+    int   c0 = int(math.floor(close / passo)) + linhas          // linha de cima
+    array<float> cp = array.new<float>(n, 0.0)
+    array<float> vd = array.new<float>(n, 0.0)
+    float tc = 0.0
+    float tv = 0.0
+    for i = 0 to eT.size() - 1
+        int a = int(math.floor(eL.get(i) / passo))
+        int b = int(math.floor(eH.get(i) / passo))
+        tc += eC.get(i)
+        tv += eV.get(i)
+        for k = a to b
+            int r = c0 - k
+            if r >= 0 and r < n
+                cp.set(r, cp.get(r) + eC.get(i) / (b - a + 1))
+                vd.set(r, vd.get(r) + eV.get(i) / (b - a + 1))
+    float mx = math.max(cp.max(), vd.max(), 1.0)
+    table.clear(tb, 0, 0, 2, 44)
+    tb.cell(0, 0, "Compras", text_color = color.new(fg, 35), text_size = size.small, text_halign = text.align_right, tooltip = "Contratos comprados a mercado nos últimos " + str.tostring(minu) + " minutos, estimados")
+    tb.cell(1, 0, "Preço", text_color = color.new(fg, 35), text_size = size.small)
+    tb.cell(2, 0, "Vendas", text_color = color.new(fg, 35), text_size = size.small, text_halign = text.align_left, tooltip = "Contratos vendidos a mercado nos últimos " + str.tostring(minu) + " minutos, estimados")
+    for r = 0 to n - 1
+        bool aqui = r == linhas
+        tb.cell(0, r + 1, cp.get(r) >= 1 ? f_num(cp.get(r)) : "", text_color = fg, text_size = size.small, text_halign = text.align_right, bgcolor = color.new(cC, 100 - 55 * cp.get(r) / mx))
+        tb.cell(1, r + 1, str.tostring((c0 - r) * passo, passo >= 1 ? "0" : format.mintick), text_color = aqui ? chart.bg_color : color.new(fg, 25), text_size = size.small, bgcolor = aqui ? fg : color.new(fg, 100))
+        tb.cell(2, r + 1, vd.get(r) >= 1 ? f_num(vd.get(r)) : "", text_color = fg, text_size = size.small, text_halign = text.align_left, bgcolor = color.new(cV, 100 - 65 * vd.get(r) / mx))
+    tb.cell(0, n + 1, str.tostring(100 * tc / (tc + tv), "0") + "%", text_color = fg, text_size = size.small, text_halign = text.align_right)
+    tb.cell(1, n + 1, str.tostring(minu) + " min", text_color = color.new(fg, 35), text_size = size.small)
+    tb.cell(2, n + 1, str.tostring(100 * tv / (tc + tv), "0") + "%", text_color = fg, text_size = size.small, text_halign = text.align_left)
