@@ -40,7 +40,16 @@ node /tmp/pine/simula.mjs ficheiro.pine 5
 
 O primeiro instala as ferramentas numa pasta à parte. Os dois seguintes veem a escrita do código e o último corre-o com velas inventadas, ou com um CSV exportado do TradingView no fim do comando, e diz o que desenhou. O segundo demora mais de um minuto em ficheiros grandes, por isso só se corre nos que mudaram. `S1` e `S3` são avisos para confirmar, não erros. Os verificadores têm falhas dos dois lados: um aviso sobre `x.pop().delete()` resolve-se com `box.delete(x.pop())`.
 
-Isto **não é o compilador do TradingView**. Dizer sempre que não foi compilado lá, e que se aparecer uma linha vermelha basta mandar o print.
+Isto **não é o compilador do TradingView**. Se o conector do TradingView estiver ligado na conversa, a prova final faz-se lá, sem gravar nada:
+
+- `run-pine-indicator` com o código, `CME_MINI:NQ1!`, `5m` e `return_bars` 2 compila e corre de uma vez, por isso não vale a pena gastar outra chamada a validar.
+- Só devolve o que passa por `plot()`. Para confirmar linhas, bolas ou etiquetas, juntar no fim da cópia de teste uns `plot()` com o preço ou a contagem, nunca no ficheiro do site.
+- As chamadas por dia são poucas (10, 20 ou 50, conforme o plano). Correr primeiro os verificadores daqui e só depois gastar uma.
+- Gravar na conta (`create-pine-script`) só depois de a pessoa dizer que sim. Nunca atualizar um script que já lá estava sem o ler e perguntar.
+
+Sem o conector, dizer sempre que não foi compilado lá, e que se aparecer uma linha vermelha basta mandar o print.
+
+Já correram no TradingView sem erros, em 25/12/2026: `bigtrades`, `gamma_nq` e `premarket`. Faltam `ob_htf`, `ordens_nq`, `painel_nq`, `vp_amd` e `xos_nq`.
 
 ## Quando chega um print de erro
 
