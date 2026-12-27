@@ -52,6 +52,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | AMD + VP | 66 entradas, 9 no alvo, 54 no stop, média +0,24R | poucos ganhos grandes, muitas perdas seguidas |
 | Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
 | Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
+| Horas do high e do low, 2000 dias (out. 2018 a dez. 2026), hora de NY | dia inteiro: mais às 15h, 16h, 18h, 9h e 10h; às 11:00 já há um dos dois em 94% e os dois em 19%. Só NY: a primeira hora faz um dos extremos em 78%, a primeira meia hora em 62% | serve para o tempo, não para o lado; o princípio e o fim têm sempre mais, em qualquer mercado |
+| Low do dia feito na Ásia (18:00–02:00) | 37% das segundas, 23% nos outros dias; igual nas duas metades dos dados | contexto para segunda-feira |
 | SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
 | OB de 1H/4H com o IDM já varrido | 20 trades, 30% ganhas, +1,58R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |
 | Trendline de 3 toques, sozinha | reversão −0,17R em 201 casos; quebra +0,02R em 232 | igual ao acaso; só mostra onde estão os stops |
@@ -78,6 +80,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 ## Como o site funciona
 
 - GitHub Pages a partir de `main`/`docs`. Dados em `docs/data`, feitos por `hub.py` (bias e zonas), `options.py` (gamma), `rails.py` (zonas carregadas) `horas.py` (ruído por hora), `mercado.py` (quem empurra o NQ, outros mercados, primeira hora) e `noticias.py` (notícias e preços de cripto; também corre sozinho de hora a hora em `noticias.yml`).
+- `docs/highlow.html` lê `docs/data/highlow.json`: 3 letras por dia (dia da semana, hora do high, hora do low). Foi feito uma vez, com o conector do TradingView: gráfico diário do NQ1!, `request.security_lower_tf` a 60 minutos e os contratos antigos para 2018–2020. Não se atualiza sozinho.
+- A pessoa pediu horas de Nova Iorque nesta página.
 - `docs/gamma.html#para` explica as walls com os números do dia.
 - As páginas LIT, Ordens e Heatmap ao vivo foram retiradas a pedido, a 23 de dezembro de 2026. Não as voltar a criar sem ser pedido. Só ficaram os endereços a encaminhar para outra página.
 - O menu lateral está em `docs/app.js` (`MENU`). As listas de notícias usam `docs/news.js`: só título, hora e ligação.
