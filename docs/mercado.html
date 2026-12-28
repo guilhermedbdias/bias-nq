@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mercado · NQ Hub</title><link rel="stylesheet" href="app.css?v=24"><style>
+<title>Mercado · NQ Hub</title><link rel="stylesheet" href="app.css?v=25"><style>
 td.r{white-space:nowrap}.em td{vertical-align:middle}.db{display:grid;grid-template-columns:1fr 1fr;min-width:90px;height:16px}.db i{display:block;height:16px}.db .a{border-right:1px solid var(--mut);display:flex;justify-content:flex-end}.db .a i{background:var(--bear);border-radius:3px 0 0 3px}.db .b i{background:var(--bull);border-radius:0 3px 3px 0}
 .em td.bar{width:38%}.meter{height:10px;background:var(--wash);position:relative;margin:6px 0 4px}.meter i{display:block;height:10px;background:var(--ink);border-radius:0 3px 3px 0;max-width:100%}.meter u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gam)}
 @media(max-width:520px){.em td.bar{width:30%}}
 </style></head><body data-p="mercado">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=24"></script><script src="news.js?v=24"></script><script src="sync.js?v=24"></script>
+<script src="app.js?v=25"></script><script src="news.js?v=25"></script><script src="sync.js?v=25"></script>
 <script>
 function pc(v,d){if(v==null)return '';d=d==null?1:d;v=+v.toFixed(d);return (v<0?'−':v>0?'+':'')+nf(Math.abs(v),d)+'%'}
 function cor(v){return v>0?'up':v<0?'dn':''}
@@ -18,8 +18,9 @@ Promise.all([J('mercado.json'),J('noticias.json').catch(function(){return null})
   var h1=Math.abs(tot)<15?'O NQ está quase parado':'NQ '+(tot>0?'sobe ':'desce ')+pt(Math.abs(tot))+' pontos',sub=(Math.abs(tot)<15?'Mexeu '+sgn(tot)+' pontos desde o último fecho. ':q.length?(q.length>1?'Quem mais '+(tot>0?'puxa':'pesa')+': '+lista(q)+'. ':'É sobretudo a '+q[0]+'. '):'Nenhuma empresa grande explica o movimento sozinha. ')+sobe+' das '+T.length+' maiores estão a subir.';
   var mx=Math.max.apply(null,T.map(function(x){return Math.abs(x.pts)}).concat(1)),bar=function(v){var w=Math.abs(v)/mx*100;return '<div class="db"><div class="a">'+(v<0?'<i style="width:'+w+'%"></i>':'')+'</div><div class="b">'+(v>0?'<i style="width:'+w+'%"></i>':'')+'</div></div>'};
   var lin=T.map(function(x){return '<tr><td><b>'+esc(x.name)+'</b></td><td class="r hm">'+nf(x.w,1)+'%</td><td class="r '+cor(x.chg)+'">'+pc(x.chg)+'</td><td class="r">'+sgn(x.pts)+'</td><td class="bar">'+bar(x.pts)+'</td></tr>'}).join('')+'<tr class="off"><td>As outras</td><td class="r hm">'+nf(100-T.reduce(function(a,x){return a+x.w},0),1)+'%</td><td class="r"></td><td class="r">'+sgn(res)+'</td><td></td></tr>';
-  var ctx=M.ctx.map(function(x){var j=x.k==='^TNX',v=j?x.dif*100:x.chg,c=x.cor,f=c==null||Math.abs(c)<.3?'pouca relação':c>0?(c>=.7?'quase sempre com o NQ':'costuma ir com o NQ'):(c<=-.7?'quase sempre ao contrário':'costuma ir ao contrário'),e=c==null||Math.abs(c)<.3||Math.abs(x.chg)<.1?'':(v*c>0?'<span class="up">para cima</span>':'<span class="dn">para baixo</span>');
-    return '<tr><td><b>'+esc(x.name)+'</b><div class="onm mut">'+f+'</div></td><td class="r">'+nf(x.v,x.v>=1000?0:2)+(j?'%':'')+'</td><td class="r">'+(j?(Math.round(v)<0?'−':Math.round(v)>0?'+':'')+nf(Math.abs(v),0)+' pb':pc(x.chg))+'</td><td class="offm">'+f+'</td><td>'+e+'</td></tr>'}).join('');
+  var velho=function(x){return x.t&&new Date(M.updated)-new Date(x.t)>3*36e5};
+  var ctx=M.ctx.map(function(x){var j=x.k==='^TNX',v=j?x.dif*100:x.chg,c=x.cor,f=c==null||Math.abs(c)<.3?'pouca relação':c>0?(c>=.7?'quase sempre com o NQ':'costuma ir com o NQ'):(c<=-.7?'quase sempre ao contrário':'costuma ir ao contrário'),e=c==null||Math.abs(c)<.3||Math.abs(x.chg)<.1||velho(x)?'':(v*c>0?'<span class="up">para cima</span>':'<span class="dn">para baixo</span>');
+    return '<tr><td><b>'+esc(x.name)+'</b><div class="onm mut">'+f+'</div></td><td class="r">'+nf(x.v,x.v>=1000?0:2)+(j?'%':'')+'</td><td class="r">'+(velho(x)?'<span class="mut">fecho de '+dday(lx(x.t),{day:'numeric',month:'short'})+'</span>':j?(Math.round(v)<0?'−':Math.round(v)>0?'+':'')+nf(Math.abs(v),0)+' pb':pc(x.chg))+'</td><td class="offm">'+f+'</td><td>'+e+'</td></tr>'}).join('');
   var ld=M.ctx.filter(function(x){return x.lead!=null}),av=ld.filter(function(x){return Math.abs(x.lead)>2.6/Math.sqrt(x.n||240)}).map(function(x){return x.name});
   /* quanto já andou */
   var D=M.dia,A=M.abre,dd='';

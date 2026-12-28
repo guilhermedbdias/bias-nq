@@ -97,6 +97,26 @@ def schedule(now):
     return nxt, close[nxt], s[s.index < nxt].index[-1], close
 
 
+def vol_agora(fecho):
+    """VIX, VXN e VIX a 3 meses deste momento e a diferença para o último fecho (o Yahoo dá-os com alguns minutos de atraso).
+    É só para mostrar: o modelo foi treinado com o fecho da véspera e continua a usá-lo."""
+    o = {}
+    for k, s in (("vix", "^VIX"), ("vxn", "^VXN"), ("v3", "^VIX3M")):
+        try:
+            c = yf_bars(s, "5d", "5m", prepost=True)["Close"]
+            o[k] = (float(c.iloc[-1]), c.index[-1])
+        except Exception as e:
+            print("volatilidade:", s, repr(e)[:120])
+    if "vix" not in o:
+        return None
+    r = {"t": o["vix"][1].tz_convert("UTC").isoformat(), "vix": round(o["vix"][0], 2), "vix_d": round(o["vix"][0] - fecho["vix"], 2)}
+    if "vxn" in o and o["vxn"][1].date() == o["vix"][1].date():
+        r |= {"vxn": round(o["vxn"][0], 2), "vxn_d": round(o["vxn"][0] - fecho["vxn"], 2)}
+    if "v3" in o and o["v3"][1].date() == o["vix"][1].date():
+        r["term"] = round(o["vix"][0] / o["v3"][0], 2)
+    return r
+
+
 # ------------------------------------------------------------------ níveis e modelo
 def tpo(h, l, nb=60):
     lo, hi = l.min(), h.max()
@@ -363,6 +383,7 @@ def main():
     R, r1, r5 = float((done.h - done.l).tail(20).mean()), float((done.h - done.l).iloc[-1]), float((done.h - done.l).tail(5).mean())
     vix, vxn, v3 = (yf_bars(s, "1y", "1d")["Close"] for s in ("^VIX", "^VXN", "^VIX3M"))
     vclose = lambda s: float(s[s.index < day].iloc[-1])
+    vagora = vol_agora({"vix": vclose(vix), "vxn": vclose(vxn)})
     s = d5[d5.day == day]
     m_now = int(s.m.max()) + 5 if len(s) else 0
     phase = "sem sessão" if not len(s) else "pre" if m_now < OPEN else "rth"
@@ -418,7 +439,7 @@ def main():
     top = []
     try:
         import mercado
-        top = [x["k"] for x in mercado.run(d5, day, prev, now, px, L["PDC"][0], m_now, close_m, OUT)["top"]]
+        top = [x["k"] for x in mercado.run(d5, day, prev, now, px, L["PDC"][0], m_now, close_m, OUT, vagora)["top"]]
     except Exception as e:
         traceback.print_exc()
         warn.append("Mercado indisponível nesta atualização: " + str(e)[:90])
@@ -501,7 +522,7 @@ def main():
            "open": pd.Timestamp(f"{day.date()} 09:30", tz=NY).tz_convert(LX).strftime("%H:%M"), "close": close_at.tz_convert(LX).strftime("%H:%M"), "short": close_m < CLOSE,
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
-           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2)}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
+           "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2), "dia": str(vix[vix.index < day].index[-1].date()), "agora": vagora}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
            "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
     wr("hub.json", out)
     wr("grid.json", MODEL["grid"])

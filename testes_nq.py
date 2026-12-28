@@ -64,6 +64,20 @@ def t_painel_do_gamma():
     assert rails.painel(volta, 41.5, s.iloc[:0], dia) is None
 
 
+def t_atualizacao_ligada():
+    from datetime import datetime, timezone
+    import sessao
+    u = lambda *a: datetime(2026, 12, *a, tzinfo=timezone.utc)
+    h = {"day": "2026-12-28", "close_m": 1320}
+    assert sessao.in_session(h, u(28, 3, 3), sessao.ESPERA) and not sessao.in_session(h, u(28, 3, 3))      # arranca de madrugada: fica à espera
+    assert sessao.next_slot(u(28, 3, 3)) == u(28, 9, 43)
+    assert sessao.next_slot(u(28, 15, 14)) == u(28, 15, 43)
+    assert sessao.falta_ligar(h, u(28, 12, 3), []) and not sessao.falta_ligar(h, u(28, 12, 3), [1])        # as notícias ligam-na se faltar
+    assert sessao.falta_ligar({"day": "2026-12-24", "close_m": 1140}, u(28, 12, 3), [])                    # hub parado num dia antigo
+    assert not sessao.falta_ligar({"day": "2026-12-28", "close_m": 1320}, u(25, 15, 0), [])                # feriado
+    assert not sessao.falta_ligar(h, u(27, 15, 0), []) and not sessao.falta_ligar(h, u(28, 22, 0), [])     # domingo e depois do fecho
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada"):
         json.load(open(f"docs/data/{f}.json"))

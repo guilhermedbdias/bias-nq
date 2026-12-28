@@ -39,13 +39,19 @@ function rSerie(win,n){var r=rng(3),o=[];for(var i=0;i<3000;i++){var m=0,k=0;for
 function rNoise(H,h,s){var S=H.stops,p=h.p;if(s<=S[0])return p[0];for(var i=1;i<S.length;i++)if(s<=S[i])return Math.round(p[i-1]+(p[i]-p[i-1])*(s-S[i-1])/(S[i]-S[i-1]));return p[p.length-1]}
 if(PAGE==='risco'||PAGE==='verificar')Object.assign(window,{rCfg:rCfg,rSave:rSave,jDays:jDays,dKey:dKey,jPnl:jPnl,jR:jR,jTrades:jTrades,rHoje:rHoje,rSim:rSim,rSerie:rSerie,rNoise:rNoise});
 /* aviso no topo: limite do dia e notícias fortes */
-  var ev=[],el;
+  var ev=[],el,hb=null;
+  /* na sessão os dados saem de 30 em 30 minutos: com mais de 50 minutos, pararam */
+  function parado(){
+    if(!hb)return false;var z={timeZone:'America/New_York'},n=new Date(new Date().toLocaleString('en-US',z)),m=n.getHours()*60+n.getMinutes(),d=new Date().toLocaleDateString('sv-SE',z);
+    return n.getDay()%6>0&&hb.day<=d&&m>=300&&m<(hb.day===d?hb.close_m-360:960)&&Date.now()-new Date(hb.updated)>50*6e4}
+  function hub(){if(!document.hidden)J('hub.json').then(function(x){hb=x;show()}).catch(function(){})}
   function show(){
     var m='',c=rCfg(),h=rHoje(c,jDays(),dKey()),now=Date.now();
     if(c.on&&h.stop)m='<div class="alerta pare"><b>Pára por hoje.</b> Chegaste ao teu limite: '+h.m.join(', ')+'.</div>';
     ev.forEach(function(e){var t=new Date(e.t)-now;if(e.imp>=3&&t<20*6e4&&t>-5*6e4)m+='<div class="alerta"><b>'+(t>0?'Notícia forte às '+hm(e.t):'Notícia forte agora')+':</b> '+esc(e.name)+'. Espera que saia antes de entrares.</div>'});
     if(!el){el=document.createElement('div');el.setAttribute('role','status');document.querySelector('.head').appendChild(el)}
+    if(parado())m+='<div class="alerta"><b>Dados parados desde as '+hm(hb.updated)+(lx(hb.updated)!==lx(Date.now())?' de '+dday(lx(hb.updated),{day:'numeric',month:'long'}):'')+'.</b> A atualização automática falhou: o bias, o gamma e o VIX não são de agora.</div>';
     if(el.innerHTML!==m)el.innerHTML=m}
-  window.rAviso=show;show();setInterval(show,30000);
+  window.rAviso=show;show();setInterval(show,30000);hub();setInterval(hub,120000);
   J('calendar.json').then(function(x){ev=x;show()}).catch(function(){})
 })();

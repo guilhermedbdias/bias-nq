@@ -2,6 +2,8 @@
 
 Os horários do GitHub falham arranques. Assim basta que arranque uma vez por dia:
 essa execução fica ligada e, perto do limite de 6 horas, passa a vez a outra.
+Se arrancar de madrugada, espera pela sessão em vez de se desligar.
+`python sessao.py vigia` (corre com as notícias) liga uma se não houver nenhuma.
 """
 import json, os, subprocess, sys, time
 from datetime import datetime, timedelta, timezone
@@ -10,20 +12,34 @@ from zoneinfo import ZoneInfo
 NY = ZoneInfo("America/New_York")
 SLOTS = (13, 43)
 START = 630              # 04:30 de Nova Iorque (9h30 de Lisboa), em minutos desde as 18:00 da véspera
+ESPERA = 480             # minutos antes de START em que já vale a pena ficar ligada
 LAST = 5                 # minutos depois do fecho em que ainda faz a última
 LIMIT = 5 * 3600         # segundos; o GitHub corta às 6 horas
 GAP = 480                # nunca duas atualizações a menos de 8 minutos
 
 
-def in_session(h, now):
-    """h = hub.json. Fora da sessão, ao fim de semana e em feriados o dia do hub não é o de hoje."""
+def minuto(now):
     n = now.astimezone(NY) + timedelta(hours=6)
-    return str(n.date()) == h["day"] and START <= n.hour * 60 + n.minute < h["close_m"] + LAST
+    return str(n.date()), n.hour * 60 + n.minute
+
+
+def in_session(h, now, antes=0):
+    """h = hub.json. Fora da sessão, ao fim de semana e em feriados o dia do hub não é o de hoje."""
+    d, m = minuto(now)
+    return d == h["day"] and START - antes <= m < h["close_m"] + LAST
+
+
+def falta_ligar(h, now, vivas):
+    """Devia haver uma execução ligada e não há. Se o hub ficou num dia antigo também conta; num feriado ele já está no dia seguinte."""
+    d, m = minuto(now)
+    if vivas or datetime.fromisoformat(d).weekday() > 4 or h["day"] > d:
+        return False
+    return START - ESPERA <= m < (h["close_m"] if h["day"] == d else 1320) - 10
 
 
 def next_slot(now, gap=GAP):
     t = (now + timedelta(seconds=gap)).replace(second=0, microsecond=0) + timedelta(minutes=1)
-    while t.minute not in SLOTS:
+    while t.minute not in SLOTS or minuto(t)[1] < START:
         t += timedelta(minutes=1)
     return t
 
@@ -58,12 +74,22 @@ def update():
     raise RuntimeError("não consegui enviar os dados")
 
 
+def vigia():
+    h = json.load(open("docs/data/hub.json"))
+    runs = json.loads(sh("gh", "run", "list", "-w", "hub.yml", "-L", "20", "--json", "databaseId,status"))
+    if falta_ligar(h, datetime.now(timezone.utc), [r for r in runs if r["status"] != "completed"]):
+        sh("gh", "workflow", "run", "hub.yml", "--ref", os.environ["GITHUB_REF_NAME"])
+        print("não havia nenhuma ligada: liguei uma")
+    else:
+        print("nada a fazer")
+
+
 def main():
     t0, bad = time.time(), 0
     me, after = int(os.environ["GITHUB_RUN_ID"]), int(os.environ.get("DEPOIS") or 0)
     hub = lambda: json.load(open("docs/data/hub.json"))
     now = lambda: datetime.now(timezone.utc)
-    if not in_session(hub(), now()):
+    if not in_session(hub(), now(), ESPERA):
         return print("fora da sessão: fica só esta atualização")
     runs = json.loads(sh("gh", "run", "list", "-w", "hub.yml", "-b", os.environ["GITHUB_REF_NAME"], "-L", "40", "--json", "databaseId,status"))
     if others(runs, me, after):
@@ -74,6 +100,7 @@ def main():
             print("sessão acabada")
             break
         if time.time() - t0 + (t - now()).total_seconds() > LIMIT:
+            time.sleep(max(0, LIMIT - (time.time() - t0)))     # só passa a vez no fim, para não encadear arranques
             sh("gh", "workflow", "run", "hub.yml", "--ref", os.environ["GITHUB_REF_NAME"], "-f", f"depois={me}")
             print("passa a vez a outra execução")
             break
@@ -92,4 +119,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    vigia() if "vigia" in sys.argv else main()

@@ -3,7 +3,7 @@ name: Atualizar o hub
 on:
   schedule:            # UTC. Minutos fora da hora certa: o GitHub atrasa menos.
     - cron: "11 6 * * 1-5"
-    - cron: "41 9 * * 1-5"
+    - cron: "17,47 7-10 * * 1-5"
     - cron: "13,43 11-20 * * 1-5"   # basta um destes arrancar: sessao.py repete de 30 em 30 minutos até ao fecho
     - cron: "23 21 * * 1-5"
     - cron: "33 23 * * 0-4"

@@ -116,7 +116,7 @@ def resultados(tk):
     return out
 
 
-def run(d5, day, prev, now, px, pdc, m, close_m, out):
+def run(d5, day, prev, now, px, pdc, m, close_m, out, vix=None):
     f = os.path.join(out, "mercado.json")
     old = json.load(open(f)) if os.path.exists(f) else {}
     try:
@@ -135,6 +135,10 @@ def run(d5, day, prev, now, px, pdc, m, close_m, out):
         s, a = c[k].dropna(), ref(c[k], prev)
         b = float(s.iloc[-1])
         ctx.append({"k": k, "name": n, "v": round(b, 2), "chg": round((b / a - 1) * 100, 2), "dif": round(b - a, 3), "cor": rel.get(k, (None,))[0], "lead": rel.get(k, (None, None))[1], "n": rel.get(k, (0, 0, 0))[2], "t": s.index[-1].tz_convert("UTC").isoformat()})
+    for x in ctx:
+        if x["k"] == "^VIX" and vix:              # o mesmo valor da página inicial, contra o fecho oficial
+            f_ = vix["vix"] - vix["vix_d"]
+            x.update(v=vix["vix"], dif=vix["vix_d"], chg=round(vix["vix_d"] / f_ * 100, 2), t=vix["t"])
     res = old.get("res") or {}
     if res.get("dia") != str(now.date()) or not res.get("v"):
         v = resultados([k for k, _, _ in w])

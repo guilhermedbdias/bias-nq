@@ -87,7 +87,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 - `docs/gamma.html#para` explica as walls com os números do dia.
 - As páginas LIT, Ordens e Heatmap ao vivo foram retiradas a pedido, a 23 de dezembro de 2026. Não as voltar a criar sem ser pedido. Só ficaram os endereços a encaminhar para outra página.
 - O menu lateral está em `docs/app.js` (`MENU`). As listas de notícias usam `docs/news.js`: só título, hora e ligação.
-- `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho.
+- `.github/workflows/hub.yml` corre o `hub.py` e `sessao.py` mantém-no de 30 em 30 minutos até ao fecho. O GitHub falha muitos arranques (a 28/12/2026 esteve parado das 03:03 às 15:12): por isso uma execução que arranque de madrugada fica à espera da sessão, as notícias correm `sessao.py vigia` e ligam uma se não houver nenhuma, e o site avisa em todas as páginas quando os dados têm mais de 50 minutos (`docs/risco.js`).
+- `hub.json` > `vol`: `vix`, `vxn` e `term` são o fecho da véspera, que o modelo usa; o que se mostra é `vol.agora` (valor do momento, hora em `t` e diferença para o fecho). Não trocar um pelo outro.
 - O Journal e o Plano vivem no browser da pessoa (`nqj`, `plano-*`), nunca no repositório.
 - `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
 - Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
