@@ -53,6 +53,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
 | Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
 | Horas do high e do low, 2000 dias (out. 2018 a dez. 2026), hora de NY | dia inteiro: mais às 15h, 16h, 18h, 9h e 10h; às 11:00 já há um dos dois em 94% e os dois em 19%. Só NY: a primeira hora faz um dos extremos em 78%, a primeira meia hora em 62% | serve para o tempo, não para o lado; o princípio e o fim têm sempre mais, em qualquer mercado |
+| Os mesmos 2000 dias contra o acaso (mesma volatilidade por meia hora) | primeira hora de NY 78% contra 73%; low primeiro e high depois das 14:00 63% contra 56%; high primeiro e low antes das 12:00 25% contra 15%; high entre as 15:00 e as 17:00 28% contra 21% | as horas são quase só volatilidade; o que é do NQ é subir devagar e cair depressa |
+| Os dois lados da noite tirados depois das 09:00 | 28% dos dias; só um lado 68%; nenhum 4% | tirado um lado, o outro aguenta em 7 de cada 10 |
 | Low do dia feito na Ásia (18:00–02:00) | 37% das segundas, 23% nos outros dias; igual nas duas metades dos dados | contexto para segunda-feira |
 | SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
 | OB de 1H/4H com o IDM já varrido | 20 trades, 30% ganhas, +1,58R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |

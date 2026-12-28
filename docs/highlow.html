@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Horas do high e do low · NQ Hub</title><link rel="stylesheet" href="app.css?v=23"><style>
+<title>Horas do high e do low · NQ Hub</title><link rel="stylesheet" href="app.css?v=24"><style>
 .fl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px;margin:0 0 22px}.fl label{display:block;margin:0 0 5px}
 .hl{display:grid;gap:0 3px;max-width:980px;margin:0 0 4px}
 .hl .c{display:grid;grid-template-rows:150px auto 150px;position:relative}.hl .a,.hl .b{display:flex;flex-direction:column;align-items:center}
@@ -20,7 +20,7 @@
 <div class="chart" id="ch"><div class="hl" id="hl"></div><div class="tip" id="tp"></div></div>
 <p class="big" id="rs" style="margin-top:16px"></p></section>
 
-<section><h2>O que podes usar</h2><dl id="us" style="max-width:860px"></dl></section>
+<section><h2>Conclusões</h2><p class="big">Quase todos os dias o NQ faz um lado cedo e o outro tarde. As horas dizem-te quando esperar o movimento, não para que lado vai.</p><dl id="us" style="max-width:860px"></dl></section>
 
 <section><h2>Hora a hora</h2><p class="mut" id="tn" style="max-width:70ch"></p><div class="scroll"><table id="tb" style="max-width:860px"><thead><tr><th>Hora de Nova Iorque</th><th class="r">High</th><th class="r">Low</th><th class="r">Já há um</th><th class="r">Já há os dois</th></tr></thead><tbody id="tr"></tbody></table></div></section>
 
@@ -34,9 +34,10 @@
 <div><dt>Fora da conta</dt><dd>Feriados e dias em que o mercado fecha mais cedo.</dd></div>
 <div><dt>Horas</dt><dd>Sempre de Nova Iorque, já com a mudança da hora certa. Portugal está quase sempre 5 horas à frente.</dd></div>
 <div><dt>Atenção</dt><dd>O princípio e o fim de uma sessão têm sempre mais highs e lows, em qualquer mercado: se o preço anda para um lado, começa numa ponta e acaba na outra. E só no fim do dia se sabe que aquele era mesmo o high ou o low.</dd></div>
+<div><dt>Ao acaso</dt><dd>30 mil dias inventados, com o preço a andar sem direção e a volatilidade média do NQ em cada meia hora. Se os números forem parecidos, a hora explica-se só pela volatilidade.</dd></div>
 <div><dt>Dados</dt><dd id="da"></dd></div></dl></section>
 </main>
-<script src="app.js?v=23"></script><script src="sync.js?v=23"></script>
+<script src="app.js?v=24"></script><script src="sync.js?v=24"></script>
 <script>
 var X=null,DS=['Segunda','Terça','Quarta','Quinta','Sexta'],SS={dia:{n:23,i:18*60,p:60,b:[['Ásia',8],['Londres',6],['Nova Iorque',9]]},ny:{n:13,i:570,p:30,b:[['Manhã',5],['Tarde',8]]}};
 function z2(v){return ('0'+v).slice(-2)}function hr(m){m=(m+2880)%1440;return z2(Math.floor(m/60))+':'+z2(m%60)}
@@ -62,12 +63,14 @@ J('highlow.json').then(function(d){X={dia:ler(d.dia),ny:ler(d.ny),desde:d.desde}
  var D=conta(X.dia,23),N=conta(X.ny,13),B=[[0,8],[8,14],[14,18],[18,23]],q=function(R,f){return 100*R.filter(f).length/R.length};
  var bl=function(k){return DS.map(function(n,w){var R=X.dia.filter(function(r){return r[0]===w}),v=B.map(function(b){return q(R,function(r){return r[k]>=b[0]&&r[k]<b[1]})}),m=Math.max.apply(0,v);return '<tr><td>'+n+'</td>'+v.map(function(x){return '<td class="r">'+(x===m?'<b>'+pc(x)+'</b>':pc(x))+'</td>'}).join('')+'</tr>'}).join('')};$('wh').innerHTML=bl(1);$('wl').innerHTML=bl(2);
  var as=function(r){return r[2]<8},sg=X.dia.filter(function(r){return !r[0]}),ou=X.dia.filter(function(r){return r[0]}),lo=X.ny.filter(function(r){return r[2]<2&&r[1]>=2}),hi=X.ny.filter(function(r){return r[1]<2&&r[2]>=2});
- $('us').innerHTML=[['09:30 às 10:30','A primeira hora de Nova Iorque faz o high ou o low da sessão em <b>'+pc(N[1].u)+'</b> dos dias. Só na primeira meia hora já são '+pc(N[0].u)+'.'],
- ['Às 11:00','Em <b>'+pc(D[16].u)+'</b> dos dias já está feito o high ou o low do dia inteiro. Mas os dois só em '+pc(D[16].d)+'. Em '+pc(100-D[16].d)+' ainda falta pelo menos um dos lados.'],
- ['Low na 1.ª hora','Se o low de Nova Iorque sai na primeira hora, o high só vem depois das 14:00 em <b>'+pc(q(lo,function(r){return r[1]>=9}))+'</b> das vezes. Em '+pc(q(lo,function(r){return r[1]===12}))+' vem mesmo na última meia hora.'],
- ['High na 1.ª hora','Ao contrário é mais cedo: o low vem depois das 14:00 em '+pc(q(hi,function(r){return r[2]>=9}))+' das vezes e antes das 12:00 em '+pc(q(hi,function(r){return r[2]<5}))+'.'],
- ['Segunda-feira','O low do dia sai na Ásia em <b>'+pc(q(sg,as))+'</b> das segundas, contra '+pc(q(ou,as))+' nos outros dias.'],
- ['Horas mortas','Das 22:00 às 02:00 quase nunca: juntas, as quatro horas têm '+pc(D[4].h+D[5].h+D[6].h+D[7].h)+' dos highs e '+pc(D[4].l+D[5].l+D[6].l+D[7].l)+' dos lows.']].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
+ var vv=function(v,a){return '<b>'+pc(v)+'</b> <span class="mut">(ao acaso '+a+'%)</span>'},n9=function(r){return r[1]<15&&r[2]<15},d9=function(r){return r[1]>=15&&r[2]>=15},no=q(X.dia,n9),do2=q(X.dia,d9);
+ $('us').innerHTML=[['Um lado de cada vez','Depois das 09:00 sai o high ou o low do dia em <b>'+pc(100-no)+'</b> dos dias, mas os dois só em '+pc(do2)+'. Quando Nova Iorque tira um lado da noite, o outro aguenta até ao fim em <b>'+pc(100-100*do2/(100-no))+'</b> das vezes.'],
+ ['09:30 às 10:30','A primeira hora faz o high ou o low da sessão de Nova Iorque em '+vv(N[1].u,73)+'. É a altura de esperar pela varridela, não de perseguir o preço.'],
+ ['Low primeiro','Se o low sai na primeira hora, o high só vem depois das 14:00 em '+vv(q(lo,function(r){return r[1]>=9}),56)+'. As subidas costumam ser lentas.'],
+ ['High primeiro','Se o high sai na primeira hora, o low vem antes das 12:00 em '+vv(q(hi,function(r){return r[2]<5}),15)+'. As quedas costumam ser rápidas.'],
+ ['Às 11:00','Já há high ou low do dia em '+pc(D[16].u)+' dos dias, mas os dois só em '+pc(D[16].d)+'. Em <b>'+pc(100-D[16].d)+'</b> ainda falta pelo menos um lado.'],
+ ['Fim do dia','Das 15:00 às 17:00 sai o high em '+vv(D[21].h+D[22].h,21)+' e o low em '+vv(D[21].l+D[22].l,21)+'. No fim, o NQ faz mais highs do que lows.'],
+ ['Segunda-feira','O low do dia sai na Ásia em '+vv(q(sg,as),25)+', contra '+pc(q(ou,as))+' nos outros dias.']].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
  var h1=function(i){return i==null?'':hr(1080+i*60)},h2=function(i){return i==null?'':hr(570+i*30)};
  $('ul').innerHTML=d.ult.map(function(u){return '<tr><td>'+dday(u[0],{weekday:'short',day:'2-digit',month:'2-digit'})+'</td><td class="r">'+h1(u[1])+'</td><td class="r">'+h1(u[2])+'</td><td class="r">'+h2(u[3])+'</td><td class="r">'+h2(u[4])+'</td></tr>'}).join('');
  $('da').textContent='NQ no TradingView, de '+dday(d.de,{day:'numeric',month:'long',year:'numeric'})+' a '+dday(d.ate,{day:'numeric',month:'long',year:'numeric'})+'. Para 2018 a 2020 usei os contratos dessa altura. Nos 823 dias que tenho também em velas de 30 minutos, as horas são as mesmas.';
