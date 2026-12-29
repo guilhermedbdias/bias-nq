@@ -4,7 +4,7 @@ import sys, json, time, numpy as np, pandas as pd
 from math import sqrt, pi
 from scipy.special import erfc
 NB=264; OP=186; T0=168; T1=262   # velas de 5m desde as 18:00: 09:30=186, 08:00=168, 15:50=262, 16:00=264
-NOM=["hora","resta","rv30","rv120","amp18","ampNY","adr5","ontem","gap","pos","mom30","movNY","idade","lado"]
+NOM=["hora","resta","rv30","rv120","amp18","ampNY","adr5","abriu","gap","pos","perto","movNY","idade","lado"]
 
 def matriz(x):
     """x com índice em hora de NY sem fuso -> dias x 264 x (o,h,l,c)"""
@@ -32,7 +32,7 @@ def amostras(D,A):
             am=(HN[e-OP]-LN[e-OP])/adr if ny else 0.; mv=(p-o[OP])/adr if ny else 0.; f=min(j+12,NB)
             for s in(1,-1):
                 ext=(H[e]-p) if s>0 else (p-L[e]); id_=(e-(ih[e] if s>0 else il[e]))/78
-                X.append((j-OP,NB-j,r30/adr,r120/adr,rg/adr,am,adr5/adr,amp[i-1]/adr,s*(p-pc)/adr,ext/rg,s*(p-c[e-6])/adr,s*mv,id_,s))
+                X.append((j-OP,NB-j,r30/adr,r120/adr,rg/adr,am,adr5/adr,float(j>=OP),s*(p-pc)/adr,ext/rg,np.exp(-abs(j-OP)/6),s*mv,id_,s))
                 m1=max(h[j:f].max()-p if s>0 else p-l[j:f].min(),0)/adr; m2=max(FH[j]-p if s>0 else p-FL[j],0)/adr
                 Y.append((m1,m2,ext/adr)); K.append((i,j,adr/p))
     return D,np.array(X,np.float32),np.array(Y,np.float32),np.array(K)
@@ -41,7 +41,7 @@ def pre(X):
     """transformações que se repetem iguais no Pine e na página"""
     Z=X.astype(np.float64).copy(); lg=lambda v:np.log(np.maximum(v,1e-4))
     Z[:,0]=X[:,0]/78.; Z[:,1]=np.sqrt(X[:,1]/78.)
-    for k in(2,3,4,6,7): Z[:,k]=lg(X[:,k])
+    for k in(2,3,4,6): Z[:,k]=lg(X[:,k])
     Z[:,8]=np.clip(X[:,8],-2,2); Z[:,10]=np.clip(X[:,10],-1,1); Z[:,11]=np.clip(X[:,11],-2,2); Z[:,12]=X[:,12]; return Z
 
 class Rede:
@@ -84,12 +84,11 @@ def auc(p,y):
 def calib(p,y,c=(0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,1.001)):
     k=np.digitize(p,c)-1; return [(round(float(p[k==i].mean()),3),round(float(y[k==i].mean()),3),int((k==i).sum())) for i in range(len(c)-1) if (k==i).sum()>50]
 
-def tudo(x,fora=None,v0=2019,te0=2022,ep=30,saida="ia.json",sementes=(1,2,3,4)):
+def tudo(x,fora=None,v0=2019,te0=2022,ep=40,saida="ia.json",sementes=(1,2,3,4)):
     t=time.time(); D,A=matriz(x); 
     if fora is not None: q=~fora(D); D,A=D[q],A[q]
     D,X,Y,K=amostras(D,A); ano=D.year.values[K[:,0].astype(int)]; print("dias",len(D),"amostras",len(X),round(time.time()-t),"s",flush=True)
     Z=pre(X); tr=ano<v0; va=(ano>=v0)&(ano<te0); te=ano>=te0; mu,sd=Z[tr].mean(0),Z[tr].std(0)+1e-9; S=(Z-mu)/sd; M=Y[:,:2]; res={}
-    so=np.zeros_like(S); so[:,:2]=S[:,:2]                                             # base: só a hora do dia, com o ADR como escala
     def mede(R,E,nome):
         O=R.fwd(E[te])[-1]; m=M[te]; r={}; g=np.random.default_rng(9)
         for k,nm in((0,"1h"),(1,"16h")):
@@ -101,26 +100,38 @@ def tudo(x,fora=None,v0=2019,te0=2022,ep=30,saida="ia.json",sementes=(1,2,3,4)):
             w=(X[te,0]>=a)&(X[te,0]<b); r["extremo"][f"{a}-{b}"]=dict(n=int(w.sum()),certo=round(float(((p[w]>.5)==y[w]).mean()),3),base=round(float(max(y[w].mean(),1-y[w].mean())),3),auc=round(auc(p[w],y[w]),3),forte=round(float((np.maximum(p[w],1-p[w])>=.8).mean()),3),forte_certo=round(float(((p[w]>.5)==y[w])[np.maximum(p[w],1-p[w])>=.8].mean()),3))
         # vai andar? amplitude da próxima hora: soma das duas medianas contra a real
         res[nome]=r; print("==",nome); print(json.dumps(r)); return O
-    B,lb=treina(so[tr],M[tr],so[va],M[va],ep=max(4,ep//3),h=(12,8),log=False); mede(B,so,"só a hora")
+    # comparação a sério: a tabela do que aconteceu a cada hora do dia nos anos de treino, sem rede nenhuma
+    jj=X[:,0].astype(int)+OP-T0; TB=[[np.sort(M[tr&(jj==q),k]) for q in range(T1-T0+1)] for k in(0,1)]
+    def tabela(k,q,d): t_=TB[k][q]; return 1-np.searchsorted(t_,d)/len(t_)
+    g=np.random.default_rng(9); jt=jj[te]; mt=M[te]; rb={}
+    for k,nm in((0,"1h"),(1,"16h")):
+        dd=g.uniform(.02,1.0 if k else .5,len(mt)); p=np.empty(len(mt))
+        for q in range(T1-T0+1): w=jt==q; p[w]=tabela(k,q,dd[w])
+        y=mt[:,k]>=dd; rb[nm]=dict(perda=perda(p,y),brier=brier(p,y),auc=auc(p,y))
+    dx=np.maximum(Y[te,2],1e-4); p=np.empty(len(mt))
+    for q in range(T1-T0+1): w=jt==q; p[w]=1-tabela(1,q,dx[w])
+    y=mt[:,1]<=dx; ny=X[te,0]>=0; rb["extremo"]=dict(perda=perda(p[ny],y[ny]),brier=brier(p[ny],y[ny]),auc=auc(p[ny],y[ny]),certo=float(((p[ny]>.5)==y[ny]).mean())); res["tabela"]=rb; print("== tabela por hora",json.dumps(rb))
     best=None
     for h in((16,8),):
         for sm in sementes:
-            R,l=treina(S[tr],M[tr],S[va],M[va],ep=ep,h=h,seed=sm,log=False); print("rede",h,sm,"validação",round(l,5),"| base",round(lb,5),round(time.time()-t),"s",flush=True)
+            R,l=treina(S[tr],M[tr],S[va],M[va],ep=ep,h=h,seed=sm,log=False); print("rede",h,sm,"validação",round(l,5),round(time.time()-t),"s",flush=True)
             if h!=(40,24) and (best is None or l<best[0]-2e-5): best=(l,R,h)
             if h==(40,24): mede(R,S,"rede grande")
-    R=best[1]; O=mede(R,S,"rede")
+    R=best[1]; O=mede(R,S,"rede"); Otr=R.fwd(S[tr])[-1]; BA=np.array([Otr[jj[tr]==q,0].mean() for q in range(T1-T0+1)])
+    mr=np.array([[np.median(mt[jt==q,k]) for k in(0,1)] for q in range(T1-T0+1)]); mp=np.array([[np.median(np.exp(O[jt==q,2*k]+np.log(.6745)/np.exp(O[jt==q,2*k+1]))) for k in(0,1)] for q in range(T1-T0+1)])
+    print("mediana real e prevista por hora"); [print("%02d:%02d"%divmod((18*60+(q+T0)*5)%1440,60),mr[q].round(3),mp[q].round(3)) for q in range(0,95,6)]
     # quanto pesa cada entrada: baralhar e ver quanto piora
     L0=res["rede"]["16h"]["perda"]; g=np.random.default_rng(3); imp={}
     for k,nm in enumerate(NOM):
         E=S[te].copy(); E[:,k]=g.permutation(E[:,k]); o=R.fwd(E)[-1]; d=np.random.default_rng(9).uniform(.02,1.,len(E)); imp[nm]=round(perda(prob(o,np.log(d)[:,None],1)[0][:,0],M[te,1]>=d)-L0,5)
     print("peso",imp)
     # "vai andar": escala prevista a 1h contra a normal dessa hora, e o que aconteceu
-    Ob=B.fwd(so[te])[-1]; rt=np.exp(O[:,0]-Ob[:,0])[::2]; mv=(M[te,0][::2]+M[te,0][1::2]); hr=X[te,0][::2]; nm=pd.Series(mv).groupby(hr).transform("median").values; q=np.digitize(rt,np.quantile(rt,[.2,.4,.6,.8]))
+    rt=np.exp((O[::2,0]+O[1::2,0])/2-BA[jt[::2]]); mv=(M[te,0][::2]+M[te,0][1::2]); hr=X[te,0][::2]; nm=pd.Series(mv).groupby(hr).transform("median").values; q=np.digitize(rt,np.quantile(rt,[.2,.4,.6,.8]))
     print("vai andar (quintil previsto -> amplitude real/normal da hora):",[round(float(np.mean(mv[q==i]/nm[q==i])),2) for i in range(5)],"correlação",round(float(np.corrcoef(np.log(rt),np.log(np.maximum(mv,1e-3)/nm))[0,1]),3),"limites",np.quantile(rt,[.05,.2,.4,.6,.8,.95]).round(2).tolist())
     # há direção? acertar para que lado anda mais até às 16:00 pela diferença entre os dois lados
     up,dn=O[::2,2],O[1::2,2]; mu_,md=M[te,1][::2],M[te,1][1::2]; f=np.abs(up-dn); w=f>=np.quantile(f,.8); print("direção: acerto",round(float(((up>dn)==(mu_>md)).mean()),3),"| 20% mais fortes",round(float(((up>dn)==(mu_>md))[w].mean()),3),"| sempre para cima",round(float((mu_>md).mean()),3))
-    json.dump(dict(nomes=NOM,mu=mu.round(6).tolist(),sd=sd.round(6).tolist(),W=[w.round(5).tolist() for w in R.W],b=[b.round(5).tolist() for b in R.b],bW=[w.round(5).tolist() for w in B.W],bb=[b.round(5).tolist() for b in B.b],res=res,peso=imp,dias=len(D),teste=[str(D[K[te,0].astype(int)].min())[:10],str(D[-1])[:10]],h=best[2]),open(saida,"w"))
-    print("feito",round(time.time()-t),"s"); return D,X,Y,K,R,B,S
+    json.dump(dict(nomes=NOM,mu=mu.round(6).tolist(),sd=sd.round(6).tolist(),W=[w.round(5).tolist() for w in R.W],b=[b.round(5).tolist() for b in R.b],base=BA.round(4).tolist(),res=res,peso=imp,dias=len(D),teste=[str(D[K[te,0].astype(int)].min())[:10],str(D[-1])[:10]],h=best[2]),open(saida,"w"))
+    print("feito",round(time.time()-t),"s"); return D,X,Y,K,R,S
 if __name__=="__main__":
     from data import minutes,transicao
     x=minutes(); x.index=x.index.tz_localize(None); x=x[~x.index.duplicated()].sort_index(); g=x.groupby(x.index.floor("5min")); x5=g.agg(o=("o","first"),h=("h","max"),l=("l","min"),c=("c","last")); print("5m",len(x5),x5.index[-1],flush=True)
