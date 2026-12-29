@@ -1,1 +1,1 @@
-mkdir -p cache; pip install -q pyarrow; cd research && ln -sfn ../cache cache && python gam0.py
+cd research/hubt && pip install -q -r requirements.txt && python hub.py; cp docs/data/niveis_log.json /tmp/n1.json; python hub.py | tail -3; cmp /tmp/n1.json docs/data/niveis_log.json && echo "segunda volta: níveis iguais"; rm -rf *.py model.json __pycache__
