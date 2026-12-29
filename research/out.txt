@@ -1,22 +1,30 @@
-falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-nq 5333496 2026-11-13 00:00:00 10 s
-falhou spx 2026 12 TypeError("'NoneType' object is not subscriptable")
-spx 0.992 50 s
-(51753, 82) 2011-03-16 00:00:00 2026-11-13 00:00:00 63 s
-         fS    fPD     fW    fPW    cWo    cDo
-t                                             
-180   0.559  0.568  0.599  0.592  0.585  0.553
-480   0.575  0.564  0.595  0.588  0.585  0.553
-600   0.564  0.563  0.596  0.586  0.585  0.553
-720   0.568  0.552  0.600  0.583  0.585  0.553
-840   0.565  0.544  0.598  0.579  0.585  0.553
-925   0.555  0.545  0.598  0.584  0.585  0.553
-960   0.543  0.543  0.592  0.575  0.585  0.553
-990   0.553  0.542  0.589  0.582  0.585  0.553
-1050  0.564  0.548  0.597  0.574  0.585  0.553
-1110  0.571  0.540  0.602  0.576  0.585  0.553
-1170  0.581  0.535  0.605  0.581  0.585  0.553
-1230  0.600  0.526  0.606  0.575  0.585  0.553
-1290  0.606  0.533  0.612  0.577  0.585  0.553
-1320    NaN    NaN  0.612  0.578  0.586    NaN
-{'mo': 0.071, 'ash': 0.072, 'asl': 0.072, 'loh': 0.286, 'lol': 0.286, 'prh': 0.429, 'prl': 0.429, 'orh': 0.429, 'orl': 0.429, 'rsw': 0.022, 'fS': 0.255, 'fPD': 0.618, 'hD': 0.071, 'lD': 0.071, 'cD': 0.071, 'cDo': 0.071, 'cDm': 0.071, 'fW': 0.205, 'fPW': 0.596}
+notícias: 75 cripto, 15 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
+2026-12-29 pre 775 px 28078.25 rh 360 ('dividido', 54, {'k': 'PDH', 'name': 'PDH', 'v': 28216.75, 'touch': 55}, {'k': 'PDL', 'name': 'PDL', 'v': 27918.25, 'touch': 48}) [222, 276, 354, 460, 591] []
+total 500
+drwxr-xr-x 2 runner runner  4096 Dec 29 12:02 .
+drwxr-xr-x 3 runner runner  4096 Dec 29 12:00 ..
+-rw-r--r-- 1 runner runner   256 Dec 29 12:01 calendar.json
+-rw-r--r-- 1 runner runner   465 Dec 29 12:02 calls.json
+-rw-r--r-- 1 runner runner 22292 Dec 29 12:00 ciclos.json
+-rw-r--r-- 1 runner runner  5958 Dec 29 12:01 cripto.json
+-rw-r--r-- 1 runner runner 16463 Dec 29 12:01 escada.json
+-rw-r--r-- 1 runner runner  9717 Dec 29 12:00 estudos.json
+-rw-r--r-- 1 runner runner  9243 Dec 29 12:01 fluxo.json
+-rw-r--r-- 1 runner runner 26870 Dec 29 12:00 gamma_hist.json
+-rw-r--r-- 1 runner runner 39363 Dec 29 12:02 grid.json
+-rw-r--r-- 1 runner runner 12461 Dec 29 12:00 highlow.json
+-rw-r--r-- 1 runner runner  3534 Dec 29 12:01 horas.json
+-rw-r--r-- 1 runner runner 26048 Dec 29 12:02 hub.json
+-rw-r--r-- 1 runner runner  2316 Dec 29 12:01 mercado.json
+-rw-r--r-- 1 runner runner  9946 Dec 29 12:00 mesa.json
+-rw-r--r-- 1 runner runner  3654 Dec 29 12:02 method.json
+-rw-r--r-- 1 runner runner 25612 Dec 29 12:01 noticias.json
+-rw-r--r-- 1 runner runner  1862 Dec 29 12:02 po3.json
+-rw-r--r-- 1 runner runner     2 Dec 29 12:01 po3_log.json
+-rw-r--r-- 1 runner runner 98542 Dec 29 12:01 rails.json
+-rw-r--r-- 1 runner runner 15492 Dec 29 12:02 record.json
+-rw-r--r-- 1 runner runner 20451 Dec 29 12:00 robo.json
+-rw-r--r-- 1 runner runner 86253 Dec 29 12:00 robo_exame.json
+-rw-r--r-- 1 runner runner   767 Dec 29 12:02 tv_levels.txt
+-rw-r--r-- 1 runner runner   196 Dec 29 12:01 volume_log.json
+-rw-r--r-- 1 runner runner  1918 Dec 29 12:01 zonas_log.json
