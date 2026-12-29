@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gamma · NQ Hub</title><link rel="stylesheet" href="app.css?v=26"><style>
+<title>Gamma · NQ Hub</title><link rel="stylesheet" href="app.css?v=25"><style>
 :root{--gam:#6a5be0;--bear:#8e8e97;--v1:#a2a2aa;--v2:#3a3a42}@media(prefers-color-scheme:dark){:root{--gam:#9d92f7;--bear:#85858f;--v1:#c9c9cf;--v2:#74747e}}
 main{max-width:1440px}#px{border-top:0;padding-top:0}.pxt{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pxt .seg{width:290px}
 .pxr{display:flex;align-items:center;gap:10px;margin:0;flex:1;min-width:150px;max-width:440px}.pxr input[type=range]{padding:0;border:0;background:none;accent-color:var(--gam);flex:1;height:28px}.pxg{flex:0 1 210px;min-width:0}.pxr output{color:var(--ink);font-variant-numeric:tabular-nums;min-width:42px}
@@ -10,7 +10,7 @@ main{max-width:1440px}#px{border-top:0;padding-top:0}.pxt{display:flex;gap:12px 
 .pxq td{padding-block:6px}.pxq{max-width:860px}
 @media(max-width:1150px){.pxw{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.pxt .seg{width:100%}.pxr{max-width:none}.pxq th:nth-child(4),.pxq td:nth-child(4){display:none}.pxq th,.pxq td{font-size:14.5px}}</style></head><body data-p="gamma">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=26"></script><script src="pressao.js?v=26"></script><script src="sync.js?v=26"></script>
+<script src="app.js?v=25"></script><script src="pressao.js?v=25"></script><script src="sync.js?v=25"></script>
 <script>
 Promise.all([J('hub.json'),J('rails.json').catch(function(){return null})]).then(function(R){
   var h=R[0],r=R[1],vv=!!(r&&r.vol&&r.vol.length);var g=h.gamma,k='day',dr=[];tick(h);if(!g){$('app').innerHTML='<h1>Gamma</h1><p class="lead">Sem dados de opções nesta atualização.</p>';return}
@@ -18,7 +18,7 @@ Promise.all([J('hub.json'),J('rails.json').catch(function(){return null})]).then
   var ed=dday(g.exp,{day:'numeric',month:'long'}),un=dday(g.until,{day:'numeric',month:'long'});
   $('app').innerHTML='<h1 id="gh"></h1><p class="lead" id="gl"></p>'+(g.stale?'<p class="note">Não consegui ler as opções na última atualização. Estes números são das '+hm(g.updated)+' de '+dday(lx(g.updated),{day:'numeric',month:'long'})+'.</p>':'')+
    (r&&r.zones.length?'<section id="px"></section>'+
-     '<section id="tv"><h2>Valores para o TradingView</h2><div class="btns"><button class="pri" id="ct">Copiar valores das '+hm(r.updated)+'</button><span class="mut" id="ctk" role="status"></span></div><p style="max-width:70ch">No TradingView, faz duplo clique no nome do indicador, cola em <b>Valores</b> por cima do que lá estiver e carrega em Ok. Não precisas de copiar o código outra vez. <a class="lnk" href="indicadores.html?v=26#gamma">Ainda não tenho o indicador</a></p></section>'+
+     '<section id="tv"><h2>Valores para o TradingView</h2><div class="btns"><button class="pri" id="ct">Copiar valores das '+hm(r.updated)+'</button><span class="mut" id="ctk" role="status"></span></div><p style="max-width:70ch">No TradingView, faz duplo clique no nome do indicador, cola em <b>Valores</b> por cima do que lá estiver e carrega em Ok. Não precisas de copiar o código outra vez. <a class="lnk" href="indicadores.html?v=25#gamma">Ainda não tenho o indicador</a></p></section>'+
      '<section id="ler"><h2>Como se lê</h2><dl style="max-width:900px">'+
      '<div><dt>Magnet</dt><dd>O strike com mais gamma do lado das calls. O preço tende a ficar por perto e a voltar a ele. Bom alvo, mau sítio para esperar uma fuga.</dd></div>'+
      '<div><dt>Repeller</dt><dd>O strike com mais gamma do lado das puts. Quando o preço lá chega, costuma andar mais depressa.</dd></div>'+

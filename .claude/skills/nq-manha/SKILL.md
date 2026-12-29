@@ -21,7 +21,6 @@ Ver a primeira linha: se os dados tiverem mais de uma hora durante a sessão, di
 
 - **Notícia forte** (`!!`): é a primeira coisa a dizer. Para os detalhes, usar `nq-noticias`.
 - **Dois ou três níveis para cima e para baixo**, não dez. Preferir onde coincidem duas coisas (wall com PDH, por exemplo).
-- **AMD NY:** o programa diz se o dia tem lado pelo teste (abertura longe do fecho de ontem). Se não tiver, dizê-lo: o AMD da manhã não conta nesse dia. Se tiver, o plano é um só: BOS a 5 minutos desse lado sem tirar o low (long) ou o high (short) pre market. Não transformar isto em ordem de compra ou venda.
 - **Tipo de dia:** acima do zero gamma, ida e volta. Abaixo, mais longo.
 - **Se o dia já andou** o normal, os alvos têm de ser curtos.
 - **Bias dividido ou vazio:** dizer que não há lado. Não inventar um.
@@ -32,7 +31,6 @@ Ver a primeira linha: se os dados tiverem mais de uma hora durante a sessão, di
 **Hoje, [dia da semana]**
 [Uma frase: o lado, com a percentagem, e o tipo de dia.]
 
-**AMD hoje:** [só longs / só shorts, os mais fracos / sem lado], NY a [x] pontos do fecho de ontem
 **Não mexer:** [HH:MM–HH:MM, notícia] ou "sem notícias fortes"
 **Por cima:** [nível e nome] · [nível e nome]
 **Por baixo:** [nível e nome] · [nível e nome]
@@ -43,7 +41,7 @@ Ver a primeira linha: se os dados tiverem mais de uma hora durante a sessão, di
 **Fico de fora se:** [meio do range, stop que não cabe, limite do dia]
 ```
 
-Horas sempre em hora de Lisboa. Os cenários começam por uma varridela e só valem com BOS. Se a varridela tirar o high ou o low pre market protegido, esse cenário acaba.
+Horas sempre em hora de Lisboa. Os cenários começam por uma varridela e só valem com BOS.
 
 ## 4. Antes de fechar
 

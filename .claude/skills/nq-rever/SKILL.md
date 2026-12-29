@@ -15,7 +15,6 @@ Precisas de: hora, direção, entrada, saída, stop e o motivo. Se faltar o stop
 
 1. Calcula o R: pontos ganhos ou perdidos a dividir pelo stop.
 2. Passa pelas regras: bias definido antes; liquidez varrida; IDM e BOS à vista; numa extremidade, não no meio do range; sem notícia forte em cima; dentro dos limites do dia; stop onde estava planeado.
-   Num AMD da manhã de Nova Iorque, ver também quatro coisas medidas (números em `nq-hub`): NY abriu longe do fecho de ontem para o lado do trade? O high ou o low pre market ficou protegido? O stop estava atrás da manipulação ou foi apertado? O break-even foi por medo ou por plano?
 3. Diz em que quadrado cai:
 
 | | Ganhou | Perdeu |

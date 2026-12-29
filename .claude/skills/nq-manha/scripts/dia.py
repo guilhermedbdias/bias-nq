@@ -59,14 +59,6 @@ def main():
     if r.get("exp"):
         print(f"O dia já andou {n(r.get('so_far') or 0)} pts. O normal que falta: {n(r['exp'][2])} (entre {n(r['exp'][1])} e {n(r['exp'][3])})")
 
-    a, f = r.get("avg20"), h.get("pdc")
-    if a and f:
-        d, lim = px - f, 0.15 * a
-        abriu = agora.astimezone(LX).date() >= dia.date() and agora.astimezone(LX).strftime("%H:%M") >= h["open"]
-        lado = "só longs" if d > lim else "só shorts, os mais fracos" if d < -lim else "sem lado"
-        print(f"AMD NY: {n(abs(d))} pts {'acima' if d > 0 else 'abaixo'} do fecho de ontem (conta a partir de {n(lim)}). "
-              + (f"Com este preço seria: {lado}. O que vale é o preço das {h['open']}, confirmar no indicador" if abriu else f"Se NY abrisse agora: {lado}"))
-
     g = (h.get("gamma") or {}).get("day") or {}
     c, p, z = g.get("call_wall"), g.get("put_wall"), g.get("zero")
     if c and p:
