@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NQ Hub</title>
-<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=28')})()</script>
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=28">
+<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=29')})()</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=29">
 <style>
 .call{font-size:clamp(46px,6.4vw,76px);line-height:.95;letter-spacing:-.03em;font-weight:700;margin:0 0 14px}
 .live{display:flex;gap:10px;align-items:end;margin:0 0 18px}.live label{margin:0;flex:1}.live input{margin-top:4px}
 .ev{display:grid;grid-template-columns:58px 1fr;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}.ev b{font-weight:650}.ev span{color:var(--mut);font-size:13.5px}
 .day1{margin:14px 0 6px;font-weight:650}
 .fac{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.fac p{margin:0}.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}
+.mx .lead{margin:0 0 14px}.mx .chart{margin:0 0 12px}.mx table{margin-top:2px}.mx td{vertical-align:middle}.mx td small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.mxb{position:relative;display:block;height:8px;background:var(--wash);min-width:70px}.mxb i{display:block;height:8px;background:var(--ink)}.mxb u{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--mut)}.mx .num{min-width:38px;display:inline-block}@media(max-width:900px){.mx>div+div{margin-top:26px}}
 .po h3{font-size:19px;font-weight:650;margin:0 0 2px}.po .lead{margin:0 0 6px}.po dl>div{grid-template-columns:118px 1fr}.po .chart{margin:0 0 8px}@media(max-width:900px){.po>div+div{margin-top:30px}}
 </style></head><body data-p="index">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=28"></script><script src="sync.js?v=28"></script>
+<script src="app.js?v=29"></script><script src="sync.js?v=29"></script>
 <script>
 var H,H0,G,EV=[];
 function target2(h){var b=h.bias;if(!b||b.side==='dividido')return null;var up=b.side==='cima',v=up?b.up.v:b.dn.v,m=.1*h.rh;
@@ -89,8 +90,41 @@ function p3chart(id,V,cur,h,nomes){var el=$(id);if(!el)return;
     var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),j=Math.floor((e.clientX-r.left)/st),q=A[j];if(!q)return svg.onpointerleave();tipAt(tip,el,x(j),y(q[2]),'<b>'+(cur&&j===n-1?nomes[4]:nomes[3]+dday(q[0],{day:'numeric',month:'short'}))+'</b><br>O '+pt(q[1])+' · H '+pt(q[2])+'<br>L '+pt(q[3])+' · C '+pt(q[4])+'<br>'+(q[5]?'OLHC: primeiro o low':'OHLC: primeiro o high'))};
     svg.onpointerleave=function(){tip.style.display='none'}})}
 function p3(h){var el=$('p3');if(!el||!h.po3||!h.po3.p)return;
-  el.innerHTML='<div class="half po"><div>'+p3sem(h)+'</div><div>'+p3dia(h)+'</div></div>'+(P3?'<p class="n" style="margin:14px 0 0;max-width:86ch">Triângulo para cima: a vela fez primeiro o low (OLHC). Para baixo: fez primeiro o high (OHLC). Em '+nf(P3.sem.n)+' semanas desde 2011, o low das semanas de alta ficou feito até terça em '+(P3.sem.low[0]+P3.sem.low[1])+'% e o high das semanas de baixa em '+(P3.sem.high[0]+P3.sem.high[1])+'%. <a class="lnk" href="metodo.html?v=28#po3">Como foi medido</a></p>':'');
+  el.innerHTML='<div class="half po"><div>'+p3sem(h)+'</div><div>'+p3dia(h)+'</div></div>'+(P3?'<p class="n" style="margin:14px 0 0;max-width:86ch">Triângulo para cima: a vela fez primeiro o low (OLHC). Para baixo: fez primeiro o high (OHLC). Em '+nf(P3.sem.n)+' semanas desde 2011, o low das semanas de alta ficou feito até terça em '+(P3.sem.low[0]+P3.sem.low[1])+'% e o high das semanas de baixa em '+(P3.sem.high[0]+P3.sem.high[1])+'%. <a class="lnk" href="metodo.html?v=29#po3">Como foi medido</a></p>':'');
   p3chart('cw',h.po3.ws,h.po3.w,h,['PWH','PWL','semanais','Semana de ','Esta semana']);p3chart('cd',h.po3.ds,h.po3.d,h,['Máx. ontem','Mín. ontem','diárias','Sessão de ','Hoje'])}
+/* ---- tamanho do dia ---- */
+var MXN={noite:['Noite',function(x){return 'Andou '+pt(x.pts)+' pts até à abertura de Nova Iorque, '+nf(x.v*100)+'% da média'}],
+  vxn:['VXN',function(x){return nf(x.idx,1)+': conta com '+pt(x.pts)+' pts num dia'}],
+  v9:['VIX de 9 dias',function(x){return nf(x.idx,1)+', contra '+nf(x.vix,1)+' do VIX: '+(x.v>1?'medo para já':x.v<=.92?'sem medo para já':'quase igual')}],
+  v3:['VIX de 3 meses',function(x){return nf(x.idx,1)+', contra '+nf(x.vix,1)+' do VIX: '+(x.v>.95?'mercado tenso':x.v<=.88?'mercado calmo':'normal')}],
+  ontem:['Sessão anterior',function(x){return 'Andou '+pt(x.pts)+' pts, '+nf(x.v*100)+'% da média'}],
+  fecho:['Fecho anterior',function(x){return (x.v<0?'Desceu ':'Subiu ')+nf(Math.abs(x.v),1)+'%'}],
+  noticia:['Notícias',function(x){return {fomc:'Dia de decisão da Fed',fomc1:'Véspera da decisão da Fed',nfp:'Dia do emprego (NFP)',cpi:'Dia da inflação (CPI)',nada:'Sem Fed, emprego ou inflação hoje'}[x.q]}]};
+function mexe(h){var el=$('tam'),x=h.mexe;if(!el||!x)return;
+  var e=x.exp,R=x.R,t=x.test,v=x.v,o=h.open,c=h.close,b=x.base,dif=e[2]/R-1,G=function(g){return g>=29?'Mexe mais':g<=17?'Mexe menos':'Normal'};
+  var tit={mexido:'Provavelmente sim',parado:'Provavelmente não',normal:'O normal'}[v];
+  var s='<div><h3>'+tit+': uns '+pt(e[2])+' pontos</h3><p class="lead">De máximo a mínimo, entre as '+o+' e as '+c+'. '+(x.curto?'Hoje fecha mais cedo, por isso deve ser menos do que isto.':(Math.abs(dif)<.06?'É quase a média':'É '+nf(Math.abs(dif)*100)+'% '+(dif>0?'acima':'abaixo')+' da média')+' dos últimos 20 dias ('+pt(R)+').')+'</p><div class="chart" id="mc"></div><dl>'+
+    row('Intervalo','de '+pt(e[0])+' a '+pt(e[4])+' pts<small>'+t.dentro+' em cada 100 dias ficam aqui dentro</small>')+
+    (x.curto?'':row('Dia grande',x.pg+'%<small>Mais de '+pt(x.grande)+' pts. O normal é '+b[0]+'%</small>')+row('Dia parado',x.pp+'%<small>Menos de '+pt(x.parado)+' pts. O normal é '+b[1]+'%</small>'))+
+    (x.real!=null?row(x.fim?'Andou':'Já andou',pt(x.real)+' pts<small>'+nf(x.real/e[2]*100)+'% do esperado</small>'):'')+'</dl></div>';
+  s+='<div><h3>Porquê</h3><table><thead><tr><th>Sinal</th><th class="hm">Leitura</th><th>Dias grandes em casos iguais</th></tr></thead><tbody>'+x.sin.map(function(q){var n=MXN[q.k];
+      return '<tr><td><b>'+n[0]+'</b><small>'+n[1](q)+'</small></td><td class="hm" style="white-space:nowrap">'+G(q.g)+'</td><td><span class="num">'+q.g+'%</span><span class="mxb" title="'+nf(q.n)+' sessões"><i style="width:'+Math.min(100,q.g/60*100)+'%"></i><u style="left:'+b[0]/60*100+'%"></u></span></td></tr>'}).join('')+'</tbody></table>'+
+    '<p class="n" style="margin-top:10px">O traço marca os '+b[0]+'% de um dia qualquer. O VIX sozinho diz pouco: abaixo de 14 houve '+x.vix[0][2]+'% de dias grandes, acima de 28 houve '+x.vix[4][2]+'%.</p>'+
+    '<p class="n">Nos testes, quando isto diz que sim, '+t.mexido[1]+'% foram dias grandes e '+t.mexido[2]+'% parados. Quando diz que não, '+t.calmo[1]+'% foram grandes e '+t.calmo[2]+'% parados. Não diz para que lado. <a class="lnk" href="metodo.html?v=29#mexe">Como foi medido</a></p></div>';
+  el.innerHTML=s;
+  onSize($('mc'),function(W){
+    var D=x.dias.slice(),n=D.length+1,H=170,top=16,bot=22,mx=Math.max.apply(0,D.map(function(q){return q[1]}).concat(e[4],x.real||0))*1.04,gut=64,pw=W-gut,st=pw/n,y=function(v){return top+(1-v/mx)*(H-top-bot)},bw=Math.max(3,Math.min(14,st*.55)),X=function(i){return (i+.5)*st},g='';
+    D.forEach(function(q,i){g+='<rect x="'+(X(i)-bw/2)+'" y="'+y(q[1])+'" width="'+bw+'" height="'+(y(0)-y(q[1]))+'" fill="var(--mut)" opacity=".5"/>'});
+    var i=n-1,w=bw+6;if(x.real!=null)g+='<rect x="'+(X(i)-bw/2)+'" y="'+y(x.real)+'" width="'+bw+'" height="'+(y(0)-y(x.real))+'" fill="var(--ink)"/>';
+    g+='<rect x="'+(X(i)-w/2)+'" y="'+y(e[4])+'" width="'+w+'" height="'+(y(e[0])-y(e[4]))+'" fill="none" stroke="var(--ink)"/>'+Ln(X(i)-w/2-3,y(e[2]),X(i)+w/2+3,y(e[2]),'var(--ink)',2);
+    g+=Ln(0,y(R),X(i)-w/2-4,y(R),'var(--ink)',1,' stroke-dasharray="2 3"')+Ln(0,y(0),pw,y(0),'var(--line)');
+    var a=y(e[4])+4,m=y(e[2])+4,z=y(e[0])+4;if(m-a<14)a=m-14;if(z-m<14)z=m+14;
+    g+=T(pw+6,a,pt(e[4]),'','k')+T(pw+6,m,pt(e[2]),'','k b')+T(pw+6,z,pt(e[0]),'','k')+T(2,y(R)-5,'Média '+pt(R),'','k');
+    g+=T(X(0)-bw/2,H-6,dday(D[0][0],{day:'numeric',month:'short'}),'','k')+T(X(i),H-6,'Hoje','middle','k b');
+    $('mc').innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pontos que o NQ andou em cada uma das últimas 20 sessões e o esperado para hoje">'+g+'</svg><div class="tip"></div>';
+    var svg=$('mc').firstChild,tip=$('mc').lastChild;svg.onpointermove=function(ev){var r=svg.getBoundingClientRect(),j=Math.floor((ev.clientX-r.left)/st);if(j<0||j>i)return svg.onpointerleave();var q=D[j];
+      tipAt(tip,$('mc'),X(j),y(q?q[1]:e[4]),q?'<b>'+cap(dday(q[0],{weekday:'short',day:'numeric',month:'short'}))+'</b><br>'+pt(q[1])+' pontos':'<b>Hoje</b><br>Esperado '+pt(e[2])+'<br>Entre '+pt(e[0])+' e '+pt(e[4])+(x.real!=null?'<br>Já andou '+pt(x.real):''))};
+    svg.onpointerleave=function(){tip.style.display='none'}})}
 var redraw;
 function dyn(){$('call').innerHTML=call(H);$('zn').innerHTML=zoneTable(H,near(H));p3(H);if(redraw)redraw()}
 function start(){
@@ -99,10 +133,11 @@ function start(){
    (old?'<p class="note">Estes dados ainda não são de hoje. A primeira atualização sai por volta das 7h.</p>':'')+(h.warn.length?'<p class="note">'+h.warn.map(esc).join(' ')+'</p>':'')+
    '<div class="top"><div><div class="live"><label for="pin">Preço agora (escreve para recalcular)<input id="pin" inputmode="decimal" autocomplete="off" placeholder="'+nf(h.px,2)+'"></label><button type="button" id="prs" hidden>Limpar</button></div><div id="call"></div></div>'+
    '<div><div class="chart" id="pc"></div><p class="n" style="margin:10px 0 0">Velas de 15 minutos. Metade dos dias passa a sombra escura de cada lado; um em cada quatro passa a clara. '+(h.session?esc(h.session):'')+'</p></div></div>'+
+   (h.mexe?'<section id="tamanho"><h2>Vai mexer muito?</h2><div class="half mx" id="tam"></div></section>':'')+
    (h.po3&&h.po3.p?'<section><h2>PO3 da semana e do dia</h2><div id="p3"></div></section>':'')+
-   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=28">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
+   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=29">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
    (h.ctx.length?'<section><h2>Pano de fundo</h2><p class="mut">Não entra na conta do bias. Serve para saberes em que ambiente estás.</p>'+'<div class="facs">'+h.ctx.map(function(f){return '<div class="fac"><b class="'+(f.s>0?'up':f.s<0?'dn':'mut')+'" title="'+(f.s>0?'A favor da alta':f.s<0?'A favor da baixa':'Neutro')+'">'+(f.s>0?'+':f.s<0?'−':'0')+'</b><p>'+esc(f.name)+'<br><span class="n">'+esc(f.txt)+'</span></p></div>'}).join('')+'</div></section>':'');
-  dyn();redraw=priceChart($('pc'),function(){return H});
+  dyn();mexe(h);redraw=priceChart($('pc'),function(){return H});
   $('pin').oninput=function(){var v=parseFloat(this.value.replace(/[\s.](?=\d{3}(\D|$))/g,'').replace(',','.'));$('prs').hidden=!this.value;H=v>H0.px*.9&&v<H0.px*1.1&&G?recalc(H0,G,v):H0;dyn()};
   $('prs').onclick=function(){$('pin').value='';H=H0;this.hidden=true;dyn();$('pin').focus()}}
 function loadAll(){return Promise.all([J('hub.json'),J('grid.json').catch(function(){return null}),J('calendar.json').catch(function(){return []}),J('po3.json').catch(function(){return null})]).then(function(r){if(H0&&r[0].updated===H0.updated)return;H=H0=r[0];G=r[1];EV=r[2];P3=r[3];if(G&&P3)G.po3=P3;start()})}

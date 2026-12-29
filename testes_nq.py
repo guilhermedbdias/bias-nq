@@ -2,7 +2,7 @@
 import json, sys
 from datetime import date, timedelta
 import pandas as pd
-import hub, rails
+import hub, mexe, rails
 
 NY = hub.NY
 
@@ -119,6 +119,26 @@ def t_atualizacao_ligada():
     assert sessao.falta_ligar({"day": "2026-12-24", "close_m": 1140}, u(28, 12, 3), [])                    # hub parado num dia antigo
     assert not sessao.falta_ligar({"day": "2026-12-28", "close_m": 1320}, u(25, 15, 0), [])                # feriado
     assert not sessao.falta_ligar(h, u(27, 15, 0), []) and not sessao.falta_ligar(h, u(28, 22, 0), [])     # domingo e depois do fecho
+
+
+def t_tamanho_do_dia():
+    M, D = hub.MODEL["mexe"], pd.bdate_range("2026-12-01", "2026-12-31")
+    k = pd.Timestamp("2026-12-09")
+    s = lambda v: pd.Series(float(v), index=D)
+    f = pd.Series([28000.0 + 50 * (i % 2) for i in range(len(D))], index=D)
+    sem = {"fomc": set(), "nfp": set(), "cpi": set()}
+    x = mexe.extra(k, s(16), s(14), s(18), f, {**sem, "fomc": {"2026-12-09"}}, D, M)
+    assert x[3:] == [1, 0, 0] and round(x[0], 3) == -.134
+    assert mexe.extra(D[5], s(16), s(14), s(18), f, {**sem, "fomc": {"2026-12-09"}}, D, M)[4] == 1        # 8 de dezembro é a véspera
+    assert mexe.extra(k, s(16), None, None, f, sem, D, M)[:2] == M["med"][:2]                              # sem VIX de 9 dias não rebenta
+    a = lambda ev, v9=14: mexe.amplitude(925, 28000, 480, 400, 450, 16, 21, 28150, 27950, 2, mexe.extra(k, s(16), s(v9), s(18), f, {**sem, "fomc": ev}, D, M), M)
+    calmo, fed, medo = a(set()), a({"2026-12-09"}), a(set(), 19)
+    assert fed["exp"][2] > calmo["exp"][2] * 1.1 and medo["exp"][2] > calmo["exp"][2] * 1.1 and fed["pg"] > calmo["pg"] and medo["pp"] < calmo["pp"]
+    assert calmo["exp"] == sorted(calmo["exp"]) and 0 <= calmo["pg"] + calmo["pp"] <= 100
+    p = lambda ev: hub.predict(1200, 28000, 480, 400, 450, 16, 21, 28150, 27950, 2, mexe.ajusta(hub.MODEL["grid"], mexe.extra(k, s(16), s(14), s(18), f, {**sem, "fomc": ev}, D, M)))[0]
+    assert 2 < p({"2026-12-09"}) / p(set()) < 2.6                                                          # às 14h de um dia da Fed ainda falta andar o dobro
+    ev = mexe.eventos([{"t": "2027-01-27T19:00:00+00:00", "name": "Decisão da Fed"}, {"t": "2026-12-30T19:00:00+00:00", "name": "Atas da Fed"}], M)
+    assert "2027-01-27" in ev["fomc"] and "2026-12-30" not in ev["fomc"]
 
 
 def t_ficheiros_do_site():

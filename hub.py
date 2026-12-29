@@ -7,6 +7,8 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+import mexe
+
 NY = "America/New_York"
 LX = "Europe/Lisbon"
 OUT = "docs/data"
@@ -175,8 +177,9 @@ def grid_t(m, close_m=CLOSE):
     return max([k for k in ks if k <= max(m, ks[0])])
 
 
-def predict(t, p, R, r1, r5, vix, vxn, hs, ls, wd):
-    g = MODEL["grid"][str(t)]
+def predict(t, p, R, r1, r5, vix, vxn, hs, ls, wd, G):
+    """G é o modelo já ajustado ao dia (mexe.ajusta)."""
+    g = G[str(t)]
     x = [math.log(R / p), math.log(r1 / p), math.log(r5 / p), math.log(vix / 100), math.log(vxn / 100), math.log(max(hs - ls, p * 5e-4) / p), wd == 0, wd == 4]
     rh = math.exp(g["b0"] + sum(a * float(b) for a, b in zip(g["b"], x))) * p
     return rh, g
@@ -480,6 +483,18 @@ def main():
     prev = done.index[-1]
     R, r1, r5 = float((done.h - done.l).tail(20).mean()), float((done.h - done.l).iloc[-1]), float((done.h - done.l).tail(5).mean())
     vix, vxn, v3 = (yf_bars(s, "1y", "1d")["Close"] for s in ("^VIX", "^VXN", "^VIX3M"))
+    try:
+        v9 = yf_bars("^VIX9D", "1y", "1d")["Close"]
+    except Exception as e:           # sem ele a conta usa o valor médio
+        print("VIX de 9 dias:", repr(e)[:120])
+        v9 = None
+    ev = rd("calendar.json", [])
+    try:
+        ev = calendar()
+        wr("calendar.json", ev)
+    except Exception as e:
+        warn.append("Calendário económico não atualizado: " + str(e)[:80])
+    saidas, sessoes = mexe.eventos(ev, MODEL["mexe"]), T.index.union(closes.index)
     vclose = lambda s: float(s[s.index < day].iloc[-1])
     vagora = vol_agora({"vix": vclose(vix), "vxn": vclose(vxn)})
     s = d5[d5.day == day]
@@ -489,7 +504,8 @@ def main():
     L = levels_at(d5, d1, day, prev)
     hs, ls = (float(s.High.max()), float(s.Low.min())) if len(s) else (px * 1.002, px * .998)
     t = grid_t(m_now, close_m)
-    rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday())
+    grid = mexe.ajusta(MODEL["grid"], mexe.extra(day, vix, v9, v3, T.c, saidas, sessoes, MODEL["mexe"]))
+    rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday(), grid)
 
     gam, keep, niv = None, {}, None
     try:
@@ -578,6 +594,14 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("PO3 da semana indisponível nesta atualização: " + str(e)[:90])
+    mx = None
+    try:
+        curtos = set(T.index[T.n < 70])
+        mx, mlog = mexe.run(d5, T, day, m_now, close_m, vix, vxn, v9, v3, saidas, sessoes, curtos, rd(mexe.LOG, []), MODEL["mexe"], MODEL["tests"])
+        wr(mexe.LOG, mlog)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Estimativa do tamanho do dia indisponível nesta atualização: " + str(e)[:90])
     rng = [round(rh * q) for q in g["qr"]]
     q = lambda a, f: rounded(px + (1 if a == "qu" else -1) * rh * float(np.interp(f, Q, g[a])))
     sweep = None
@@ -588,13 +612,6 @@ def main():
                  f"Londres tomou o máximo da Ásia e o preço {'voltou para dentro' if px < L['ASH'][0] else 'continua acima'}." if up else
                  f"Londres tomou o mínimo da Ásia e o preço {'voltou para dentro' if px > L['ASL'][0] else 'continua abaixo'}." if dn else
                  "Londres ainda não tomou nenhum lado da Ásia.")
-
-    ev = rd("calendar.json", [])
-    try:
-        ev = calendar()
-        wr("calendar.json", ev)
-    except Exception as e:
-        warn.append("Calendário económico não atualizado: " + str(e)[:80])
 
     ctx = []
     try:
@@ -615,7 +632,7 @@ def main():
         calls[str(day.date())] = {"d": str(day.date()), "m": m_now, "px": px, "side": c["side"], "p": c["p"], "up": [c["up"]["k"], c["up"]["v"]], "dn": [c["dn"]["k"], c["dn"]["v"]],
                                   "R": R, "exp": rng, "lv": [[z["k"], z["v"], z["p"]] for z in lv if not z["taken"]]}
     if not rec:
-        rec = backfill(d5, T, vix, vxn, day)
+        rec = backfill(d5, T, vix, vxn, day, lambda k: mexe.ajusta(MODEL["grid"], mexe.extra(k, vix, v9, v3, T.c, saidas, sessoes, MODEL["mexe"])))
     have = {r["d"] for r in rec if r["src"] == "direto"}
     for k in list(calls):
         if k not in have:
@@ -633,16 +650,16 @@ def main():
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
            "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2), "dia": str(vix[vix.index < day].index[-1].date()), "agora": vagora}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
-           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "po3": tri, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
+           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "po3": tri, "mexe": mx, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
     wr("hub.json", out)
-    wr("grid.json", MODEL["grid"])
+    wr("grid.json", grid)
     wr("po3.json", MODEL["po3"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
     tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
     print(day.date(), phase, m_now, "px", px, "rh", round(rh), c and (c["side"], c["p"], c["up"], c["dn"]), rng, warn)
 
 
-def backfill(d5, T, vix, vxn, day):
+def backfill(d5, T, vix, vxn, day, grid):
     """Reconstitui as sessões já fechadas com o que se sabia às 9:25 NY. Só depois do fim do treino do modelo."""
     out = []
     for i, k in enumerate(T.index):
@@ -656,7 +673,7 @@ def backfill(d5, T, vix, vxn, day):
         L = levels_at(d5, None, k, T.index[i - 1], 925)
         g_ = h.h - h.l
         v = lambda z: float(z[z.index < k].iloc[-1])
-        rh, g = predict(925, p, float(g_.mean()), float(g_.iloc[-1]), float(g_.tail(5).mean()), v(vix), v(vxn), float(s.High.max()), float(s.Low.min()), k.weekday())
+        rh, g = predict(925, p, float(g_.mean()), float(g_.iloc[-1]), float(g_.tail(5).mean()), v(vix), v(vxn), float(s.High.max()), float(s.Low.min()), k.weekday(), grid(k))
         c = call(L, p, rh, g)
         if not c:
             continue
