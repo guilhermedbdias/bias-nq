@@ -1,16 +1,7 @@
-import yfinance as yf, pandas as pd
-from concurrent.futures import ThreadPoolExecutor
-def g(a):
-    s,p,i=a
-    try:
-        d=yf.download(s,period=p,interval=i,auto_adjust=True,progress=False)
-        if isinstance(d.columns,pd.MultiIndex): d.columns=d.columns.get_level_values(0)
-        if d.index.tz is not None: d.index=d.index.tz_convert("America/New_York")
-        return a,d
-    except Exception as e: return a,repr(e)
-J=[(s,p,i) for s in("NQ=F","MNQ=F") for p,i in(("60d","5m"),("60d","15m"),("60d","30m"),("60d","60m"),("7d","1m"),("60d","1d"),("60d","1wk"))]
-for a,d in ThreadPoolExecutor(2).map(g,J):
-    if isinstance(d,str): print(a,d); continue
-    if a[2] in("1d","1wk"): print(a,d.tail(9)[["Open","High","Low","Close"]].round(2).to_string()); continue
-    x=d[(d.index>="2026-11-29")]; k=(x.index.tz_localize(None)+pd.Timedelta(hours=6)).normalize()
-    f=x.groupby(k).apply(lambda q:pd.Series(dict(t=q.index[0].strftime("%a %H:%M"),o=q.Open.iloc[0],h=q.High.iloc[0],l=q.Low.iloc[0],c=q.Close.iloc[0],v=q.Volume.iloc[0]))); f=f[[i.weekday()==0 or i>=pd.Timestamp("2026-12-16") for i in f.index]]; print(a,"\n",f.round(2).to_string())
+import sys; sys.path.insert(0,'hubt')
+import hub, pandas as pd
+n5=hub.yf_bars("^NDX","60d","5m"); d5,_=hub.limpa(hub.yf_bars("NQ=F","60d","5m"),n5); d5,_,_=hub.unroll(hub.tag(d5),n5); y=hub.yf_bars("NQ=F","60d","1d")
+for k,x in d5.groupby("day"):
+    if k in y.index:
+        r=y.loc[k]; a,b=x.High.max()/r.High,x.Low.min()/r.Low; f=x.Open.iloc[0]
+        if abs(a/b-1)>=.001 or k.weekday()==0: print(k.date(),k.day_name()[:3],x.m.iloc[0],'5m O',round(f,2),'H',round(x.High.max(),2),'L',round(x.Low.min(),2),'| 1d',r[["Open","High","Low"]].round(2).tolist(),'razões',round(a,5),round(b,5))

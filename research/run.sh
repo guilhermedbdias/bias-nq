@@ -1,1 +1,1 @@
-cd research/hubt && pip install -q -r requirements.txt && python hub.py; rm -rf *.py model.json __pycache__
+cd research && pip install -q -r hubt/requirements.txt && python abre.py; rm -rf hubt/*.py hubt/model.json hubt/__pycache__ __pycache__
