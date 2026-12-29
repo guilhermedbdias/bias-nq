@@ -84,7 +84,7 @@ def auc(p,y):
 def calib(p,y,c=(0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,1.001)):
     k=np.digitize(p,c)-1; return [(round(float(p[k==i].mean()),3),round(float(y[k==i].mean()),3),int((k==i).sum())) for i in range(len(c)-1) if (k==i).sum()>50]
 
-def tudo(x,fora=None,v0=2019,te0=2022,ep=30,saida="ia.json",sementes=(1,2,3)):
+def tudo(x,fora=None,v0=2019,te0=2022,ep=30,saida="ia.json",sementes=(1,2,3,4)):
     t=time.time(); D,A=matriz(x); 
     if fora is not None: q=~fora(D); D,A=D[q],A[q]
     D,X,Y,K=amostras(D,A); ano=D.year.values[K[:,0].astype(int)]; print("dias",len(D),"amostras",len(X),round(time.time()-t),"s",flush=True)
@@ -103,8 +103,8 @@ def tudo(x,fora=None,v0=2019,te0=2022,ep=30,saida="ia.json",sementes=(1,2,3)):
         res[nome]=r; print("==",nome); print(json.dumps(r)); return O
     B,lb=treina(so[tr],M[tr],so[va],M[va],ep=max(4,ep//3),h=(12,8),log=False); mede(B,so,"só a hora")
     best=None
-    for h in((16,8),(24,16),(40,24)):
-        for sm in sementes[:1] if h!=(24,16) else sementes:
+    for h in((16,8),):
+        for sm in sementes:
             R,l=treina(S[tr],M[tr],S[va],M[va],ep=ep,h=h,seed=sm,log=False); print("rede",h,sm,"validação",round(l,5),"| base",round(lb,5),round(time.time()-t),"s",flush=True)
             if h!=(40,24) and (best is None or l<best[0]-2e-5): best=(l,R,h)
             if h==(40,24): mede(R,S,"rede grande")
