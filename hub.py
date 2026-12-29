@@ -2,7 +2,7 @@
 
 Bias = que liquidez é tomada primeiro (cima ou baixo), com probabilidade. O modelo (model.json) foi treinado
 com velas de 1 minuto de 2011 a 2026 e testado sempre em anos que não viu."""
-import json, math, os, re, sys, traceback
+import json, math, os, re, sys, time, traceback
 from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
@@ -22,9 +22,15 @@ SIDE = 0.60                      # abaixo disto o bias fica "dividido"
 # ------------------------------------------------------------------ dados
 def yf_bars(t, period, interval, **k):
     import yfinance as yf
-    d = yf.download(t, period=period, interval=interval, auto_adjust=True, progress=False, **k)
-    if isinstance(d.columns, pd.MultiIndex):
-        d.columns = d.columns.get_level_values(0)
+    for i in range(3):               # às vezes o Yahoo responde vazio a um pedido solto
+        d = yf.download(t, period=period, interval=interval, auto_adjust=True, progress=False, **k)
+        if isinstance(d.columns, pd.MultiIndex):
+            d.columns = d.columns.get_level_values(0)
+        if "Close" in d and d.Close.notna().any():
+            break
+        if i == 2:
+            raise RuntimeError(f"o Yahoo não deu {t} {period} {interval}")
+        time.sleep(3 + 5 * i)
     d = d.dropna(subset=["Close"])
     if interval[-1] in "mh":
         d.index = d.index.tz_convert(NY)
@@ -655,7 +661,10 @@ def main():
     wr("grid.json", grid)
     wr("po3.json", MODEL["po3"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
-    tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
+    try:
+        tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
+    except Exception:                # fica o texto da atualização anterior; o resto do site não para por causa disto
+        traceback.print_exc()
     print(day.date(), phase, m_now, "px", px, "rh", round(rh), c and (c["side"], c["p"], c["up"], c["dn"]), rng, warn)
 
 

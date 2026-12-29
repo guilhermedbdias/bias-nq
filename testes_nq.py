@@ -141,6 +141,25 @@ def t_tamanho_do_dia():
     assert "2027-01-27" in ev["fomc"] and "2026-12-30" not in ev["fomc"]
 
 
+def t_yahoo_vazio_repete():
+    import types
+    V, n, w = velas([28300] * 4), [], []
+    real, dorme = sys.modules.get("yfinance"), hub.time.sleep
+    sys.modules["yfinance"] = types.SimpleNamespace(download=lambda *a, **k: (n.append(1), V if len(n) > 1 else V.iloc[:0])[1])
+    hub.time.sleep = w.append
+    try:
+        assert len(hub.yf_bars("NQ=F", "5d", "5m")) == 4 and len(n) == 2 and w == [3]
+        sys.modules["yfinance"] = types.SimpleNamespace(download=lambda *a, **k: V.iloc[:0])
+        try:
+            hub.yf_bars("NQ=F", "5d", "5m")
+            assert False, "devia avisar"
+        except RuntimeError as e:
+            assert "NQ=F" in str(e)
+    finally:
+        hub.time.sleep = dorme
+        sys.modules.pop("yfinance") if real is None else sys.modules.update(yfinance=real)
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada"):
         json.load(open(f"docs/data/{f}.json"))
