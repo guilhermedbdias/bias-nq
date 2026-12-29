@@ -17,6 +17,7 @@ Mín. Ásia=28130.25
 POC de ontem=28080.0
 Mín. Londres=28064.5
 Mín. overnight=28064.5
+Mín. da sessão=28063.5
 VAL de ontem=27988.0
 PDL=27918.25
 Gamma 1d Put Wall=27908.25
