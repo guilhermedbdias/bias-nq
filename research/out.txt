@@ -1,2 +1,7 @@
-notícias: 78 cripto, 16 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
-2026-12-29 pre 785 px 28083.75 rh 358 ('dividido', 56, {'k': 'PDH', 'name': 'PDH', 'v': 28216.75, 'touch': 57}, {'k': 'PDL', 'name': 'PDL', 'v': 27918.25, 'touch': 47}) [222, 275, 351, 456, 587] []
+QQQ 403 4543 None
+QQQ erro JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+_NDX 403 4543 None
+_NDX erro JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+underlying 404 None
+options 404 None
+ERRO FileNotFoundError('cache/qqq_options.parquet')
