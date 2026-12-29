@@ -1,1 +1,1 @@
-mkdir -p cache; cd research && ln -sfn ../cache cache && python amdteste.py 482
+mkdir -p cache; cd research && ln -sfn ../cache cache && python corre.py
