@@ -101,8 +101,11 @@ def aberturas(d5, dia):
         if not (igual(x.High.max(), y.High) or igual(x.Low.min(), y.Low)) or abs(o / x.Open.iloc[0] - 1) > .015:
             continue
         h, l = max(o, h), min(o, l)
-        if 0 < x.m.iloc[0] <= 30:
-            h, l = (float(v) if abs(v / o - 1) < .01 else w for v, w in ((max(h, y.High), h), (min(l, y.Low), l)))
+        if 0 < x.m.iloc[0] <= 30:                      # o extremo do dia não está em nenhuma vela: ficou nas que faltam
+            if y.High > x.High.max() * 1.0001 and y.High < o * 1.01:
+                h = max(h, float(y.High))
+            if y.Low < x.Low.min() * .9999 and y.Low > o * .99:
+                l = min(l, float(y.Low))
         d5.loc[i, ["Open", "High", "Low"]] = [o, h, l]
     return d5
 
