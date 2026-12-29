@@ -78,6 +78,13 @@ def t_atualizacao_ligada():
     assert not sessao.falta_ligar(h, u(27, 15, 0), []) and not sessao.falta_ligar(h, u(28, 22, 0), [])     # domingo e depois do fecho
 
 
+def t_botoes_dos_indicadores():
+    import re
+    from pathlib import Path
+    f = re.findall(r'data-f="(\w+)"', Path("docs/indicadores.html").read_text())
+    assert "amd_ny" in f and all(Path(f"docs/tv/{x}.pine").read_text().startswith("//@version=6") for x in f)
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada"):
         json.load(open(f"docs/data/{f}.json"))

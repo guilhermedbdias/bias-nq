@@ -45,6 +45,13 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 
 | O quê | Resultado | Leitura |
 |---|---|---|
+| **AMD com high/low protegido** (`amd_ny.pine`): NY abre a mais de 15% do range médio do fecho das 16:00, para o lado do trade; a manipulação não tira o low (long) ou o high (short) das 05:00–09:30; 1.º BOS a 5m até às 11:30; stop atrás da manipulação, 2R ou 16:00 | futuros, 2012–2026, com comissões: 1445 trades, 46% ganhas, +0,15R (longs +0,19R, shorts +0,08R), pior queda 14R; com 1 ponto de derrapagem, +0,09R desde 2019. No índice, 2011–2026: 1401 trades, +0,13R nas duas metades, shorts perto de zero | o melhor filtro medido; vantagem pequena, encontrada entre muitos filtros; em 30 trades, 3 em cada 10 vezes acaba negativo |
+| O mesmo BOS, mas com o pre market varrido | futuros: 1937 trades, 41%, −0,05R (2012–19 −0,10R; 2019–26 +0,01R) | não entrar só porque varreu |
+| AMD em NY sem filtros (varre nível da noite + BOS 1m/3m/5m), 13 000 trades desde 2010 | −0,04R a −0,06R, igual ao acaso; não ajudam: nível varrido, IDM, 4H, deslocamento, dia da semana | a varridela sozinha não dá vantagem |
+| Stop no AMD (pontos com range médio de 482) | com alvo de 2× o stop: 5 pts −0,69R, 10 −0,29R, 20 −0,16R, 40 −0,10R, atrás da manipulação −0,05R. Dos que chegaram a 2R, só 20% aguentavam um stop de 10 pts e 65% um de 40 | menos contratos, não stop mais curto |
+| Break-even a 1R | a média não muda; as ganhas descem de 34% para 26% | não dá dinheiro, só troca ganhos por zeros |
+| Esperar pelo OTE ou pelo OB depois do BOS | 3m: −0,17R e −0,19R, contra −0,04R a entrar no fecho do BOS; a ordem só enche em 4 a 6 de cada 10 | os melhores não voltam atrás |
+| BOS entre as 10:00 e as 10:30; noites com range pequeno (menos de 45% do range médio) | −0,09R a −0,14R nas duas metades dos dados | cortar tamanho ou ficar de fora |
 | Zonas de gamma, 5 mais fortes | viraram em 68% de 28 toques; níveis à mesma distância, 45% | promete, só 14 dias |
 | Zonas de gamma, 6.ª à 10.ª | 58% de 31 toques, contra 44% | mais fracas, não inúteis |
 | OB de 1H | 35% contra 34% ao acaso | igual ao acaso |
@@ -93,7 +100,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 - `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
 - Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
 - Testar no browser a 1280 e a 390 de largura, claro e escuro, antes de publicar.
-- Indicadores em `docs/tv/*.pine` (Pine v6): `bigtrades` (bolas, absorção, escada de ordens), `ordens_nq` (stops, varridelas, absorção, VWAP), `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`, `premarket` (high e low das 05:00 às 09:30). O painel lê o campo `tv` do `hub.json`. O TradingView não é acessível a partir daqui: dizer que não foi compilado lá e pedir print de algum erro.
+- Indicadores em `docs/tv/*.pine` (Pine v6): `bigtrades` (bolas, absorção, escada de ordens), `ordens_nq` (stops, varridelas, absorção, VWAP), `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`, `premarket` (high e low das 05:00 às 09:30), `amd_ny` (lado do dia às 09:30 e BOS com high/low protegido; compilado e corrido no TradingView pelo conector a 29/12/2026, com os mesmos sinais do teste). O painel lê o campo `tv` do `hub.json`. Os outros não foram compilados no TradingView: com o conector ligado, validá-los lá; sem ele, dizê-lo e pedir print de algum erro.
 
 ## Armadilhas já conhecidas
 
