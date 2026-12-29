@@ -1,1 +1,1 @@
-cd research && python vol1.py
+cd research && python ev.py
