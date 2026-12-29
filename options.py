@@ -138,7 +138,7 @@ def summary(o, px):
     zero = None
     sg = np.sign(prof)
     for i in range(3, len(grid) - 3):
-        if sg[i] != sg[i + 1] and (sg[i - 3:i + 1] == sg[i]).all() and (sg[i + 1:i + 4] == sg[i + 1]).all():
+        if sg[i] < 0 < sg[i + 1] and (sg[i - 3:i + 1] == sg[i]).all() and (sg[i + 1:i + 4] == sg[i + 1]).all():
             v = grid[i] + 25 * prof[i] / (prof[i] - prof[i + 1])
             if zero is None or abs(v - px) < abs(zero - px):
                 zero = float(v)

@@ -491,39 +491,44 @@ def main():
     t = grid_t(m_now, close_m)
     rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday())
 
-    gam, keep = None, {}
+    gam, keep, niv = None, {}, None
     try:
         import options
         j = n1[["Close"]].join(q1[["Close"]].rename(columns={"Close": "Closeq"}), how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
+        jd = j[[t.date() == day.date() for t in j.index]]
+        medida = len(jd) >= 5             # logo depois da abertura não se misturam minutos de ontem: a razão muda de um dia para o outro
+        j = jd if medida else j
         b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
         last_rth = j.index[-1].date()
         gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date(), keep)
         gam.update(basis=round(b, 5), ratio=round(b * qr, 4), updated=now.isoformat(), px=rounded(px))
-        for k, v in (("CW", gam["day"]["call_wall"]), ("PW", gam["day"]["put_wall"]), ("ZG", gam["all"]["zero"])):
-            if v:
-                L[k] = (float(v), m_now)
-        used = [v[0] for k, v in L.items() if k in ("CW", "PW", "ZG")]
-        for z in gam["all"]["top"]:
-            if len([k for k in L if k.startswith("GX")]) < 2 and all(abs(z["p"] - u) > 30 for u in used):
-                L["GX" + str(len(used))] = (float(z["p"]), m_now)
-                used.append(z["p"])
+        import niveis
+        q5 = limpa(yf_bars("QQQ", "60d", "5m"), n5)[0]
+        niv = gam["niveis"] = niveis.run(keep["q"], b * qr, q5, px, now, day.date(), gam["all"]["zero"], OUT, medida, d5)
     except Exception as e:
         traceback.print_exc()
         warn.append("Gamma indisponível nesta atualização: " + str(e)[:90])
         old = rd("hub.json", {}).get("gamma")
         if old:
             gam = {**old, "stale": True}
+            niv = old.get("niveis") if (old.get("niveis") or {}).get("day") == str(day.date()) else None      # fechados na abertura: continuam a valer
+    if niv:
+        for s0 in ("day", "all"):         # um só conjunto para todas as páginas
+            gam[s0].update(call_wall=niv["cw"], put_wall=niv["pw"], zero=niv["zg"])
+        for k, v in (("CW", niv["cw"]), ("PW", niv["pw"]), ("ZG", niv["zg"])):
+            if v:
+                L[k] = (float(v), OPEN if niv["fixo"] else m_now)
     try:
         import rails
         if len(keep.get("q", ())):
-            rails.run(keep["q"], b * qr, d5, px, now, day.date(), limpa(yf_bars("QQQ", "60d", "5m"), n5)[0], OUT, ((gam or {}).get("all") or {}).get("zero"))
+            rails.run(keep["q"], (niv or {}).get("f") or b * qr, d5, px, now, day.date(), q5, OUT, niv)
     except Exception as e:
         traceback.print_exc()
         warn.append("Zonas carregadas indisponíveis nesta atualização: " + str(e)[:90])
     try:
         import escada
         if len(keep.get("q", ())):
-            escada.run(keep["q"], px, b * qr, now, day.date(), last_rth, lambda y: yf_bars(y, "5d", "1m").Close.iloc[-1], OUT)
+            escada.run(keep["q"], px, (niv or {}).get("f") or b * qr, now, day.date(), last_rth, lambda y: yf_bars(y, "5d", "1m").Close.iloc[-1], OUT)
     except Exception as e:
         traceback.print_exc()
         warn.append("Escada de strikes indisponível nesta atualização: " + str(e)[:90])
@@ -684,8 +689,7 @@ def tv(lv, gam, d5, d1h, now, px):
             if va:
                 L += [(f"{n} {tagn} VAH", va["vah"]), (f"{n} {tagn} POC", va["poc"]), (f"{n} {tagn} VAL", va["val"])]
     if gam:
-        for s, n in (("day", "Gamma 1d"), ("all", "Gamma 45d")):
-            L += [(f"{n} {b}", gam[s][a]) for a, b in (("call_wall", "Call Wall"), ("put_wall", "Put Wall"), ("zero", "Zero Gamma")) if gam[s].get(a)]
+        L += [(f"Gamma 1d {b}", gam["all"][a]) for a, b in (("call_wall", "Call Wall"), ("put_wall", "Put Wall"), ("zero", "Zero Gamma")) if gam["all"].get(a)]
     L = sorted(((n, round(float(p), 2)) for n, p in L), key=lambda z: -z[1])
     with open(f"{OUT}/tv_levels.txt", "w") as fh:
         fh.write("\n".join(f"{n}={p}" for n, p in L))

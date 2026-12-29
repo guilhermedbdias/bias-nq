@@ -23,10 +23,10 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
   var R=document.documentElement,wide=matchMedia('(min-width:1000px)'),K='nqmenu',get=function(){try{return localStorage.getItem(K)}catch(e){return null}};
   var ic='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>';
   var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=27">NQ Hub</a><span class="tick" id="tick"></span></header>';
+  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=28">NQ Hub</a><span class="tick" id="tick"></span></header>';
   document.body.insertBefore(hd,document.body.firstChild);
   var sd=document.createElement('aside');sd.className='side';sd.id='side';
-  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=27">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=27"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
+  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=28">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=28"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
   document.body.insertBefore(sd,document.body.firstChild);
   var sc=document.createElement('div');sc.className='scrim';document.body.appendChild(sc);
   var ft=document.createElement('footer');
@@ -42,7 +42,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=27';document.body.appendChild(sc)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=28';document.body.appendChild(sc)}
   if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
@@ -92,18 +92,19 @@ function recalc(h,G,p,at){
   return o}
 
 /* comportamento medido de uma zona */
-function behave(z,L){
+function behave(z,L,G){
   var has=function(k){return z.k.indexOf(k)>=0},f=function(k){return L.filter(function(x){return x.k===k})[0]},x;
   if(has('POC')&&(x=f('POC')))return ['Segura um pouco mais','voltou para trás em '+nf(x.hold)+'% dos toques; um preço ao acaso, '+nf(x.rnd)+'%'];
   var b=has('PWL')?'PWL':has('PDL')?'PDL':null;
   if(b&&(x=f(b)))return ['Rompe um pouco mais','só segurou em '+nf(x.hold)+'% dos toques; um preço ao acaso, '+nf(x.rnd)+'%'];
+  if(z.k.length===1&&(x=G&&(has('CW')?G.c:has('PW')?G.p:null)))return ['Virou em '+x.sim+' de '+x.n+' toques','ao acaso, seriam '+nf(x.base*100)+'%. Ainda são poucos dias'];
   if(z.k.every(function(k){return ['CW','PW','ZG','GX'].indexOf(k)>=0}))return ['Por testar','ainda não há histórico de gamma suficiente'];
   return ['Igual ao acaso','']}
 function zoneTable(h,Z,full){
   var px='<tr class="px"><td class="r">'+nf(h.px,2)+'</td><td>Preço'+(h.live?' que escreveste':' às '+hm(h.px_t))+'</td><td></td><td></td>'+(full?'<td class="offm"></td>':'')+'</tr>',done=false,b=h.bias,tb='';
   Z.forEach(function(z){
     if(!done&&(z.hi+z.lo)/2<h.px){tb+=px;done=true}
-    var key=b&&(z.k.indexOf(b.up.k)>=0||z.k.indexOf(b.dn.k)>=0),be=full?behave(z,h.levels):null;
+    var key=b&&(z.k.indexOf(b.up.k)>=0||z.k.indexOf(b.dn.k)>=0),be=full?behave(z,h.levels,h.gamma&&h.gamma.niveis&&h.gamma.niveis.test):null;
     tb+='<tr class="'+(key?'pair ':'')+(z.taken?'off':'')+'"><td class="r">'+(Math.round(z.hi)===Math.round(z.lo)?pt(z.hi):pt(z.hi)+'<br>'+pt(z.lo))+'</td><td>'+z.names.map(function(x,i){return [WEIGHT.indexOf(z.k[i]),x]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i}).map(esc).join(', ')+(z.taken?' <span class="n">já tocado hoje</span>':'')+(full&&be[1]?'<span class="n onm">'+be[0]+'. '+cap(be[1])+'</span>':'')+'</td><td class="r">'+(z.d?sgn(z.d):'0')+'</td><td>'+(z.here?'<span class="n">o preço está aqui</span>':'<span class="pb"><span class="num">'+z.p+'%</span><u class="hm"><i style="width:'+z.p+'%"></i></u></span>')+'</td>'+(full?'<td class="offm">'+be[0]+(be[1]?'<br><span class="n">'+cap(be[1])+'</span>':'')+'</td>':'')+'</tr>'});
   if(!done)tb+=px;
   return '<div class="scroll"><table class="zt"><thead><tr><th class="r">Preço</th><th>Zona</th><th class="r">Pontos</th><th>Toque até às '+h.close+'</th>'+(full?'<th class="offm">O que fez no passado</th>':'')+'</tr></thead><tbody>'+tb+'</tbody></table></div>'}
@@ -172,7 +173,7 @@ function lineChart(el,get){
     var x=function(v){return L+(v-x0)/(x1-x0)*(W-L-R)},y=function(v){return top+(y1-v)/((y1-y0)||1)*(H-top-bot)},s='',stp=o.xstep*Math.max(1,Math.ceil(76/((W-L-R)/((x1-x0)/o.xstep))));
     var ystp=niceStep((y1-y0)/4);for(var v=Math.ceil(y0/ystp)*ystp;v<=y1;v+=ystp)s+=Ln(L,y(v),W-R,y(v),v===0?'var(--ink)':'var(--line)')+T(L-8,y(v)+4,o.fy(v),'end');
     for(v=Math.ceil(x0/stp)*stp;v<=x1;v+=stp)s+=T(x(v),H-6,pt(v),'middle');
-    (o.marks||[]).forEach(function(m){if(m[0]==null||m[0]<x0||m[0]>x1)return;var e=x(m[0])>W-110;s+=Ln(x(m[0]),top,x(m[0]),H-bot,'var(--ink)',1,m[2]?'':' stroke-dasharray="6 4"')+T(x(m[0]),12,m[1],e?'end':'middle','k'+(m[2]?' b':''))});
+    (o.marks||[]).forEach(function(m){if(m[0]==null||m[0]<x0||m[0]>x1)return;var e=x(m[0])>W-110,v=o.marks.filter(function(q){return q!==m&&q[0]!=null&&Math.abs(x(q[0])-x(m[0]))<70})[0];if(v&&!e)e=m[0]<v[0]?1:2;s+=Ln(x(m[0]),top,x(m[0]),H-bot,'var(--ink)',1,m[2]?'':' stroke-dasharray="6 4"')+T(x(m[0])+(e===1?-4:e===2?4:0),12,m[1],e===2?'start':e?'end':'middle','k'+(m[2]?' b':''))});
     s+='<path d="'+P.map(function(p,i){return (i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--gam)" stroke-width="2" stroke-linejoin="round"/><g id="ch"></g>';
     el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label)+'">'+s+'</svg><div class="tip"></div>';
     var svg=el.firstChild,tip=el.lastChild,ch=svg.querySelector('#ch');

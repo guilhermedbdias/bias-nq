@@ -52,8 +52,9 @@ def t_texto_do_gamma():
 def t_painel_do_gamma():
     dia, now = date(2026, 12, 21), pd.Timestamp("2026-12-21 11:13", tz=NY)
     ch = pd.DataFrame([{"exp": str(dia + timedelta(days=e)), "K": float(k), "c": 100 * (k > 675), "p": 100 * (k <= 675), "iv": .2, "vc": 0, "vp": 0} for e in (0, 1, 9) for k in range(650, 700)])
-    t = rails.text(ch, 41.5, dia, now, zero=27453)
-    assert t.split("|")[0].endswith(";V;Z:27453") and "Z:" not in rails.curto(t)
+    t = rails.text(ch, 41.5, dia, now, niv={"fixo": True, "ck": 680, "pk": 665, "zg": 27453})
+    assert t.split("|")[0].endswith(";V;C:680;P:665;Z:27453") and "Z:" not in rails.curto(t)
+    assert rails.text(ch, 41.5, dia, now, niv={"fixo": False, "ck": 680, "pk": 665, "zg": 27453}).split("|")[0].endswith(";V;Z:27453")
     volta = rails.destexto(t)
     assert len(volta) and set(volta.columns) == {"K", "exp", "c", "p", "iv"} and volta.iv.max() == .2
     s = velas([28012.0] * 6, "2026-12-21 10:00")
@@ -62,6 +63,48 @@ def t_painel_do_gamma():
     assert x["s0"][i][0] < 0 < x["s0"][j][0] and len(x["s0"][i]) == 6           # puts a cinzento, calls a violeta
     assert abs(x["s7"][j][0]) > abs(x["s0"][j][0])                              # até 7 dias conta mais vencimentos
     assert rails.painel(volta, 41.5, s.iloc[:0], dia) is None
+
+
+def t_niveis_do_gamma():
+    import tempfile
+    import niveis
+    dia, ab = date(2026, 12, 21), pd.Timestamp("2026-12-21 09:30", tz=NY)
+    # 681 tem muitas calls e quase tantas puts; 684 tem menos, mas sobram calls: a wall é a 684
+    n = {681: (9000, 8900), 684: (6000, 200), 671: (7800, 8000), 668: (100, 5000), 700: (90000, 0)}
+    q = pd.DataFrame([{"exp": str(dia + timedelta(days=e)), "K": float(k), "oi": n.get(k, (50, 50))[0 if g > 0 else 1], "sgn": g, "iv": .2, "T": .01, "vol": 0, "vd": ""}
+                      for e in (0, 1, 9) for k in range(640, 712) for g in (1., -1.)])
+    assert niveis.walls(rails.chain(q, 676, dia), 676.0, ab) == (684.0, 668.0)
+    i = [t for d in pd.date_range("2026-12-14", "2026-12-21", freq="B") for t in pd.date_range(f"{d.date()} 09:30", f"{d.date()} 15:55", freq="5min", tz=NY)]
+    q5 = pd.DataFrame({"Open": 676., "High": 676.3, "Low": 675.7, "Close": 676.}, index=pd.DatetimeIndex(i))
+    q5.loc["2026-12-21 11:00":"2026-12-21 11:20", "High"] = 684.2      # toca na call wall e volta
+    with tempfile.TemporaryDirectory() as o:
+        json.dump([], open(o + "/gamma_hist.json", "w"))
+        f = lambda t, px, x=q5: niveis.run(q, 41.5, x, px, pd.Timestamp(t, tz=NY), pd.Timestamp(t).date(), 27800.4, o)
+        a = f("2026-12-21 08:30", 28054, q5[q5.index < ab])
+        b, c = f("2026-12-21 09:43", 28400), f("2026-12-21 13:43", 27500)
+        assert not a["fixo"] and b["fixo"] and (b["cw"], b["pw"], b["zg"]) == (28386, 27722, 27800) and {**c, "h": 0} == {**b, "h": 0}      # o preço andou, os níveis não
+        d = f("2026-12-22 08:30", 28054)
+        assert d["test"]["dias"] == 1 and d["test"]["p"] is None and json.load(open(o + "/niveis_log.json"))[0]["rc"] is None       # sem dias de comparação não conta
+
+
+def t_conversao_para_nq():
+    import tempfile
+    import niveis
+    dia = date(2026, 12, 21)
+    q = pd.DataFrame([{"exp": str(dia), "K": float(k), "oi": 9000 if (k, g) in ((684, 1.), (668, -1.)) else 50, "sgn": g, "iv": .2, "T": .01, "vol": 0, "vd": ""} for k in range(640, 712) for g in (1., -1.)])
+    q5 = pd.DataFrame({"Open": 676., "High": 676.3, "Low": 675.7, "Close": 676.}, index=pd.date_range("2026-12-21 09:30", "2026-12-21 15:55", freq="5min", tz=NY))
+    with tempfile.TemporaryDirectory() as o:
+        r = lambda h, f, m: niveis.run(q, f, q5, 28054, pd.Timestamp("2026-12-21 " + h, tz=NY), dia, 27800, o, m)
+        a, b, c = r("09:43", 41.55, False), r("10:13", 41.5, True), r("11:13", 41.51, True)
+        assert (a["ck"], a["cw"]) == (684, 28420.25) and b["cw"] == c["cw"] == 28386 and b["zg"] == c["zg"] and c["f"] == 41.5       # muda quando há minutos de hoje, depois fecha
+
+
+def t_texto_dos_dias_anteriores():
+    t = "NQHUB;2026-12-24;41.5579;1798121580|E;1|K;680;1:2:180"
+    z = {"d": "2026-12-24", "f": 41.5355, "fm": 1, "c": 680.0, "p": 674.0, "z": None}
+    a = rails.com_niveis(t, z)
+    assert a == "NQHUB;2026-12-24;41.5355;1798121580;V;C:680;P:674|E;1|K;680;1:2:180" and rails.com_niveis(a, z) == a and rails.com_niveis(t, None) == t
+    assert rails.com_niveis(t.replace("80|E", "80;~|E"), {**z, "fm": None, "z": 27770}).startswith("NQHUB;2026-12-24;41.5579;1798121580;~;C:680;P:674;Z:27770|")
 
 
 def t_atualizacao_ligada():

@@ -55,12 +55,19 @@ def negociados(ch, day, n):
     return [(float(k), int(c), int(p)) for k, c, p in zip(v.index, v.vc, v.vp)]
 
 
-def text(ch, f, day, now, limit=3900, zero=None):
+def marca(niv):
+    """Os três níveis do dia no cabeçalho: C e P são strikes do QQQ, Z é preço do NQ. As walls só vão depois de fechadas na abertura;
+    antes disso o indicador faz ele próprio a conta às 9h30."""
+    niv = niv or {}
+    return "".join(f";{a}:{niv[b]:.10g}" for a, b in (("C", "ck"), ("P", "pk"), ("Z", "zg")) if niv.get(b) and (a == "Z" or niv.get("fixo")))
+
+
+def text(ch, f, day, now, limit=3900, niv=None):
     """Texto para o indicador do TradingView: data, razão, vencimentos e, por strike, calls:puts:volatilidade (‰).
-    O cabeçalho leva ainda os strikes mais negociados nesse dia e o zero gamma: V;strike:calls:puts;…;Z:preço"""
+    O cabeçalho leva ainda os strikes mais negociados nesse dia e os três níveis: V;strike:calls:puts;…;C:strike;P:strike;Z:preço"""
     exps = sorted(ch.exp.unique())
     vol = "".join(f";{k:g}:{int(c)}:{int(p)}" for k, c, p in negociados(ch, day, 14))
-    vol += f";Z:{zero:.0f}" if zero else ""             # zero gamma, em preço do NQ
+    vol += marca(niv)
     head = f"NQHUB;{day};{f:.4f};{int(now.timestamp())}" + (";V" + vol if vol else "") + "|E;" + ";".join(str(int(pd.Timestamp(e + ' 16:00', tz=NY).timestamp())) for e in exps)
     w = ch.assign(a=ch.c + ch.p).groupby("K").a.sum().sort_values(ascending=False)
     w = w[w > 0]
@@ -87,6 +94,15 @@ def curto(t, limit=1600):
             break
         keep.append(r)
     return "|".join([head, exps] + sorted(keep, key=lambda r: float(r.split(";")[1])))
+
+
+def com_niveis(t, z):
+    """Junta ao texto guardado os níveis fechados nesse dia e a conversão certa para NQ."""
+    head, r = t.split("|", 1)
+    H = head.split(";")
+    if not z:
+        return t
+    return ";".join(H[:2] + [f'{z["f"]:.4f}' if z.get("fm") else H[2], H[3], H[4] if len(H) > 4 else "V"]) + marca({"fixo": 1, "ck": z["c"], "pk": z["p"], "zg": z["z"]}) + "|" + r
 
 
 def destexto(t):
@@ -139,7 +155,7 @@ def fluxo(p, ch, day, now, aberto):
     return F
 
 
-def snapshot(q, f, d5, px, now, day, zero=None):
+def snapshot(q, f, d5, px, now, day, niv=None):
     """q = opções do QQQ (options.load); f = NQ por QQQ; d5 = velas de 5 minutos do NQ."""
     ini = pd.Timestamp(day, tz=NY) - timedelta(hours=6)     # 18:00 da véspera
     s, ant = d5[d5.index >= ini], d5[d5.index >= ini - timedelta(hours=9)]
@@ -169,7 +185,7 @@ def snapshot(q, f, d5, px, now, day, zero=None):
     return {"updated": now.isoformat(), "day": str(day), "f": round(f, 4), "until": max(ch.exp), "zones": zones,
             "vol": [{"k": k, "nq": round(k * f * 4) / 4, "c": c, "p": p} for k, c, p in negociados(ch, day, 5)],
             "bars": velas(ant), "p": painel(ch, f, s, day), "start": int(ini.timestamp()),
-            "text": text(chain(q, spot, day, TEXTO), f, day, now, zero=zero), "dia": text(ch, f, day, now)}
+            "text": text(chain(q, spot, day, TEXTO), f, day, now, niv=niv), "dia": text(ch, f, day, now)}
 
 
 # ---- registo: as 5 zonas gravadas de manhã seguram mais do que níveis à mesma distância noutros dias? ----
@@ -230,8 +246,9 @@ def score(log, q5):
             "lo": round(float(np.quantile(b, .05)), 3), "hi": round(float(np.quantile(b, .95)), 3), "from": min(z["d"] for z in log), "to": max(z["d"] for z in log if z.get("r"))}
 
 
-def run(q, f, d5, px, now, day, q5, out, zero=None):
-    snap = snapshot(q, f, d5, px, now, day, zero)
+def run(q, f, d5, px, now, day, q5, out, niv=None):
+    snap = snapshot(q, f, d5, px, now, day, niv)
+    snap["niveis"] = niv
     p = os.path.join(out, "zonas_log.json")
     log = json.load(open(p)) if os.path.exists(p) else []
     m = now.hour * 60 + now.minute
@@ -241,7 +258,10 @@ def run(q, f, d5, px, now, day, q5, out, zero=None):
     hist = json.load(open(ph)) if os.path.exists(ph) else []
     if manha and not any(t.split(";")[1] == str(day) for t in hist):
         hist.append(curto(snap["dia"]))
-        json.dump(sorted(hist, key=lambda t: t.split(";")[1])[-30:], open(ph, "w"), separators=(",", ":"))
+    pl = os.path.join(out, "niveis_log.json")
+    fixos = {z["d"]: z for z in (json.load(open(pl)) if os.path.exists(pl) else []) if z.get("ok")}
+    hist = [com_niveis(t, fixos.get(t.split(";")[1])) for t in sorted(hist, key=lambda t: t.split(";")[1])[-30:]]
+    json.dump(hist, open(ph, "w"), separators=(",", ":"))
     if manha and not any(z["d"] == str(day) for z in log):
         log.append({"d": str(day), "m": int(math.ceil(max(m, 570) / 5) * 5), "k": [z["k"] for z in snap["zones"] if z["top"]]})
     del snap["dia"]
@@ -252,7 +272,8 @@ def run(q, f, d5, px, now, day, q5, out, zero=None):
         d, fa = pd.Timestamp(x.split(";")[1]).date(), float(x.split(";")[2])
         s = sessao_de(d5, d)
         if len(s):
-            snap["ant"] = {"day": str(d), "f": fa, "start": int(s.index[0].timestamp()), "bars": velas(s), "p": painel(destexto(x), fa, s, d)}
+            y = fixos.get(str(d), {})
+            snap["ant"] = {"day": str(d), "f": fa, "niveis": {"ck": y.get("c"), "pk": y.get("p"), "zg": y.get("z")}, "start": int(s.index[0].timestamp()), "bars": velas(s), "p": painel(destexto(x), fa, s, d)}
     snap["fluxo"] = fluxo(os.path.join(out, "fluxo.json"), chain(q, px / f, day), day, now, now.date() == day and m >= 570)
     # os 3 strikes mais negociados uma hora depois da abertura, para saber daqui a uns meses se também seguram
     pv = os.path.join(out, "volume_log.json")
