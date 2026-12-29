@@ -1,1 +1,1 @@
-cd research/hubt && pip install -q -r requirements.txt && python hub.py; rm -rf *.py model.json __pycache__
+mkdir -p cache; cd research && ln -sfn ../cache cache && python corre.py
