@@ -1,1 +1,1 @@
-cd research/hubt && pip install -q -r requirements.txt && python hub.py; cp docs/data/niveis_log.json /tmp/n1.json; python hub.py | tail -3; cmp /tmp/n1.json docs/data/niveis_log.json && echo "segunda volta: níveis iguais"; rm -rf *.py model.json __pycache__
+cd research/hubt && pip install -q -r requirements.txt && python hub.py; python testes_nq.py | tail -3; rm -rf *.py model.json __pycache__
