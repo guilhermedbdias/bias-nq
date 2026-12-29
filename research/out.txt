@@ -1,2 +1,7 @@
-notícias: 76 cripto, 15 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
-2026-12-29 pre 780 px 28081.25 rh 356 ('dividido', 55, {'k': 'PDH', 'name': 'PDH', 'v': 28216.75, 'touch': 56}, {'k': 'PDL', 'name': 'PDL', 'v': 27918.25, 'touch': 48}) [221, 274, 350, 454, 585] []
+Traceback (most recent call last):
+  File "/home/runner/work/bias-nq/bias-nq/research/abre.py", line 2, in <module>
+    import hub, pandas as pd
+  File "/home/runner/work/bias-nq/bias-nq/research/hubt/hub.py", line 14, in <module>
+    MODEL = json.load(open("model.json"))
+                      ^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'model.json'
