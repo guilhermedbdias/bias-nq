@@ -1,7 +1,5 @@
-QQQ 403 4543 None
-QQQ erro JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-_NDX 403 4543 None
-_NDX erro JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-underlying 404 None
-options 404 None
-ERRO FileNotFoundError('cache/qqq_options.parquet')
+notícias: 80 cripto, 16 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
+2026-12-29 rth 1050 px 28136.75 rh 192 ('baixo', 67, {'k': 'HOD', 'name': 'Máx. da sessão', 'v': 28262.25, 'touch': 30}, {'k': 'LOD', 'name': 'Mín. da sessão', 'v': 28064.5, 'touch': 53}) [113, 143, 188, 250, 335] []
+notícias: 80 cripto, 16 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
+2026-12-29 rth 1050 px 28134.5 rh 192 ('baixo', 69, {'k': 'HOD', 'name': 'Máx. da sessão', 'v': 28262.25, 'touch': 29}, {'k': 'LOD', 'name': 'Mín. da sessão', 'v': 28064.5, 'touch': 54}) [113, 143, 188, 250, 335] []
+segunda volta: níveis iguais
