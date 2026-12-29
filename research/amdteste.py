@@ -28,6 +28,9 @@ def sim(B,j,s,ent,stp,alvo,be=None,ate=CL,lim=False,mk=False):
     if ix<=ig: return -1-cst,np.nan
     return (alvo-ent)*s/rk-cst,max(0,((ent-mau[:ig+1])*s).max())
 
+def saida(B,j,s,ent,d,a):
+    m,o,h,l,c=B; q=np.searchsorted(m,CL); mau,bom=(l,h) if s>0 else (h,l); x=((mau[j:q]-ent)*s<=-d)|((bom[j:q]-ent)*s>=a)
+    return m[j+int(np.argmax(x))] if x.any() else CL
 def dois(B,j,s,ent,d,a,**k):
     """o trade e o seu espelho: mesma hora, mesmas distâncias, lado contrário"""
     be=k.pop("be",None); u=sim(B,j,s,ent,ent-s*d,ent+s*a,be=None if be is None else ent+s*be,**k); v=sim(B,j,-s,ent,ent+s*d,ent-s*a,be=None if be is None else ent-s*be,**k)
@@ -48,7 +51,9 @@ def um(D):
         # alvo: liquidez mais perto do outro lado, por tirar às 09:30
         op=F(Z[cut(0,OP)]); cand=[x for x in(F(Z[cut(A0,A1)]),F(Z[cut(LO0,LO1)]),F(Z[cut(P0,OP)]),op,ant[1] if s>0 else ant[0]) if x==x and (x-px)*s>.05*adr]
         on=(np.max(h[cut(0,OP)])-np.min(l[cut(0,OP)]))/adr; asr=(np.max(h[cut(A0,A1)])-np.min(l[cut(A0,A1)]))/adr if cut(A0,A1).any() else np.nan
-        base=dict(d=D["d"],dow=D["d"].dayofweek,s=s,tf=tf,on=on,asr=asr,t4=D["t4"]==s,gap=(px-D["pc"])*s/adr,adr=adr/px)
+        on_=cut(A0,OP); ie=np.flatnonzero(on_)[np.argmin(Y[on_]*s)]; no=Y[ie]; te=m[ie]
+        noite=dict(te=te,no_as=bool(te>=A1 and lv["as_"]==lv["as_"] and (no-lv["as_"])*s<0),no_pd=bool((no-lv["pd"])*s<0),pos=(px-no)*s/max(1e-9,np.max(h[on_])-np.min(l[on_])))
+        base=dict(noite,d=D["d"],dow=D["d"].dayofweek,s=s,tf=tf,on=on,asr=asr,t4=D["t4"]==s,gap=(px-D["pc"])*s/adr,adr=adr/px)
         # cedo: primeiro fecho de volta para dentro depois de varrer
         if tf==1:
             for nm,v in(("on",f(Y[cut(0,OP)])),("pr",lv["pr"])):
@@ -71,11 +76,13 @@ def um(D):
             leg=(c[j-1]-E)*s
             dl=[x for x in cand if (x-ent)*s>.05*adr and not ((Z[cut(OP,t)]-x)*s>=0).any()]; dol=min(x*s for x in dl)*s if dl else np.nan
             r=dict(base,tipo="bos",t=t,n=n,rk=d/adr,sw=len(var),**{"v_"+a.strip("_"):a in var for a in lv},prof=max([(v-E)*s for a,v in lv.items() if a in var],default=np.nan)/adr,idm=I==I,
+                   dist=(E-no)*s/adr,ab=(ent-px)*s/adr,pc=(ent-D["pc"])*s/adr,
                    dur=t-T[eb],desl=abs(C[i]-O[i])/max(1e-9,(H[max(0,i-20):i+1]-L[max(0,i-20):i+1]).mean()),dol=(dol-ent)*s/adr if dol==dol else np.nan,outro=bool(((Z[cut(OP,t)]-op)*s>0).any()))
             # saídas, com o stop atrás do extremo
             for R in(1,2,3,5):
                 r[f"M{R}"],r[f"M{R}m"],mae=dois(B,j,s,ent,d,R*d)
-                if R==2: r["mae"]=mae/adr
+                if R==2: r["mae"]=mae/adr; r["x2"]=saida(B,j,s,ent,d,2*d)
+                if R==3: r["x3"]=saida(B,j,s,ent,d,3*d)
             for R in(2,3,5): r[f"B{R}"],r[f"B{R}m"],_=dois(B,j,s,ent,d,R*d,be=d)
             r["Bm3"],r["Bm3m"],_=dois(B,j,s,ent,d,3*d,be=.5*d)
             r["F16"],r["F16m"],_=dois(B,j,s,ent,d,99*d); r["F12"],r["F12m"],_=dois(B,j,s,ent,d,99*d,ate=1080)
