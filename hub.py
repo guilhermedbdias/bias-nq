@@ -87,6 +87,29 @@ def unroll(nq, ndx):
     return d, b, rolls
 
 
+def aberturas(d5, dia):
+    """O Yahoo às vezes falha as primeiras velas da sessão, sobretudo ao domingo, e a abertura sai errada.
+    A vela diária traz a abertura certa. Só se usa se o máximo ou o mínimo do dia forem iguais nos dois lados (mesmo contrato).
+    Quando faltam velas no início, o máximo e o mínimo também podem estar lá."""
+    d5 = d5.copy()
+    igual = lambda a, b: abs(a / b - 1) < 1e-4
+    for k, x in d5.groupby("day"):
+        if k not in dia.index:
+            continue
+        y, i = dia.loc[k], x.index[0]
+        o, h, l = float(y.Open), float(x.High.iloc[0]), float(x.Low.iloc[0])
+        if not (igual(x.High.max(), y.High) or igual(x.Low.min(), y.Low)) or abs(o / x.Open.iloc[0] - 1) > .015:
+            continue
+        h, l = max(o, h), min(o, l)
+        if 0 < x.m.iloc[0] <= 30:                      # o extremo do dia não está em nenhuma vela: ficou nas que faltam
+            if y.High > x.High.max() * 1.0001 and y.High < o * 1.01:
+                h = max(h, float(y.High))
+            if y.Low < x.Low.min() * .9999 and y.Low > o * .99:
+                l = min(l, float(y.Low))
+        d5.loc[i, ["Open", "High", "Low"]] = [o, h, l]
+    return d5
+
+
 def schedule(now):
     """Próxima sessão regular ainda não terminada e a anterior, com o fecho (há dias curtos)."""
     import pandas_market_calendars as mc
@@ -234,9 +257,15 @@ def pick(L, p, rh, g, early=False):
     return None
 
 
-def side(L, u, d, p):
-    a, b = L[u][0] - p, p - L[d][0]
-    return b / (a + b)
+def lado(a, b, rh, w):
+    """Probabilidade de tomar o de cima (a pontos) antes do de baixo (b pontos). Conta a distância e o que ainda falta andar:
+    a meio da sessão já não há tempo para o mais longe, e só a distância dava números baixos de mais."""
+    x = min(max(b / (a + b), .004), .996)
+    return 1 / (1 + math.exp(-(w[0] * math.log(x / (1 - x)) + w[1] * min(max((b - a) / rh, -4), 4))))
+
+
+def side(L, u, d, p, rh, g):
+    return lado(L[u][0] - p, p - L[d][0], rh, g["fs"])
 
 
 def call(L, p, rh, g, early=False):
@@ -245,7 +274,7 @@ def call(L, p, rh, g, early=False):
     if not k:
         return None
     u, d = k
-    up = side(L, u, d, p)
+    up = side(L, u, d, p, rh, g)
     if max(p_touch(L[u][0], p, rh, g), p_touch(L[d][0], p, rh, g)) < .3:      # perto do fecho já nenhum lado está ao alcance
         return None
     s = "cima" if up >= SIDE else "baixo" if up <= 1 - SIDE else "dividido"
@@ -253,9 +282,74 @@ def call(L, p, rh, g, early=False):
          "up": {"k": u, "name": NAMES[u], "v": L[u][0], "touch": round(p_touch(L[u][0], p, rh, g) * 100)},
          "dn": {"k": d, "name": NAMES[d], "v": L[d][0], "touch": round(p_touch(L[d][0], p, rh, g) * 100)}}
     if (u, d) != ("PDH", "PDL") and L["PDL"][0] < p < L["PDH"][0]:
-        c["pd"] = round(side(L, "PDH", "PDL", p) * 100)
+        c["pd"] = round(side(L, "PDH", "PDL", p, rh, g) * 100)
         c["agree"] = None if s == "dividido" or 40 < c["pd"] < 60 else (c["pd"] > 50) == (s == "cima")
     return c
+
+
+# ------------------------------------------------------------------ PO3 e OHLC da semana e do dia
+def velas(d5, chave):
+    """[início, abertura, máximo, mínimo, fecho, 1 se fez primeiro o low (OLHC)] por período."""
+    o = []
+    for k, x in d5.groupby(chave):
+        h, l = x.High.values, x.Low.values
+        o.append((k, [str(x["day"].iloc[0].date()), rounded(x.Open.iloc[0]), rounded(h.max()), rounded(l.min()), rounded(x.Close.iloc[-1]), int(l.argmin() < h.argmax())]))
+    return o
+
+
+def po3_conta(z, p, rh, g):
+    """Probabilidades da semana e do dia para o preço p. A mesma conta está no app.js (po3Conta)."""
+    P, R, o = MODEL["po3"], z["R"], {}
+    sg = lambda x: 1 / (1 + math.exp(-min(max(x, -30), 30)))
+    pc = lambda x: round(min(max(x, .01), .99) * 100)
+    w, pw = z["w"], z["pw"]
+    if w:
+        hi, lo, op, t = max(w[2], p), min(w[3], p), w[1], z["m"]
+        T = (1 + .35 * (930 - t) / 930 if t < 930 else max((1320 - t) / 390, .02)) + 1.35 * z["resta"]
+        x = [1, math.log(T), math.log(T) ** 2, math.log(z["r5"] / R), math.log(p / R * z["vxn"] / 100 / 252 ** .5), math.log(max((hi - lo) / R, .05)), math.log(max(z["r1"] / R, .1))]
+        rw = R * math.exp(sum(a * b for a, b in zip(P["b"], x)))
+        toca = lambda d, q: 1. if d <= 0 else float(1 - np.interp(d / rw, P[q], Q))
+        k = min(max((p - op) / rw, -3), 3)
+        o["w"] = {"p": pc(sg(P["c"][0] + P["c"][1] * k + P["c"][2] * k ** 3 + P["c"][3] * min((hi - op) / rw, 4))), "h": pc(1 - toca(hi - p, "qu")), "l": pc(1 - toca(p - lo, "qd"))}
+        if pw and hi < pw[2] and lo > pw[3]:
+            o["w"] |= {"pw": pc(lado(pw[2] - p, p - pw[3], rw, P["pw"])), "th": pc(toca(pw[2] - p, "qu")), "tl": pc(toca(p - pw[3], "qd"))}
+    d = z["d"]
+    if d:
+        hi, lo = max(d[2], p), min(d[3], p)
+        f = lambda op, c: pc(sg(c[0] + c[1] * min(max((p - op) / rh, -3), 3) + c[2] * min(max((p - op) / rh, -3), 3) ** 3))
+        o["d"] = {"p": f(d[1], P["c18"]), "h": pc(1 - p_touch(hi, p, rh, g) if hi > p else 0), "l": pc(1 - p_touch(lo, p, rh, g) if lo < p else 0)}
+        if z["mo"]:
+            o["d"]["p0"] = f(z["mo"], P["c00"])
+    return o
+
+
+def po3(d5, day, p, m, R, r1, r5, vxn, L, sessoes, rh, g):
+    """O que a página precisa: velas da semana e do dia, semana passada e as contas."""
+    sem = velas(d5, d5["day"].dt.to_period("W"))
+    dia = velas(d5[d5["day"] <= day], "day")
+    esta, falta = day.to_period("W"), [k for k in sessoes if k > day and k.to_period("W") == day.to_period("W")]
+    ant = [v for k, v in sem if k < esta][1:]          # a primeira semana dos 60 dias vem cortada
+    agora = [v for k, v in sem if k == esta]
+    hoje = [v for k, v in dia if k == day]
+    z = {"R": R, "r1": r1, "r5": r5, "vxn": vxn, "m": m, "resta": len(falta), "fim": str((falta[-1] if falta else day).date()), "w": agora[0] if agora else None, "pw": ant[-1] if ant else None,
+         "d": hoje[0] if hoje else None, "mo": rounded(L["MOPEN"][0]) if "MOPEN" in L else None, "ws": ant[-8:], "ds": [v for k, v in dia if k < day][-8:]}
+    return z | {"p": po3_conta(z, p, rh, g)}
+
+
+def po3_registo(log, z, d5, day, m, px, fase):
+    """Guarda o que disse antes da abertura e, com a semana e o dia fechados, o que aconteceu."""
+    if fase == "pre" and 780 <= m < OPEN and z["p"].get("w") and z["p"].get("d"):
+        log[str(day.date())] = {"px": rounded(px), "w": z["p"]["w"], "d": z["p"]["d"], "wo": z["w"][1], "wh": z["w"][2], "wl": z["w"][3], "do": z["d"][1], "resta": z["resta"]}
+    for k, r in log.items():
+        t = pd.Timestamp(k)
+        x = d5[(d5.day == t) & (d5.m < CLOSE)]
+        if "dc" not in r and t < day and len(x) and x.m.max() >= CLOSE - 10:
+            r["dc"] = int(x.Close.iloc[-1] > r["do"])
+        s = d5[(d5["day"].dt.to_period("W") == t.to_period("W")) & (d5["day"] >= t) & (d5.m < CLOSE)]
+        if "wc" not in r and t.to_period("W") < day.to_period("W") and len(s):
+            s = s[(s["day"] > t) | (s.m >= OPEN)]
+            r |= {"wc": int(s.Close.iloc[-1] > r["wo"]), "hf": int(s.High.max() <= r["wh"]), "lf": int(s.Low.min() >= r["wl"])} if len(s) else {}
+    return dict(sorted(log.items())[-260:])
 
 
 def zone(lv, px, rh):
@@ -368,6 +462,10 @@ def main():
     d5, fora = limpa(yf_bars("NQ=F", "60d", "5m"), n5)
     d1, fora1 = limpa(yf_bars("NQ=F", "7d", "1m"), n1)
     d5, d1 = tag(d5), tag(d1)
+    try:
+        d5 = aberturas(d5, yf_bars("NQ=F", "60d", "1d"))
+    except Exception:
+        traceback.print_exc()
     d5, base, rolls = unroll(d5, n5)
     if rolls:
         k = pd.Timestamp(rolls[-1]["d"])
@@ -468,6 +566,13 @@ def main():
     lv.sort(key=lambda z: -z["v"])
 
     zones = zone(lv, px, rh)
+    tri = None
+    try:
+        tri = po3(d5, day, px, m_now, R, r1, r5, vclose(vxn), L, closes.index, rh, g)
+        wr("po3_log.json", po3_registo(rd("po3_log.json", {}), tri, d5, day, m_now, px, phase))
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("PO3 da semana indisponível nesta atualização: " + str(e)[:90])
     rng = [round(rh * q) for q in g["qr"]]
     q = lambda a, f: rounded(px + (1 if a == "qu" else -1) * rh * float(np.interp(f, Q, g[a])))
     sweep = None
@@ -523,9 +628,10 @@ def main():
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},
            "vol": {"vix": round(vclose(vix), 1), "vxn": round(vclose(vxn), 1), "term": round(vclose(vix) / vclose(v3), 2), "dia": str(vix[vix.index < day].index[-1].date()), "agora": vagora}, "session": sweep, "levels": lv, "zones": zones, "rh": round(rh), "stop": round(.15 * R), "m": m_now, "close_m": close_m,
-           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
+           "feat": [round(R, 1), round(r1, 1), round(r5, 1), vclose(vix), vclose(vxn), hs, ls, day.weekday()], "liq": {k: rounded(L[k][0]) for k in LIQ if k in L}, "po3": tri, "gamma": gam, "bars": bars, "ctx": ctx, "rolls": rolls[-1:], "limpas": [{"t": t.isoformat(), "p": round(float(p), 2)} for t, p in sorted(set(fora + fora1))[-5:]], "warn": warn, "tv": tv_dia(c, rng, ev, now, day, close_at)}
     wr("hub.json", out)
     wr("grid.json", MODEL["grid"])
+    wr("po3.json", MODEL["po3"])
     wr("method.json", {k: MODEL[k] for k in ("treino", "sessoes", "cal", "levels", "tests")} | {"names": NAMES})
     tv(lv, gam, d5, yf_bars("NQ=F", "100d", "60m"), now, px)
     print(day.date(), phase, m_now, "px", px, "rh", round(rh), c and (c["side"], c["p"], c["up"], c["dn"]), rng, warn)
