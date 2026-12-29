@@ -1,19 +1,5 @@
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/hubt/hub.py", line 600, in main
-    mx, mlog = mexe.run(d5, T, day, m_now, close_m, vix, vxn, v9, v3, noticias, dias, curtos, rd(mexe.LOG, []), MODEL["mexe"], MODEL["tests"])
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/bias-nq/bias-nq/research/hubt/mexe.py", line 114, in run
-    e = estimativa(d5, T, day, m, vix, vxn, v9, v3, ev, dias, M)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/bias-nq/bias-nq/research/hubt/mexe.py", line 90, in estimativa
-    x = extra(k, vix, v9, v3, T.c, ev, dias, M)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/bias-nq/bias-nq/research/hubt/mexe.py", line 43, in extra
-    float(d in ev["fomc"]), float(s in ev["fomc"]), float(d in ev["nfp"])]
-               ~~^^^^^^^^
-TypeError: 'module' object is not subscriptable
 notícias: 81 cripto, 16 bolsa; {'moedas': True, 'medo': True, 'fut': True, 'dom': True}
-2026-12-29 rth 1150 px 28078.75 rh 150 ('baixo', 93, {'k': 'HOD', 'name': 'Máx. da sessão', 'v': 28262.25, 'touch': 6}, {'k': 'LOD', 'name': 'Mín. da sessão', 'v': 28047.75, 'touch': 72}) [90, 112, 148, 197, 252] ["Estimativa do tamanho do dia indisponível nesta atualização: 'module' object is not subscriptable"]
+2026-12-29 rth 1155 px 28070.0 rh 150 ('baixo', 95, {'k': 'HOD', 'name': 'Máx. da sessão', 'v': 28262.25, 'touch': 5}, {'k': 'LOD', 'name': 'Mín. da sessão', 'v': 28047.75, 'touch': 79}) [90, 112, 148, 197, 252] []
 passa tamanho do dia
 passa ficheiros do site
 11 testes passaram
