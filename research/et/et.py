@@ -27,14 +27,14 @@ def saida(P,i,ent,stop,alvo):
     if y<x: return 1.,ent-alvo
     if x<1<<30: return 0.,ent-stop
     return np.nan,ent-P[-1,4]
-def eventos(A,modos=MODO,tfs=TF,q=1):
+def eventos(A,modos=MODO,tfs=TF,dens=1):
     """todos os ET de um dia, já em sentido short (os de compra vêm espelhados)"""
     R=[]
     for lado in(-1,1):
         X=A if lado<0 else espelho(A); P=X[X[:,0]<FIM]; m=P[:,0]; B={n:velas(P[m>=M(4)],n) for n in tfs}
         for w,(t0,t1) in enumerate(JAN):
             p=P[(m>=M(5))&(m<t0)]; f=P[(m>=t0)&(m<t1)]
-            if len(p)<120/q or len(f)<40/q: continue
+            if len(p)<120/dens or len(f)<40/dens: continue
             H,L=p[:,2].max(),p[:,3].min(); v=np.flatnonzero(f[:,2]>H)
             if not len(v): continue
             ts=f[v[0],0]; noite=P[m<ts][:,3].min(); topo=P[m<t0][:,2].max(); R.append(dict(lado=lado,w=w,ts=ts,tf=0,modo="sweep"))
@@ -45,7 +45,7 @@ def eventos(A,modos=MODO,tfs=TF,q=1):
                     if g is None: continue
                     k,e,j=g; s,o,h,l,c=B[n]; te=s[k]+n; i=np.searchsorted(m,te)
                     if i>=len(P)-5: continue
-                    ent=P[i,1]; q=slice(min(j,k0),k+1); s1=h[k0:k+1].max()+.25; s2=max(o[j:k+1].max(),c[j:k+1].max())+.25
+                    ent=P[i,1]; s1=h[k0:k+1].max()+.25; s2=max(o[j:k+1].max(),c[j:k+1].max())+.25
                     R.append(dict(lado=lado,w=w,ts=ts,tf=n,modo=md,te=te,ent=ent,ds=s1-ent,dc=s2-ent,do=ent-L,dn=ent-noite,corpo=o[k]-c[k],fundo=s1-H,ext=s1-.25,H=H,topo=topo))
     return R
 MED=[("s",r) for r in(1,2,3)]+[("c",r) for r in(1,2,3)]+[("s","o"),("c","o"),("s","n"),("c","n")]
