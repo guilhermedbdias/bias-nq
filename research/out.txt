@@ -1,56 +1,58 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-4089 dias 9 s
-setups 13377 11 s
 
-== extremos do dia desde 2011 3786
-Asia 20-00     um dos dois  14.9  high   6.4 low   8.6  acaso  31.8
-Londres 02-05  um dos dois  14.8  high   7.1 low   7.6  acaso  24.4
-05-08          um dos dois  10.2  high   5.3 low   4.9  acaso  24.4
-08-09:30       um dos dois  10.0  high   5.5 low   4.6  acaso  12.6
-09:30-11       um dos dois  35.3  high  17.2 low  19.5  acaso  12.6
-09:30-10:30    um dos dois  27.4  high  13.2 low  14.7  acaso   8.5
-11-13:30       um dos dois  26.9  high  13.4 low  13.7  acaso  20.6
-13:30-15       um dos dois  17.0  high   8.8 low   8.3  acaso  12.6
-15-16          um dos dois  23.0  high  13.4 low   9.6  acaso   8.5
-13:30-16       um dos dois  39.5  high  22.2 low  17.9  acaso  20.6
-16-17          um dos dois  16.9  high  11.0 low   6.0  acaso   8.5
-18-20          um dos dois  23.0  high   8.8 low  14.2  acaso  16.6
-Londres varre a Asia: um lado 74.8 dois 17.5 nenhum 7.8
- varreu so um: extremo de Londres foi o do dia 13.0
-09:30-11 passa o high/low da noite: um 74.6 dois 10.3 nenhum 15.1
- passou so um e esse extremo ficou o do dia 35.2
-09:30-11 passa o high ou low de Londres 98.3
+== 2011 3568
+18-20           22.5 acaso 16.6
+Asia 20-00      14.3 acaso 31.8
+00-02            3.9 acaso 16.6
+Londres 02-05   14.3 acaso 24.4
+Pre 05-09:30    20.1 acaso 35.3
+Abertura        35.7 acaso 12.6
+11-13:30        26.4 acaso 20.6
+Tarde           40.6 acaso 20.6
+16-17           17.5 acaso  8.5
+abertura varre pre: algum 96.5 so um 68.0 dois 28.4
+depois de varrer um, chega ao outro ate 16:00 48.6 n 3442 | low primeiro 49.7 high primeiro 47.7
+  voltou a fechar dentro em 15min: 66.5% dos casos, chega ao outro 57.3%, sem voltar 31.4%
+  voltou a fechar dentro em 30min: 74.0% dos casos, chega ao outro 57.7%, sem voltar 22.7%
+  voltou a fechar dentro em 60min: 79.8% dos casos, chega ao outro 57.1%, sem voltar 15.2%
+extremo da abertura ficou o do dia 31.7
+Londres passa a Asia 92.3
+range pre mediano pb 47.8
 
-== extremos do dia desde 2018-10 1939
-Asia 20-00     um dos dois  15.4  high   6.7 low   8.8  acaso  31.8
-Londres 02-05  um dos dois  14.8  high   7.1 low   7.7  acaso  24.4
-05-08          um dos dois   9.8  high   4.5 low   5.3  acaso  24.4
-08-09:30       um dos dois  11.4  high   6.1 low   5.7  acaso  12.6
-09:30-11       um dos dois  33.4  high  17.0 low  17.8  acaso  12.6
-09:30-10:30    um dos dois  26.4  high  13.5 low  13.3  acaso   8.5
-11-13:30       um dos dois  25.8  high  12.4 low  13.5  acaso  20.6
-13:30-15       um dos dois  17.2  high   9.3 low   7.9  acaso  12.6
-15-16          um dos dois  24.9  high  14.6 low  10.3  acaso   8.5
-13:30-16       um dos dois  41.7  high  24.0 low  18.2  acaso  20.6
-16-17          um dos dois  15.9  high  10.2 low   5.8  acaso   8.5
-18-20          um dos dois  25.3  high  10.4 low  15.0  acaso  16.6
-Londres varre a Asia: um lado 77.6 dois 14.4 nenhum 7.9
- varreu so um: extremo de Londres foi o do dia 13.3
-09:30-11 passa o high/low da noite: um 74.6 dois 8.9 nenhum 16.5
- passou so um e esse extremo ficou o do dia 35.0
-09:30-11 passa o high ou low de Londres 98.5
+== 2018-10 1773
+18-20           24.8 acaso 16.6
+Asia 20-00      14.5 acaso 31.8
+00-02            3.9 acaso 16.6
+Londres 02-05   14.4 acaso 24.4
+Pre 05-09:30    21.4 acaso 35.3
+Abertura        33.8 acaso 12.6
+11-13:30        25.1 acaso 20.6
+Tarde           43.0 acaso 20.6
+16-17           16.4 acaso  8.5
+abertura varre pre: algum 95.8 so um 68.2 dois 27.5
+depois de varrer um, chega ao outro ate 16:00 47.3 n 1698 | low primeiro 48.7 high primeiro 46.2
+  voltou a fechar dentro em 15min: 67.2% dos casos, chega ao outro 55.9%, sem voltar 29.8%
+  voltou a fechar dentro em 30min: 74.3% dos casos, chega ao outro 56.3%, sem voltar 21.3%
+  voltou a fechar dentro em 60min: 80.3% dos casos, chega ao outro 55.8%, sem voltar 12.9%
+extremo da abertura ficou o do dia 30.3
+Londres passa a Asia 92.0
+range pre mediano pb 57.7
 
-== setup por janela (entrada na zona, stop atras da varridela)
-2R   Londres 02-05      setups  1458 entrou   36%  ganha 37.4%  R +0.038 ep 0.063 risco 8.4pb  extremo ficou o do dia 11.9%  |  2011-18 n317 +0.066 2019-26 n212 -0.003
-2R   Pre 08-09:30       setups  1254 entrou   34%  ganha 33.3%  R -0.096 ep 0.065 risco 15.8pb  extremo ficou o do dia 24.6%  |  2011-18 n227 -0.200 2019-26 n203 +0.021
-2R   Abertura 09:30-11  setups  2795 entrou   37%  ganha 32.3%  R -0.126 ep 0.041 risco 21.7pb  extremo ficou o do dia 31.6%  |  2011-18 n564 -0.190 2019-26 n475 -0.049
-2R   Almoco 11-13:30    setups  1038 entrou   34%  ganha 38.9%  R +0.016 ep 0.072 risco 13.9pb  extremo ficou o do dia 19.2%  |  2011-18 n183 +0.105 2019-26 n167 -0.082
-2R   Tarde 13:30-15:30  setups  1002 entrou   31%  ganha 43.3%  R +0.048 ep 0.068 risco 14.1pb  extremo ficou o do dia 24.7%  |  2011-18 n164 -0.017 2019-26 n148 +0.121
-lado Londres 02-05      setups  1309 entrou   55%  ganha 21.9%  R -0.052 ep 0.085 risco 6.5pb  extremo ficou o do dia 12.0%  |  2011-18 n435 +0.016 2019-26 n286 -0.155
-lado Pre 08-09:30       setups   969 entrou   46%  ganha 22.2%  R -0.004 ep 0.114 risco 10.0pb  extremo ficou o do dia 24.1%  |  2011-18 n231 +0.025 2019-26 n219 -0.035
-lado Abertura 09:30-11  setups  1888 entrou   39%  ganha 24.5%  R -0.153 ep 0.064 risco 16.8pb  extremo ficou o do dia 34.6%  |  2011-18 n374 -0.226 2019-26 n365 -0.078
-lado Almoco 11-13:30    setups   831 entrou   48%  ganha 32.2%  R +0.250 ep 0.132 risco 10.7pb  extremo ficou o do dia 21.2%  |  2011-18 n195 +0.256 2019-26 n200 +0.243
-lado Tarde 13:30-15:30  setups   833 entrou   41%  ganha 37.1%  R +0.031 ep 0.085 risco 10.7pb  extremo ficou o do dia 26.4%  |  2011-18 n188 +0.065 2019-26 n154 -0.010
-
-semanas 759 high por dia {0: 18.2, 1: 14.4, 2: 13.0, 3: 15.9, 4: 38.5} low {0: 34.9, 1: 15.9, 2: 11.5, 3: 14.4, 4: 23.3}
-11 s
+== 2023 787
+18-20           24.5 acaso 16.6
+Asia 20-00      12.7 acaso 31.8
+00-02            5.0 acaso 16.6
+Londres 02-05   14.2 acaso 24.4
+Pre 05-09:30    22.5 acaso 35.3
+Abertura        33.9 acaso 12.6
+11-13:30        28.0 acaso 20.6
+Tarde           43.2 acaso 20.6
+16-17           13.1 acaso  8.5
+abertura varre pre: algum 95.8 so um 66.3 dois 29.5
+depois de varrer um, chega ao outro ate 16:00 47.2 n 754 | low primeiro 48.9 high primeiro 45.8
+  voltou a fechar dentro em 15min: 67.4% dos casos, chega ao outro 56.9%, sem voltar 27.2%
+  voltou a fechar dentro em 30min: 74.4% dos casos, chega ao outro 57.2%, sem voltar 18.1%
+  voltou a fechar dentro em 60min: 79.0% dos casos, chega ao outro 56.5%, sem voltar 12.0%
+extremo da abertura ficou o do dia 30.6
+Londres passa a Asia 92.5
+range pre mediano pb 53.7
