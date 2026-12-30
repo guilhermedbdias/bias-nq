@@ -4,12 +4,12 @@ import time,warnings; warnings.simplefilter("ignore"); t0=time.time()
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import HistGradientBoostingClassifier as GB
 from sklearn.metrics import roc_auc_score as auc
-X=pd.read_pickle("cache/niv.pkl"); X["ano"]=pd.DatetimeIndex(X.dia).year; X=X[(X.ses==0)&(X.t>=M(5))|(X.ses==1)&(X.t>=M(9,30))]; BL=[(2014,2016),(2017,2019),(2020,2022),(2023,2024),(2025,2026)]
-for se,TT in((0,[M(8,30),M(9),M(9,15),M(9,30)]),(1,[M(13,30),M(13,45),M(14)])):
+X=pd.read_pickle("cache/niv2.pkl"); X["ano"]=pd.DatetimeIndex(X.dia).year; BL=[(2014,2016),(2017,2019),(2020,2022),(2023,2024),(2025,2026)]
+for se,TT in((0,[M(8,30),M(9),M(9,30),M(9,45),M(10)]),(1,[M(13,30),M(14),M(14,30)])):
     for T in TT:
         Y=X[(X.ses==se)&(X["T"]==T)]; g=Y.groupby("dia"); d=g.first()[["ano","dirp","tp","rv15","rv60","on","pos5","mov830","mov30","mov5","dow","V","Va"]]; d["alto"]=Y[Y.lado>0].groupby("dia").d.min().reindex(d.index); d["baixo"]=Y[Y.lado<0].groupby("dia").d.min().reindex(d.index)
-        d["qa"]=Y[(Y.lado>0)&(Y.pre==1)].groupby("dia").size().reindex(d.index).fillna(0); d["qb"]=Y[(Y.lado<0)&(Y.pre==1)].groupby("dia").size().reindex(d.index).fillna(0); d=d[d.tp>=T]; n=len(d); nada=(d.qa+d.qb==0); so=lambda a:round(100*a.mean(),1)
-        contra=np.where(d.dirp>0,d.qb>0,d.qa>0); print(f"\n{['AM','PM'][se]} {hh(T)}: dias em que o main move ainda não começou {n} | arranca sem tirar nada {so(nada)}% | tira do lado contrário antes de arrancar {so(contra)}% | tira os dois lados {so((d.qa>0)&(d.qb>0))}%")
+        d["qa"]=Y[(Y.lado>0)&(Y.pre==1)].groupby("dia").size().reindex(d.index).fillna(0); d["qb"]=Y[(Y.lado<0)&(Y.pre==1)].groupby("dia").size().reindex(d.index).fillna(0); d=d[d.dirp!=0]; n=len(d); nada=(d.qa+d.qb==0); so=lambda a:round(100*a.mean(),1)
+        contra=np.where(d.dirp>0,d.qb>0,d.qa>0); print(f"\n{['AM','PM'][se]} {hh(T)}: dias {n} | arranca sem tirar nada {so(nada)}% | tira do lado contrário antes de arrancar {so(contra)}% | tira os dois lados {so((d.qa>0)&(d.qb>0))}%")
         mi=d[["alto","baixo"]].min(axis=1); print("   sem tirar nada, por distância ao nível mais perto (fração do range diário):",{str(k):(so(nada[v]),len(v)) for k,v in d.groupby(pd.cut(mi,[-1,.02,.05,.1,.2,3])).groups.items()},"por ano",{a:so(nada[(d.ano>=a)&(d.ano<=b)]) for a,b in BL})
         F=d[["rv15","rv60","on","pos5","mov830","mov30","mov5"]].copy(); F["alto"]=d.alto.fillna(1); F["baixo"]=d.baixo.fillna(1); F["dif"]=F.baixo-F.alto; F["va"]=d.Va/d.V
         for q in range(5): F[f"w{q}"]=(d.dow==q).astype(int)
@@ -26,7 +26,7 @@ for k in G:
     for se,(w0,w1,f0,_) in SES.items():
         for t,s,p,q,f,ti in niveis(A):
             if not(f0<=t and t+R<q and w0<=q<w1): continue
-            i=np.searchsorted(m,q); Hs,Ls=(H[i+1:],L[i+1:]) if s>0 else (-L[i+1:],-H[i+1:]); pp=s*p; e=np.searchsorted(m,M(16))-i-1; Hs,Ls=Hs[:e],Ls[:e]; o=[k,se,s,q,f,ti]
+            i=np.searchsorted(m,q); Hs,Ls=(H[i+1:],L[i+1:]) if s>0 else (-L[i+1:],-H[i+1:]); pp=s*p; e=np.searchsorted(m,M(16))-i-1; Hs,Ls=Hs[:e],Ls[:e]; o=[k,0 if se=='am' else 1,s,q,f,ti]
             for z in(.05,.1,.2):
                 a=np.flatnonzero(Hs>=pp+z*V[k]); b=np.flatnonzero(Ls<=pp-z*V[k]); x=a[0] if len(a) else 9999; y=b[0] if len(b) else 9999; o.append(np.nan if x==y else float(y<x))
             ev.append(o)

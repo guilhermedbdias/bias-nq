@@ -3,8 +3,8 @@ import sys,os; sys.path[:0]=[os.path.dirname(os.path.dirname(os.path.abspath(__f
 import numpy as np,pandas as pd
 M=lambda h,m=0:((h-18)%24)*60+m
 hh=lambda t:f"{int((t+1080)//60%24):02d}:{int((t+1080)%60):02d}"
-SES={"am":(M(8,30),M(11),M(5),[M(8),M(8,30),M(8,45),M(9),M(9,15),M(9,30),M(9,45),M(10),M(10,15),M(10,30),M(10,45)]),
-     "pm":(M(13,30),M(16),M(9,30),[M(13,30),M(13,45),M(14),M(14,15),M(14,30),M(14,45),M(15),M(15,15),M(15,30),M(15,45)])}
+SES={"am":(M(8,30),M(11),M(5),list(range(M(8),M(10,46),5))),
+     "pm":(M(13,30),M(16),M(9,30),list(range(M(13),M(15,46),5)))}
 R=10
 def niveis(A,r=R):
     """lista de (minuto, lado, preço, minuto em que foi tirado ou 9999, força até 30 min, quantos níveis mais antigos ele próprio tirou)"""
@@ -20,7 +20,7 @@ def niveis(A,r=R):
     return O
 def perna(A,a,b):
     X=A[(A[:,0]>=a)&(A[:,0]<b)]
-    if len(X)<30: return None
+    if len(X)<10: return None
     H,L,t=X[:,2],X[:,3],X[:,0]; mn=np.minimum.accumulate(L); mx=np.maximum.accumulate(H); iu=np.argmax(H-mn); id=np.argmax(mx-L)
     su=np.flatnonzero(L[:iu+1]==mn[iu])[-1]; sd=np.flatnonzero(H[:id+1]==mx[id])[-1]
     return (1,H[iu]-mn[iu],t[su],t[iu]) if H[iu]-mn[iu]>=mx[id]-L[id] else (-1,mx[id]-L[id],t[sd],t[id])
@@ -29,12 +29,13 @@ def linhas(A,V,Va,dow,so=None):
     """V: média do range diário dos 10 dias anteriores; Va: média do range da própria janela nos 20 dias anteriores (dict por sessão)"""
     m,o,H,L,C=A.T; N=niveis(A); O=[]; dc=np.r_[0,np.diff(C)]; q2=np.cumsum(dc**2)
     for se,(w0,w1,f0,TT) in SES.items():
-        pe=perna(A,w0,w1)
-        if pe is None or m[-1]<w1-5 or not np.isfinite(Va.get(se,np.nan)): continue
+        if perna(A,w0,w1) is None or m[-1]<w1-5 or not np.isfinite(Va.get(se,np.nan)): continue
         for T in TT:
             i=np.searchsorted(m,T)
             if i<200 or m[i-1]<T-3: continue
-            P=C[i-1]; c=[x for x in N if x[0]+R<T and x[3]>=T]
+            pe=perna(A,T,w1) if w1-T>=30 else None   # main move: a maior perna daqui até ao fim da janela
+            if pe is None: pe=(0,0.,-1.,-1.)
+            P=C[i-1]; c=[x for x in N if x[0]+R<T and x[3]>=T and x[0]>=f0]
             hi18,lo18=H[:i].max(),L[:i].min(); j5=np.searchsorted(m,f0); hi5,lo5=H[j5:i].max(),L[j5:i].min(); j8=min(np.searchsorted(m,w0),i-1); jj=lambda z:max(np.searchsorted(m,T-z),0)
             rv=lambda z:np.sqrt(max(q2[i-1]-q2[max(jj(z)-1,0)],0))
             r15,r60=rv(15),rv(60)
