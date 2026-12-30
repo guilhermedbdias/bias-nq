@@ -1,2 +1,3 @@
-mkdir -p cache; cd research && ln -sfn ../cache cache
-python -W ignore et/corre3.py > et/corre3.txt 2>&1; tail -3 et/corre3.txt
+mkdir -p cache; cd research && ln -sfn ../cache cache; pip install -q scikit-learn
+python -W ignore niv/exemplos.py > niv/exemplos.txt 2>&1 &
+python -W ignore niv/estudo.py > niv/estudo.txt 2>&1; wait; tail -3 niv/estudo.txt
