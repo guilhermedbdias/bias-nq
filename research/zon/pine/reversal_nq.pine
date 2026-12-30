@@ -1,0 +1,270 @@
+//@version=6
+// Zonas de reversão do NQ, dia a dia.
+// 1. O tamanho esperado do dia sai dos dias anteriores e do movimento da noite.
+// 2. As zonas são as distâncias à abertura a que só 30%, 15% e 5% dos dias chegam.
+// 3. A probabilidade de o máximo ou o mínimo já estar feito vem da distância a que o preço está dele e do tempo que falta.
+// Medido em 4131 dias de Nasdaq 100 (2010 a 2026): contas feitas até 2018, confirmadas de 2019 a 2026.
+// A zona sozinha não é entrada: ao chegar lá, o preço virou antes de seguir 44% a 47% das vezes.
+indicator("NQ Hub · Zonas de reversão", "Zonas de reversão", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
+
+string modo = input.string("Abertura das 09:30", "Zonas a partir de", options = ["Abertura das 09:30", "Dia inteiro, desde as 18:00"], tooltip = "Horas de Nova Iorque. A das 09:30 acerta melhor no tamanho do dia, porque já sabe o que a noite andou.")
+int    dias = input.int(10, "Quantos dias mostrar", minval = 1, maxval = 60)
+bool   verM = input.bool(false, "Mostrar onde chega metade dos dias")
+bool   verT = input.bool(true, "Marcar topo e fundo prováveis")
+int    lim  = input.int(80, "Marcar a partir de (%)", options = [70, 80, 90], tooltip = "Mais alto: menos marcas, mais tarde, e aguentam mais vezes.")
+bool   verQ = input.bool(true, "Mostrar o quadro")
+string onde = input.string("Em cima, à direita", "Sítio do quadro", options = ["Em cima, à direita", "Em baixo, à direita", "Em cima, à esquerda", "Em baixo, à esquerda"])
+color  cT   = input.color(#b23b3b, "Cor de cima")
+color  cF   = input.color(#2f7d5b, "Cor de baixo")
+
+string NY = "America/New_York"
+color  fg = chart.fg_color
+bool   ny = modo == "Abertura das 09:30"
+int    s0 = ny ? 930 : 0              // minutos desde as 18:00
+int    s1 = ny ? 1320 : 1380
+int    tf = timeframe.in_seconds()
+bool   serve = timeframe.isintraday and tf <= 1800
+
+f_min(int t) => (hour(t, NY) * 60 + minute(t, NY) + 360) % 1440
+
+// ───── Tamanho esperado do dia, em fração do preço (contas em velas de 30 minutos já fechadas) ─────
+f_esperado(bool n) =>
+    var array<float> R = array.new<float>()
+    var float o  = na
+    var float h  = na
+    var float l  = na
+    var int   k  = 0
+    var float nh = na
+    var float nl = na
+    var int   nk = 0
+    int  x  = f_min(time)
+    int  xa = nz(x[1], 9999)
+    if x < xa
+        if k >= (n ? 10 : 30)          // dias curtos, de feriado, não contam
+            R.push(math.log((h - l) / o))
+            if R.size() > 20
+                R.shift()
+        k  := 0
+        nk := 0
+    if x < 930
+        nh := nk == 0 ? high : math.max(nh, high)
+        nl := nk == 0 ? low : math.min(nl, low)
+        nk += 1
+    if x >= (n ? 930 : 0) and x < (n ? 1320 : 1380)
+        o := k == 0 ? open : o
+        h := k == 0 ? high : math.max(h, high)
+        l := k == 0 ? low : math.min(l, low)
+        k += 1
+    array<float> T = R.copy()
+    if not n and k >= 30               // às 18:00 o dia que acabou já conta
+        T.push(math.log((h - l) / o))
+        if T.size() > 20
+            T.shift()
+    float e = na
+    if T.size() >= 20
+        float l1  = T.last()
+        array<float> T5 = T.slice(15, 20)
+        float l5  = T5.avg()
+        float l20 = T.avg()
+        if not n
+            e := math.exp(-0.6087 + 0.1946 * l1 + 0.4490 * l5 + 0.2169 * l20)
+        else if nk >= 10 and nh > nl
+            e := math.exp(-0.4811 + 0.1384 * l1 + 0.2744 * l5 + 0.1076 * l20 + 0.3397 * math.log((nh - nl) / close))
+    e[1]
+float esp = request.security(syminfo.tickerid, "30", f_esperado(ny), lookahead = barmerge.lookahead_on)
+
+// ───── Quanto movimento costuma faltar até ao fim, de 15 em 15 minutos ─────
+var array<float> F = ny ? array.from(0.4789, 0.4287, 0.3927, 0.3572, 0.3314, 0.3070, 0.2867, 0.2679, 0.2515, 0.2361, 0.2229, 0.2100, 0.1983, 0.1868, 0.1762, 0.1641, 0.1529, 0.1411, 0.1300, 0.1106, 0.0963, 0.0822, 0.0686, 0.0522, 0.0382, 0.0216, 0.0) : array.from(0.5150, 0.5092, 0.5077, 0.5063, 0.5050, 0.5036, 0.5025, 0.5012, 0.4999, 0.4976, 0.4956, 0.4939, 0.4919, 0.4893, 0.4869, 0.4846, 0.4828, 0.4808, 0.4793, 0.4773, 0.4760, 0.4747, 0.4736, 0.4722, 0.4709, 0.4698, 0.4688, 0.4678, 0.4669, 0.4654, 0.4642, 0.4630, 0.4618, 0.4589, 0.4571, 0.4551, 0.4531, 0.4471, 0.4424, 0.4382, 0.4343, 0.4300, 0.4266, 0.4234, 0.4202, 0.4171, 0.4143, 0.4115, 0.4089, 0.4061, 0.4036, 0.4011, 0.3987, 0.3956, 0.3928, 0.3901, 0.3870, 0.3833, 0.3799, 0.3697, 0.3652, 0.3608, 0.3559, 0.3202, 0.2940, 0.2691, 0.2512, 0.2342, 0.2200, 0.2070, 0.1955, 0.1847, 0.1755, 0.1663, 0.1579, 0.1499, 0.1423, 0.1337, 0.1257, 0.1175, 0.1097, 0.0971, 0.0873, 0.0774, 0.0677, 0.0564, 0.0467, 0.0352, 0.0199, 0.0085, 0.0082, 0.0017, 0.0)
+f_falta(float m) =>
+    float p = math.max(0.0, math.min(m / 15, F.size() - 1))
+    int   i = int(math.min(math.floor(p), F.size() - 2))
+    F.get(i) + (F.get(i + 1) - F.get(i)) * (p - i)
+
+// Área da curva normal até z
+f_normal(float z) =>
+    float t = 1 / (1 + 0.2316419 * math.abs(z))
+    float c = 0.39894228 * math.exp(-z * z / 2) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
+    z >= 0 ? 1 - c : c
+// Probabilidade de o extremo já estar feito: d = distância a que o preço está dele, s = movimento que costuma faltar
+f_feito(float d, float s) => s > 0 ? 2 * f_normal(d / s) - 1 : 1.0
+
+// Distâncias à abertura, em dias esperados: metade dos dias, 30%, 15% e 5%
+float u50 = ny ? 0.427 : 0.452
+float u30 = ny ? 0.651 : 0.670
+float u15 = ny ? 0.913 : 0.952
+float u05 = ny ? 1.226 : 1.345
+float d50 = ny ? 0.425 : 0.392
+float d30 = ny ? 0.704 : 0.678
+float d15 = ny ? 1.065 : 1.050
+float d05 = ny ? 1.633 : 1.627
+float kT  = ny ? 0.850 : 0.925
+float kF  = ny ? 0.900 : 0.875
+
+// ───── A sessão de hoje ─────
+var float o  = na
+var float e  = na
+var float hi = na
+var float lo = na
+var int   t0 = na
+var int   t1 = na
+var bool  on = false
+var bool  tT = false        // o preço já entrou na zona de cima
+var bool  tF = false
+var float mT = na           // máximo que foi marcado como topo provável
+var float mF = na
+var bool  bT = false        // a marca foi furada
+var bool  bF = false
+var line  lT = na
+var line  lF = na
+var label eT = na
+var label eF = na
+// Conferência com os dias que estão neste gráfico
+var int nD = 0
+var int nP = 0
+var int nM = 0
+var int nA = 0
+var array<box>   B = array.new<box>()
+var array<line>  M = array.new<line>()
+var array<label> L = array.new<label>()
+
+int  x      = f_min(time)
+bool dentro = serve and x >= s0 and x < s1
+bool nova   = dentro and (not dentro[1] or x < nz(x[1], 9999))
+
+f_caixa(float a, float b, color c, int transp) =>
+    B.push(box.new(t0, math.max(a, b), t1, math.min(a, b), xloc = xloc.bar_time, border_color = color.new(c, 100), bgcolor = color.new(c, transp)))
+    if B.size() > dias * 4
+        box.delete(B.shift())
+f_texto(float p, string t, color c, bool cima, string dica) =>
+    L.push(label.new(t0, p, t, xloc = xloc.bar_time, style = cima ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(c, 100), textcolor = c, size = size.small, tooltip = dica))
+f_meio(float p) =>
+    M.push(line.new(t0, p, t1, p, xloc = xloc.bar_time, color = color.new(fg, 60), style = line.style_dotted))
+    if M.size() > dias * 2
+        line.delete(M.shift())
+
+if nova
+    if on                                   // fecha as contas da sessão anterior
+        nD += 1
+        nP += (hi > o + u15 * e ? 1 : 0) + (lo < o - d15 * e ? 1 : 0)
+        nM += (na(mT) ? 0 : 1) + (na(mF) ? 0 : 1)
+        nA += (na(mT) or bT ? 0 : 1) + (na(mF) or bF ? 0 : 1)
+    on := not na(esp) and x <= s0 + 30
+    o  := open
+    e  := esp * open
+    hi := high
+    lo := low
+    t0 := time
+    t1 := time + (s1 - x) * 60000
+    tT := false
+    tF := false
+    mT := na
+    mF := na
+    bT := false
+    bF := false
+    while L.size() > 0
+        label.delete(L.pop())
+    if on
+        f_caixa(o + u30 * e, o + u15 * e, cT, 90)
+        f_caixa(o + u15 * e, o + u05 * e, cT, 80)
+        f_caixa(o - d30 * e, o - d15 * e, cF, 90)
+        f_caixa(o - d15 * e, o - d05 * e, cF, 80)
+        string r = "\nConta com o tamanho esperado de hoje: " + str.tostring(e, "0") + " pontos."
+        f_texto(o + u30 * e, "30% dos dias chegam aqui", cT, true, "Começo da zona de reversão. Em cada 10 dias, só 3 sobem até aqui." + r)
+        f_texto(o + u15 * e, "15%", cT, true, "Zona de extremo. Só 15 em cada 100 dias passam daqui." + r)
+        f_texto(o + u05 * e, "5%", cT, true, "Só 5 em cada 100 dias passam daqui. São quase sempre dias de notícia forte ou de tendência." + r)
+        f_texto(o - d30 * e, "30% dos dias chegam aqui", cF, false, "Começo da zona de reversão. Em cada 10 dias, só 3 descem até aqui." + r)
+        f_texto(o - d15 * e, "15%", cF, false, "Zona de extremo. Só 15 em cada 100 dias passam daqui." + r)
+        f_texto(o - d05 * e, "5%", cF, false, "Só 5 em cada 100 dias passam daqui. São quase sempre dias de notícia forte ou de tendência." + r)
+        if verM
+            f_meio(o + u50 * e)
+            f_meio(o - d50 * e)
+else if dentro and on
+    hi := math.max(hi, high)
+    lo := math.min(lo, low)
+
+// ───── Probabilidade de o topo e o fundo já estarem feitos ─────
+float passou = (math.min(time_close, t1) - t0) / 60000.0
+float falta  = on and dentro ? e * math.sqrt(f_falta(passou)) : na
+float pT     = on and dentro ? f_feito(hi - close, kT * falta) : na
+float pF     = on and dentro ? f_feito(close - lo, kF * falta) : na
+// Só decide com a vela fechada, de 5 em 5 minutos, e nunca na última meia hora
+bool decide = on and dentro and barstate.isconfirmed and time_close % 300000 == 0 and time_close <= t1 - 1800000
+
+f_marca(float p, float prob, bool cima) =>
+    color  c = cima ? cT : cF
+    string q = cima ? "máximo" : "mínimo"
+    line  l = line.new(time_close, p, t1, p, xloc = xloc.bar_time, color = c, style = line.style_dotted)
+    label b = label.new(time_close, p, (cima ? "Topo provável " : "Fundo provável ") + str.tostring(prob * 100, "0") + "%", xloc = xloc.bar_time, style = cima ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(c, 100), textcolor = c, size = size.small, tooltip = "Marcado às " + str.format_time(time_close, "HH:mm", NY) + " de Nova Iorque. O preço foi à zona e já se afastou tanto, para esta hora, que o " + q + " do dia costuma estar feito.\nNão é uma entrada: diz que o " + q + " deve aguentar, não diz que o preço vai continuar a fugir dele.\nSe for furado, a marca apaga-se.")
+    [l, b]
+f_furada(line l, label b) =>
+    l.set_x2(time)
+    l.set_color(color.new(fg, 75))
+    b.set_textcolor(color.new(fg, 60))
+    b.set_text("Furado")
+
+string aviso = ""
+if on and dentro and not nova
+    if not na(mT) and not bT and high > mT
+        bT := true
+        f_furada(lT, eT)
+    if not na(mF) and not bF and low < mF
+        bF := true
+        f_furada(lF, eF)
+if on and dentro
+    if not tT and hi >= o + u30 * e
+        tT := true
+        aviso := "entrou na zona de reversão de cima, em " + str.tostring(o + u30 * e, format.mintick)
+    if not tF and lo <= o - d30 * e
+        tF := true
+        aviso := "entrou na zona de reversão de baixo, em " + str.tostring(o - d30 * e, format.mintick)
+if decide and verT
+    if tT and na(mT) and pT * 100 >= lim
+        mT := hi
+        [l, b] = f_marca(hi, pT, true)
+        lT := l
+        eT := b
+        aviso := "topo provável em " + str.tostring(hi, format.mintick) + " (" + str.tostring(pT * 100, "0") + "%)"
+    if tF and na(mF) and pF * 100 >= lim
+        mF := lo
+        [l, b] = f_marca(lo, pF, false)
+        lF := l
+        eF := b
+        aviso := "fundo provável em " + str.tostring(lo, format.mintick) + " (" + str.tostring(pF * 100, "0") + "%)"
+if aviso != ""
+    alert(syminfo.ticker + ": " + aviso, alert.freq_once_per_bar_close)
+
+// ───── Quadro ─────
+string pos = onde == "Em cima, à direita" ? position.top_right : onde == "Em baixo, à direita" ? position.bottom_right : onde == "Em cima, à esquerda" ? position.top_left : position.bottom_left
+var table tb = table.new(pos, 3, 6, bgcolor = color.new(chart.bg_color, 10))
+f_cel(int c, int l, string t, bool forte, string dica) =>
+    tb.cell(c, l, t, text_color = forte ? fg : color.new(fg, 35), text_size = size.small, text_halign = c == 0 ? text.align_left : text.align_right, tooltip = dica)
+if barstate.islast and verQ
+    table.clear(tb, 0, 0, 2, 5)
+    if not serve
+        f_cel(0, 0, "Usa um gráfico de 30 minutos ou menos", true, "")
+    else if not on
+        f_cel(0, 0, "Sem dias suficientes para as contas", true, "São precisos 20 dias completos, com as horas da noite ligadas no gráfico.")
+    else if not dentro
+        f_cel(0, 0, ny ? "As zonas novas saem às 09:30 de Nova Iorque" : "As zonas novas saem às 18:00 de Nova Iorque", false, "")
+    else
+        float aT = close + 1.2816 * kT * falta          // 1 em cada 5 dias ainda passa daqui
+        float aF = close - 1.2816 * kF * falta
+        f_cel(1, 0, "Máximo", false, "")
+        f_cel(2, 0, "Mínimo", false, "")
+        f_cel(0, 1, "Já está feito", false, "Probabilidade de o máximo e o mínimo de hoje já não serem passados até ao fim da sessão.")
+        f_cel(1, 1, str.tostring(pT * 100, "0") + "%", true, "")
+        f_cel(2, 1, str.tostring(pF * 100, "0") + "%", true, "")
+        f_cel(0, 2, "1 em 5 dias ainda vai a", false, "Até onde o preço ainda pode ir hoje. Só 1 em cada 5 dias passa deste preço. Um traço quer dizer que a hipótese de novo máximo ou mínimo já é menor do que essa.")
+        f_cel(1, 2, aT > hi ? str.tostring(aT, "0") : "–", true, "")
+        f_cel(2, 2, aF < lo ? str.tostring(aF, "0") : "–", true, "")
+        f_cel(0, 3, "Dia esperado", false, "Pontos entre o mínimo e o máximo que se espera de hoje, e quanto disso já foi andado.")
+        f_cel(1, 3, str.tostring(e, "0") + " pts", true, "")
+        f_cel(2, 3, "andou " + str.tostring((hi - lo) / e * 100, "0") + "%", true, "")
+    if serve and nD > 0
+        f_cel(0, 4, "Passaram os 15%", false, "Conferência com os " + str.tostring(nD) + " dias que estão neste gráfico: quantas vezes o preço passou a linha dos 15%, em cima ou em baixo. Deve andar perto de 15%.")
+        f_cel(1, 4, str.tostring(nP * 50.0 / nD, "0") + "%", true, "")
+        f_cel(2, 4, str.tostring(nD) + " dias", true, "")
+        if verT and nM > 0
+            f_cel(0, 5, "Marcas que aguentaram", false, "Dos topos e fundos prováveis marcados neste gráfico, quantos ficaram até ao fim da sessão.")
+            f_cel(1, 5, str.tostring(nA * 100.0 / nM, "0") + "%", true, "")
+            f_cel(2, 5, str.tostring(nA) + " de " + str.tostring(nM), true, "")
