@@ -1,2 +1,3 @@
-os dois LVN 14711 ['46.4%', '48.3%', '47.6%']
-os dois acaso 44993 ['46.8%', '48.3%', '47.8%']
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 842, in _clean_keys_and_objs
+    raise ValueError("No objects to concatenate")
+ValueError: No objects to concatenate
