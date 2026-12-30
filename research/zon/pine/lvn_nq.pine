@@ -156,7 +156,6 @@ f_dia(int t) =>
 
 int  x    = f_min(time)
 bool nova = serve and (na(x[1]) or x < x[1])
-int  ate  = last_bar_time - int((dias * 1.5 + 6) * 86400000)          // dias mais antigos não se vão ver
 int  fim  = time + 12 * tf * 1000
 
 // ───── Começa um dia: calcula os LVN do que acabou ─────
@@ -212,7 +211,7 @@ if nova
     t0 := na
 
 // ───── Guarda os minutos do dia ─────
-if serve and time >= ate and qh.size() > 0 and barstate.isconfirmed
+if serve and qh.size() > 0 and barstate.isconfirmed
     for i = 0 to qh.size() - 1
         int m = f_min(qt.get(i))
         if not ny or (m >= 930 and m < 1320)
