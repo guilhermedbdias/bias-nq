@@ -57,6 +57,6 @@ if __name__=="__main__":
         for T in TT:
             i=np.searchsorted(m,T); P=A[i-1,4]; jj=lambda z:max(np.searchsorted(m,T-z)-1,0); r60=np.sqrt(q2[i-1]-q2[jj(60)])/v; r15=np.sqrt(q2[i-1]-q2[jj(15)])/v; on=(A[:i,2].max()-A[:i,3].min())/v; L=[]; best={1:-5,-1:-5}
             for t,s,pr,qq,f,ti in sorted(N,key=lambda x:-x[2]):
-                if t+R<T and qq>=T and s*(pr-P)>=0: ff=feat(si,T,s*(pr-P)/v,r60,r15,on); a=ff@np.array(wt["w"])+wt["b"]; best[s]=max(best[s],a); L.append(f"{'high' if s>0 else 'low'} {hh(t)} {pr:.2f}: {100*sg(a):.0f}% (antes, se o main move for ao contrário {100*sg(ff@np.array(wv['w'])+wv['b']):.0f}%) {'tirado '+hh(qq) if qq<w1 else 'ficou'}")
+                if t+base.R<T and qq>=T and s*(pr-P)>=0: ff=feat(si,T,s*(pr-P)/v,r60,r15,on); a=ff@np.array(wt["w"])+wt["b"]; best[s]=max(best[s],a); L.append(f"{'high' if s>0 else 'low'} {hh(t)} {pr:.2f}: {100*sg(a):.0f}% (antes, se o main move for ao contrário {100*sg(ff@np.array(wv['w'])+wv['b']):.0f}%) {'tirado '+hh(qq) if qq<w1 else 'ficou'}")
             a,b=[np.clip(best[s],-5,5) for s in(1,-1)]; u=(FI[si]-T)/150; h=np.array([max(a,b),min(a,b),u,si,u*si,np.log(sg(-a)*sg(-b)+1e-4)]); print(f"  às {hh(T)} preço {P:.2f} | sem tirar nada {100*sg(h@np.array(wn['w'])+wn['b']):.0f}%"); [print("      ",l) for l in L]
     print(round(time.time()-t0),"s")
