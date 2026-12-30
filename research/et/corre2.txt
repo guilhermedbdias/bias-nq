@@ -1,5 +1,31 @@
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/et/corre2.py", line 6, in dia
+    for r in eventos(D[k],("vela",)):
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/et/et.py", line 37, in eventos
+    if len(p)<120/q or len(f)<40/q: continue
+              ~~~^~
+TypeError: unsupported operand type(s) for /: 'int' and 'slice'
+"""
+
+The above exception was the direct cause of the following exception:
+
 Traceback (most recent call last):
   File "/home/runner/work/bias-nq/bias-nq/research/et/corre2.py", line 28, in <module>
     with Pool() as p: R=pd.DataFrame([r for L in p.imap(dia,range(len(K)),chunksize=40) for r in L])
-                                                                  ^^^^^^
-TypeError: object of type 'module' has no len()
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 423, in <genexpr>
+    return (item for chunk in result for item in chunk)
+                              ^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+TypeError: unsupported operand type(s) for /: 'int' and 'slice'

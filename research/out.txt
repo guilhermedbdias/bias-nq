@@ -1,3 +1,3 @@
-    with Pool() as p: R=pd.DataFrame([r for L in p.imap(dia,range(len(K)),chunksize=40) for r in L])
-                                                                  ^^^^^^
-TypeError: object of type 'module' has no len()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+TypeError: unsupported operand type(s) for /: 'int' and 'slice'
