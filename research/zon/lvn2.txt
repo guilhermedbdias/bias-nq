@@ -1,0 +1,45 @@
+$NQ=F: possibly delisted; no price data found  (period=5d)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-20 -> 2026-12-25)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-15 -> 2026-12-20)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-10 -> 2026-12-15)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-05 -> 2026-12-10)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-02 -> 2026-12-07)
+{'period': '7d'} 6705
+{'period': '5d'} 0
+{'start': '2026-12-20', 'end': '2026-12-25'} 0
+{'start': '2026-12-15', 'end': '2026-12-20'} 0
+{'start': '2026-12-10', 'end': '2026-12-15'} 0
+{'start': '2026-12-05', 'end': '2026-12-10'} 0
+{'start': '2026-12-02', 'end': '2026-12-07'} 0
+dias 1m 3 volume zero [0.1, 0.1, 0.1]
+
+## NQ 1m com volume, dia todo 3 dias | s, fundura | por dia todos/confirmados | no terço de fora: todos, confirmados, não confirmados | desvio mediano em pontos % do range
+    1 0.25 | 3.0/2.0 | 67% 83% 33% | 0.42
+    1 0.4 | 1.7/1.3 | 80% 75% 100% | 0.21
+  1.5 0.25 | 1.7/1.7 | 80% 80% 0% | 0.42
+  1.5 0.4 | 1.7/1.7 | 80% 80% 0% | 0.42
+    2 0.25 | 1.7/1.7 | 60% 60% 0% | 0.83
+    2 0.4 | 1.0/1.0 | 67% 67% 0% | 0.83
+  2.5 0.25 | 1.7/1.7 | 40% 40% 0% | 1.25
+  2.5 0.4 | 1.0/1.0 | 67% 67% 0% | 0.83
+
+## NQ 1m com volume, NY 3 dias | s, fundura | por dia todos/confirmados | no terço de fora: todos, confirmados, não confirmados | desvio mediano em pontos % do range
+    1 0.25 | 4.0/1.7 | 50% 60% 43% | 0.83
+    1 0.4 | 3.0/1.3 | 44% 50% 40% | 1.25
+  1.5 0.25 | 3.3/1.3 | 70% 50% 83% | 1.25
+  1.5 0.4 | 2.3/1.0 | 71% 33% 100% | 2.08
+    2 0.25 | 2.3/1.3 | 71% 50% 100% | 1.25
+    2 0.4 | 2.0/1.3 | 67% 50% 100% | 1.25
+  2.5 0.25 | 2.3/1.7 | 71% 60% 100% | 0.83
+  2.5 0.4 | 1.7/0.7 | 80% 50% 100% | 1.46
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+
+## 15 anos, tempo por preço 245 dias | s, fundura | por dia todos/confirmados | no terço de fora: todos, confirmados, não confirmados | desvio mediano em pontos % do range
+    1 0.25 | 4.8/3.9 | 77% 82% 52% | 0.42
+    1 0.4 | 3.4/2.8 | 77% 83% 50% | 0.42
+  1.5 0.25 | 3.4/2.9 | 79% 84% 53% | 0.42
+  1.5 0.4 | 2.4/2.1 | 79% 85% 46% | 0.42
+    2 0.25 | 2.5/2.2 | 84% 89% 44% | 0.42
+    2 0.4 | 1.8/1.6 | 84% 90% 49% | 0.42
+  2.5 0.25 | 1.9/1.8 | 86% 90% 45% | 0.42
+  2.5 0.4 | 1.5/1.3 | 85% 90% 40% | 0.42

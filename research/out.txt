@@ -1,8 +1,8 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 5333500
-error: unexpected argument '-3' found
+error: unexpected argument '-2' found
 
-  tip: to pass '-3' as a value, use '-- -3'
+  tip: to pass '-2' as a value, use '-- -2'
 
 Usage: tail [OPTION]... [FILE]...
 

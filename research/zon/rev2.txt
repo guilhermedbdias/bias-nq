@@ -1,0 +1,39 @@
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+
+#### NY
+  range esperado ['l1', 'l5', 'l20', 'lon']: coef [-0.4811, 0.1384, 0.2744, 0.1076, 0.3397] R2 teste 0.480 (só média 20 dias 0.311) erro médio 40% viés -0.004
+  falta no início de cada meia hora: [0.4789, 0.3927, 0.3314, 0.2867, 0.2515, 0.2229, 0.1983, 0.1762, 0.1529, 0.13, 0.0963, 0.0686, 0.0382, 0.0]
+  erro da interpolação 0.0106 primeira hora [0.479, 0.46, 0.443, 0.429, 0.415, 0.402, 0.393, 0.378, 0.367, 0.357, 0.347, 0.339, 0.331] última [0.0686, 0.0631, 0.0576, 0.0522, 0.0476, 0.0429, 0.0382, 0.0322, 0.0266, 0.0216, 0.0152, 0.0082, 0.0]
+  depois de chegar à zona 0, 1ª vez que P>=0.6: n1782 aguentou 64% (2019+ 62%, n843; cima 68 baixo 58) | até ao fecho a favor -0.006E±0.012 (2019+ -0.015) | já devolveu 0.35E | ainda dá 0.20E
+  depois de chegar à zona 0, 1ª vez que P>=0.7: n1626 aguentou 71% (2019+ 71%, n759; cima 75 baixo 68) | até ao fecho a favor -0.004E±0.013 (2019+ -0.007) | já devolveu 0.41E | ainda dá 0.20E
+  depois de chegar à zona 0, 1ª vez que P>=0.8: n1438 aguentou 79% (2019+ 79%, n665; cima 82 baixo 76) | até ao fecho a favor +0.002E±0.013 (2019+ -0.008) | já devolveu 0.47E | ainda dá 0.18E
+  depois de chegar à zona 0, 1ª vez que P>=0.9: n1179 aguentou 88% (2019+ 87%, n538; cima 91 baixo 85) | até ao fecho a favor +0.009E±0.013 (2019+ -0.000) | já devolveu 0.56E | ainda dá 0.17E
+  depois de chegar à zona 1, 1ª vez que P>=0.6: n1133 aguentou 61% (2019+ 62%, n537; cima 68 baixo 58) | até ao fecho a favor -0.010E±0.016 (2019+ -0.003) | já devolveu 0.34E | ainda dá 0.20E
+  depois de chegar à zona 1, 1ª vez que P>=0.7: n1029 aguentou 68% (2019+ 70%, n481; cima 75 baixo 67) | até ao fecho a favor -0.006E±0.017 (2019+ +0.012) | já devolveu 0.40E | ainda dá 0.19E
+  depois de chegar à zona 1, 1ª vez que P>=0.8: n902 aguentou 78% (2019+ 79%, n419; cima 85 baixo 76) | até ao fecho a favor +0.011E±0.017 (2019+ +0.021) | já devolveu 0.46E | ainda dá 0.19E
+  depois de chegar à zona 1, 1ª vez que P>=0.9: n747 aguentou 86% (2019+ 86%, n346; cima 92 baixo 84) | até ao fecho a favor +0.019E±0.017 (2019+ +0.015) | já devolveu 0.54E | ainda dá 0.17E
+  depois de chegar à zona 2, 1ª vez que P>=0.6: n532 aguentou 58% (2019+ 59%, n253; cima 69 baixo 52) | até ao fecho a favor +0.000E±0.025 (2019+ -0.012) | já devolveu 0.33E | ainda dá 0.20E
+  depois de chegar à zona 2, 1ª vez que P>=0.7: n477 aguentou 66% (2019+ 68%, n216; cima 77 baixo 62) | até ao fecho a favor +0.015E±0.026 (2019+ +0.022) | já devolveu 0.38E | ainda dá 0.20E
+  depois de chegar à zona 2, 1ª vez que P>=0.8: n421 aguentou 73% (2019+ 76%, n186; cima 83 baixo 73) | até ao fecho a favor +0.017E±0.027 (2019+ +0.012) | já devolveu 0.45E | ainda dá 0.19E
+  depois de chegar à zona 2, 1ª vez que P>=0.9: n343 aguentou 83% (2019+ 84%, n154; cima 91 baixo 81) | até ao fecho a favor +0.043E±0.027 (2019+ +0.026) | já devolveu 0.54E | ainda dá 0.20E
+  até onde ainda pode ir (dito -> passou): [(0.1, 10.4, 32983), (0.2, 18.3, 29046), (0.5, 45.4, 18632)]
+   por hora, 20%: [(5, 21), (11, 20), (17, 19), (23, 19), (29, 18), (35, 17), (41, 18), (47, 16), (53, 16), (59, 16), (65, 16), (71, 16)]
+
+#### DIA
+  range esperado ['l1', 'l5', 'l20']: coef [-0.6087, 0.1946, 0.449, 0.2169] R2 teste 0.410 (só média 20 dias 0.280) erro médio 45% viés +0.039
+  falta no início de cada meia hora: [0.515, 0.5077, 0.505, 0.5025, 0.4999, 0.4956, 0.4919, 0.4869, 0.4828, 0.4793, 0.476, 0.4736, 0.4709, 0.4688, 0.4669, 0.4642, 0.4618, 0.4571, 0.4531, 0.4424, 0.4343, 0.4266, 0.4202, 0.4143, 0.4089, 0.4036, 0.3987, 0.3928, 0.387, 0.3799, 0.3652, 0.3559, 0.294, 0.2512, 0.22, 0.1955, 0.1755, 0.1579, 0.1423, 0.1257, 0.1097, 0.0873, 0.0677, 0.0467, 0.0199, 0.0082, 0.0]
+  erro da interpolação 0.0264 primeira hora [0.515, 0.511, 0.51, 0.509, 0.509, 0.508, 0.508, 0.507, 0.507, 0.506, 0.506, 0.505, 0.505] última [0.0199, 0.0143, 0.011, 0.0085, 0.0083, 0.0083, 0.0082, 0.0037, 0.0029, 0.0017, 0.0012, 0.0006, 0.0]
+  depois de chegar à zona 0, 1ª vez que P>=0.6: n2336 aguentou 66% (2019+ 67%, n1195; cima 73 baixo 61) | até ao fecho a favor +0.016E±0.011 (2019+ +0.005) | já devolveu 0.33E | ainda dá 0.17E
+  depois de chegar à zona 0, 1ª vez que P>=0.7: n2263 aguentou 74% (2019+ 76%, n1166; cima 81 baixo 71) | até ao fecho a favor +0.016E±0.010 (2019+ +0.009) | já devolveu 0.37E | ainda dá 0.15E
+  depois de chegar à zona 0, 1ª vez que P>=0.8: n2138 aguentou 82% (2019+ 83%, n1093; cima 88 baixo 79) | até ao fecho a favor +0.020E±0.010 (2019+ +0.013) | já devolveu 0.41E | ainda dá 0.14E
+  depois de chegar à zona 0, 1ª vez que P>=0.9: n1945 aguentou 89% (2019+ 89%, n981; cima 91 baixo 87) | até ao fecho a favor +0.012E±0.010 (2019+ -0.001) | já devolveu 0.47E | ainda dá 0.11E
+  depois de chegar à zona 1, 1ª vez que P>=0.6: n1548 aguentou 66% (2019+ 68%, n803; cima 75 baixo 61) | até ao fecho a favor +0.015E±0.013 (2019+ +0.009) | já devolveu 0.31E | ainda dá 0.14E
+  depois de chegar à zona 1, 1ª vez que P>=0.7: n1495 aguentou 74% (2019+ 77%, n780; cima 82 baixo 71) | até ao fecho a favor +0.018E±0.012 (2019+ +0.012) | já devolveu 0.34E | ainda dá 0.13E
+  depois de chegar à zona 1, 1ª vez que P>=0.8: n1412 aguentou 82% (2019+ 83%, n731; cima 86 baixo 80) | até ao fecho a favor +0.020E±0.012 (2019+ +0.016) | já devolveu 0.37E | ainda dá 0.12E
+  depois de chegar à zona 1, 1ª vez que P>=0.9: n1283 aguentou 88% (2019+ 88%, n657; cima 89 baixo 87) | até ao fecho a favor +0.004E±0.012 (2019+ -0.012) | já devolveu 0.44E | ainda dá 0.10E
+  depois de chegar à zona 2, 1ª vez que P>=0.6: n779 aguentou 64% (2019+ 68%, n409; cima 74 baixo 62) | até ao fecho a favor -0.013E±0.018 (2019+ -0.007) | já devolveu 0.28E | ainda dá 0.13E
+  depois de chegar à zona 2, 1ª vez que P>=0.7: n751 aguentou 71% (2019+ 74%, n395; cima 81 baixo 68) | até ao fecho a favor -0.009E±0.018 (2019+ -0.004) | já devolveu 0.31E | ainda dá 0.12E
+  depois de chegar à zona 2, 1ª vez que P>=0.8: n711 aguentou 78% (2019+ 81%, n370; cima 86 baixo 76) | até ao fecho a favor -0.011E±0.018 (2019+ -0.004) | já devolveu 0.35E | ainda dá 0.11E
+  depois de chegar à zona 2, 1ª vez que P>=0.9: n641 aguentou 85% (2019+ 85%, n335; cima 86 baixo 84) | até ao fecho a favor -0.020E±0.019 (2019+ -0.038) | já devolveu 0.40E | ainda dá 0.08E
+  até onde ainda pode ir (dito -> passou): [(0.1, 12.6, 157896), (0.2, 21.3, 151130), (0.5, 48.5, 126723)]
+   por hora, 20%: [(5, 24), (11, 23), (17, 23), (23, 23), (29, 23), (35, 23), (41, 23), (47, 23), (53, 22), (59, 22), (65, 22), (71, 23), (77, 23), (83, 22), (89, 22), (95, 22), (101, 22), (107, 22), (113, 22), (119, 23), (125, 22), (131, 22), (137, 22), (143, 23), (149, 23), (155, 23), (161, 22), (167, 23), (173, 22), (179, 22), (185, 22), (191, 21), (197, 19), (203, 18), (209, 18), (215, 17), (221, 16), (227, 17), (233, 15), (239, 14), (245, 15), (251, 14), (257, 12), (263, 6), (269, 0)]
