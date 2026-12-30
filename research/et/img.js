@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'),fs=require('fs'),D=__dirname+'/',v=JSON.parse(fs.readFileSync(D+'v3.json'));
+const W=1125,H=615,L=8,R=230,T=14,B=30,n=v.length,k=(W-L-R)/n,y0=27950,y1=28352,X=i=>L+(i+.5)*k,Y=p=>T+(y1-p)/(y1-y0)*(H-T-B),at=m=>L+(m-v[0][0])/3*k,f=p=>p.toLocaleString('pt-PT',{minimumFractionDigits:2}).replace(/^(\d\d)(\d{3})/,'$1 $2').replace(/\./g,' ');
+const cz='#4b5563',az='#2b5fd9';let s='';
+for(let p=28000;p<=28350;p+=50)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#eef0f3"/>`;
+const a=at(936),b=at(969);s+=`<rect x="${a}" width="${b-a}" y="${Y(28262.75)}" height="${Y(28236.75)-Y(28262.75)}" fill="#6b7280" opacity=".25"/><rect x="${a}" width="${b-a}" y="${Y(28236.75)}" height="${Y(27989)-Y(28236.75)}" fill="${az}" opacity=".10"/>`;
+v.forEach(([m,o,h,l,c],i)=>{const w=k*.6,x=X(i);s+=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${cz}"/><rect x="${x-w/2}" y="${Y(Math.max(o,c))}" width="${w}" height="${Math.max(1,Math.abs(Y(o)-Y(c)))}" fill="${c>=o?'#fff':cz}" stroke="${cz}"/>`});
+const li=(p,x,c,t)=>s+=`<line x1="${x}" x2="${W-R+6}" y1="${Y(p)}" y2="${Y(p)}" stroke="${c}" stroke-width="${t||1}"/>`;
+s+=`<line x1="${L}" x2="${at(936)}" y1="${Y(28322.25)}" y2="${Y(28322.25)}" stroke="#111827"/><text x="${L+4}" y="${Y(28322.25)-6}" font-size="14" fill="#111827">High das 5:00 às 9:30</text><text x="${at(937)}" y="${Y(28333)+4}" font-size="14" fill="#111827">Sweep às 9:32</text>`;
+const E=[[28262.75,at(936),'#6b7280','Stop do 3m',0],[28255.5,at(934),cz,'ET 2m às 9:34',0],[28236.75,at(936),az,'ET 3m às 9:36',1],[28140.5,at(940),cz,'ET 5m às 9:40',0],[27989,at(936),'#111827','Low da noite',0]];let u=-99;
+for(const [p,x,c,t,g] of E){li(p,x,c,g?1.6:1);let y=Math.max(Y(p)+(p===28262.75?-6:5),u+18);u=y;s+=`<text x="${W-R+12}" y="${y}" font-size="14" fill="${c}" ${g?'font-weight="600"':''}>${t}</text><text x="${W-6}" y="${y}" font-size="14" fill="${c}" text-anchor="end" ${g?'font-weight="600"':''}>${f(p)}</text>`}
+for(const [m,t] of [[870,'8:30'],[900,'9:00'],[930,'9:30'],[960,'10:00']])s+=`<text x="${at(m)+k/2}" y="${H-9}" font-size="13" fill="#6b7280" text-anchor="middle">${t}</text>`;
+(async()=>{const br=await chromium.launch(),pg=await br.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});await pg.setContent(`<body style="margin:0;background:#fff;font-family:Inter,Arial,sans-serif"><svg width="${W}" height="${H}" style="display:block">${s}</svg>`);await pg.screenshot({path:D+'et.png'});await br.close()})();

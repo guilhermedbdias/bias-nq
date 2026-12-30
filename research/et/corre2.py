@@ -39,7 +39,8 @@ if __name__=="__main__":
             print(f"  {n}m n {len(g):5}",*[f"{c} {pc(g['v'+c])}/{pc(g['xv'+c])} {np.nanmean(g['g'+c]):+.2f}/{np.nanmean(g['xg'+c]):+.2f} |" for c in("s2","c2","c3","so","sn","cn")],"ep",round(100*.5/len(g)**.5,1))
     J={"n_dias":N,"de":str(K[0].date()),"ate":str(K[-1].date()),"sweeps":{},"t":{},"stop":{}}
     for w in(0,1,2): s=S if w==2 else S[S.w==w]; J["sweeps"][w]=[len(s),int(s.d.nunique())]
-    CASO={"tudo":q.w>=0,"antes":q.w==0,"depois":q.w==1,"tirou":q.tirou,"igual":q.igual}
+    q["fv"]=q.corpo/q.rm; q["forte"]=q.fv>q.tf.map({n:q[q.tf==n].fv.quantile(2/3) for n in TF})
+    CASO={"tudo":q.w>=0,"forte":q.forte,"antes":q.w==0,"depois":q.w==1,"tirou":q.tirou,"igual":q.igual}
     for cn_,m in CASO.items():
         for y in("2010","2019","2023"):
             g=q[m&(q.d>=y)]; L=[]
