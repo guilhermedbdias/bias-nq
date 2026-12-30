@@ -1,0 +1,266 @@
+//@version=6
+// LVN dos dias anteriores: preços onde quase não houve negócio, entre duas zonas com muito.
+// 1. Junta as velas de 1 minuto do dia e espalha o volume de cada uma do seu mínimo ao seu máximo, em 240 linhas.
+// 2. Alisa o perfil e procura os vales, com a fundura medida contra o pico mais baixo dos dois lados.
+// 3. Faz tudo outra vez só com os minutos pares e só com os ímpares. Um LVN só conta se aparecer nas duas metades.
+// Conferido em 39 dias de NQ: 52 de 53 níveis confirmados existem também no volume do MNQ. Dos não confirmados, 6 de 11.
+// O nível está bem medido, mas não segura o preço sozinho: em 15 anos o preço virou lá 49% das vezes, igual a um preço ao acaso.
+indicator("NQ Hub · LVN dos dias anteriores", "LVN", overlay = true, max_lines_count = 500, max_boxes_count = 500, max_labels_count = 500, max_polylines_count = 100)
+
+int    dias  = input.int(5, "Quantos dias anteriores", minval = 1, maxval = 20)
+string parte = input.string("Dia inteiro", "Perfil de", options = ["Dia inteiro", "Só das 09:30 às 16:00"], tooltip = "O dia inteiro começa às 18:00 de Nova Iorque.")
+int    fund  = input.int(30, "Fundura mínima do buraco (%)", minval = 15, maxval = 90, tooltip = "30 quer dizer que ali houve 30% menos volume, ou ainda menos, do que nos picos de cada lado. Mais alto: menos linhas, só as mais claras.")
+bool   duas  = input.bool(true, "Só os confirmados nas duas metades do dia", tooltip = "Tira os buracos que aparecem por acaso. Num dia sem nenhum buraco claro não sai linha nenhuma, e é mesmo assim.")
+bool   para  = input.bool(false, "Parar a linha quando o preço a atravessa")
+bool   verB  = input.bool(true, "Mostrar a largura do buraco")
+bool   verP  = input.bool(true, "Mostrar o perfil de cada dia", tooltip = "Serve para confirmares com os olhos: o LVN tem de cair no vale do perfil.")
+color  cor   = input.color(#3f51b5, "Cor")
+int    larg  = input.int(1, "Grossura", minval = 1, maxval = 3)
+
+string NY = "America/New_York"
+color  fg = chart.fg_color
+int    tf = timeframe.in_seconds()
+bool   serve = timeframe.isintraday and tf <= 3600
+bool   ny = parte != "Dia inteiro"
+int    N  = 240                                    // linhas do perfil
+float  SG = 0.02 * N                               // alisamento: 2% do tamanho do dia
+int    PERTO = 3                                   // linhas de diferença aceites entre as duas metades
+
+f_min(int t) => (hour(t, NY) * 60 + minute(t, NY) + 360) % 1440        // minutos desde as 18:00
+
+type Lvn
+    float p
+    float a
+    float b
+    float f
+    string d
+    bool  vivo
+    bool  tocado
+    line  l
+    box   z
+
+// Velas de 1 minuto dentro de cada vela do gráfico
+[qh, ql, qv, qt] = request.security_lower_tf(syminfo.tickerid, tf < 60 ? timeframe.period : "1", [high, low, volume, time])
+
+var array<float> H = array.new<float>()
+var array<float> W = array.new<float>()
+var array<float> V = array.new<float>()
+var int t0 = na
+var array<Lvn>      Z  = array.new<Lvn>()
+var array<int>      zD = array.new<int>()          // quantos LVN deu cada dia guardado
+var array<polyline> PP = array.new<polyline>()
+var array<label>    E  = array.new<label>()
+
+// Perfil: volume de cada vela espalhado por igual do mínimo ao máximo. qual = 0 minutos pares, 1 ímpares
+f_perfil(float base, float st, int qual) =>
+    array<float> d = array.new<float>(N + 1, 0.0)
+    array<float> r = array.new<float>(N + 1, 0.0)
+    int i = qual
+    int n = H.size()
+    while i < n
+        float a = math.max(0.0, math.min((W.get(i) - base) / st, N))
+        float b = math.max(0.0, math.min((H.get(i) - base) / st, N))
+        b := math.max(b, math.min(a + 0.000001, N))
+        a := math.min(a, b - 0.000000001)
+        float w = V.get(i) / (b - a)
+        int ia = int(math.min(math.floor(a), N - 1))
+        int ib = int(math.min(math.floor(b), N - 1))
+        d.set(ia, d.get(ia) + w)
+        d.set(ib, d.get(ib) - w)
+        r.set(ia, r.get(ia) - w * (a - ia))
+        r.set(ib, r.get(ib) + w * (b - ib))
+        i += 2
+    array<float> p = array.new<float>(N, 0.0)
+    float s = 0.0
+    for k = 0 to N - 1
+        s += d.get(k)
+        p.set(k, math.max(0.0, s + r.get(k)))
+    p
+
+f_nucleo() =>
+    int r = int(math.ceil(3 * SG))
+    array<float> k = array.new<float>()
+    for i = -r to r
+        k.push(math.exp(-0.5 * math.pow(i / SG, 2)))
+    float s = k.sum()
+    for i = 0 to 2 * r
+        k.set(i, k.get(i) / s)
+    k
+var array<float> G = f_nucleo()
+
+f_alisa(array<float> p) =>
+    int r = int((G.size() - 1) / 2)
+    array<float> q = array.new<float>(N, 0.0)
+    for i = 0 to N - 1
+        float s = 0.0
+        for j = -r to r
+            s += p.get(int(math.max(0, math.min(N - 1, i + j)))) * G.get(j + r)
+        q.set(i, s)
+    q
+
+// Vales com pico dos dois lados. Devolve linha, fundura e bordas (até 25% da subida)
+f_vales(array<float> q, float minimo) =>
+    array<int>   vc = array.new<int>()
+    array<float> vf = array.new<float>()
+    array<int>   va = array.new<int>()
+    array<int>   vb = array.new<int>()
+    int i = 1
+    while i < N - 1
+        if q.get(i) < q.get(i - 1)
+            int j = i
+            while j < N - 1 and q.get(math.min(j + 1, N - 1)) == q.get(i)
+                j += 1
+            if j < N - 1 and q.get(math.min(j + 1, N - 1)) > q.get(i)
+                int   c  = int(math.floor((i + j) / 2))
+                float y  = q.get(c)
+                float pe = y
+                float pd = y
+                int   k  = c
+                while k > 0 and q.get(math.max(k - 1, 0)) >= y
+                    k -= 1
+                    pe := math.max(pe, q.get(k))
+                k := c
+                while k < N - 1 and q.get(math.min(k + 1, N - 1)) >= y
+                    k += 1
+                    pd := math.max(pd, q.get(k))
+                float topo = math.min(pe, pd)
+                float f = topo > 0 ? 1 - y / topo : 0.0
+                if f >= minimo
+                    float lm = y + 0.25 * (topo - y)
+                    int a = c
+                    int b = c
+                    while a > 0 and q.get(math.max(a - 1, 0)) <= lm
+                        a -= 1
+                    while b < N - 1 and q.get(math.min(b + 1, N - 1)) <= lm
+                        b += 1
+                    vc.push(c)
+                    vf.push(f)
+                    va.push(a)
+                    vb.push(b)
+            i := j + 1
+        else
+            i += 1
+    [vc, vf, va, vb]
+
+f_tem(array<int> v, int c) =>
+    bool ok = false
+    for k in v
+        if math.abs(k - c) <= PERTO
+            ok := true
+    ok
+
+f_dia(int t) =>
+    int u = t + 28800000                           // o dia que começa às 18:00 tem a data do dia seguinte
+    int w = dayofweek(u, NY)
+    (w == 1 ? "dom" : w == 2 ? "seg" : w == 3 ? "ter" : w == 4 ? "qua" : w == 5 ? "qui" : w == 6 ? "sex" : "sáb") + " " + str.tostring(dayofmonth(u, NY))
+
+int  x    = f_min(time)
+bool nova = serve and (na(x[1]) or x < x[1])
+int  fim  = time + 12 * tf * 1000
+
+// ───── Começa um dia: calcula os LVN do que acabou ─────
+if nova
+    if H.size() >= (ny ? 200 : 600) and not na(t0)
+        float base = W.min()
+        float topo = H.max()
+        float st   = (topo - base) / N
+        if st > 0 and V.sum() > 0
+            array<float> p0 = f_perfil(base, st, 0)
+            array<float> p1 = f_perfil(base, st, 1)
+            array<float> pt = array.new<float>(N, 0.0)
+            for k = 0 to N - 1
+                pt.set(k, p0.get(k) + p1.get(k))
+            array<float> q = f_alisa(pt)
+            [vc, vf, va, vb] = f_vales(q, fund / 100)
+            [c0, f0, a0, b0] = f_vales(f_alisa(p0), fund / 100 * 0.6)
+            [c1, f1, a1, b1] = f_vales(f_alisa(p1), fund / 100 * 0.6)
+            string nd = f_dia(t0)
+            int    n  = 0
+            if vc.size() > 0
+                for k = 0 to vc.size() - 1
+                    if not duas or (f_tem(c0, vc.get(k)) and f_tem(c1, vc.get(k)))
+                        float p = math.round_to_mintick(base + (vc.get(k) + 0.5) * st)
+                        float a = base + va.get(k) * st
+                        float b = base + (vb.get(k) + 1) * st
+                        line  l = line.new(time, p, fim, p, xloc = xloc.bar_time, color = cor, width = larg)
+                        box   z = verB ? box.new(time, b, fim, a, xloc = xloc.bar_time, border_color = color.new(cor, 100), bgcolor = color.new(cor, 92)) : na
+                        Z.push(Lvn.new(p, a, b, vf.get(k), nd, true, false, l, z))
+                        n += 1
+            zD.push(n)
+            if verP
+                array<chart.point> P = array.new<chart.point>()
+                float mx = q.max()
+                int   lg = ny ? 5400000 : 21600000
+                P.push(chart.point.from_time(t0, base))
+                for k = 0 to N - 1
+                    P.push(chart.point.from_time(t0 + int(q.get(k) / mx * lg), base + (k + 0.5) * st))
+                P.push(chart.point.from_time(t0, topo))
+                PP.push(polyline.new(P, closed = true, xloc = xloc.bar_time, line_color = color.new(fg, 100), fill_color = color.new(fg, 88)))
+                if PP.size() > dias
+                    polyline.delete(PP.shift())
+            if zD.size() > dias
+                int fora = zD.shift()
+                while fora > 0
+                    Lvn v = Z.shift()
+                    line.delete(v.l)
+                    box.delete(v.z)
+                    fora -= 1
+    H.clear()
+    W.clear()
+    V.clear()
+    t0 := na
+
+// ───── Guarda os minutos do dia ─────
+if serve and qh.size() > 0 and barstate.isconfirmed
+    for i = 0 to qh.size() - 1
+        int m = f_min(qt.get(i))
+        if not ny or (m >= 930 and m < 1320)
+            if na(t0)
+                t0 := qt.get(i)
+            H.push(qh.get(i))
+            W.push(ql.get(i))
+            V.push(nz(qv.get(i)))
+
+// ───── Prolonga as linhas e vê quais já foram tocadas ─────
+string aviso = ""
+if Z.size() > 0
+    for v in Z
+        if v.vivo
+            v.l.set_x2(fim)
+            if verB
+                v.z.set_right(fim)
+            if barstate.isconfirmed and not v.tocado and low <= v.p and high >= v.p
+                v.tocado := true
+                aviso += (aviso == "" ? "" : ", ") + v.d + " em " + str.tostring(v.p, format.mintick)
+                v.l.set_color(color.new(cor, 55))
+                if para
+                    v.vivo := false
+                    v.l.set_x2(time)
+                    if verB
+                        v.z.set_right(time)
+if aviso != ""
+    alert(syminfo.ticker + ": o preço chegou ao LVN de " + aviso, alert.freq_once_per_bar_close)
+
+// ───── Nomes por cima da linha, à direita. Linhas quase coladas partilham o nome ─────
+f_dica(Lvn v) => "Buraco de volume de " + v.d + " em " + str.tostring(v.p, format.mintick) + ". Houve " + str.tostring(v.f * 100, "0") + "% menos volume do que nos picos de cada lado. Vai de " + str.tostring(v.a, "0") + " a " + str.tostring(v.b, "0") + (v.tocado ? ". O preço já lá voltou." : ". O preço ainda não voltou lá.")
+if barstate.islast
+    while E.size() > 0
+        label.delete(E.pop())
+    if Z.size() > 0
+        array<float> pr = array.new<float>()
+        for v in Z
+            pr.push(v.p)
+        array<int> od = pr.sort_indices(order.ascending)
+        string t = ""
+        string s = ""
+        for k = 0 to od.size() - 1
+            Lvn v = Z.get(od.get(k))
+            t += (t == "" ? "LVN " : " + ") + v.d
+            s += (s == "" ? "" : "\n") + f_dica(v)
+            bool cola = k < od.size() - 1 and pr.get(od.get(math.min(k + 1, od.size() - 1))) - v.p < 0.0008 * close
+            if not cola
+                E.push(label.new(v.l.get_x2(), v.p, t, xloc = xloc.bar_time, style = label.style_label_lower_right, color = color.new(cor, 100), textcolor = v.tocado ? color.new(cor, 35) : cor, size = size.small, tooltip = s))
+                t := ""
+                s := ""
+    if not serve
+        E.push(label.new(time, high, "O LVN precisa de um gráfico entre 1 minuto e 1 hora", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(fg, 100), textcolor = fg))
