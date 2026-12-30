@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ET · NQ Hub</title><link rel="stylesheet" href="app.css?v=34"><style>
+.fl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:980px;margin:0 0 24px}.fl label{display:block;margin:0 0 5px}.fl select{width:100%}
+.bb{display:grid;grid-template-columns:210px 1fr 62px;gap:14px 16px;align-items:center;max-width:860px;margin:0 0 14px}.bb b{font-weight:650;display:block}.bb small{color:var(--mut);font-size:13.5px;display:block;line-height:1.35}.bb .t{position:relative;height:22px}.bb .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bb .t u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gam);box-shadow:0 0 0 1.5px var(--bg)}.bb .v{text-align:right;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
+.key i.m{width:3px;height:14px;background:var(--gam);vertical-align:-3px}.big{font-size:15.5px;max-width:70ch}figure{margin:0 0 16px;max-width:1000px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px}#ul td{white-space:nowrap}#ul small{color:var(--mut);font-size:13px;margin-left:6px}
+@media(max-width:760px){.fl{grid-template-columns:1fr 1fr}.bb{grid-template-columns:1fr 54px;gap:4px 12px}.bb>div:nth-child(3n+1){grid-column:1/-1;margin-top:8px}#ct th,#ct td,#ul th,#ul td{padding-right:8px}#ul small{display:block;margin:0}#ul th,#ul td{padding-right:6px}}</style></head><body data-p="et">
+<main id="app"><h1>ET de 2, 3 e 5 minutos</h1><p class="lead">O entry trigger na NY AM, das 8:30 às 11:00 de Nova Iorque: quantas vezes aparece em cada timeframe e quantas vezes resulta.</p>
+
+<section style="margin-top:26px"><h2>Qual aparece mais</h2><p class="big" id="qt">A carregar os dados…</p>
+<div class="scroll"><table id="ct" style="max-width:860px"><thead><tr><th>ET</th><th class="r">Vezes</th><th class="r">Sweeps que deram ET</th><th class="r">Dias com ET</th><th class="r">Stop de agora</th></tr></thead><tbody id="cn"></tbody></table></div><p class="mut" id="cs" style="margin-top:12px;max-width:70ch"></p></section>
+
+<section><h2 id="tt">Qual resulta mais</h2>
+<div class="fl"><div><label for="fc">Situação</label><select id="fc"><option value="tudo">Todos os ET</option><option value="antes">Sweep das 8:30 às 9:30</option><option value="depois">Sweep das 9:30 às 11:00</option><option value="forte">Vela do ET grande</option><option value="tirou">Tirou o extremo da noite</option><option value="igual">Como o teu exemplo</option></select></div>
+<div><label for="fa">Alvo</label><select id="fa"><option value="1">1R</option><option value="2" selected>2R</option><option value="3">3R</option><option value="o">Outro lado do pre market</option><option value="n">High ou low da noite</option></select></div>
+<div><label for="fs">Stop</label><select id="fs"><option value="c">No corpo</option><option value="s">No pavio</option></select></div>
+<div><label for="fy">Período</label><select id="fy"><option value="2010">Desde 2010</option><option value="2019">Desde 2019</option><option value="2023">Desde 2023</option></select></div></div>
+<div id="bars"></div><div class="key"><span><i style="background:var(--ink)"></i>Chegou ao alvo antes do stop</span><span><i class="m"></i>Ao acaso, à mesma hora e com o mesmo stop e alvo</span></div>
+<p class="big" id="ag"></p></section>
+
+<section><h2>O teu exemplo</h2><figure><img src="tv/et.png?v=34" width="2250" height="1230" alt="NQ a 3 minutos no dia 21 de dezembro: sweep do high das 5:00 às 9:30, ET de 2, 3 e 5 minutos e queda até ao low da noite" loading="lazy"><figcaption>21 de dezembro de 2026, MNQ a 3 minutos, horas de Nova Iorque. As regras deram o ET de 3m na mesma vela e ao mesmo preço que tu. Até ao low da noite foram 9,5R no 3m, 6R no 2m e 1,2R no 5m, com o stop no corpo.</figcaption></figure><p class="big" id="ex"></p></section>
+
+<section><h2>O que podes usar</h2><dl id="us" style="max-width:860px"></dl></section>
+
+<section><h2>Dias para confirmares</h2><p class="mut">De 21 a 30 de dezembro. Hora de entrada de cada ET, em Nova Iorque, e se o preço chegou ao outro lado do pre market antes de passar o pavio do sweep.</p><div class="scroll"><table id="ul" style="max-width:860px"><thead><tr><th>Dia</th><th>Lado</th><th class="r">Sweep</th><th class="r">ET 2m</th><th class="r">ET 3m</th><th class="r">ET 5m</th></tr></thead><tbody id="ud"></tbody></table></div></section>
+
+<section><h2>Como contei</h2><dl style="max-width:860px">
+<div><dt>Sweep</dt><dd>O preço passa o high ou o low feito desde as 5:00. Se passar antes das 9:30, uso o das 5:00 às 8:30. Depois das 9:30, uso o das 5:00 às 9:30.</dd></div>
+<div><dt>ET</dt><dd>A primeira vela, de 2, 3 ou 5 minutos, que fecha de volta para dentro e abaixo da abertura da última vela de subida do sweep. Num sweep do low é ao contrário. Entrada na abertura da vela seguinte, até às 11:00.</dd></div>
+<div><dt>Stop no corpo</dt><dd>Acima do corpo mais alto entre essa última vela e a do ET, como no teu exemplo. No pavio é acima do máximo do sweep.</dd></div>
+<div><dt>Alvo por atingir</dt><dd>Se às 16:00 não foi ao alvo nem ao stop, conta como não chegou. Se o preço já tinha passado o alvo quando a vela fechou, o trade não conta.</dd></div>
+<div><dt>Como o teu exemplo</dt><dd>Sweep depois das 9:30, com o high ou low da noite protegido, já com RBOS, e ainda por tirar.</dd></div>
+<div><dt>Média</dt><dd>Em R, já com 1 ponto de custo por trade.</dd></div>
+<div><dt>Dados</dt><dd id="da"></dd></div></dl></section>
+</main>
+<script src="app.js?v=34"></script><script src="sync.js?v=34"></script>
+<script>
+var X=null,T=[2,3,5];function pc(v){return nf(v,0)+'%'}function rr(v){return (v<0?'−':'+')+nf(Math.abs(v),2)+'R'}
+function med(L,s,a){return L[2+X.cs.indexOf(s+a)]}
+function lis(f){return T.map(function(n,i){return (i?i===2?' e ':', ':'')+f(n,i)}).join('')}
+function ve(){
+ var s=$('fs').value,a=$('fa').value,L=X.t[$('fc').value+$('fy').value],M=L.map(function(l){return med(l,s,a)}),mx=Math.max.apply(0,M.map(function(m){return Math.max(m[0],m[1])})),k=88/mx,mn=Math.min(L[0][0],L[1][0],L[2][0]);
+ $('tt').textContent='Chega ao alvo em '+lis(function(n,i){return pc(M[i][0])+' ('+n+'m)'});
+ $('bars').innerHTML='<div class="bb">'+T.map(function(n,i){var m=M[i];return '<div><b>'+n+' minutos</b><small>'+nf(L[i][0])+' ET, média '+rr(m[2])+'</small></div><div class="t" role="img" aria-label="'+n+' minutos: '+pc(m[0])+'. Ao acaso: '+pc(m[1])+'"><i style="width:'+m[0]*k+'%"></i><u style="left:calc('+m[1]*k+'% - 1px)"></u></div><div class="v">'+pc(m[0])+'</div>'}).join('')+'</div>';
+ var e={1:50,2:33,3:25}[a],d=M.map(function(m){return m[0]-m[1]}),lim=100/Math.sqrt(mn);
+ $('ag').innerHTML='Ao acaso seriam '+lis(function(n,i){return pc(M[i][1])})+'. '+(e?'Com '+a+'R tens de acertar <b>'+e+'%</b> só para empatar. ':'A percentagem sobe com o timeframe porque o ET sai mais tarde: o stop fica mais longe e o alvo mais perto. ')+(mn<500?'São poucos casos, não ligues a diferenças pequenas. ':'')+(d.every(function(x){return x>lim})?'Aqui os três ficam acima do acaso.':d.every(function(x){return x<-lim})?'Aqui os três ficam abaixo do acaso.':'');
+}
+J('et.json').then(function(d){X=d;var A=d.t.tudo2010,o='o';
+ ['fc','fa','fs','fy'].forEach(function(k){$(k).onchange=ve});ve();
+ $('qt').innerHTML='O de <b>2 minutos</b>. Em '+nf(d.n_dias)+' dias houve '+nf(d.sweeps[2][0])+' sweeps na NY AM e o ET saiu '+lis(function(n,i){return nf(A[i][0])+' vezes no '+n+'m'})+'.';
+ $('cn').innerHTML=T.map(function(n,i){return '<tr><td style="white-space:nowrap"><b>'+n+' min</b></td><td class="r">'+nf(A[i][0])+'</td><td class="r">'+pc(100*A[i][0]/d.sweeps[2][0])+'</td><td class="r">'+pc(100*A[i][1]/d.n_dias)+'</td><td class="r">'+d.stop[n][1]+' pts</td></tr>'}).join('');
+ var G=d.t.igual2010;$('ex').innerHTML='Houve <b>'+nf(d.dias_igual)+' dias</b> como este, com sweep depois das 9:30 e o high ou low da noite protegido: '+lis(function(n,i){return nf(G[i][0])+' ET de '+n+'m'})+'. Com o stop no corpo, chegaram ao outro extremo da noite em '+lis(function(n,i){return '<b>'+pc(med(G[i],'c','n')[0])+'</b>'})+' das vezes. Ao acaso seriam '+lis(function(n,i){return pc(med(G[i],'c','n')[1])})+'.';
+ $('cs').textContent='Stop no corpo: valor típico dos últimos 250 dias, em ET depois das 9:30. Com o stop no pavio são '+lis(function(n){return d.stop[n][0]})+' pontos. Um dia pode ter mais do que um sweep.';
+ var g=function(c,i){return med(d.t[c+'2010'][i],'s',o)},v=function(m){return '<b>'+pc(m[0])+'</b> <span class="mut">(ao acaso '+pc(m[1])+')</span>'},F=d.forca,R2=d.t.tudo2010.map(function(l){return med(l,'c',2)});
+ $('us').innerHTML=[['Vela grande','É o que mais ajuda. Com uma vela de ET grande, o 3m chega ao outro lado do pre market em '+v(g('forte',1))+'. Aconteceu nos três timeframes e em todos os períodos. Com dias de 400 pontos, grande é um corpo acima de '+lis(function(n){return Math.round(F[n][1]*400)+' ('+n+'m)'})+' pontos.'],
+ ['Vela pequena','Com uma vela pequena o 3m só chega em <b>'+pc(F[3][4][3])+'</b> <span class="mut">(ao acaso '+pc(F[3][4][4])+')</span>.'],
+ ['Extremo da noite','Se o sweep tirou mesmo o high ou o low da noite, o 3m chega ao outro lado em '+v(g('tirou',1))+'. Se esse extremo ficou protegido e por tirar, como no teu dia 21, em '+v(g('igual',1))+'. Pode ser porque o preço ainda o vai buscar.'],
+ ['2, 3 ou 5','Em 2R acertam '+lis(function(n,i){return pc(R2[i][0])})+': nenhum ganha aos outros. Quando saem os três, o 3m vem em média '+nf(d.espera[0],0)+' minutos depois do 2m e o 5m '+nf(d.espera[1],0)+' minutos depois. Escolhe pelo stop que a tua conta aguenta.'],
+ ['Sozinho não chega','A média dá '+lis(function(n,i){return rr(R2[i][2])})+' por trade. O ET serve para entrar depois de já teres a leitura, não para decidir o lado.'],
+ ['Short ou long','Dá quase igual: no 3m, 2R em '+pc(d.lado.short[1][1])+' dos shorts e '+pc(d.lado.long[1][1])+' dos longs.']].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
+ var RS=['stop','chegou','','já passado'];
+ $('ud').innerHTML=d.ult.slice().reverse().map(function(r){return '<tr><td>'+dday(r[0],{day:'numeric',month:'short'})+'</td><td>'+(r[1]<0?'Short':'Long')+'</td><td class="r">'+r[2]+'</td>'+[0,1,2].map(function(i){return '<td class="r">'+(r[3][i]?r[3][i]+'<small>'+RS[r[4][i]]+'</small>':'<span class="mut">sem ET</span>')+'</td>'}).join('')+'</tr>'}).join('');
+ $('da').textContent='Índice Nasdaq-100 ao minuto (CFD), de '+dday(d.de,{day:'numeric',month:'long',year:'numeric'})+' a '+dday(d.ate,{day:'numeric',month:'long',year:'numeric'})+'. Em 20 ET de 5 minutos que comparei com o NQ, os 20 existem nos dois e 19 deram à mesma hora. A tabela dos dias para confirmares é o NQ. Faltam as semanas em que Londres e Nova Iorque mudam a hora em datas diferentes.';
+}).catch(fail);
+</script></body></html>
