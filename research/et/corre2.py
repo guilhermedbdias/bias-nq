@@ -47,6 +47,18 @@ if __name__=="__main__":
                 h=g[g.tf==n]; L.append([len(h),int(h.d.nunique())]+[[round(100*np.nanmean(h["v"+c]),1),round(100*np.nanmean(h["xv"+c]),1),round(float(np.nanmean(h["g"+c])),2),round(float(np.nanmean(h["xg"+c])),2)] for c in CS])
             J["t"][cn_+y]=L
     J["cs"]=CS; J["lado"]={ld:[[len(h),round(100*np.nanmean(h.vc2),1),round(100*np.nanmean(h.vso),1)] for n in TF for h in[q[(q.tf==n)&(q.lado==(-1 if ld=="short" else 1))]]] for ld in("short","long")}
+    q["fv"]=q.corpo/q.rm; J["forca"]={}; hj=np.mean([RM[k] for k in K[-20:]]); print("\ndia médio agora",round(hj))
+    for n in TF:
+        h=q[q.tf==n]; a,b=h.fv.quantile([1/3,2/3]); J["forca"][n]=[round(a,3),round(b,3),round(a*hj),round(b*hj)]
+        for y0,y1 in(("2010","2027"),("2010","2015"),("2015","2019"),("2019","2023"),("2023","2027")):
+            L=[]
+            for nm,m in(("fraca",h.fv<=a),("média",(h.fv>a)&(h.fv<=b)),("forte",h.fv>b)):
+                g=h[m&(h.d>=y0)&(h.d<y1)]; L.append(f"{nm} n{len(g)} "+" ".join(f"{c} {pc(g['v'+c])}/{pc(g['xv'+c])} {np.nanmean(g['g'+c]):+.2f}" for c in("c2","s2","so")))
+                if y0=="2010" and y1=="2027": J["forca"][n].append([len(g)]+[round(100*np.nanmean(g[p+c]),1) for c in("c2","so") for p in("v","xv")]+[round(float(np.nanmean(g["gc2"])),2)])
+            print(f"  {n}m {y0}-{y1} corte {a:.3f} {b:.3f} = {a*hj:.0f} e {b*hj:.0f} pts |"," | ".join(L))
+    for y0,y1 in(("2010","2019"),("2019","2027")):
+        for nm,m in(("tirou+forte",q.tirou),("por tirar+forte",q.livre)):
+            for n in TF: g=q[m&(q.tf==n)&(q.fv>J["forca"][n][1])&(q.d>=y0)&(q.d<y1)]; print("  ",y0,nm,n,len(g),*[f"{c} {pc(g['v'+c])}/{pc(g['xv'+c])} {np.nanmean(g['g'+c]):+.2f}" for c in("c2","s2","so")])
     u=q[q.d>=K[-250]]
     for n in TF: h=u[(u.tf==n)&(u.w==1)]; J["stop"][n]=[round(h.ds.median()),round(h.dc.median()),len(h)]; h=u[u.tf==n]; print("últimos 250 dias",n,"ET",len(h),"dias",h.d.nunique(),"stop",J["stop"][n])
     a=q.groupby([q.d.dt.year,"tf"]).size().unstack(); print(a.to_string()); J["ano"]={int(i):[int(v) for v in r] for i,r in zip(a.index,a.values)}
