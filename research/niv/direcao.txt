@@ -1,0 +1,42 @@
+
+AM 08:30: dias em que o main move ainda não começou 3739 | arranca sem tirar nada 29.9% | tira do lado contrário antes de arrancar 57.9% | tira os dois lados 22.2%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(10.4), 604), '(0.02, 0.05]': (np.float64(17.2), 1357), '(0.05, 0.1]': (np.float64(34.6), 1048), '(0.1, 0.2]': (np.float64(58.9), 564), '(0.2, 3.0]': (np.float64(75.9), 166)} por ano {2014: np.float64(26.1), 2017: np.float64(32.7), 2020: np.float64(30.2), 2023: np.float64(29.5), 2025: np.float64(30.2)}
+   lado do main move: AUC fora da amostra 0.477 (árvores 0.495), por bloco [0.459, 0.479, 0.46, 0.475, 0.543], acerta 49.3% contra 51.8% a dizer sempre o mesmo; com certeza acima de 60%: 63.6% em 33 dias
+   arranca sem tirar nada: AUC fora da amostra 0.744 (árvores 0.768), por bloco [0.706, 0.76, 0.733, 0.742, 0.785], acerta 75.5% contra 70.3% a dizer sempre o mesmo; com certeza acima de 60%: 79.1% em 2618 dias
+
+AM 09:00: dias em que o main move ainda não começou 2454 | arranca sem tirar nada 19.0% | tira do lado contrário antes de arrancar 74.9% | tira os dois lados 26.4%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(3.3), 363), '(0.02, 0.05]': (np.float64(6.8), 855), '(0.05, 0.1]': (np.float64(16.1), 720), '(0.1, 0.2]': (np.float64(46.5), 372), '(0.2, 3.0]': (np.float64(74.3), 144)} por ano {2014: np.float64(13.4), 2017: np.float64(18.6), 2020: np.float64(18.4), 2023: np.float64(20.6), 2025: np.float64(21.3)}
+   lado do main move: AUC fora da amostra 0.619 (árvores 0.601), por bloco [0.567, 0.628, 0.628, 0.676, 0.635], acerta 58.3% contra 50.9% a dizer sempre o mesmo; com certeza acima de 60%: 65.1% em 641 dias
+   arranca sem tirar nada: AUC fora da amostra 0.842 (árvores 0.861), por bloco [0.82, 0.819, 0.862, 0.882, 0.868], acerta 86.0% contra 82.1% a dizer sempre o mesmo; com certeza acima de 60%: 90.5% em 1677 dias
+
+AM 09:15: dias em que o main move ainda não começou 2263 | arranca sem tirar nada 15.7% | tira do lado contrário antes de arrancar 79.7% | tira os dois lados 30.1%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(3.6), 365), '(0.02, 0.05]': (np.float64(4.8), 834), '(0.05, 0.1]': (np.float64(14.2), 654), '(0.1, 0.2]': (np.float64(46.0), 326), '(0.2, 3.0]': (np.float64(70.2), 84)} por ano {2014: np.float64(15.4), 2017: np.float64(11.7), 2020: np.float64(15.8), 2023: np.float64(19.8), 2025: np.float64(16.5)}
+   lado do main move: AUC fora da amostra 0.647 (árvores 0.634), por bloco [0.611, 0.646, 0.672, 0.674, 0.656], acerta 59.9% contra 50.4% a dizer sempre o mesmo; com certeza acima de 60%: 66.4% em 850 dias
+   arranca sem tirar nada: AUC fora da amostra 0.837 (árvores 0.856), por bloco [0.791, 0.863, 0.837, 0.849, 0.892], acerta 86.1% contra 84.7% a dizer sempre o mesmo; com certeza acima de 60%: 90.7% em 1590 dias
+
+AM 09:30: dias em que o main move ainda não começou 1998 | arranca sem tirar nada 15.7% | tira do lado contrário antes de arrancar 77.7% | tira os dois lados 27.6%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(1.7), 288), '(0.02, 0.05]': (np.float64(4.4), 712), '(0.05, 0.1]': (np.float64(16.2), 600), '(0.1, 0.2]': (np.float64(42.3), 331), '(0.2, 3.0]': (np.float64(61.2), 67)} por ano {2014: np.float64(11.9), 2017: np.float64(15.5), 2020: np.float64(15.2), 2023: np.float64(18.7), 2025: np.float64(15.9)}
+   lado do main move: AUC fora da amostra 0.656 (árvores 0.640), por bloco [0.604, 0.662, 0.689, 0.635, 0.722], acerta 61.1% contra 50.6% a dizer sempre o mesmo; com certeza acima de 60%: 65.9% em 854 dias
+   arranca sem tirar nada: AUC fora da amostra 0.841 (árvores 0.858), por bloco [0.815, 0.838, 0.898, 0.804, 0.86], acerta 85.5% contra 85.0% a dizer sempre o mesmo; com certeza acima de 60%: 91.0% em 1376 dias
+
+PM 13:30: dias em que o main move ainda não começou 3620 | arranca sem tirar nada 52.8% | tira do lado contrário antes de arrancar 37.1% | tira os dois lados 6.3%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(11.3), 293), '(0.02, 0.05]': (np.float64(34.9), 962), '(0.05, 0.1]': (np.float64(51.8), 1171), '(0.1, 0.2]': (np.float64(71.9), 789), '(0.2, 3.0]': (np.float64(91.1), 405)} por ano {2014: np.float64(52.4), 2017: np.float64(51.0), 2020: np.float64(50.6), 2023: np.float64(62.3), 2025: np.float64(55.2)}
+   lado do main move: AUC fora da amostra 0.507 (árvores 0.525), por bloco [0.503, 0.492, 0.558, 0.501, 0.481], acerta 54.0% contra 54.9% a dizer sempre o mesmo; com certeza acima de 60%: 56.9% em 267 dias
+   arranca sem tirar nada: AUC fora da amostra 0.715 (árvores 0.765), por bloco [0.709, 0.687, 0.722, 0.771, 0.707], acerta 66.0% contra 53.4% a dizer sempre o mesmo; com certeza acima de 60%: 73.3% em 1599 dias
+
+PM 13:45: dias em que o main move ainda não começou 2258 | arranca sem tirar nada 40.3% | tira do lado contrário antes de arrancar 52.7% | tira os dois lados 10.1%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(8.9), 192), '(0.02, 0.05]': (np.float64(21.9), 635), '(0.05, 0.1]': (np.float64(36.3), 728), '(0.1, 0.2]': (np.float64(60.2), 483), '(0.2, 3.0]': (np.float64(90.9), 220)} por ano {2014: np.float64(41.0), 2017: np.float64(37.1), 2020: np.float64(39.9), 2023: np.float64(46.7), 2025: np.float64(39.4)}
+   lado do main move: AUC fora da amostra 0.637 (árvores 0.624), por bloco [0.605, 0.639, 0.699, 0.654, 0.603], acerta 61.1% contra 55.6% a dizer sempre o mesmo; com certeza acima de 60%: 69.9% em 705 dias
+   arranca sem tirar nada: AUC fora da amostra 0.768 (árvores 0.797), por bloco [0.722, 0.737, 0.771, 0.82, 0.833], acerta 71.9% contra 59.8% a dizer sempre o mesmo; com certeza acima de 60%: 75.5% em 1525 dias
+
+PM 14:00: dias em que o main move ainda não começou 1640 | arranca sem tirar nada 28.8% | tira do lado contrário antes de arrancar 66.4% | tira os dois lados 12.2%
+   sem tirar nada, por distância ao nível mais perto (fração do range diário): {'(-1.0, 0.02]': (np.float64(5.3), 171), '(0.02, 0.05]': (np.float64(13.5), 532), '(0.05, 0.1]': (np.float64(27.7), 531), '(0.1, 0.2]': (np.float64(51.5), 303), '(0.2, 3.0]': (np.float64(85.4), 103)} por ano {2014: np.float64(30.0), 2017: np.float64(24.8), 2020: np.float64(21.9), 2023: np.float64(35.3), 2025: np.float64(32.1)}
+   lado do main move: AUC fora da amostra 0.647 (árvores 0.614), por bloco [0.643, 0.624, 0.616, 0.717, 0.692], acerta 61.6% contra 55.8% a dizer sempre o mesmo; com certeza acima de 60%: 67.9% em 577 dias
+   arranca sem tirar nada: AUC fora da amostra 0.749 (árvores 0.810), por bloco [0.726, 0.682, 0.822, 0.777, 0.802], acerta 77.3% contra 72.5% a dizer sempre o mesmo; com certeza acima de 60%: 78.2% em 1246 dias
+19 s
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+
+depois de tirado AM 0 | vira antes de continuar 5%, 10% e 20% do range diário: [nan, nan, nan] por hora {} | força {} | por ano {2014: nan, 2017: nan, 2020: nan, 2023: nan, 2025: nan}
+
+depois de tirado PM 0 | vira antes de continuar 5%, 10% e 20% do range diário: [nan, nan, nan] por hora {} | força {} | por ano {2014: nan, 2017: nan, 2020: nan, 2023: nan, 2025: nan}
+41 s
