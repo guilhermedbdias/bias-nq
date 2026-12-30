@@ -1,18 +1,17 @@
 //@version=6
-// ET (entry trigger) de 2, 3 e 5 minutos na NY AM, das 08:30 às 11:00 de Nova Iorque.
+// ET (entry trigger) na NY AM, das 08:30 às 11:00 de Nova Iorque. Mostra o ET do timeframe do gráfico: no 2 minutos o de 2, no 3 o de 3.
 // 1. O preço tira um high ou low recente: o ponto mais alto ou mais baixo de 15 minutos, feito desde as 05:00.
 // 2. O ET é a primeira vela que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low.
 // 3. A entrada é a abertura do minuto seguinte ao fecho dessa vela.
-// As contas usam velas de 1 minuto, por isso dá o mesmo em qualquer gráfico de 1 a 15 minutos. Só marca com a vela fechada e não muda depois.
-indicator("NQ Hub · ET 2, 3 e 5 minutos", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
+// Só marca com a vela fechada e não muda depois.
+indicator("NQ Hub · ET", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
 
-bool   u2    = input.bool(true, "m2", group = "Que ET mostrar")
-bool   u3    = input.bool(true, "m3", group = "Que ET mostrar")
-bool   u5    = input.bool(true, "m5", group = "Que ET mostrar")
+string modo  = input.string("O do gráfico", "ET", options = ["O do gráfico", "m2", "m3", "m5", "m2, m3 e m5"], group = "Que ET mostrar", tooltip = "O do gráfico: muda com o timeframe. No 2 minutos mostra só os de 2, no 3 só os de 3.")
 string qual  = input.string("Depois das 9:30", "Quais", options = ["Todos", "Depois das 9:30", "Só o primeiro depois das 9:30"], group = "Que ET mostrar")
 bool   caixa = input.bool(false, "Caixa com stop e alvo", group = "Trade")
 float  pts   = input.float(25, "Stop em pontos", minval = 1, step = 5, group = "Trade")
 float  rr    = input.float(2, "Alvo em R", minval = 0.5, step = 0.5, group = "Trade")
+float  junta = input.float(10, "Juntar os que estão a menos de (pontos)", minval = 0, step = 5, group = "Desenho", tooltip = "Só conta com m2, m3 e m5 juntos. ET do mesmo lado, com 5 minutos ou menos de diferença, ficam numa só linha: m2/3/5. A linha fica no preço do primeiro. Passa o rato para veres a entrada de cada um.")
 bool   acc   = input.bool(false, "Linha no high ou low que foi tirado", group = "Desenho")
 int    dias  = input.int(10, "Quantos dias mostrar", minval = 1, maxval = 60, group = "Desenho")
 color  cor   = input.color(#000000, "Cor", group = "Desenho", tooltip = "Se o teu gráfico for escuro, escolhe branco.")
@@ -22,7 +21,7 @@ string letra = tam == "Pequeno" ? size.small : tam == "Normal" ? size.normal : s
 
 string NY = "America/New_York"
 int    seg = timeframe.in_seconds()
-bool   serve = timeframe.isintraday and seg >= 60 and seg <= 900
+bool   serve = timeframe.isintraday and seg >= 60 and seg <= 900 and seg % 60 == 0
 int    Z   = 7                                     // minutos para cada lado do high ou low
 int    I4  = 630                                   // minutos desde as 18:00: 04:30
 int    I5  = 660                                   // 05:00
@@ -71,15 +70,17 @@ type Et
     bool  depois
     int   t
 
-// Último ET desenhado
+// Último ET desenhado de cada lado e os timeframes que já lá estão
 type Ultimo
     label b = na
     float p = na
     int   t = na
-    int   s = na
+    string tx = ""
+    array<bool> tem
 
 novas(int n) => Velas.new(n, array.new<int>(), array.new<float>(), array.new<float>(), array.new<float>(), array.new<float>(), Espera.new(-1), Espera.new(1))
-var array<Velas> TF = array.from(novas(2), novas(3), novas(5))
+int nt = modo == "O do gráfico" ? math.max(1, int(seg / 60)) : modo == "m2" ? 2 : modo == "m3" ? 3 : 5
+var array<Velas> TF = modo == "m2, m3 e m5" ? array.from(novas(2), novas(3), novas(5)) : array.from(novas(nt))
 var array<Ponto> PT = array.new<Ponto>()
 var array<Et>    PE = array.new<Et>()
 var array<float> MH = array.new<float>()           // minutos desde as 04:30
@@ -95,7 +96,7 @@ var array<int>   XD = array.new<int>()
 var array<bool>  pri = array.new<bool>(3, true)    // ainda não houve ET depois das 09:30
 var int   nd = 0
 var int   um = na
-var Ultimo UL = Ultimo.new()
+var array<Ultimo> UU = array.from(Ultimo.new(tem = array.new<bool>(3, false)), Ultimo.new(tem = array.new<bool>(3, false)))
 varip array<string> dito = array.new<string>()     // alertas já enviados
 
 // Preços vistos do lado do short: num long fica tudo de pernas para o ar
@@ -155,6 +156,14 @@ f_fecha(int i, int t) =>
 
 f_hora(int t) => str.format_time(t, "H:mm", NY)
 
+// m3 sozinho, m2/3/5 quando há mais do que um
+f_nome(array<bool> tem) =>
+    string r = ""
+    for i = 0 to TF.size() - 1
+        if tem.get(i)
+            r += (r == "" ? "m" : "/") + str.tostring(TF.get(i).n)
+    r
+
 // Desenha os ET que esperavam pela abertura deste minuto
 f_entra(int t, float o) =>
     while PE.size() > 0
@@ -162,7 +171,7 @@ f_entra(int t, float o) =>
         bool p1 = e.depois and pri.get(e.i)
         if p1
             pri.set(e.i, false)
-        bool quero = (e.i == 0 ? u2 : e.i == 1 ? u3 : u5) and (qual == "Todos" or (qual == "Depois das 9:30" ? e.depois : p1))
+        bool quero = (qual == "Todos" or (qual == "Depois das 9:30" ? e.depois : p1))
         if quero
             int    n    = TF.get(e.i).n
             string nome = "m" + str.tostring(n)
@@ -170,14 +179,18 @@ f_entra(int t, float o) =>
             int    x1   = t - n * 60000
             int    x2   = t + math.max(12 * 60000, 5 * seg * 1000)
             string dp   = str.tostring(math.abs(e.pavio - o), format.mintick)
-            string dt   = lado + " em " + str.tostring(o, format.mintick) + ", às " + f_hora(t) + "\nTirou o " + (e.lado < 0 ? "high" : "low") + " das " + f_hora(e.tl) + ": " + str.tostring(e.lvl, format.mintick) + "\nAté ao pavio: " + dp + " pontos"
-            if acc
-                LS.push(line.new(e.tl, e.lvl, x1, e.lvl, xloc = xloc.bar_time, color = color.new(cor, 50), width = 1))
-                LD.push(nd)
-            // Mesmo preço e mesma hora que o ET anterior: junta o nome em vez de escrever por cima
-            if not na(UL.b) and UL.t == t and UL.p == o and UL.s == e.lado
-                UL.b.set_text(UL.b.get_text() + " " + nome)
+            string dt   = nome + " " + str.lower(lado) + " em " + str.tostring(o, format.mintick) + ", às " + f_hora(t) + "\nTirou o " + (e.lado < 0 ? "high" : "low") + " das " + f_hora(e.tl) + ": " + str.tostring(e.lvl, format.mintick) + "\nAté ao pavio: " + dp + " pontos"
+            Ultimo u = UU.get(e.lado < 0 ? 0 : 1)
+            // No mesmo sítio que o ET anterior desse lado: junta o nome em vez de escrever por cima
+            if not na(u.b) and t - nz(u.t) <= 5 * 60000 and math.abs(nz(u.p) - o) <= junta and not u.tem.get(e.i)
+                u.tem.set(e.i, true)
+                u.tx := u.tx + "\n\n" + dt
+                u.b.set_text(f_nome(u.tem))
+                u.b.set_tooltip(u.tx)
             else
+                if acc
+                    LS.push(line.new(e.tl, e.lvl, x1, e.lvl, xloc = xloc.bar_time, color = color.new(cor, 50), width = 1))
+                    LD.push(nd)
                 if caixa
                     XS.push(box.new(t, o, x2, o - e.lado * pts, xloc = xloc.bar_time, border_width = 0, border_color = color.new(#808080, 100), bgcolor = color.new(#808080, 65)))
                     XS.push(box.new(t, o, x2, o + e.lado * pts * rr, xloc = xloc.bar_time, border_width = 0, border_color = color.new(#7e6bc4, 100), bgcolor = color.new(#7e6bc4, 65)))
@@ -185,11 +198,13 @@ f_entra(int t, float o) =>
                     XD.push(nd)
                 LS.push(line.new(x1, o, x2, o, xloc = xloc.bar_time, color = cor, width = larg))
                 LD.push(nd)
-                UL.b := label.new(x2, o, "et " + nome, xloc = xloc.bar_time, color = color.new(cor, 100), textcolor = cor, style = label.style_label_left, size = letra, text_formatting = text.format_bold + text.format_italic, tooltip = dt)
-                UL.p := o
-                UL.t := t
-                UL.s := e.lado
-                BS.push(UL.b)
+                u.tem.fill(false)
+                u.tem.set(e.i, true)
+                u.tx := dt
+                u.p  := o
+                u.t  := t
+                u.b  := label.new(x2, o, f_nome(u.tem), xloc = xloc.bar_time, color = color.new(cor, 100), textcolor = cor, style = label.style_label_left, size = letra, text_formatting = text.format_bold + text.format_italic, tooltip = dt)
+                BS.push(u.b)
                 BD.push(nd)
             string chave = str.tostring(nd) + "/" + str.tostring(t) + nome + lado
             if barstate.isrealtime and not dito.includes(chave)
@@ -264,7 +279,7 @@ if serve and qt.size() > 0
             f_limpa()
         um := m
         if m >= I4 and m <= I11
-            for i = 0 to 2                         // vela que acabou sem o último minuto
+            for i = 0 to TF.size() - 1                         // vela que acabou sem o último minuto
                 Velas v = TF.get(i)
                 if v.aberta
                     if v.s.last() != int(m / v.n) * v.n
@@ -277,7 +292,7 @@ if serve and qt.size() > 0
                 MT.push(t)
                 MM.push(m)
                 f_pontos(m)
-                for i = 0 to 2
+                for i = 0 to TF.size() - 1
                     Velas v = TF.get(i)
                     if not v.aberta
                         v.aberta := true
