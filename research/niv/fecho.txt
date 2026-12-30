@@ -20,7 +20,7 @@ ARRANCA SEM TIRAR NADA 2021-26: AUC 0.845 erro 1.16 | 8→9(1596) 15→17(6716) 
      09:45 acontece 76.1 AUC 0.855 erro 2.76 | 16→8(13) 32→28(89) 51→46(180) 71→63(267) 93→94(799)
      13:30 acontece 62.9 AUC 0.791 erro 3.60 | 15→10(59) 31→36(257) 50→56(349) 70→69(295) 91→94(338)
      14:30 acontece 64.8 AUC 0.812 erro 3.06 | 15→8(36) 32→32(165) 50→44(290) 70→67(357) 92→93(449)
-11 s
+26 s
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 
 minutos soltos 2021-26: AUC 0.891 erro 0.69 | 2→1(26365) 15→15(5435) 25→24(4720) 35→33(4827) 45→45(5224) 55→55(5494) 65→63(5210) 75→75(4696) 85→84(3828) 93→94(1371)
@@ -38,7 +38,7 @@ minutos soltos 2021-26: AUC 0.891 erro 0.69 | 2→1(26365) 15→15(5435) 25→24
      14:03 dito 34.5 real 32.1 n 5710
      15:48 dito 11.5 real 13.0 n 7023
      15:54 dito 6.8 real 7.5 n 6819
-23 s
+44 s
 
 2026-12-29 am range médio dos 10 dias antes 700.5 (10 dias) minutos do dia 1370, primeiro 18:00
   às 09:00 preço 28123.25 | sem tirar nada 27%
@@ -140,4 +140,4 @@ minutos soltos 2021-26: AUC 0.891 erro 0.69 | 2→1(26365) 15→15(5435) 25→24
        low 11:03 27883.25: 1% (antes, se o main move for ao contrário 0%) ficou
        low 10:19 27836.75: 0% (antes, se o main move for ao contrário 0%) ficou
        low 09:31 27701.00: 0% (antes, se o main move for ao contrário 0%) ficou
-23 s
+44 s
