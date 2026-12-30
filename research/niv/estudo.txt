@@ -1,22 +1,30 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 preço por ano {2010: 2190, 2011: 2304, 2012: 2642, 2013: 3007, 2014: 3826, 2015: 4436, 2016: 4532, 2017: 5795, 2018: 6956, 2019: 7672, 2020: 10419, 2021: 14575, 2022: 12361, 2023: 14719, 2024: 19026, 2025: 22647, 2026: 28826}
-dias 3809 2010-11-29 2026-11-13 linhas 746610 20 s
+dias 3809 2010-11-29 2026-11-13 linhas 746610 27 s
 
  NY AM | níveis por tirar em cada momento 4.5
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/niv/estudo.py", line 14, in <module>
-    for T,g in Y.groupby("T"): print("  ",hh(T),"n",len(g),f"tirado {100*g.tk.mean():.0f}% antes do main move {100*g.pre.mean():.0f}% e vira {100*g.volta.mean():.0f}% | distância mediana {g.d.median():.3f} do range diário | por distância (tirado):"," ".join(f"{a:.2f}:{100*v:.0f}%" for a,v in g.groupby(pd.cut(g.d,[0,.02,.05,.1,.15,.2,.3,.5,1.5]).map(lambda i:i.right).astype(float)).tk.mean().items()))
-                                                                                                                                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py", line 5190, in map
-    new_values = self._map_values(func, na_action=na_action)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/base.py", line 1076, in _map_values
-    return arr.map(mapper, na_action=na_action)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/arrays/categorical.py", line 1797, in map
-    na_val = mapper(np.nan)
-             ^^^^^^^^^^^^^^
-  File "/home/runner/work/bias-nq/bias-nq/research/niv/estudo.py", line 14, in <lambda>
-    for T,g in Y.groupby("T"): print("  ",hh(T),"n",len(g),f"tirado {100*g.tk.mean():.0f}% antes do main move {100*g.pre.mean():.0f}% e vira {100*g.volta.mean():.0f}% | distância mediana {g.d.median():.3f} do range diário | por distância (tirado):"," ".join(f"{a:.2f}:{100*v:.0f}%" for a,v in g.groupby(pd.cut(g.d,[0,.02,.05,.1,.15,.2,.3,.5,1.5]).map(lambda i:i.right).astype(float)).tk.mean().items()))
-                                                                                                                                                                                                                                                                                                                                                                        ^^^^^^^
-AttributeError: 'float' object has no attribute 'right'
+   08:00 n 16388 tirado 74% antes do main move 49% e vira 29% | distância mediana 0.091 do range diário | por distância (tirado): 0.02:95% 0.05:88% 0.10:81% 0.15:72% 0.20:63% 0.30:53% 0.50:38% 1.50:28%
+   08:30 n 17455 tirado 71% antes do main move 40% e vira 26% | distância mediana 0.103 do range diário | por distância (tirado): 0.02:93% 0.05:89% 0.10:79% 0.15:71% 0.20:62% 0.30:52% 0.50:40% 1.50:19%
+   08:45 n 17154 tirado 67% antes do main move 31% e vira 22% | distância mediana 0.122 do range diário | por distância (tirado): 0.02:94% 0.05:87% 0.10:79% 0.15:70% 0.20:60% 0.30:51% 0.50:38% 1.50:17%
+   09:00 n 18098 tirado 66% antes do main move 29% e vira 21% | distância mediana 0.123 do range diário | por distância (tirado): 0.02:93% 0.05:86% 0.10:79% 0.15:69% 0.20:59% 0.30:50% 0.50:36% 1.50:22%
+   09:15 n 19123 tirado 65% antes do main move 27% e vira 20% | distância mediana 0.125 do range diário | por distância (tirado): 0.02:96% 0.05:88% 0.10:78% 0.15:67% 0.20:60% 0.30:50% 0.50:36% 1.50:19%
+   09:30 n 19319 tirado 63% antes do main move 24% e vira 17% | distância mediana 0.132 do range diário | por distância (tirado): 0.02:93% 0.05:87% 0.10:76% 0.15:68% 0.20:56% 0.30:49% 0.50:35% 1.50:20%
+   09:45 n 14306 tirado 39% antes do main move 6% e vira 5% | distância mediana 0.238 do range diário | por distância (tirado): 0.02:92% 0.05:82% 0.10:70% 0.15:58% 0.20:48% 0.30:36% 0.50:22% 1.50:9%
+   10:00 n 14746 tirado 30% antes do main move 2% e vira 2% | distância mediana 0.261 do range diário | por distância (tirado): 0.02:89% 0.05:80% 0.10:65% 0.15:52% 0.20:41% 0.30:29% 0.50:13% 1.50:4%
+   10:15 n 15397 tirado 23% antes do main move 1% e vira 1% | distância mediana 0.272 do range diário | por distância (tirado): 0.02:84% 0.05:76% 0.10:58% 0.15:45% 0.20:31% 0.30:19% 0.50:8% 1.50:1%
+   10:30 n 16482 tirado 17% antes do main move 0% e vira 0% | distância mediana 0.274 do range diário | por distância (tirado): 0.02:83% 0.05:70% 0.10:51% 0.15:35% 0.20:22% 0.30:12% 0.50:3% 1.50:0%
+   10:45 n 17514 tirado 10% antes do main move 0% e vira 0% | distância mediana 0.277 do range diário | por distância (tirado): 0.02:79% 0.05:56% 0.10:37% 0.15:20% 0.20:9% 0.30:3% 0.50:1% 1.50:0%
+  main move para cima 51.7 % | começa:  {'08:30': 26, '08:45': 8, '09:00': 6, '09:15': 7, '09:30': 33, '09:45': 13, '10:00': 6, '10:15': 2, '10:30': 0, '10:45': 0}
+
+ NY PM | níveis por tirar em cada momento 6.7
+   13:30 n 21487 tirado 40% antes do main move 15% e vira 11% | distância mediana 0.203 do range diário | por distância (tirado): 0.02:96% 0.05:83% 0.10:69% 0.15:55% 0.20:43% 0.30:31% 0.50:16% 1.50:5%
+   13:45 n 22159 tirado 38% antes do main move 12% e vira 9% | distância mediana 0.207 do range diário | por distância (tirado): 0.02:95% 0.05:83% 0.10:68% 0.15:54% 0.20:42% 0.30:28% 0.50:14% 1.50:4%
+   14:00 n 23003 tirado 36% antes do main move 10% e vira 8% | distância mediana 0.207 do range diário | por distância (tirado): 0.02:91% 0.05:80% 0.10:67% 0.15:52% 0.20:40% 0.30:27% 0.50:12% 1.50:4%
+   14:15 n 23220 tirado 32% antes do main move 6% e vira 5% | distância mediana 0.217 do range diário | por distância (tirado): 0.02:90% 0.05:80% 0.10:64% 0.15:48% 0.20:36% 0.30:23% 0.50:12% 1.50:3%
+   14:30 n 24005 tirado 30% antes do main move 4% e vira 4% | distância mediana 0.219 do range diário | por distância (tirado): 0.02:93% 0.05:79% 0.10:62% 0.15:43% 0.20:33% 0.30:21% 0.50:11% 1.50:2%
+   14:45 n 24579 tirado 28% antes do main move 3% e vira 2% | distância mediana 0.221 do range diário | por distância (tirado): 0.02:92% 0.05:78% 0.10:58% 0.15:41% 0.20:28% 0.30:18% 0.50:8% 1.50:2%
+   15:00 n 25288 tirado 25% antes do main move 2% e vira 1% | distância mediana 0.225 do range diário | por distância (tirado): 0.02:88% 0.05:76% 0.10:56% 0.15:38% 0.20:24% 0.30:15% 0.50:6% 1.50:1%
+   15:15 n 25718 tirado 21% antes do main move 1% e vira 1% | distância mediana 0.231 do range diário | por distância (tirado): 0.02:87% 0.05:75% 0.10:50% 0.15:33% 0.20:21% 0.30:11% 0.50:5% 1.50:1%
+   15:30 n 26365 tirado 18% antes do main move 0% e vira 0% | distância mediana 0.233 do range diário | por distância (tirado): 0.02:88% 0.05:66% 0.10:46% 0.15:27% 0.20:16% 0.30:8% 0.50:3% 1.50:0%
+   15:45 n 26702 tirado 12% antes do main move 0% e vira 0% | distância mediana 0.238 do range diário | por distância (tirado): 0.02:81% 0.05:62% 0.10:35% 0.15:16% 0.20:8% 0.30:3% 0.50:1% 1.50:0%
+  main move para cima 54.4 % | começa:  {'13:30': 38, '13:45': 17, '14:00': 15, '14:15': 10, '14:30': 8, '14:45': 5, '15:00': 4, '15:15': 2, '15:30': 1, '15:45': 0}

@@ -1,14 +1,88 @@
-$NQ=F: possibly delisted; no price data found  (1m 2026-12-24 -> 2026-12-31)
-$NQ=F: possibly delisted; no price data found  (1m 2026-12-17 -> 2026-12-24)
-$NQ=F: possibly delisted; no price data found  (1m 2026-12-10 -> 2026-12-17)
-$NQ=F: possibly delisted; no price data found  (1m 2026-12-03 -> 2026-12-10)
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/niv/exemplos.py", line 10, in <module>
-    y=pd.concat([x for x in L if len(x)]); y=y[~y.index.duplicated()].sort_index().tz_convert("America/New_York").rename(columns=dict(Open="o",High="h",Low="l",Close="c"))[["o","h","l","c"]]; os.makedirs("cache",exist_ok=True); y.to_pickle("cache/nq1m.pkl")
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 426, in concat
-    objs, keys, ndims = _clean_keys_and_objs(objs, keys)
-                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 842, in _clean_keys_and_objs
-    raise ValueError("No objects to concatenate")
-ValueError: No objects to concatenate
+{'period': '7d', 'interval': '1m'} 7060
+{'period': '8d', 'interval': '1m'} 8435
+5m 13341 DatetimeIndex(['2026-10-20 00:05:00-04:00'],
+              dtype='datetime64[us, America/New_York]', name='Datetime',
+              freq=None) DatetimeIndex(['2026-12-30 16:55:00-05:00'],
+              dtype='datetime64[us, America/New_York]', name='Datetime',
+              freq=None)
+NQ verdadeiro ao minuto: 8435 velas 2026-12-21 00:00:00-05:00 2026-12-30 16:59:00-05:00 dias 7
+
+2026-12-29 am main move sobe 126.50 pontos, das 09:29 às 09:42
+   low  das 07:01  28064.50 não foi tirado | força 999 | tirou 0
+   low  das 07:23  28076.00 não foi tirado | força 20 | tirou 0
+   high das 08:06  28151.75 tirado às 09:30 pelo main move ou depois | força 211 | tirou 1
+   low  das 08:16  28118.00 tirado às 08:38 antes do main move | força 24 | tirou 0
+   high das 08:24  28144.25 tirado às 09:06 antes do main move | força 15 | tirou 0
+   low  das 08:40  28095.75 tirado às 09:28 antes do main move | força 72 | tirou 1
+   high das 09:13  28151.25 tirado às 09:30 pelo main move ou depois | força 67 | tirou 1
+   low  das 09:29  28085.50 não foi tirado | força 122 | tirou 1
+   high das 09:42  28212.00 não foi tirado | força 338 | tirou 0
+   low  das 09:54  28128.50 tirado às 10:11 pelo main move ou depois | força 24 | tirou 0
+   high das 09:58  28188.50 tirado às 10:18 pelo main move ou depois | força 15 | tirou 0
+   low  das 10:12  28121.75 não foi tirado | força 42 | tirou 1
+   high das 10:18  28190.25 tirado às 10:37 pelo main move ou depois | força 35 | tirou 1
+   high das 10:39  28207.25 não foi tirado | força 57 | tirou 1
+
+2026-12-30 am main move desce 277.00 pontos, das 08:32 às 10:37
+   low  das 05:16  28075.00 tirado às 09:34 pelo main move ou depois | força 76 | tirou 0
+   low  das 06:15  28087.00 tirado às 09:29 pelo main move ou depois | força 50 | tirou 1
+   low  das 06:50  28107.75 tirado às 09:28 pelo main move ou depois | força 30 | tirou 0
+   low  das 07:15  28145.50 tirado às 08:40 pelo main move ou depois | força 11 | tirou 0
+   high das 07:51  28196.00 não foi tirado | força 999 | tirou 1
+   high das 08:16  28187.25 não foi tirado | força 20 | tirou 0
+   low  das 08:50  28131.25 tirado às 09:25 pelo main move ou depois | força 109 | tirou 0
+   high das 09:08  28166.00 não foi tirado | força 36 | tirou 0
+   low  das 09:42  28023.00 tirado às 10:30 pelo main move ou depois | força 793 | tirou 5
+   high das 09:48  28150.25 não foi tirado | força 23 | tirou 0
+   low  das 10:13  28062.50 tirado às 10:28 pelo main move ou depois | força 31 | tirou 0
+   high das 10:24  28104.00 não foi tirado | força 23 | tirou 0
+   low  das 10:37  27890.75 não foi tirado | força 999 | tirou 5
+   high das 10:52  27989.00 não foi tirado | força 18 | tirou 0
+
+2026-12-24 am main move sobe 198.25 pontos, das 09:30 às 10:14
+   high das 09:53  28360.50 tirado às 10:05 pelo main move ou depois | força 999 | tirou 0
+   low  das 10:01  28311.50 não foi tirado | força 13 | tirou 0
+   high das 10:14  28383.50 não foi tirado | força 999 | tirou 1
+   low  das 10:22  28321.75 não foi tirado | força 21 | tirou 0
+   high das 10:36  28372.25 não foi tirado | força 21 | tirou 0
+   low  das 10:40  28327.25 não foi tirado | força 18 | tirou 0
+
+2026-12-28 pm main move sobe 116.75 pontos, das 13:30 às 15:58
+   low  das 09:43  27918.25 não foi tirado | força 403 | tirou 3
+   high das 10:15  28131.00 tirado às 13:32 pelo main move ou depois | força 674 | tirou 2
+   low  das 11:08  27992.00 não foi tirado | força 75 | tirou 1
+   low  das 11:26  27997.75 não foi tirado | força 18 | tirou 0
+   low  das 12:51  28046.25 não foi tirado | força 65 | tirou 0
+   high das 13:48  28159.00 tirado às 14:17 pelo main move ou depois | força 1057 | tirou 0
+   low  das 14:09  28106.75 não foi tirado | força 39 | tirou 0
+   high das 14:24  28174.25 tirado às 14:37 pelo main move ou depois | força 1093 | tirou 1
+   high das 14:41  28180.50 tirado às 15:23 pelo main move ou depois | força 1115 | tirou 1
+   low  das 15:00  28136.00 tirado às 15:45 pelo main move ou depois | força 44 | tirou 0
+   high das 15:11  28179.25 tirado às 15:23 pelo main move ou depois | força 30 | tirou 0
+   high das 15:24  28183.75 tirado às 15:55 pelo main move ou depois | força 1159 | tirou 2
+   low  das 15:30  28158.00 tirado às 15:41 pelo main move ou depois | força 20 | tirou 0
+   high das 15:37  28183.75 tirado às 15:55 pelo main move ou depois | força 1172 | tirou 0
+   low  das 15:50  28115.50 não foi tirado | força 98 | tirou 2
+   high das 15:58  28216.75 não foi tirado | força 1318 | tirou 3
+
+2026-12-23 pm main move sobe 145.25 pontos, das 14:17 às 15:59
+   low  das 09:31  27701.00 não foi tirado | força 449 | tirou 1
+   low  das 10:19  27836.75 não foi tirado | força 39 | tirou 0
+   low  das 10:37  27864.25 não foi tirado | força 12 | tirou 0
+   low  das 11:03  27883.25 não foi tirado | força 23 | tirou 0
+   low  das 11:51  27903.75 não foi tirado | força 33 | tirou 0
+   low  das 12:18  27923.75 não foi tirado | força 18 | tirou 0
+   low  das 13:00  27991.25 não foi tirado | força 18 | tirou 0
+   high das 13:15  28043.25 tirado às 13:30 antes do main move | força 999 | tirou 1
+   high das 13:31  28048.75 tirado às 13:43 antes do main move | força 999 | tirou 1
+   low  das 13:39  28030.00 tirado às 14:15 antes do main move | força 11 | tirou 0
+   high das 13:49  28055.50 tirado às 14:00 antes do main move | força 999 | tirou 1
+   low  das 13:55  28037.00 tirado às 14:15 antes do main move | força 15 | tirou 0
+   high das 14:02  28057.50 tirado às 14:35 pelo main move ou depois | força 999 | tirou 1
+   low  das 14:17  28020.50 não foi tirado | força 50 | tirou 2
+   high das 14:42  28063.25 tirado às 15:04 pelo main move ou depois | força 999 | tirou 1
+   low  das 14:49  28032.50 não foi tirado | força 21 | tirou 0
+   high das 15:25  28093.50 tirado às 15:37 pelo main move ou depois | força 999 | tirou 0
+   low  das 15:31  28057.50 tirado às 15:50 pelo main move ou depois | força 27 | tirou 0
+   high das 15:37  28094.50 tirado às 15:48 pelo main move ou depois | força 999 | tirou 1
+   low  das 15:50  28055.25 não foi tirado | força 48 | tirou 1
