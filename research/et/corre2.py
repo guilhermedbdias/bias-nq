@@ -39,13 +39,14 @@ if __name__=="__main__":
             print(f"  {n}m n {len(g):5}",*[f"{c} {pc(g['v'+c])}/{pc(g['xv'+c])} {np.nanmean(g['g'+c]):+.2f}/{np.nanmean(g['xg'+c]):+.2f} |" for c in("s2","c2","c3","so","sn","cn")],"ep",round(100*.5/len(g)**.5,1))
     J={"n_dias":N,"de":str(K[0].date()),"ate":str(K[-1].date()),"sweeps":{},"t":{},"stop":{}}
     for w in(0,1,2): s=S if w==2 else S[S.w==w]; J["sweeps"][w]=[len(s),int(s.d.nunique())]
-    for caso in("todos","igual","tirou"):
-        for w in((0,1,2) if caso=="todos" else (1,)):
-            for ld in(-1,1,0):
-                g=q if caso=="todos" else q[q[caso]]; g=g if w==2 else g[g.w==w]; g=g if not ld else g[g.lado==ld]; L=[]
-                for n in TF:
-                    h=g[g.tf==n]; L.append([len(h),int(h.d.nunique())]+[[round(100*np.nanmean(h["v"+c]),1),round(100*np.nanmean(h["xv"+c]),1),round(np.nanmean(h["g"+c]),2)] for c in CS])
-                J["t"][f"{caso}{w}{ld}"]=L
+    CASO={"tudo":q.w>=0,"antes":q.w==0,"depois":q.w==1,"tirou":q.tirou,"igual":q.igual}
+    for cn_,m in CASO.items():
+        for y in("2010","2019","2023"):
+            g=q[m&(q.d>=y)]; L=[]
+            for n in TF:
+                h=g[g.tf==n]; L.append([len(h),int(h.d.nunique())]+[[round(100*np.nanmean(h["v"+c]),1),round(100*np.nanmean(h["xv"+c]),1),round(float(np.nanmean(h["g"+c])),2),round(float(np.nanmean(h["xg"+c])),2)] for c in CS])
+            J["t"][cn_+y]=L
+    J["cs"]=CS; J["lado"]={ld:[[len(h),round(100*np.nanmean(h.vc2),1),round(100*np.nanmean(h.vso),1)] for n in TF for h in[q[(q.tf==n)&(q.lado==(-1 if ld=="short" else 1))]]] for ld in("short","long")}
     u=q[q.d>=K[-250]]
     for n in TF: h=u[(u.tf==n)&(u.w==1)]; J["stop"][n]=[round(h.ds.median()),round(h.dc.median()),len(h)]; h=u[u.tf==n]; print("últimos 250 dias",n,"ET",len(h),"dias",h.d.nunique(),"stop",J["stop"][n])
     a=q.groupby([q.d.dt.year,"tf"]).size().unstack(); print(a.to_string()); J["ano"]={int(i):[int(v) for v in r] for i,r in zip(a.index,a.values)}
