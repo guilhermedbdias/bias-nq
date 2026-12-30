@@ -19,7 +19,7 @@ def prep(tr,Z):
     F["r60"]=np.log(Z.rv60.values/r1.reindex(ix).values+.05); F["r15"]=np.log(Z.rv15.values/r2.reindex(ix).values+.05); F["on"]=np.log(Z.on.values/on.reindex(ix).values); F["va"]=np.log(Z.Va/Z.V)
     s=Z.lado; F["m830"]=s*Z.mov830; F["m30"]=s*Z.mov30; F["m5"]=s*Z.mov5; F["pos"]=s*(Z.pos5-.5); F["lado"]=s
     F["idade"]=np.log((Z["T"]-Z.t)/60+.2); F["forca"]=np.log(Z.forca); F["tirou"]=np.minimum(Z.tirou,4); F["prot"]=(Z.tirou>0).astype(int); F["reac"]=np.log(Z.reac+.02); F["antes"]=np.minimum(Z.n_antes,5); F["prim"]=(Z.n_antes==0).astype(int)
-    F["op"]=np.log(Z.d_op.fillna(1.5)+.02); F["eq"]=np.minimum(Z.eq,3); F["ext5"]=Z.ext5; F["ext18"]=Z.ext18; F["pm"]=Z.ses
+    F["op"]=np.log(Z.d_op.fillna(1.5)+.02); F["eq"]=np.minimum(Z["eq"],3); F["ext5"]=Z.ext5; F["ext18"]=Z.ext18; F["pm"]=Z.ses
     for q in range(5): F[f"w{q}"]=(Z.dow==q).astype(int)
     return F
 D1=["lz","z","z2"]; G={"distância":D1,"+volatilidade":D1+["r60","r15","on","va"],"+movimento":D1+["r60","r15","on","va","m830","m30","m5","pos","lado"],
