@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ET · NQ Hub</title><link rel="stylesheet" href="app.css?v=36"><style>
+<title>ET · NQ Hub</title><link rel="stylesheet" href="app.css?v=37"><style>
 .fl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:980px;margin:0 0 24px}.fl label{display:block;margin:0 0 5px}.fl select{width:100%}
 .bb{display:grid;grid-template-columns:210px 1fr 62px;gap:14px 16px;align-items:center;max-width:860px;margin:0 0 14px}.bb b{font-weight:650;display:block}.bb small{color:var(--mut);font-size:13.5px;display:block;line-height:1.35}.bb .t{position:relative;height:22px}.bb .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bb .t u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gam);box-shadow:0 0 0 1.5px var(--bg)}.bb .v{text-align:right;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
 .key i.m{width:3px;height:14px;background:var(--gam);vertical-align:-3px}.big{font-size:15.5px;max-width:70ch}figure{margin:0 0 26px;max-width:1000px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px;max-width:90ch}td b{white-space:nowrap}
 @media(max-width:760px){.fl{grid-template-columns:1fr 1fr}.bb{grid-template-columns:1fr 54px;gap:4px 12px}.bb>div:nth-child(3n+1){grid-column:1/-1;margin-top:8px}table th,table td{padding-right:8px}}</style></head><body data-p="et">
-<main id="app"><h1>ET de 2, 3 e 5 minutos</h1><p class="lead">O entry trigger na NY AM, das 8:30 às 11:00 de Nova Iorque: quantas vezes aparece, quantas vezes ganha e quantos pontos anda.</p>
+<main id="app"><h1>ET de 1, 2, 3 e 5 minutos</h1><p class="lead">O entry trigger na NY AM, das 8:30 às 11:00 de Nova Iorque: quantas vezes aparece, quantas vezes ganha e quantos pontos anda.</p>
 
 <section style="margin-top:26px"><h2>Qual aparece mais</h2><p class="big" id="qt">A carregar os dados…</p>
 <div class="scroll"><table style="max-width:860px"><thead><tr><th>ET</th><th class="r">Último ano</th><th class="r">Por dia</th><th class="r">Desde 2010</th><th class="r">Até ao pavio</th></tr></thead><tbody id="cn"></tbody></table></div><p class="mut" style="margin-top:12px;max-width:70ch">Até ao pavio é a distância típica da entrada até ao extremo da manipulação, no último ano.</p>
@@ -23,8 +23,8 @@
 <div class="scroll"><table style="max-width:680px"><thead><tr><th>Antes do stop de 25</th><th class="r">1 em 2 passa de</th><th class="r">1 em 4 passa de</th><th class="r">1 em 10 passa de</th></tr></thead><tbody id="pn"></tbody></table></div></section>
 
 <section><h2>Os teus dois trades</h2>
-<figure><img src="tv/et_nq.png?v=36" width="2250" height="1230" alt="MNQ a 2 minutos no dia 18 de dezembro: o preço tira o low das 9:14, dá ET de 2 minutos às 9:36 e sobe" loading="lazy"><figcaption>18 de dezembro de 2026, MNQ a 2 minutos, horas de Nova Iorque. Tirou o low das 9:14 e a vela das 9:34 fechou acima da vela contrária. Com 25 pontos de stop, andou 545 pontos a favor até às 16:00, mas às 10:06 esteve a 2 pontos do stop.</figcaption></figure>
-<figure><img src="tv/et.png?v=36" width="2250" height="1230" alt="MNQ a 3 minutos no dia 21 de dezembro: o preço tira o high das 5:00 às 9:30, dá ET de 2, 3 e 5 minutos e cai até ao low da noite" loading="lazy"><figcaption>21 de dezembro de 2026, MNQ a 3 minutos. Tirou o high da manhã às 9:32 e o ET de 3m às 9:36 andou 266 pontos. Com 25 pontos de stop, os ET de 2m e de 5m desse mesmo movimento saíam no stop.</figcaption></figure></section>
+<figure><img src="tv/et_nq.png?v=37" width="2250" height="1230" alt="MNQ a 2 minutos no dia 18 de dezembro: o preço tira o low das 9:14, dá ET de 2 minutos às 9:36 e sobe" loading="lazy"><figcaption>18 de dezembro de 2026, MNQ a 2 minutos, horas de Nova Iorque. Tirou o low das 9:14 e a vela das 9:34 fechou acima da vela contrária. Com 25 pontos de stop, andou 545 pontos a favor até às 16:00, mas às 10:06 esteve a 2 pontos do stop.</figcaption></figure>
+<figure><img src="tv/et.png?v=37" width="2250" height="1230" alt="MNQ a 3 minutos no dia 21 de dezembro: o preço tira o high das 5:00 às 9:30, dá ET de 2, 3 e 5 minutos e cai até ao low da noite" loading="lazy"><figcaption>21 de dezembro de 2026, MNQ a 3 minutos. Tirou o high da manhã às 9:32 e o ET de 3m às 9:36 andou 266 pontos. Com 25 pontos de stop, os ET de 2m e de 5m desse mesmo movimento saíam no stop.</figcaption></figure></section>
 
 <section><h2>O que podes usar</h2><dl id="us" style="max-width:860px"></dl></section>
 
@@ -34,7 +34,7 @@
 
 <section><h2>Como contei</h2><dl style="max-width:860px">
 <div><dt>High ou low</dt><dd>O ponto mais alto ou mais baixo de 15 minutos, feito desde as 5:00. O preço tem de o tirar primeiro.</dd></div>
-<div><dt>ET</dt><dd>A primeira vela de 2, 3 ou 5 minutos que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low. Entrada na abertura do minuto seguinte, até às 11:00.</dd></div>
+<div><dt>ET</dt><dd>A primeira vela de 1, 2, 3 ou 5 minutos que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low. Entrada na abertura do minuto seguinte, até às 11:00.</dd></div>
 <div><dt>Ganhou</dt><dd>Chegou ao alvo antes do stop, até às 16:00. Se tocou nos dois no mesmo minuto, conta como stop.</dd></div>
 <div><dt>Stop</dt><dd id="st"></dd></div>
 <div><dt>Como o dia 18</dt><dd>Depois das 9:30, tirou um high ou low que não era o extremo da manhã e a entrada vai a favor do que o preço já andou desde as 8:30.</dd></div>
@@ -42,28 +42,28 @@
 <div><dt>Média</dt><dd>Em R, já com 1 ponto de custo por trade.</dd></div>
 <div><dt>Dados</dt><dd id="da"></dd></div></dl></section>
 </main>
-<script src="app.js?v=36"></script><script src="sync.js?v=36"></script>
+<script src="app.js?v=37"></script><script src="sync.js?v=37"></script>
 <script>
-var X=null,T=[2,3,5],DM={day:'numeric',month:'long',year:'numeric'};function pc(v){return nf(v,0)+'%'}function rr(v){return (v<0?'−':'+')+nf(Math.abs(v),2)+'R'}
-function lis(f){return T.map(function(n,i){return (i?i===2?' e ':', ':'')+f(n,i)}).join('')}
+var X=null,T=[1,2,3,5],DM={day:'numeric',month:'long',year:'numeric'};function pc(v){return nf(v,0)+'%'}function rr(v){return (v<0?'−':'+')+nf(Math.abs(v),2)+'R'}
+function lis(f){return T.map(function(n,i){return (i?i===T.length-1?' e ':', ':'')+f(n,i)}).join('')}
 function ve(){
- var L=X.c[$('fc').value][$('fy').value],a=+$('fa').value,s=$('fs').value,R=[1,2,3,5][a],M=L.map(function(l){return l[s][a]}),mx=Math.max.apply(0,M.map(function(m){return Math.max(m[0],m[1])})),k=88/mx,mn=Math.min(L[0].n,L[1].n,L[2].n);
+ var L=X.c[$('fc').value][$('fy').value],a=+$('fa').value,s=$('fs').value,R=[1,2,3,5][a],M=L.map(function(l){return l[s][a]}),mx=Math.max.apply(0,M.map(function(m){return Math.max(m[0],m[1])})),k=88/mx,mn=Math.min.apply(0,L.map(function(l){return l.n}));
  $('tt').textContent='Chega a '+R+'R em '+lis(function(n,i){return pc(M[i][0])+' ('+n+'m)'});
- $('bars').innerHTML='<div class="bb">'+T.map(function(n,i){var m=M[i];return '<div><b>'+n+' minutos</b><small>'+nf(L[i].n)+' ET, média '+rr(m[2])+'</small></div><div class="t" role="img" aria-label="'+n+' minutos: '+pc(m[0])+'. Ao acaso: '+pc(m[1])+'"><i style="width:'+m[0]*k+'%"></i><u style="left:calc('+m[1]*k+'% - 1px)"></u></div><div class="v">'+pc(m[0])+'</div>'}).join('')+'</div>';
+ $('bars').innerHTML='<div class="bb">'+T.map(function(n,i){var m=M[i];return '<div><b>'+n+(n>1?' minutos':' minuto')+'</b><small>'+nf(L[i].n)+' ET, média '+rr(m[2])+'</small></div><div class="t" role="img" aria-label="'+n+(n>1?' minutos: ':' minuto: ')+pc(m[0])+'. Ao acaso: '+pc(m[1])+'"><i style="width:'+m[0]*k+'%"></i><u style="left:calc('+m[1]*k+'% - 1px)"></u></div><div class="v">'+pc(m[0])+'</div>'}).join('')+'</div>';
  var d=M.map(function(m,i){return (m[0]-m[1])/(100*Math.sqrt(m[1]/100*(1-m[1]/100)/L[i].n))});
- $('ag').innerHTML='Ao acaso seriam '+lis(function(n,i){return pc(M[i][1])})+'. Com '+R+'R tens de acertar <b>'+pc(100/(R+1))+'</b> só para empatar. '+(d.every(function(x){return Math.abs(x)<2})?'A diferença cabe no acaso.':'Há diferença no '+T.filter(function(n,i){return Math.abs(d[i])>=2}).map(function(n){return n+'m'}).join(' e no ')+', mas só conta se se repetir nos outros períodos.')+(mn<500?' São poucos casos.':'');
+ $('ag').innerHTML='Ao acaso seriam '+lis(function(n,i){return pc(M[i][1])})+'. Com '+R+'R tens de acertar <b>'+pc(100/(R+1))+'</b> só para empatar. '+(function(){var q=function(k){return T.filter(function(n,i){return k*d[i]>=2}).map(function(n){return n+'m'}).join(' e no ')},p=q(1),m=q(-1);return p||m?(p?'Acima do acaso no '+p:'')+(p&&m?' e abaixo no '+m:m?'Abaixo do acaso no '+m:'')+', mas só conta se se repetir nos outros períodos.':'A diferença cabe no acaso.'})()+(mn<500?' São poucos casos.':'');
 }
 J('et.json').then(function(d){X=d;var A=d.c.tudo.ano,B=d.c.tudo['2010'],g=function(c,y,s,a){return d.c[c][y].map(function(l){return l[s][a]})};
  ['fc','fa','fs','fy'].forEach(function(k){$(k).onchange=ve});ve();
- $('qt').innerHTML='O de <b>2 minutos</b>. No último ano, em 250 dias, saiu '+lis(function(n,i){return nf(A[i].n)+' vezes no '+n+'m'})+'.';
+ $('qt').innerHTML='O de <b>1 minuto</b>. No último ano, em 250 dias, saiu '+lis(function(n,i){return nf(A[i].n)+' vezes no '+n+'m'})+'.';
  $('cn').innerHTML=T.map(function(n,i){return '<tr><td><b>'+n+' min</b></td><td class="r">'+nf(A[i].n)+'</td><td class="r">'+nf(A[i].n/250,1)+'</td><td class="r">'+nf(B[i].n)+'</td><td class="r">'+nf(A[i].w,0)+' pts</td></tr>'}).join('');
  $('hp').innerHTML='Na hora a seguir ao ET, metade anda pelo menos <b>'+nf(Math.min.apply(0,A.map(function(l){return l.h[0]})),0)+' pontos a favor</b>, mas metade também anda pelo menos <b>'+nf(Math.min.apply(0,A.map(function(l){return l.h[1]})),0)+' contra</b>. São pontos reais do último ano.';
  $('pn').innerHTML=T.map(function(n,i){var m=A[i].mf;return '<tr><td><b>'+n+' min</b></td>'+[1,2,3].map(function(j){return '<td class="r">'+nf(m[j],0)+' pts</td>'}).join('')+'</tr>'}).join('');
- var a2=g('tudo','ano','f',1),p2=g('tudo','ano','p',1),t2=g('tudo','2010','f',1),fo=g('forte','2010','f',1),it=g('interno','2010','f',1),ex=g('extremo','2010','f',1),sh=g('short','2010','f',1),lo=g('long','2010','f',1),P=function(m){return lis(function(n,i){return pc(m[i][0])})},Q=function(m){return ' <span class="mut">(ao acaso '+lis(function(n,i){return pc(m[i][1])})+')</span>'};
+ var a2=g('tudo','ano','f',1),p2=g('tudo','ano','p',1),t2=g('tudo','2010','f',1),m3=g('tudo','2023','f',1),fo=g('forte','2010','f',1),it=g('interno','2010','f',1),ex=g('extremo','2010','f',1),sh=g('short','2010','f',1),lo=g('long','2010','f',1),P=function(m){return lis(function(n,i){return pc(m[i][0])})},Q=function(m){return ' <span class="mut">(ao acaso '+lis(function(n,i){return pc(m[i][1])})+')</span>'};
  $('us').innerHTML=[['Sozinho não chega','Com 25 pontos de stop, chega a 2R em '+P(a2)+' no último ano'+Q(a2)+' e em '+P(t2)+' desde 2010'+Q(t2)+'. Usa o ET para entrar quando já tens bias, zona e alvo.'],
- ['2, 3 ou 5','Nenhum ganha aos outros. O que muda é a distância até ao pavio: '+lis(function(n,i){return nf(A[i].w,0)})+' pontos.'],
+ ['1, 2, 3 ou 5','O de 1 minuto entra mais perto do pavio, mas não ganha mais vezes: desde 2023 chegou a 2R em '+pc(m3[0][0])+' <span class="mut">(ao acaso '+pc(m3[0][1])+')</span>. A distância típica até ao pavio é de '+lis(function(n,i){return nf(A[i].w,0)})+' pontos.'],
  ['Stop de 25','Costuma ficar antes do pavio, por isso o preço pode voltar lá e tirar-te. Com o stop no pavio, 2R sai em '+P(p2)+Q(p2)+': também não ganha mais vezes.'],
- ['Dia 18 ou dia 21','Desde 2010, tirar um high ou low interno a favor (dia 18) deu 2R em '+P(it)+Q(it)+'. Tirar o extremo da manhã (dia 21) deu '+P(ex)+Q(ex)+'. No último ano essa ordem não se manteve no 5m.'],
+ ['Dia 18 ou dia 21','Desde 2010, tirar um high ou low interno a favor (dia 18) deu 2R em '+P(it)+Q(it)+'. Tirar o extremo da manhã (dia 21) deu '+P(ex)+Q(ex)+'. No último ano essa ordem não se manteve no 1m nem no 5m.'],
  ['Vela grande','Não faz diferença: 2R em '+P(fo)+Q(fo)+'.'],
  ['Short ou long','Igual desde 2010: 2R em '+P(sh)+' nos shorts e '+P(lo)+' nos longs.']].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
  var D=d.ult.map(function(r){return r[0]}).filter(function(x,i,a){return a.indexOf(x)===i}).reverse(),dia=function(){$('ud').innerHTML=d.ult.filter(function(r){return r[0]===$('fd').value}).map(function(r){return '<tr><td>'+r[3]+'</td><td><b>'+r[1]+' min</b></td><td>'+(r[2]<0?'Short':'Long')+'</td><td class="r">'+nf(r[4],0)+' pts</td></tr>'}).join('')};

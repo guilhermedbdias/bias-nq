@@ -1,17 +1,17 @@
 //@version=6
-// ET (entry trigger) na NY AM, das 08:30 às 11:00 de Nova Iorque. Mostra o ET do timeframe do gráfico: no 2 minutos o de 2, no 3 o de 3.
+// ET (entry trigger) na NY AM, das 08:30 às 11:00 de Nova Iorque. Mostra o ET do timeframe do gráfico: no 1 minuto o de 1, no 2 o de 2, no 3 o de 3.
 // 1. O preço tira um high ou low recente: o ponto mais alto ou mais baixo de 15 minutos, feito desde as 05:00.
 // 2. O ET é a primeira vela que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low.
 // 3. A entrada é a abertura do minuto seguinte ao fecho dessa vela.
 // Só marca com a vela fechada e não muda depois.
 indicator("NQ Hub · ET", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
 
-string modo  = input.string("O do gráfico", "ET", options = ["O do gráfico", "m2", "m3", "m5", "m2, m3 e m5"], group = "Que ET mostrar", tooltip = "O do gráfico: muda com o timeframe. No 2 minutos mostra só os de 2, no 3 só os de 3.")
+string modo  = input.string("O do gráfico", "ET", options = ["O do gráfico", "m1", "m2", "m3", "m5", "m2, m3 e m5", "m1, m2, m3 e m5"], group = "Que ET mostrar", tooltip = "O do gráfico: muda com o timeframe. No 1 minuto mostra só os de 1, no 2 só os de 2, no 3 só os de 3.")
 string qual  = input.string("Depois das 9:30", "Quais", options = ["Todos", "Depois das 9:30", "Só o primeiro depois das 9:30"], group = "Que ET mostrar")
 bool   caixa = input.bool(false, "Caixa com stop e alvo", group = "Trade")
 float  pts   = input.float(25, "Stop em pontos", minval = 1, step = 5, group = "Trade")
 float  rr    = input.float(2, "Alvo em R", minval = 0.5, step = 0.5, group = "Trade")
-float  junta = input.float(10, "Juntar os que estão a menos de (pontos)", minval = 0, step = 5, group = "Desenho", tooltip = "Só conta com m2, m3 e m5 juntos. ET do mesmo lado, com 5 minutos ou menos de diferença, ficam numa só linha: m2/3/5. A linha fica no preço do primeiro. Passa o rato para veres a entrada de cada um.")
+float  junta = input.float(10, "Juntar os que estão a menos de (pontos)", minval = 0, step = 5, group = "Desenho", tooltip = "Só conta quando escolhes vários juntos. ET do mesmo lado, com 5 minutos ou menos de diferença, ficam numa só linha: m2/3/5. A linha fica no preço do primeiro. Passa o rato para veres a entrada de cada um.")
 bool   acc   = input.bool(false, "Linha no high ou low que foi tirado", group = "Desenho")
 int    dias  = input.int(10, "Quantos dias mostrar", minval = 1, maxval = 60, group = "Desenho")
 color  cor   = input.color(#000000, "Cor", group = "Desenho", tooltip = "Se o teu gráfico for escuro, escolhe branco.")
@@ -79,8 +79,8 @@ type Ultimo
     array<bool> tem
 
 novas(int n) => Velas.new(n, array.new<int>(), array.new<float>(), array.new<float>(), array.new<float>(), array.new<float>(), Espera.new(-1), Espera.new(1))
-int nt = modo == "O do gráfico" ? math.max(1, int(seg / 60)) : modo == "m2" ? 2 : modo == "m3" ? 3 : 5
-var array<Velas> TF = modo == "m2, m3 e m5" ? array.from(novas(2), novas(3), novas(5)) : array.from(novas(nt))
+int nt = modo == "O do gráfico" ? math.max(1, int(seg / 60)) : modo == "m1" ? 1 : modo == "m2" ? 2 : modo == "m3" ? 3 : 5
+var array<Velas> TF = modo == "m1, m2, m3 e m5" ? array.from(novas(1), novas(2), novas(3), novas(5)) : modo == "m2, m3 e m5" ? array.from(novas(2), novas(3), novas(5)) : array.from(novas(nt))
 var array<Ponto> PT = array.new<Ponto>()
 var array<Et>    PE = array.new<Et>()
 var array<float> MH = array.new<float>()           // minutos desde as 04:30
@@ -93,10 +93,10 @@ var array<box>   XS = array.new<box>()
 var array<int>   LD = array.new<int>()             // dia de cada linha, etiqueta e caixa
 var array<int>   BD = array.new<int>()
 var array<int>   XD = array.new<int>()
-var array<bool>  pri = array.new<bool>(3, true)    // ainda não houve ET depois das 09:30
+var array<bool>  pri = array.new<bool>(4, true)    // ainda não houve ET depois das 09:30
 var int   nd = 0
 var int   um = na
-var array<Ultimo> UU = array.from(Ultimo.new(tem = array.new<bool>(3, false)), Ultimo.new(tem = array.new<bool>(3, false)))
+var array<Ultimo> UU = array.from(Ultimo.new(tem = array.new<bool>(4, false)), Ultimo.new(tem = array.new<bool>(4, false)))
 varip array<string> dito = array.new<string>()     // alertas já enviados
 
 // Preços vistos do lado do short: num long fica tudo de pernas para o ar
@@ -260,9 +260,9 @@ f_pontos(int m) =>
                 if ML.get(c - q) < b or ML.get(c + q) <= b
                     hb := false
             if ha
-                PT.push(Ponto.new(-1, a, MT.get(c), m + 1, array.new<bool>(3, true)))
+                PT.push(Ponto.new(-1, a, MT.get(c), m + 1, array.new<bool>(4, true)))
             if hb
-                PT.push(Ponto.new(1, b, MT.get(c), m + 1, array.new<bool>(3, true)))
+                PT.push(Ponto.new(1, b, MT.get(c), m + 1, array.new<bool>(4, true)))
 
 // ───── Um minuto de cada vez ─────
 [qt, qo, qh, ql, qc] = request.security_lower_tf(syminfo.tickerid, "1", [time, open, high, low, close])
