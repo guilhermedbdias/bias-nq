@@ -2,20 +2,20 @@
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 from etbase import *
 import simples as s,json,warnings; warnings.simplefilter("ignore")
-HOJE=398.; NA=8
+HOJE=650.; NA=10
 def dia(a):
-    j,liq,pv,na=a; s.PV=pv; k=K[j]; rng=np.random.default_rng(j); O=[]; u=RM[k]/HOJE
+    j,liq,pv,na=a[:4]; real=len(a)>4; s.PV=pv; k=K[j]; rng=np.random.default_rng(j); O=[]; u=1. if real else RM[k]/HOJE
     for n in TF:
         for r in s.ets(D[k],n,liq):
             Z=Pa if r["lado"]<0 else Pb; r["d"]=k; r["u"]=u; r.update(zip(s.COL,s.mede(Z[k],r["te"],25*u,r["dp"],u))); q=[]
             for _ in range(na):
                 g=j
                 while g==j: g=int(np.clip(j+rng.integers(-120,121),0,len(K)-1))
-                v=RM[K[g]]/HOJE; q.append(s.mede(Z[K[g]],r["te"],25*v,r["dp"]/u*v,v))
+                v=1. if real else RM[K[g]]/HOJE; q.append(s.mede(Z[K[g]],r["te"],25*v,r["dp"]/u*v,v))
             if na: r.update(zip(["x"+c for c in s.COL],np.nanmean(np.array(q,float),0)))
             O.append(r)
     return O
-def faz(p,liq,pv,na): return pd.DataFrame([r for L in p.imap(dia,[(j,liq,pv,na) for j in range(len(K))],chunksize=30) for r in L])
+def faz(p,liq,pv,na,*x): return pd.DataFrame([r for L in p.imap(dia,[(j,liq,pv,na,*x) for j in range(len(K)-250 if x else 0,len(K))],chunksize=30) for r in L])
 P1=lambda x:round(100*float(np.nanmean(x)),1); P2=lambda x:round(float(np.nanmean(x)),2)
 def res(g):
     o=dict(n=len(g),dias=int(g.d.nunique()))
@@ -31,7 +31,7 @@ if __name__=="__main__":
     t=time.time(); N=len(K); J=dict(n_dias=N,de=str(K[0].date()),ate=str(K[-1].date()),hoje=HOJE)
     with Pool() as p:
         R=faz(p,True,7,NA); print("dias",N,K[0].date(),K[-1].date(),round(time.time()-t),"s",flush=True)
-        T0=faz(p,False,7,2); print(round(time.time()-t),"s",flush=True); V={z:faz(p,True,z,2) for z in(4,12)}
+        T0=faz(p,False,7,2); print(round(time.time()-t),"s",flush=True); V={}; G=faz(p,True,7,20,1)
     R["n0"]=0; C,f=casos(R); per={"2010":R.d>="2010","2019":R.d>="2019","2023":R.d>="2023","ano":R.d>=K[-250]}; J["t"]={}
     for c,m in C.items():
         for y,z in per.items():
@@ -43,6 +43,10 @@ if __name__=="__main__":
     for z,X in V.items():
         print("\noutro tamanho de low/high:",z,"minutos para cada lado")
         for n in TF: linha(f"{n}m",res(X[X.tf==n]))
+    print("\nÚLTIMOS 250 DIAS, pontos reais"); J["real"]={}; G["n0"]=0; CG,_=casos(G); print("dia médio",np.mean([rg[k] for k in K[-250:]]),"últimos 20 do índice",np.mean([rg[k] for k in K[-20:]]))
+    for c in("tudo","depois","primeiro","interno","extremo"):
+        print(c); J["real"][c]=[]
+        for n in TF: o=res(G[CG[c]&(G.tf==n)]); J["real"][c].append(o); linha(f"{n}m",o)
     J["corpo"]={n:[round(float(f[R.tf==n].quantile(q)),1) for q in(1/3,.5,2/3)] for n in TF}; print("corpo",J["corpo"])
     print("\npor hora"); hb=pd.cut(R.te,[0,M(9),M(9,30),M(9,45),M(10),M(10,30),M(11,1)],right=False,labels=["8:30","9:00","9:30","9:45","10:00","10:30"])
     for n in TF:
