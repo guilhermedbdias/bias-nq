@@ -1,0 +1,298 @@
+//@version=6
+// ET (entry trigger) de 2, 3 e 5 minutos na NY AM, das 08:30 às 11:00 de Nova Iorque.
+// 1. O preço tira um high ou low recente: o ponto mais alto ou mais baixo de 15 minutos, feito desde as 05:00.
+// 2. O ET é a primeira vela que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low.
+// 3. A entrada é a abertura do minuto seguinte ao fecho dessa vela.
+// As contas usam velas de 1 minuto, por isso dá o mesmo em qualquer gráfico de 1 a 15 minutos. Só marca com a vela fechada e não muda depois.
+indicator("NQ Hub · ET 2, 3 e 5 minutos", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
+
+bool   u2    = input.bool(true, "m2", group = "Que ET mostrar")
+bool   u3    = input.bool(true, "m3", group = "Que ET mostrar")
+bool   u5    = input.bool(true, "m5", group = "Que ET mostrar")
+string qual  = input.string("Depois das 9:30", "Quais", options = ["Todos", "Depois das 9:30", "Só o primeiro depois das 9:30"], group = "Que ET mostrar")
+bool   caixa = input.bool(false, "Caixa com stop e alvo", group = "Trade")
+float  pts   = input.float(25, "Stop em pontos", minval = 1, step = 5, group = "Trade")
+float  rr    = input.float(2, "Alvo em R", minval = 0.5, step = 0.5, group = "Trade")
+bool   acc   = input.bool(false, "Linha no high ou low que foi tirado", group = "Desenho")
+int    dias  = input.int(10, "Quantos dias mostrar", minval = 1, maxval = 60, group = "Desenho")
+color  cor   = input.color(#000000, "Cor", group = "Desenho", tooltip = "Se o teu gráfico for escuro, escolhe branco.")
+int    larg  = input.int(1, "Grossura", minval = 1, maxval = 4, group = "Desenho")
+string tam   = input.string("Pequeno", "Texto", options = ["Pequeno", "Normal", "Grande"], group = "Desenho")
+string letra = tam == "Pequeno" ? size.small : tam == "Normal" ? size.normal : size.large
+
+string NY = "America/New_York"
+int    seg = timeframe.in_seconds()
+bool   serve = timeframe.isintraday and seg >= 60 and seg <= 900
+int    Z   = 7                                     // minutos para cada lado do high ou low
+int    I4  = 630                                   // minutos desde as 18:00: 04:30
+int    I5  = 660                                   // 05:00
+int    I8  = 870                                   // 08:30
+int    I9  = 930                                   // 09:30
+int    I11 = 1020                                  // 11:00
+
+f_min(int t) => (hour(t, NY) * 60 + minute(t, NY) + 360) % 1440
+
+// Um high ou low recente. vivo: ainda por tirar, visto em cada timeframe
+type Ponto
+    int   lado
+    float p
+    int   t
+    int   conf
+    array<bool> vivo
+
+// À espera do ET, um por lado e por timeframe (short -1, long 1)
+type Espera
+    int   lado
+    bool  arm   = false
+    int   e     = -1
+    int   feito = -1
+    float lvl   = na
+    int   tl    = na
+
+// Uma série de velas de 2, 3 ou 5 minutos feita com as de 1 minuto
+type Velas
+    int n
+    array<int>   s
+    array<float> o
+    array<float> h
+    array<float> l
+    array<float> c
+    Espera cima
+    Espera baixo
+    bool aberta = false
+
+// Um ET já fechado, à espera da abertura do minuto seguinte
+type Et
+    int   lado
+    int   i
+    float lvl
+    int   tl
+    float pavio
+    bool  depois
+    int   t
+
+// Último ET desenhado
+type Ultimo
+    label b = na
+    float p = na
+    int   t = na
+    int   s = na
+
+novas(int n) => Velas.new(n, array.new<int>(), array.new<float>(), array.new<float>(), array.new<float>(), array.new<float>(), Espera.new(-1), Espera.new(1))
+var array<Velas> TF = array.from(novas(2), novas(3), novas(5))
+var array<Ponto> PT = array.new<Ponto>()
+var array<Et>    PE = array.new<Et>()
+var array<float> MH = array.new<float>()           // minutos desde as 04:30
+var array<float> ML = array.new<float>()
+var array<int>   MT = array.new<int>()
+var array<int>   MM = array.new<int>()
+var array<line>  LS = array.new<line>()
+var array<label> BS = array.new<label>()
+var array<box>   XS = array.new<box>()
+var array<int>   LD = array.new<int>()             // dia de cada linha, etiqueta e caixa
+var array<int>   BD = array.new<int>()
+var array<int>   XD = array.new<int>()
+var array<bool>  pri = array.new<bool>(3, true)    // ainda não houve ET depois das 09:30
+var int   nd = 0
+var int   um = na
+var Ultimo UL = Ultimo.new()
+varip array<string> dito = array.new<string>()     // alertas já enviados
+
+// Preços vistos do lado do short: num long fica tudo de pernas para o ar
+f_o(Velas v, int k, int s) => s < 0 ? v.o.get(k) : -v.o.get(k)
+f_c(Velas v, int k, int s) => s < 0 ? v.c.get(k) : -v.c.get(k)
+f_h(Velas v, int k, int s) => s < 0 ? v.h.get(k) : -v.l.get(k)
+
+// Vê um lado de uma vela acabada de fechar
+f_lado(Velas v, int i, Espera w, int t) =>
+    int   k = v.s.size() - 1
+    int   s = v.s.get(k)
+    int   g = w.lado
+    float h = f_h(v, k, g)
+    float tir = na
+    int   tt  = na
+    for q in PT
+        if q.lado == g and q.vivo.get(i) and q.conf <= s
+            float p = g < 0 ? q.p : -q.p
+            if h > p
+                q.vivo.set(i, false)
+                if na(tir) or p > tir
+                    tir := p
+                    tt  := q.t
+    if s >= I8 and s + v.n <= I11 and k > 0
+        if not na(tir)
+            if not w.arm
+                w.arm := true
+                w.e   := k
+                w.lvl := na
+            if na(w.lvl) or tir > w.lvl
+                w.lvl := tir
+                w.tl  := tt
+        if w.arm
+            if h >= f_h(v, w.e, g)
+                w.e := k
+            int j = math.min(w.e, k - 1)
+            while j >= 0
+                if f_c(v, j, g) > f_o(v, j, g)
+                    break
+                j -= 1
+            if j >= 0 and j != w.feito
+                float c = f_c(v, k, g)
+                if c < f_o(v, j, g) and c < f_o(v, k, g) and c < w.lvl
+                    float x = f_h(v, w.e, g)
+                    for q = j to k
+                        x := math.max(x, f_h(v, q, g))
+                    PE.push(Et.new(g, i, -g * w.lvl, w.tl, -g * (x + syminfo.mintick), v.s.get(w.e) + v.n > I9, t))
+                    w.feito := j
+                    w.arm   := false
+
+f_fecha(int i, int t) =>
+    Velas v = TF.get(i)
+    if v.aberta
+        v.aberta := false
+        f_lado(v, i, v.cima, t)
+        f_lado(v, i, v.baixo, t)
+
+f_hora(int t) => str.format_time(t, "H:mm", NY)
+
+// Desenha os ET que esperavam pela abertura deste minuto
+f_entra(int t, float o) =>
+    while PE.size() > 0
+        Et   e  = PE.shift()
+        bool p1 = e.depois and pri.get(e.i)
+        if p1
+            pri.set(e.i, false)
+        bool quero = (e.i == 0 ? u2 : e.i == 1 ? u3 : u5) and (qual == "Todos" or (qual == "Depois das 9:30" ? e.depois : p1))
+        if quero
+            int    n    = TF.get(e.i).n
+            string nome = "m" + str.tostring(n)
+            string lado = e.lado < 0 ? "Short" : "Long"
+            int    x1   = t - n * 60000
+            int    x2   = t + math.max(12 * 60000, 5 * seg * 1000)
+            string dp   = str.tostring(math.abs(e.pavio - o), format.mintick)
+            string dt   = lado + " em " + str.tostring(o, format.mintick) + ", às " + f_hora(t) + "\nTirou o " + (e.lado < 0 ? "high" : "low") + " das " + f_hora(e.tl) + ": " + str.tostring(e.lvl, format.mintick) + "\nAté ao pavio: " + dp + " pontos"
+            if acc
+                LS.push(line.new(e.tl, e.lvl, x1, e.lvl, xloc = xloc.bar_time, color = color.new(cor, 50), width = 1))
+                LD.push(nd)
+            // Mesmo preço e mesma hora que o ET anterior: junta o nome em vez de escrever por cima
+            if not na(UL.b) and UL.t == t and UL.p == o and UL.s == e.lado
+                UL.b.set_text(UL.b.get_text() + " " + nome)
+            else
+                if caixa
+                    XS.push(box.new(t, o, x2, o - e.lado * pts, xloc = xloc.bar_time, border_width = 0, border_color = color.new(#808080, 100), bgcolor = color.new(#808080, 65)))
+                    XS.push(box.new(t, o, x2, o + e.lado * pts * rr, xloc = xloc.bar_time, border_width = 0, border_color = color.new(#7e6bc4, 100), bgcolor = color.new(#7e6bc4, 65)))
+                    XD.push(nd)
+                    XD.push(nd)
+                LS.push(line.new(x1, o, x2, o, xloc = xloc.bar_time, color = cor, width = larg))
+                LD.push(nd)
+                UL.b := label.new(x2, o, "et " + nome, xloc = xloc.bar_time, color = color.new(cor, 100), textcolor = cor, style = label.style_label_left, size = letra, text_formatting = text.format_bold + text.format_italic, tooltip = dt)
+                UL.p := o
+                UL.t := t
+                UL.s := e.lado
+                BS.push(UL.b)
+                BD.push(nd)
+            string chave = str.tostring(nd) + "/" + str.tostring(t) + nome + lado
+            if barstate.isrealtime and not dito.includes(chave)
+                dito.push(chave)
+                alert(syminfo.ticker + ": ET " + nome + ", " + str.lower(lado) + " em " + str.tostring(o, format.mintick) + ". Até ao pavio " + dp + " pontos.", alert.freq_all)
+
+f_limpa() =>
+    for v in TF
+        v.s.clear()
+        v.o.clear()
+        v.h.clear()
+        v.l.clear()
+        v.c.clear()
+        v.aberta := false
+        v.cima   := Espera.new(-1)
+        v.baixo  := Espera.new(1)
+    PT.clear()
+    PE.clear()
+    MH.clear()
+    ML.clear()
+    MT.clear()
+    MM.clear()
+    pri.fill(true)
+    while LD.size() > 0
+        if LD.first() > nd - dias
+            break
+        LD.shift()
+        line.delete(LS.shift())
+    while BD.size() > 0
+        if BD.first() > nd - dias
+            break
+        BD.shift()
+        label.delete(BS.shift())
+    while XD.size() > 0
+        if XD.first() > nd - dias
+            break
+        XD.shift()
+        box.delete(XS.shift())
+
+// Confirma o high e o low de há 7 minutos: nenhum minuto dos 7 antes nem dos 7 depois passa por eles
+f_pontos(int m) =>
+    int u = MH.size() - 1
+    if u >= 2 * Z
+        int c = u - Z
+        if MM.get(c) >= I5
+            float a = MH.get(c)
+            float b = ML.get(c)
+            bool  ha = true
+            bool  hb = true
+            for q = 1 to Z
+                if MH.get(c - q) > a or MH.get(c + q) >= a
+                    ha := false
+                if ML.get(c - q) < b or ML.get(c + q) <= b
+                    hb := false
+            if ha
+                PT.push(Ponto.new(-1, a, MT.get(c), m + 1, array.new<bool>(3, true)))
+            if hb
+                PT.push(Ponto.new(1, b, MT.get(c), m + 1, array.new<bool>(3, true)))
+
+// ───── Um minuto de cada vez ─────
+[qt, qo, qh, ql, qc] = request.security_lower_tf(syminfo.tickerid, "1", [time, open, high, low, close])
+if serve and qt.size() > 0
+    for a = 0 to qt.size() - 1
+        int   t = qt.get(a)
+        int   m = f_min(t)
+        float o = qo.get(a)
+        float h = qh.get(a)
+        float l = ql.get(a)
+        float c = qc.get(a)
+        if na(um) or m < um                        // dia novo, às 18:00
+            nd += 1
+            f_limpa()
+        um := m
+        if m >= I4 and m <= I11
+            for i = 0 to 2                         // vela que acabou sem o último minuto
+                Velas v = TF.get(i)
+                if v.aberta
+                    if v.s.last() != int(m / v.n) * v.n
+                        f_fecha(i, t)
+            f_entra(t, o)
+            // Só minutos já fechados
+            if (barstate.isconfirmed or a < qt.size() - 1) and m < I11
+                MH.push(h)
+                ML.push(l)
+                MT.push(t)
+                MM.push(m)
+                f_pontos(m)
+                for i = 0 to 2
+                    Velas v = TF.get(i)
+                    if not v.aberta
+                        v.aberta := true
+                        v.s.push(int(m / v.n) * v.n)
+                        v.o.push(o)
+                        v.h.push(h)
+                        v.l.push(l)
+                        v.c.push(c)
+                    else
+                        int k = v.s.size() - 1
+                        v.h.set(k, math.max(v.h.get(k), h))
+                        v.l.set(k, math.min(v.l.get(k), l))
+                        v.c.set(k, c)
+                    if m % v.n == v.n - 1
+                        f_fecha(i, t)
+
+if barstate.islast and not serve
+    label.new(time, high, "O ET precisa de um gráfico de 1 a 15 minutos", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(cor, 100), textcolor = cor)
