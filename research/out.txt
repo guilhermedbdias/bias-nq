@@ -1,33 +1,21 @@
-falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-5333500
-falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-
-#### NY
-  range esperado ['l1', 'l5', 'l20', 'lon']: coef [-0.4811, 0.1384, 0.2744, 0.1076, 0.3397] R2 teste 0.480 (só média 20 dias 0.311) erro médio 40% viés -0.004
-  nós de 15 min (variância que falta): [0.4789, 0.4287, 0.3927, 0.3572, 0.3314, 0.307, 0.2867, 0.2679, 0.2515, 0.2361, 0.2229, 0.21, 0.1983, 0.1868, 0.1762, 0.1641, 0.1529, 0.1411, 0.13, 0.1106, 0.0963, 0.0822, 0.0686, 0.0522, 0.0382, 0.0216, 0.0]
-  erro interpolação 0.0055
-  lado +1: k=0.850 calibração 2019+ [(5, 5), (20, 22), (40, 42), (60, 62), (75, 75), (85, 83), (98, 96)]
-    ainda pode passar de x com 0.5: aconteceu 44.7%    ainda pode passar de x com 0.2: aconteceu 16.5%    ainda pode passar de x com 0.1: aconteceu 8.8%
-  lado -1: k=0.900 calibração 2019+ [(5, 5), (20, 23), (40, 45), (60, 65), (75, 75), (85, 85), (97, 97)]
-    ainda pode passar de x com 0.5: aconteceu 49.3%    ainda pode passar de x com 0.2: aconteceu 22.7%    ainda pode passar de x com 0.1: aconteceu 13.7%
-  aviso 0.7: [('zona0 baixo', 990, '68%', '2019+ 68% (n456)', 'hora med 220min'), ('zona0 cima', 676, '75%', '2019+ 74% (n322)', 'hora med 265min'), ('zona1 baixo', 649, '64%', '2019+ 66% (n312)', 'hora med 225min'), ('zona1 cima', 406, '73%', '2019+ 73% (n183)', 'hora med 280min'), ('zona2 baixo', 293, '60%', '2019+ 62% (n134)', 'hora med 250min'), ('zona2 cima', 199, '72%', '2019+ 76% (n90)', 'hora med 300min')]
-    dias com aviso por ano 106
-  aviso 0.8: [('zona0 baixo', 908, '77%', '2019+ 76% (n416)', 'hora med 250min'), ('zona0 cima', 557, '82%', '2019+ 81% (n265)', 'hora med 275min'), ('zona1 baixo', 596, '74%', '2019+ 75% (n283)', 'hora med 255min'), ('zona1 cima', 325, '82%', '2019+ 82% (n147)', 'hora med 295min'), ('zona2 baixo', 271, '69%', '2019+ 72% (n118)', 'hora med 265min'), ('zona2 cima', 158, '80%', '2019+ 82% (n74)', 'hora med 305min')]
-    dias com aviso por ano 93
-  aviso 0.9: [('zona0 baixo', 768, '86%', '2019+ 85% (n350)', 'hora med 280min'), ('zona0 cima', 437, '90%', '2019+ 90% (n200)', 'hora med 280min'), ('zona1 baixo', 508, '84%', '2019+ 84% (n240)', 'hora med 285min'), ('zona1 cima', 255, '90%', '2019+ 90% (n113)', 'hora med 300min'), ('zona2 baixo', 230, '80%', '2019+ 81% (n101)', 'hora med 287min'), ('zona2 cima', 123, '89%', '2019+ 89% (n57)', 'hora med 315min')]
-    dias com aviso por ano 77
-
-#### DIA
-  range esperado ['l1', 'l5', 'l20']: coef [-0.6087, 0.1946, 0.449, 0.2169] R2 teste 0.410 (só média 20 dias 0.280) erro médio 45% viés +0.039
-  nós de 15 min (variância que falta): [0.515, 0.5092, 0.5077, 0.5063, 0.505, 0.5036, 0.5025, 0.5012, 0.4999, 0.4976, 0.4956, 0.4939, 0.4919, 0.4893, 0.4869, 0.4846, 0.4828, 0.4808, 0.4793, 0.4773, 0.476, 0.4747, 0.4736, 0.4722, 0.4709, 0.4698, 0.4688, 0.4678, 0.4669, 0.4654, 0.4642, 0.463, 0.4618, 0.4589, 0.4571, 0.4551, 0.4531, 0.4471, 0.4424, 0.4382, 0.4343, 0.43, 0.4266, 0.4234, 0.4202, 0.4171, 0.4143, 0.4115, 0.4089, 0.4061, 0.4036, 0.4011, 0.3987, 0.3956, 0.3928, 0.3901, 0.387, 0.3833, 0.3799, 0.3697, 0.3652, 0.3608, 0.3559, 0.3202, 0.294, 0.2691, 0.2512, 0.2342, 0.22, 0.207, 0.1955, 0.1847, 0.1755, 0.1663, 0.1579, 0.1499, 0.1423, 0.1337, 0.1257, 0.1175, 0.1097, 0.0971, 0.0873, 0.0774, 0.0677, 0.0564, 0.0467, 0.0352, 0.0199, 0.0085, 0.0082, 0.0017, 0.0]
-  erro interpolação 0.0171
-  lado +1: k=0.925 calibração 2019+ [(5, 6), (18, 20), (39, 42), (59, 60), (75, 75), (85, 84), (98, 97)]
-    ainda pode passar de x com 0.5: aconteceu 47.1%    ainda pode passar de x com 0.2: aconteceu 18.4%    ainda pode passar de x com 0.1: aconteceu 9.5%
-  lado -1: k=0.875 calibração 2019+ [(5, 7), (19, 22), (39, 40), (59, 59), (75, 73), (85, 82), (98, 97)]
-    ainda pode passar de x com 0.5: aconteceu 49.7%    ainda pode passar de x com 0.2: aconteceu 24.3%    ainda pode passar de x com 0.1: aconteceu 15.9%
-  aviso 0.7: [('zona0 baixo', 1198, '68%', '2019+ 69% (n606)', 'hora med 1105min'), ('zona0 cima', 1066, '80%', '2019+ 81% (n557)', 'hora med 1247min'), ('zona1 baixo', 789, '66%', '2019+ 70% (n403)', 'hora med 1140min'), ('zona1 cima', 708, '82%', '2019+ 82% (n376)', 'hora med 1275min'), ('zona2 baixo', 401, '61%', '2019+ 67% (n202)', 'hora med 1175min'), ('zona2 cima', 349, '81%', '2019+ 82% (n191)', 'hora med 1290min')]
-    dias com aviso por ano 134
-  aviso 0.8: [('zona0 baixo', 1164, '77%', '2019+ 78% (n590)', 'hora med 1145min'), ('zona0 cima', 971, '88%', '2019+ 88% (n503)', 'hora med 1275min'), ('zona1 baixo', 767, '76%', '2019+ 79% (n392)', 'hora med 1185min'), ('zona1 cima', 645, '88%', '2019+ 87% (n339)', 'hora med 1290min'), ('zona2 baixo', 394, '71%', '2019+ 76% (n197)', 'hora med 1207min'), ('zona2 cima', 318, '86%', '2019+ 86% (n174)', 'hora med 1305min')]
-    dias com aviso por ano 126
-  aviso 0.9: [('zona0 baixo', 1117, '86%', '2019+ 87% (n564)', 'hora med 1200min'), ('zona0 cima', 833, '92%', '2019+ 92% (n423)', 'hora med 1285min'), ('zona1 baixo', 738, '85%', '2019+ 86% (n380)', 'hora med 1225min'), ('zona1 cima', 547, '91%', '2019+ 90% (n279)', 'hora med 1300min'), ('zona2 baixo', 374, '82%', '2019+ 83% (n190)', 'hora med 1240min'), ('zona2 cima', 271, '89%', '2019+ 87% (n148)', 'hora med 1310min')]
-    dias com aviso por ano 115
+NQ=F 6705
+  Tue 22 1011 volume 441857 min/max 27577.75 28083.25 LVN (preço, fundura, confirmado): [(27981.0, 75, True)]
+  Wed 23 1370 volume 413605 min/max 27585.0 28205.0 LVN (preço, fundura, confirmado): [(27992.0, 49, True), (28113.25, 72, True)]
+  2026-12-24 só 570
+  Mon 28 1379 volume 364527 min/max 27861.0 28283.0 LVN (preço, fundura, confirmado): []
+  Tue 29 1360 volume 376106 min/max 27962.75 28262.25 LVN (preço, fundura, confirmado): [(28045.75, 84, True)]
+  Wed 30 1015 volume 197038 min/max 27890.75 28196.0 LVN (preço, fundura, confirmado): [(27975.25, 55, False)]
+NQH27.CME 6715
+  Tue 22 1011 volume 441857 min/max 27577.75 28083.25 LVN (preço, fundura, confirmado): [(27981.0, 75, True)]
+  Wed 23 1370 volume 413605 min/max 27585.0 28205.0 LVN (preço, fundura, confirmado): [(27992.0, 49, True), (28113.25, 72, True)]
+  2026-12-24 só 570
+  Mon 28 1379 volume 364527 min/max 27861.0 28283.0 LVN (preço, fundura, confirmado): []
+  Tue 29 1370 volume 380491 min/max 27962.75 28262.25 LVN (preço, fundura, confirmado): [(28045.75, 84, True)]
+  Wed 30 1015 volume 197038 min/max 27890.75 28196.0 LVN (preço, fundura, confirmado): [(27975.25, 55, False)]
+MNQ=F 6705
+  Tue 22 1011 volume 2331981 min/max 27577.75 28083.5 LVN (preço, fundura, confirmado): [(27981.25, 75, True)]
+  Wed 23 1370 volume 2505049 min/max 27585.25 28203.75 LVN (preço, fundura, confirmado): [(27710.25, 44, True), (27993.75, 48, True), (28117.5, 55, True)]
+  2026-12-24 só 570
+  Mon 28 1379 volume 2179040 min/max 27862.0 28289.0 LVN (preço, fundura, confirmado): []
+  Tue 29 1360 volume 1989711 min/max 27960.5 28263.25 LVN (preço, fundura, confirmado): [(28043.25, 82, True)]
+  Wed 30 1015 volume 1155958 min/max 27890.25 28197.75 LVN (preço, fundura, confirmado): [(27974.25, 51, True)]
