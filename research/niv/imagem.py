@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.family":"DejaVu Sans","font.size":11}); y5=days(pd.read_pickle("cache/nq5m.pkl")); y1=days(pd.read_pickle("cache/nq1m.pkl")); Rg={k:a[:,2].max()-a[:,3].min() for k,a in y5.items() if len(a)>=180}
 f=lambda p:"<1%" if p<.005 else ">99%" if p>.995 else f"{int(np.floor(100*p+.5))}%"
 def painel(ax,dd,se,a,b,tit):
-    k=pd.Timestamp(dd); A=y1[k]; V=np.mean([Rg[q] for q in sorted(Rg) if q<k][-10:]); O={c:o for c,o in dia(A,V,3,.01).items() if c[0]==se}; F=FI[se]; X=A[(A[:,0]>=a)&(A[:,0]<b)]; g=(X[:,0]//5).astype(int); pr=[]
+    k=pd.Timestamp(dd); A=y1[k]; V=np.mean([Rg[q] for q in sorted(Rg) if q<k][-10:]); O={c:o for c,o in dia(A,V).items() if c[0]==se}; F=FI[se]; X=A[(A[:,0]>=a)&(A[:,0]<b)]; g=(X[:,0]//5).astype(int); pr=[]
     for q in np.unique(g):
         z=X[g==q]; o,h,l,c=z[0,1],z[:,2].max(),z[:,3].min(),z[-1,4]; pr+=[h,l]; x=q*5+2.5; up=c>=o; ax.plot([x,x],[l,h],color="#6b7280",lw=.9,zorder=2); ax.add_patch(plt.Rectangle((x-1.8,min(o,c)),3.6,max(abs(c-o),.6),fc="#ffffff" if up else "#3f4652",ec="#6b7280" if up else "#3f4652",lw=.9,zorder=3))
     lo,hi=min(pr),max(pr); L=[]

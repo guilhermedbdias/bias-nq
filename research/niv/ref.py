@@ -9,24 +9,27 @@ def som(w,k,d):
     z=d/k["s"]; lz=np.log(z+.05); m=min(z,4); u,x,y,ab=k["u"],k["x"],k["y"],k["ab"]; return float(np.dot([lz,z,m*m,x,y,k["on"],u,u*lz,u*m,k["se"],u*k["se"],x*lz,y*lz,ab,ab*lz,ab*m,ab*u],w["w"])+w["b"])
 def sem(k,ls):
     a=max([np.clip(x,-5,5) for s,x in ls if s>0],default=-5); b=max([np.clip(x,-5,5) for s,x in ls if s<0],default=-5); m1=max(a,b); u,se,ab,a3=k["u"],k["se"],k["ab"],k["a3"]; h=[m1,min(a,b),u,se,u*se,np.log(sg(-a)*sg(-b)+1e-4),ab,ab*u,ab*m1,a3,a3*m1]; return float(sg(np.dot(h,W["nada"]["w"])+W["nada"]["b"]))
-def dia(A,V,maxn=6,junta=0.):
+def dia(A,V,maxn=3,junta=.01,ate9=True):
     """o que o indicador deve mostrar: {(ses,lado,minuto): (preço, minuto da conta, antes, fim, sem, minuto em que foi tirado)}"""
-    N=[x for x in niveis(A) if x[4]>=20 and x[0]>=660]; O={}
+    N=[x for x in niveis(A) if x[4]>=20 and x[0]>=660]; O={}; m=A[:,0]
     for se in(0,1):
+        VS={}
         for T in range(IN[se],FI[se]):
-            m=A[:,0]; i=np.searchsorted(m,T-1)
+            i=np.searchsorted(m,T-1)
             if i>=len(m) or m[i]!=T-1 or i+1<=200: continue
             k=comum(A,T,se,V); al=[]
             for t,s,p,q,f,ti in N:
-                j=np.searchsorted(m,t)
-                if t>=DE[se] and j+R<=i and q>=T: al.append((t,s,p,q,max(0,s*(p-k["P"]))/V))
+                if t>=DE[se] and np.searchsorted(m,t)+R<=i and q>=T: al.append((t,s,p,q,max(0,s*(p-k["P"]))/V))
             if not al: continue
-            nn=sem(k,[(s,som(W["tk"],k,d)) for t,s,p,q,d in al])
+            nn=sem(k,[(s,som(W["tk"],k,d)) for t,s,p,q,d in al]); cont=lambda x:(x[2],T,float(sg(som(W["volta"],k,x[4]))),float(sg(som(W["tk"],k,x[4]))),nn,x[3] if x[3]<FI[se] else None); vivos={(x[1],int(x[0])):x for x in al}
             for s in(1,-1):
                 g=[]
-                for x in sorted([a for a in al if a[1]==s],key=lambda a:s*a[2]):
-                    if not g or s*(x[2]-g[-1][2])>junta*V: g.append(x)
-                for t,_,p,q,d in g[:maxn]:
-                    c=(se,s,int(t))
-                    if c not in O or T==FX[se]: O[c]=(p,T,float(sg(som(W["volta"],k,d))),float(sg(som(W["tk"],k,d))),nn,q if q<FI[se] else None)
+                for x in sorted([a for a in al if a[1]==s and (se==1 or a[0]<=930 or not ate9)],key=lambda a:s*a[2]):
+                    if len(g)<maxn and (not g or s*(x[2]-g[-1][2])>junta*V): g.append(x)
+                for x in g:
+                    if not any(c[0]==s and c in vivos and abs(o[0]-x[2])<=junta*V for c,o in VS.items()): VS[(s,int(x[0]))]=cont(x)
+            if T==FX[se]:
+                for c in VS:
+                    if c in vivos: VS[c]=cont(vivos[c])
+        O.update({(se,*c):o for c,o in VS.items()})
     return O
