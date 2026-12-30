@@ -1,0 +1,14 @@
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-24 -> 2026-12-31)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-17 -> 2026-12-24)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-10 -> 2026-12-17)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-03 -> 2026-12-10)
+Traceback (most recent call last):
+  File "/home/runner/work/bias-nq/bias-nq/research/niv/exemplos.py", line 10, in <module>
+    y=pd.concat([x for x in L if len(x)]); y=y[~y.index.duplicated()].sort_index().tz_convert("America/New_York").rename(columns=dict(Open="o",High="h",Low="l",Close="c"))[["o","h","l","c"]]; os.makedirs("cache",exist_ok=True); y.to_pickle("cache/nq1m.pkl")
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 426, in concat
+    objs, keys, ndims = _clean_keys_and_objs(objs, keys)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/reshape/concat.py", line 842, in _clean_keys_and_objs
+    raise ValueError("No objects to concatenate")
+ValueError: No objects to concatenate

@@ -1,0 +1,22 @@
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+preço por ano {2010: 2190, 2011: 2304, 2012: 2642, 2013: 3007, 2014: 3826, 2015: 4436, 2016: 4532, 2017: 5795, 2018: 6956, 2019: 7672, 2020: 10419, 2021: 14575, 2022: 12361, 2023: 14719, 2024: 19026, 2025: 22647, 2026: 28826}
+dias 3809 2010-11-29 2026-11-13 linhas 746610 20 s
+
+ NY AM | níveis por tirar em cada momento 4.5
+Traceback (most recent call last):
+  File "/home/runner/work/bias-nq/bias-nq/research/niv/estudo.py", line 14, in <module>
+    for T,g in Y.groupby("T"): print("  ",hh(T),"n",len(g),f"tirado {100*g.tk.mean():.0f}% antes do main move {100*g.pre.mean():.0f}% e vira {100*g.volta.mean():.0f}% | distância mediana {g.d.median():.3f} do range diário | por distância (tirado):"," ".join(f"{a:.2f}:{100*v:.0f}%" for a,v in g.groupby(pd.cut(g.d,[0,.02,.05,.1,.15,.2,.3,.5,1.5]).map(lambda i:i.right).astype(float)).tk.mean().items()))
+                                                                                                                                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py", line 5190, in map
+    new_values = self._map_values(func, na_action=na_action)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/base.py", line 1076, in _map_values
+    return arr.map(mapper, na_action=na_action)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/arrays/categorical.py", line 1797, in map
+    na_val = mapper(np.nan)
+             ^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/niv/estudo.py", line 14, in <lambda>
+    for T,g in Y.groupby("T"): print("  ",hh(T),"n",len(g),f"tirado {100*g.tk.mean():.0f}% antes do main move {100*g.pre.mean():.0f}% e vira {100*g.volta.mean():.0f}% | distância mediana {g.d.median():.3f} do range diário | por distância (tirado):"," ".join(f"{a:.2f}:{100*v:.0f}%" for a,v in g.groupby(pd.cut(g.d,[0,.02,.05,.1,.15,.2,.3,.5,1.5]).map(lambda i:i.right).astype(float)).tk.mean().items()))
+                                                                                                                                                                                                                                                                                                                                                                        ^^^^^^^
+AttributeError: 'float' object has no attribute 'right'
