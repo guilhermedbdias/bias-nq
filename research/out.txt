@@ -1,58 +1,9 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+5333500
+error: unexpected argument '-3' found
 
-== 2011 3568
-18-20           22.5 acaso 16.6
-Asia 20-00      14.3 acaso 31.8
-00-02            3.9 acaso 16.6
-Londres 02-05   14.3 acaso 24.4
-Pre 05-09:30    20.1 acaso 35.3
-Abertura        35.7 acaso 12.6
-11-13:30        26.4 acaso 20.6
-Tarde           40.6 acaso 20.6
-16-17           17.5 acaso  8.5
-abertura varre pre: algum 96.5 so um 68.0 dois 28.4
-depois de varrer um, chega ao outro ate 16:00 48.6 n 3442 | low primeiro 49.7 high primeiro 47.7
-  voltou a fechar dentro em 15min: 66.5% dos casos, chega ao outro 57.3%, sem voltar 31.4%
-  voltou a fechar dentro em 30min: 74.0% dos casos, chega ao outro 57.7%, sem voltar 22.7%
-  voltou a fechar dentro em 60min: 79.8% dos casos, chega ao outro 57.1%, sem voltar 15.2%
-extremo da abertura ficou o do dia 31.7
-Londres passa a Asia 92.3
-range pre mediano pb 47.8
+  tip: to pass '-3' as a value, use '-- -3'
 
-== 2018-10 1773
-18-20           24.8 acaso 16.6
-Asia 20-00      14.5 acaso 31.8
-00-02            3.9 acaso 16.6
-Londres 02-05   14.4 acaso 24.4
-Pre 05-09:30    21.4 acaso 35.3
-Abertura        33.8 acaso 12.6
-11-13:30        25.1 acaso 20.6
-Tarde           43.0 acaso 20.6
-16-17           16.4 acaso  8.5
-abertura varre pre: algum 95.8 so um 68.2 dois 27.5
-depois de varrer um, chega ao outro ate 16:00 47.3 n 1698 | low primeiro 48.7 high primeiro 46.2
-  voltou a fechar dentro em 15min: 67.2% dos casos, chega ao outro 55.9%, sem voltar 29.8%
-  voltou a fechar dentro em 30min: 74.3% dos casos, chega ao outro 56.3%, sem voltar 21.3%
-  voltou a fechar dentro em 60min: 80.3% dos casos, chega ao outro 55.8%, sem voltar 12.9%
-extremo da abertura ficou o do dia 30.3
-Londres passa a Asia 92.0
-range pre mediano pb 57.7
+Usage: tail [OPTION]... [FILE]...
 
-== 2023 787
-18-20           24.5 acaso 16.6
-Asia 20-00      12.7 acaso 31.8
-00-02            5.0 acaso 16.6
-Londres 02-05   14.2 acaso 24.4
-Pre 05-09:30    22.5 acaso 35.3
-Abertura        33.9 acaso 12.6
-11-13:30        28.0 acaso 20.6
-Tarde           43.2 acaso 20.6
-16-17           13.1 acaso  8.5
-abertura varre pre: algum 95.8 so um 66.3 dois 29.5
-depois de varrer um, chega ao outro ate 16:00 47.2 n 754 | low primeiro 48.9 high primeiro 45.8
-  voltou a fechar dentro em 15min: 67.4% dos casos, chega ao outro 56.9%, sem voltar 27.2%
-  voltou a fechar dentro em 30min: 74.4% dos casos, chega ao outro 57.2%, sem voltar 18.1%
-  voltou a fechar dentro em 60min: 79.0% dos casos, chega ao outro 56.5%, sem voltar 12.0%
-extremo da abertura ficou o do dia 30.6
-Londres passa a Asia 92.5
-range pre mediano pb 53.7
+For more information, try '--help'.

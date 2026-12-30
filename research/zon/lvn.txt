@@ -1,0 +1,56 @@
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-24 -> 2026-12-31)
+
+1 Failed download:
+['NQ=F']: possibly delisted; no price data found  (1m 2026-12-24 -> 2026-12-31)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-17 -> 2026-12-24)
+
+1 Failed download:
+['NQ=F']: possibly delisted; no price data found  (1m 2026-12-17 -> 2026-12-24)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-10 -> 2026-12-17)
+
+1 Failed download:
+['NQ=F']: possibly delisted; no price data found  (1m 2026-12-10 -> 2026-12-17)
+$NQ=F: possibly delisted; no price data found  (1m 2026-12-03 -> 2026-12-10)
+
+1 Failed download:
+['NQ=F']: possibly delisted; no price data found  (1m 2026-12-03 -> 2026-12-10)
+Yahoo 1m ValueError('No objects to concatenate')
+
+######## Yahoo 5m com volume: 48 dias 2026-10-20 a 2026-12-30; velas sem volume 0.3%
+  dia todo -> NY s=1.5 f=0.3
+    HVN   n    53 volta antes de atravessar: 0.08R 28.3  0.15R 36.0  0.25R 46.5 (ep 6.9) | tempo ao pé na meia hora seguinte 29.1%
+    LVN   n    30 volta antes de atravessar: 0.08R 36.7  0.15R 42.9  0.25R 43.5 (ep 9.1) | tempo ao pé na meia hora seguinte 24.4%
+    acaso n    88 volta antes de atravessar: 0.08R 33.3  0.15R 41.2  0.25R 45.6 (ep 5.3) | tempo ao pé na meia hora seguinte 24.8%
+    por fundura [('(0.345, 0.427]', 44.4, 10), ('(0.427, 0.672]', 33.3, 10), ('(0.672, 0.972]', 50.0, 10)]
+2 s
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+
+######## 15 anos, tempo por preço 4089
+  s(% range) fundura | LVN por dia | aparece na outra metade a <=1% do range | desvio mediano %
+     1  0.3 |  4.1 |  75.4% | 0.42
+     1  0.5 |  2.7 |  76.0% | 0.42
+   1.5  0.3 |  3.0 |  83.3% | 0.42
+   1.5  0.5 |  2.0 |  82.9% | 0.42
+     2  0.3 |  2.3 |  86.6% | 0.42
+     2  0.5 |  1.6 |  86.0% | 0.42
+  dia todo -> NY s=1.5 f=0.3
+    HVN   n  4618 volta antes de atravessar: 0.08R 46.2  0.15R 46.6  0.25R 45.3 (ep 0.7) | tempo ao pé na meia hora seguinte 35.0%
+    LVN   n  4795 volta antes de atravessar: 0.08R 48.6  0.15R 49.4  0.25R 49.0 (ep 0.7) | tempo ao pé na meia hora seguinte 34.4%
+    acaso n 11367 volta antes de atravessar: 0.08R 48.3  0.15R 50.0  0.25R 49.7 (ep 0.5) | tempo ao pé na meia hora seguinte 34.5%
+    por fundura [('(0.299, 0.486]', 49.0, 1599), ('(0.486, 0.725]', 49.7, 1598), ('(0.725, 1.0]', 49.5, 1598)]
+  dia todo -> NY s=1.5 f=0.5
+    HVN   n  4618 volta antes de atravessar: 0.08R 46.2  0.15R 46.6  0.25R 45.3 (ep 0.7) | tempo ao pé na meia hora seguinte 35.0%
+    LVN   n  3111 volta antes de atravessar: 0.08R 48.9  0.15R 49.4  0.25R 48.7 (ep 0.9) | tempo ao pé na meia hora seguinte 34.5%
+    acaso n  7471 volta antes de atravessar: 0.08R 50.0  0.15R 50.6  0.25R 50.3 (ep 0.6) | tempo ao pé na meia hora seguinte 34.7%
+    por fundura [('(0.499, 0.648]', 48.1, 1037), ('(0.648, 0.82]', 49.9, 1037), ('(0.82, 1.0]', 50.1, 1037)]
+  só NY -> NY s=1.5 f=0.3
+    HVN   n  5428 volta antes de atravessar: 0.08R 49.8  0.15R 50.7  0.25R 49.6 (ep 0.7) | tempo ao pé na meia hora seguinte 35.1%
+    LVN   n  4040 volta antes de atravessar: 0.08R 50.0  0.15R 50.1  0.25R 50.3 (ep 0.8) | tempo ao pé na meia hora seguinte 34.5%
+    acaso n  8932 volta antes de atravessar: 0.08R 50.1  0.15R 50.2  0.25R 49.5 (ep 0.5) | tempo ao pé na meia hora seguinte 34.8%
+    por fundura [('(0.299, 0.457]', 49.8, 1347), ('(0.457, 0.676]', 51.3, 1346), ('(0.676, 0.993]', 49.3, 1347)]
+  só NY -> NY s=1.5 f=0.5
+    HVN   n  5428 volta antes de atravessar: 0.08R 49.8  0.15R 50.7  0.25R 49.6 (ep 0.7) | tempo ao pé na meia hora seguinte 35.1%
+    LVN   n  2405 volta antes de atravessar: 0.08R 50.4  0.15R 50.2  0.25R 49.1 (ep 1.0) | tempo ao pé na meia hora seguinte 34.8%
+    acaso n  5504 volta antes de atravessar: 0.08R 48.9  0.15R 50.0  0.25R 50.0 (ep 0.7) | tempo ao pé na meia hora seguinte 34.4%
+    por fundura [('(0.499, 0.626]', 51.4, 802), ('(0.626, 0.794]', 51.0, 801), ('(0.794, 0.993]', 48.2, 802)]
+21 s
