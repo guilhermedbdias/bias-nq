@@ -15,7 +15,7 @@ def corre(nome,D,s0,s1,mn,ny,QU,QN):
             M=np.maximum.accumulate(H); j=np.arange(5,n5-3,3 if ny else 6); R.append(pd.DataFrame(dict(d=k,s=s,j=j,x=M[j]-C[j],C=C[j],vr=vi[j+1],y=(M[j]>=M[-1]-1e-9)*1.,fin=M[-1],M=M[j])))
     R=pd.concat(R); tr=R[R.d<"2019"]; te=R[R.d>="2019"]; p=lambda g,k:(2*norm.cdf(g.x/(k*np.sqrt(g.vr)))-1).clip(.005,.995); ll=lambda p,y:-(y*np.log(p)+(1-y)*np.log(1-p)).mean(); KS={}
     for s in(1,-1):
-        g=tr[tr.s==s]; ks=np.arange(.7,1.2,.025); KS[s]=float(ks[np.argmin([ll(p(g,k),g.y) for k in ks])]); t=te[te.s==s]; q=p(t,KS[s]).values; w=np.digitize(q,[.1,.3,.5,.7,.8,.9]); print(f"  lado {s:+d}: k={KS[s]:.3f} calibração 2019+",[(round(100*q[w==a].mean()),round(100*t.y.values[w==a].mean())) for a in range(7)])
+        g=tr[tr.s==s]; ks=np.arange(.7,1.2,.025); KS[s]=float(ks[np.argmin([ll(p(g,k),g.y) for k in ks])]); t=te[te.s==s]; q=np.asarray(p(t,KS[s])); w=np.digitize(q,[.1,.3,.5,.7,.8,.9]); print(f"  lado {s:+d}: k={KS[s]:.3f} calibração 2019+",[(round(100*q[w==a].mean()),round(100*t.y.values[w==a].mean())) for a in range(7) if (w==a).any()])
         for a in(.5,.2,.1):
             x=t.C+KS[s]*np.sqrt(t.vr)*norm.ppf(1-a/2); u=x>t.M; print(f"    ainda pode passar de x com {a}: aconteceu {100*(t.fin[u]>x[u]).mean():.1f}%",end="")
         print()
