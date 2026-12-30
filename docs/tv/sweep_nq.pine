@@ -1,0 +1,342 @@
+//@version=6
+// Probabilidade de um high ou low ser tirado antes do main move da NY AM (08:30 às 11:00) ou da NY PM (13:30 às 16:00), horas de Nova Iorque.
+// Nível: o ponto mais alto ou mais baixo de 20 minutos para trás e 10 para a frente, ainda por tirar. Na AM desde as 05:00, na PM desde as 09:30.
+// Main move: o maior movimento seguido desde esse minuto até ao fim da sessão.
+// A % sai de um modelo feito com 3 795 dias do Nasdaq-100 ao minuto (2010 a 2026): distância ao nível, tempo que falta, volatilidade de agora e range do dia.
+// Só usa minutos já fechados. Na sessão a % muda a cada minuto. No fim fica a das 9:30 (13:30 na PM), ou a primeira que o nível teve.
+indicator("NQ Hub · Sweep %", "Sweep %", overlay = true, max_lines_count = 500, max_labels_count = 500)
+
+string qual = input.string("Ser tirado antes do main move", "A % é de", options = ["Ser tirado antes do main move", "Ser tirado até ao fim da sessão"], group = "O que mostrar", tooltip = "Antes do main move: num low, é a hipótese de o preço ir lá abaixo tirá-lo primeiro se o main move for a subir. Num high, o mesmo para um main move a descer. Passa o rato na % para veres as duas.")
+bool   umAM = input.bool(true, "NY AM", group = "O que mostrar")
+bool   umPM = input.bool(true, "NY PM", group = "O que mostrar")
+int    maxN = input.int(3, "Quantos de cada lado", minval = 1, maxval = 6, group = "O que mostrar", tooltip = "Os mais perto do preço.")
+bool   ate9 = input.bool(true, "Na AM, só os feitos até às 9:30", group = "O que mostrar", tooltip = "Desliga para veres também os que se formam durante a NY AM.")
+bool   nada = input.bool(true, "No canto, a hipótese de arrancar sem tirar nada", group = "O que mostrar")
+int    dias = input.int(5, "Quantos dias mostrar", minval = 1, maxval = 40, group = "Desenho")
+color  cor  = input.color(#000000, "Cor", group = "Desenho", tooltip = "Se o teu gráfico for escuro, escolhe branco.")
+int    larg = input.int(1, "Grossura", minval = 1, maxval = 4, group = "Desenho")
+string tam  = input.string("Pequeno", "Texto", options = ["Muito pequeno", "Pequeno", "Normal"], group = "Desenho")
+string letra = tam == "Muito pequeno" ? size.tiny : tam == "Pequeno" ? size.small : size.normal
+
+string NY   = "America/New_York"
+int    seg  = timeframe.in_seconds()
+bool   serve = timeframe.isintraday and seg >= 60 and seg <= 900 and seg % 60 == 0
+int    ATRAS = 20                                  // minutos para trás
+int    FRENTE = 10                                 // minutos para a frente
+// Minutos desde as 18:00. Por sessão: início, fim, desde quando contam os níveis, hora em que a % fica
+var array<int> INI = array.from(870, 1170)
+var array<int> FIM = array.from(1020, 1320)
+var array<int> DES = array.from(660, 930)
+var array<int> FIX = array.from(930, 1170)
+bool   antes = qual == "Ser tirado antes do main move"
+
+// ───── Modelo. Valores normais de 5 em 5 minutos (desde as 08:00 e desde as 13:00) e pesos ─────
+var array<float> S0 = array.from(0.2693, 0.2685, 0.2677, 0.2677, 0.2668, 0.2652, 0.2585, 0.2535, 0.2502, 0.2502, 0.2502, 0.2486, 0.2461, 0.2427, 0.2386, 0.2353, 0.2336, 0.2328, 0.2332, 0.1833, 0.1762, 0.1638, 0.153, 0.1438, 0.133, 0.123, 0.1131, 0.1039, 0.0964, 0.089, 0.0815, 0.0715, 0.0615, 0.0561)
+var array<float> A0 = array.from(0.0873, 0.0875, 0.088, 0.0887, 0.0901, 0.0912, 0.0924, 0.1012, 0.1041, 0.1064, 0.1077, 0.1089, 0.1097, 0.1098, 0.1111, 0.1112, 0.1111, 0.111, 0.1171, 0.1544, 0.177, 0.1955, 0.2101, 0.223, 0.232, 0.2466, 0.2561, 0.2647, 0.2726, 0.2787, 0.2823, 0.2688, 0.2608, 0.253)
+var array<float> B0 = array.from(0.0402, 0.0434, 0.0449, 0.0458, 0.0448, 0.0454, 0.0462, 0.0558, 0.0576, 0.0597, 0.0542, 0.0522, 0.0503, 0.0519, 0.0514, 0.0515, 0.0486, 0.0479, 0.0564, 0.1146, 0.1453, 0.1634, 0.1485, 0.1399, 0.1311, 0.134, 0.1304, 0.1306, 0.1217, 0.1165, 0.1124, 0.1114, 0.1084, 0.1066)
+var array<float> O0 = array.from(0.4458, 0.4473, 0.4502, 0.4554, 0.458, 0.4595, 0.4621, 0.4754, 0.4804, 0.4834, 0.4876, 0.4909, 0.4922, 0.4947, 0.4965, 0.4985, 0.5006, 0.5025, 0.5059, 0.5347, 0.5604, 0.5731, 0.5862, 0.6027, 0.6126, 0.6265, 0.6347, 0.6437, 0.6549, 0.6623, 0.6684, 0.6791, 0.6867, 0.6921)
+var array<float> S1 = array.from(0.1584, 0.1563, 0.1538, 0.1505, 0.148, 0.1446, 0.143, 0.1413, 0.1397, 0.1372, 0.1347, 0.1322, 0.128, 0.1239, 0.1197, 0.1164, 0.1139, 0.1106, 0.1081, 0.1047, 0.1014, 0.0981, 0.0948, 0.0923, 0.089, 0.0856, 0.0823, 0.0798, 0.0757, 0.0715, 0.0665, 0.0624, 0.0574, 0.0549)
+var array<float> A1 = array.from(0.1468, 0.1459, 0.1442, 0.144, 0.1424, 0.1418, 0.1419, 0.1413, 0.1407, 0.1407, 0.1403, 0.1396, 0.1395, 0.1421, 0.1431, 0.1431, 0.1436, 0.1445, 0.1447, 0.1444, 0.144, 0.1456, 0.1455, 0.1458, 0.1468, 0.1464, 0.1478, 0.1478, 0.1477, 0.1488, 0.1486, 0.15, 0.1512, 0.1526)
+var array<float> B1 = array.from(0.0656, 0.0686, 0.0694, 0.0697, 0.0676, 0.0669, 0.0664, 0.0666, 0.0662, 0.0663, 0.0653, 0.0654, 0.064, 0.0692, 0.0714, 0.0736, 0.0709, 0.0696, 0.0691, 0.0697, 0.0695, 0.0703, 0.0689, 0.0693, 0.0685, 0.0726, 0.0743, 0.0754, 0.0736, 0.0735, 0.0727, 0.075, 0.0757, 0.077)
+var array<float> O1 = array.from(0.828, 0.8294, 0.8314, 0.8339, 0.8355, 0.8372, 0.8389, 0.8408, 0.844, 0.8483, 0.8522, 0.855, 0.8565, 0.8614, 0.8668, 0.8691, 0.8728, 0.8756, 0.8777, 0.8822, 0.885, 0.8885, 0.8926, 0.895, 0.8974, 0.8997, 0.9035, 0.9059, 0.9084, 0.9113, 0.9155, 0.9188, 0.9218, 0.9236)
+var array<float> WV = array.from(-0.93727, -1.29507, -0.01309, 1.2327, 0.37209, 0.23269, -0.42296, 0.09388, -0.14868, -0.03166, 0.41905, 0.45945, 0.16647, -0.06261, 0.08687, -0.75006, 0.48263, 0.39912)
+var array<float> WT = array.from(-1.04091, -0.48889, -0.02763, 0.81885, 0.29695, 0.27085, -0.5349, -0.12923, 0.06334, -0.09612, 0.34601, 0.35591, 0.12849, 0.26644, 0.27977, -0.63819, 0.18342, 0.84327)
+var array<float> WN = array.from(-1.0408, -0.13955, -0.79382, -0.35022, 0.91021, 0.16558, -0.25785, 0.41061, 0.16212, 0.05007, -0.19676, 1.82506)
+
+f_min(int t) => (hour(t, NY) * 60 + minute(t, NY) + 360) % 1440
+f_hora(int t) => str.format_time(t, "H:mm", NY)
+f_pc(float x) => x < 0.005 ? "<1%" : x > 0.995 ? ">99%" : str.tostring(math.round(100 * x)) + "%"
+f_sg(float x) => 1 / (1 + math.exp(-x))
+
+type Nivel
+    int   lado                                     // 1 high, -1 low
+    float p
+    int   t
+    int   m
+    int   tir = na
+
+// O que se sabe num minuto: igual para todos os níveis
+type Agora
+    int   ses
+    int   t                                        // hora
+    float preco
+    float s
+    float x
+    float y
+    float on
+    float u
+    float ab
+    float a3
+    float sem = na                                 // arrancar sem tirar nada
+
+type Conta
+    float antes
+    float fim
+
+// Um nível mostrado numa sessão
+type Vista
+    Nivel n
+    Agora a
+    Conta c
+
+var array<float> MH = array.new<float>()           // minutos do dia
+var array<float> ML = array.new<float>()
+var array<float> MC = array.new<float>()
+var array<int>   MT = array.new<int>()
+var array<int>   MM = array.new<int>()
+var array<Nivel> NV = array.new<Nivel>()           // por tirar
+var array<Vista> VS = array.new<Vista>()           // mostrados nesta sessão, ainda por tirar
+var array<Vista> VA = array.new<Vista>()           // os mais perto, com a % de agora
+var array<line>  LS = array.new<line>()
+var array<label> BS = array.new<label>()
+var array<int>   LD = array.new<int>()
+var array<line>  LV = array.new<line>()
+var array<label> BV = array.new<label>()
+var Agora ag  = na
+var Agora afx = na
+var int   nd  = 0
+var int   um  = na
+var float dH  = na
+var float dL  = na
+
+// ───── Range médio dos 10 dias anteriores, 18:00 às 17:00 ─────
+var array<float> RD = array.new<float>()
+var float gH = na
+var float gL = na
+var int   gn = 0
+var float V  = na
+bool novo = ta.change(time_tradingday) != 0 or na(gH)
+if novo
+    if gn * seg >= 900 * 60
+        RD.push(gH - gL)
+        if RD.size() > 10
+            RD.shift()
+    V  := RD.size() >= 5 ? RD.avg() : na
+    gH := high
+    gL := low
+    gn := 0
+gH := math.max(gH, high)
+gL := math.min(gL, low)
+gn += 1
+
+f_tab(array<float> T, float T0, int m) =>
+    float x = math.max(0, math.min(33, (m - T0) / 5.0))
+    int   i = math.min(32, int(x))
+    T.get(i) + (T.get(i + 1) - T.get(i)) * (x - i)
+
+// Contas comuns para o minuto T (o último fechado é T - 1)
+f_agora(int e, int T, int t) =>
+    int   n  = MC.size()
+    float q1 = 0.0
+    float q6 = 0.0
+    for q = n - 1 to 1
+        int m = MM.get(q)
+        if m < T - 60
+            break
+        float d = math.pow(MC.get(q) - MC.get(q - 1), 2)
+        q6 += d
+        if m >= T - 15
+            q1 += d
+    float T0 = e == 0 ? 840 : 1140
+    float re = FIM.get(e) - T
+    float s  = f_tab(e == 0 ? S0 : S1, T0, T) * math.sqrt(math.min(1, re / 15.0))
+    float x  = math.log(math.sqrt(q6) / V / f_tab(e == 0 ? A0 : A1, T0, T) + 0.05)
+    float y  = math.log(math.sqrt(q1) / V / f_tab(e == 0 ? B0 : B1, T0, T) + 0.05)
+    float o  = math.log((dH - dL) / V / f_tab(e == 0 ? O0 : O1, T0, T))
+    float ab = e == 0 ? math.max(0, math.min(1, (935 - T) / 5.0)) : 0.0   // 1 antes da abertura das 9:30, 0 cinco minutos depois
+    Agora.new(e, t, MC.last(), s, x, y, o, re / 150.0, ab, ab * math.max(0, math.min(1, (T - 915) / 15.0)))
+
+f_soma(array<float> W, Agora a, float d) =>
+    float z  = d / V / a.s
+    float lz = math.log(z + 0.05)
+    float z4 = math.min(z, 4)
+    W.get(0) * lz + W.get(1) * z + W.get(2) * z4 * z4 + W.get(3) * a.x + W.get(4) * a.y + W.get(5) * a.on + W.get(6) * a.u + W.get(7) * a.u * lz + W.get(8) * a.u * z4 + W.get(9) * a.ses + W.get(10) * a.u * a.ses + W.get(11) * a.x * lz + W.get(12) * a.y * lz + W.get(13) * a.ab + W.get(14) * a.ab * lz + W.get(15) * a.ab * z4 + W.get(16) * a.ab * a.u + W.get(17)
+
+f_conta(Agora a, Nivel n) =>
+    float d = math.max(0, n.lado * (n.p - a.preco))
+    Conta.new(f_sg(f_soma(WV, a, d)), f_sg(f_soma(WT, a, d)))
+
+// Hipótese de o main move arrancar sem tirar nenhum
+f_sem(Agora a) =>
+    float hi = -5.0
+    float lo = -5.0
+    bool  ha = false
+    for n in NV
+        if n.m >= DES.get(a.ses)
+            ha := true
+            float x = math.max(-5, math.min(5, f_soma(WT, a, math.max(0, n.lado * (n.p - a.preco)))))
+            if n.lado > 0
+                hi := math.max(hi, x)
+            else
+                lo := math.max(lo, x)
+    float m1 = math.max(hi, lo)
+    float r  = WN.get(0) * m1 + WN.get(1) * math.min(hi, lo) + WN.get(2) * a.u + WN.get(3) * a.ses + WN.get(4) * a.u * a.ses + WN.get(5) * math.log(f_sg(-hi) * f_sg(-lo) + 0.0001) + WN.get(6) * a.ab + WN.get(7) * a.ab * a.u + WN.get(8) * a.ab * m1 + WN.get(9) * a.a3 + WN.get(10) * a.a3 * m1 + WN.get(11)
+    ha ? f_sg(r) : na
+
+f_dica(Vista v) =>
+    Nivel n = v.n
+    string nome = n.lado > 0 ? "High" : "Low"
+    string ate  = v.a.ses == 0 ? "11:00" : "16:00"
+    nome + " das " + f_hora(n.t) + ", " + str.tostring(n.p, format.mintick) + "\nContas das " + f_hora(v.a.t) + ", com o preço em " + str.tostring(v.a.preco, format.mintick) + ":\n" + f_pc(v.c.antes) + " de ser tirado antes, se o main move for a " + (n.lado > 0 ? "descer" : "subir") + "\n" + f_pc(v.c.fim) + " de ser tirado até às " + ate + (na(v.a.sem) ? "" : "\n" + f_pc(v.a.sem) + " de o main move arrancar sem tirar nada") + (na(n.tir) ? "" : "\nTirado às " + f_hora(n.tir))
+
+f_linha(Vista v, int x2) => line.new(v.n.t, v.n.p, x2, v.n.p, xloc = xloc.bar_time, color = cor, width = larg)
+f_letra(Vista v, int x2) => label.new(x2, v.n.p, f_pc(antes ? v.c.antes : v.c.fim), xloc = xloc.bar_time, color = color.new(cor, 100), textcolor = cor, style = label.style_label_left, size = letra, text_formatting = text.format_bold + text.format_italic, tooltip = f_dica(v))
+
+f_fica(Vista v, int x2) =>
+    if (v.a.ses == 0 ? umAM : umPM)
+        LS.push(f_linha(v, x2))
+        BS.push(f_letra(v, x2))
+        LD.push(nd)
+
+// Os mais perto de cada lado e a % de cada um
+f_perto(Agora a, int T) =>
+    VA.clear()
+    int e = a.ses
+    for g = 0 to 1
+        int   lado = g == 0 ? 1 : -1
+        float ult  = na
+        for k = 1 to maxN
+            Nivel b = na
+            for n in NV
+                if n.lado == lado and n.m >= DES.get(e) and (e == 1 or n.m <= 930 or not ate9)
+                    if (na(ult) or lado * (n.p - ult) > 0.01 * V) and (na(b) or lado * (b.p - n.p) > 0)
+                        b := n
+            if na(b)
+                break
+            ult := b.p
+            VA.push(Vista.new(b, a, f_conta(a, b)))
+            bool ja = false                        // colado a um que já lá está conta como o mesmo
+            for q in VS
+                if q.n.lado == lado and math.abs(q.n.p - b.p) <= 0.01 * V
+                    ja := true
+            if not ja
+                VS.push(Vista.new(b, a, f_conta(a, b)))
+    if T == FIX.get(e)
+        for q in VS
+            q.a := a
+            q.c := f_conta(a, q.n)
+
+// Tira os níveis por onde este minuto passou
+f_tira(int t, float h, float l) =>
+    if NV.size() > 0
+        for q = NV.size() - 1 to 0
+            Nivel n = NV.get(q)
+            if n.lado > 0 ? h > n.p : l < n.p
+                n.tir := t
+                NV.remove(q)
+    if VS.size() > 0
+        for q = VS.size() - 1 to 0
+            Vista v = VS.get(q)
+            if not na(v.n.tir)
+                f_fica(v, t)
+                VS.remove(q)
+    if VA.size() > 0
+        for q = VA.size() - 1 to 0
+            if not na(VA.get(q).n.tir)
+                VA.remove(q)
+
+// Confirma o high e o low de há 10 minutos
+f_novos() =>
+    int c = MH.size() - 1 - FRENTE
+    if c >= FRENTE
+        if MM.get(c) >= 660
+            float a  = MH.get(c)
+            float b  = ML.get(c)
+            bool  ha = true
+            bool  hb = true
+            for q = c + 1 to c + FRENTE
+                if MH.get(q) >= a
+                    ha := false
+                if ML.get(q) <= b
+                    hb := false
+            if ha or hb
+                for q = c - 1 to 0
+                    if c - q > FRENTE and MM.get(c) - MM.get(q) >= ATRAS
+                        break
+                    if MH.get(q) > a
+                        ha := false
+                    if ML.get(q) < b
+                        hb := false
+            if ha
+                NV.push(Nivel.new(1, a, MT.get(c), MM.get(c)))
+            if hb
+                NV.push(Nivel.new(-1, b, MT.get(c), MM.get(c)))
+
+f_acaba(int t) =>
+    while VS.size() > 0
+        f_fica(VS.shift(), t)
+    VA.clear()
+
+f_limpa() =>
+    MH.clear()
+    ML.clear()
+    MC.clear()
+    MT.clear()
+    MM.clear()
+    NV.clear()
+    while LD.size() > 0
+        if LD.first() > nd - dias
+            break
+        LD.shift()
+        line.delete(LS.shift())
+        label.delete(BS.shift())
+
+// ───── Um minuto de cada vez ─────
+[qt, qh, ql, qc] = request.security_lower_tf(syminfo.tickerid, "1", [time, high, low, close])
+if serve and qt.size() > 0
+    for a = 0 to qt.size() - 1
+        int   t = qt.get(a)
+        int   m = f_min(t)
+        float h = qh.get(a)
+        float l = ql.get(a)
+        if na(um) or m < um                        // dia novo, às 18:00
+            f_acaba(t)
+            nd += 1
+            f_limpa()
+            ag := na
+            dH := h
+            dL := l
+        um := m
+        if not na(ag)
+            if m >= FIM.get(ag.ses)                // a sessão acabou
+                f_acaba(t)
+                ag := na
+        f_tira(t, h, l)
+        if barstate.isconfirmed or a < qt.size() - 1   // só minutos já fechados
+            dH := math.max(dH, h)
+            dL := math.min(dL, l)
+            MH.push(h)
+            ML.push(l)
+            MC.push(qc.get(a))
+            MT.push(t)
+            MM.push(m)
+            f_novos()
+            int T = m + 1
+            int e = T >= INI.get(0) and T < FIM.get(0) ? 0 : T >= INI.get(1) and T < FIM.get(1) ? 1 : -1
+            if e >= 0 and not na(V) and MC.size() > 200
+                ag := f_agora(e, T, t + 60000)
+                ag.sem := f_sem(ag)
+                if T == FIX.get(e)
+                    afx := ag
+                f_perto(ag, T)
+
+// ───── Ao vivo ─────
+var table quadro = table.new(position.top_right, 1, 1)
+if barstate.islast
+    while LV.size() > 0
+        line.delete(LV.shift())
+        label.delete(BV.shift())
+    bool viva = not na(ag)
+    if viva
+        if ag.ses == 0 ? umAM : umPM
+            int x2 = time_close + 3 * seg * 1000
+            for v in VA
+                LV.push(f_linha(v, x2))
+                BV.push(f_letra(v, x2))
+    if nada and serve
+        Agora z = viva ? ag : afx
+        if not na(z)
+            if not na(z.sem)
+                quadro.cell(0, 0, (viva ? "Agora: " : "Às " + f_hora(z.t) + ": ") + f_pc(z.sem) + " de arrancar sem tirar nada", text_color = cor, text_size = letra)
+    if not serve
+        label.new(time, high, "Precisa de um gráfico de 1 a 15 minutos", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(cor, 100), textcolor = cor)
