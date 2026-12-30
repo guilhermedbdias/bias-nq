@@ -2,11 +2,14 @@
 from base import *
 import yfinance as yf
 from data import days
-L=[]; e=pd.Timestamp.now(tz="UTC").normalize()+pd.Timedelta(days=1)
-for _ in range(4):
-    try: L.append(yf.Ticker("NQ=F").history(start=(e-pd.Timedelta(days=7)).strftime("%Y-%m-%d"),end=e.strftime("%Y-%m-%d"),interval="1m",prepost=True,auto_adjust=False))
+L=[]; T=yf.Ticker("NQ=F"); C=dict(prepost=True,auto_adjust=False)
+for q in(dict(period="7d",interval="1m"),dict(period="8d",interval="1m")):
+    try:
+        x=T.history(**q,**C); print(q,len(x)); L.append(x)
     except Exception as x: print(repr(x)[:90])
-    e-=pd.Timedelta(days=7)
+try:
+    z=T.history(period="60d",interval="5m",**C); print("5m",len(z),z.index[:1],z.index[-1:]); os.makedirs("cache",exist_ok=True); z.tz_convert("America/New_York").rename(columns=dict(Open="o",High="h",Low="l",Close="c"))[["o","h","l","c"]].to_pickle("cache/nq5m.pkl")
+except Exception as x: print(repr(x)[:90])
 y=pd.concat([x for x in L if len(x)]); y=y[~y.index.duplicated()].sort_index().tz_convert("America/New_York").rename(columns=dict(Open="o",High="h",Low="l",Close="c"))[["o","h","l","c"]]; os.makedirs("cache",exist_ok=True); y.to_pickle("cache/nq1m.pkl")
 D=days(y); print("NQ verdadeiro ao minuto:",len(y),"velas",y.index[0],y.index[-1],"dias",len(D))
 if __name__=="__main__":
