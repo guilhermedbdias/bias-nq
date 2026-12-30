@@ -1,5 +1,5 @@
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.dirname(os.path.abspath(__file__))),os.path.dirname(os.path.abspath(__file__))]
-import corre; from corre import *
+from etbase import *
 import json,warnings; warnings.simplefilter("ignore")
 def dia(j):
     k=K[j]; rng=np.random.default_rng(j); O=[]
