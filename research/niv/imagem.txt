@@ -1,26 +1,15 @@
-2026-12-29 range médio 700.4 maior perna das 9:30 (1, np.float64(124.25), np.float64(930.0), np.float64(942.0))
-   low 07:01 28064.5 conta das 09:30 antes 69% fim 84% sem 16% ficou
+2026-12-29 range médio 700.2 maior perna das 9:30 (1, np.float64(124.25), np.float64(930.0), np.float64(942.0))
+   low 07:01 28064.5 conta das 09:30 antes 70% fim 85% sem 16% ficou
    low 07:23 28076.0 conta das 09:30 antes 80% fim 90% sem 16% ficou
-   low 09:29 28085.5 conta das 09:40 antes 23% fim 50% sem 88% ficou
+   low 09:29 28085.5 conta das 09:40 antes 22% fim 49% sem 88% ficou
    low 08:40 28095.75 conta das 08:51 antes 75% fim 88% sem 22% tirado 09:28
    low 08:16 28118.0 conta das 08:30 antes 77% fim 89% sem 15% tirado 08:38
-   low 10:12 28121.75 conta das 10:23 antes 72% fim 86% sem 37% ficou
-   low 09:54 28128.5 conta das 10:05 antes 38% fim 64% sem 64% tirado 10:11
-   high 09:13 28151.25 conta das 09:30 antes 43% fim 69% sem 16% tirado 09:30
-   high 08:06 28151.75 conta das 08:30 antes 79% fim 90% sem 15% tirado 09:30
-   high 10:18 28190.25 conta das 10:29 antes 59% fim 79% sem 50% tirado 10:37
-   high 10:39 28207.25 conta das 10:50 antes 16% fim 43% sem 90% ficou
-   high 09:42 28212.0 conta das 09:53 antes 32% fim 59% sem 69% ficou
-2026-12-30 range médio 642.2 maior perna das 9:30 (-1, np.float64(259.5), np.float64(948.0), np.float64(997.0))
-   low 10:37 27890.75 conta das 10:48 antes 7% fim 30% sem 96% ficou
-   low 09:42 28023.0 conta das 09:53 antes 25% fim 53% sem 76% tirado 10:30
-   low 10:13 28062.5 conta das 10:24 antes 45% fim 70% sem 64% tirado 10:28
+   high 08:06 28151.75 conta das 09:30 antes 43% fim 69% sem 16% tirado 09:30
+2026-12-30 range médio 641.8 maior perna das 9:30 (-1, np.float64(259.5), np.float64(948.0), np.float64(997.0))
    low 05:16 28075.0 conta das 09:30 antes 82% fim 91% sem 15% tirado 09:34
    low 06:15 28087.0 conta das 08:30 antes 36% fim 62% sem 26% tirado 09:29
-   high 10:24 28104.0 conta das 10:35 antes <1% fim 6% sem 99% ficou
    low 06:50 28107.75 conta das 08:30 antes 49% fim 72% sem 26% tirado 09:28
    low 08:50 28131.25 conta das 09:01 antes 64% fim 82% sem 25% tirado 09:25
-   high 09:48 28150.25 conta das 09:59 antes 39% fim 65% sem 66% ficou
-   high 09:08 28166.0 conta das 09:30 antes 35% fim 63% sem 15% ficou
-   high 08:16 28187.25 conta das 09:30 antes 24% fim 55% sem 15% ficou
+   high 09:08 28166.0 conta das 09:30 antes 35% fim 64% sem 15% ficou
+   high 08:16 28187.25 conta das 09:30 antes 25% fim 55% sem 15% ficou
    high 07:51 28196.0 conta das 09:30 antes 21% fim 51% sem 15% ficou
