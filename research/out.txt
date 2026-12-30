@@ -1,9 +1,16 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 5333500
-error: unexpected argument '-2' found
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
 
-  tip: to pass '-2' as a value, use '-- -2'
-
-Usage: tail [OPTION]... [FILE]...
-
-For more information, try '--help'.
+#### NY
+  range esperado ['l1', 'l5', 'l20', 'lon']: coef [-0.4811, 0.1384, 0.2744, 0.1076, 0.3397] R2 teste 0.480 (só média 20 dias 0.311) erro médio 40% viés -0.004
+  nós de 15 min (variância que falta): [0.4789, 0.4287, 0.3927, 0.3572, 0.3314, 0.307, 0.2867, 0.2679, 0.2515, 0.2361, 0.2229, 0.21, 0.1983, 0.1868, 0.1762, 0.1641, 0.1529, 0.1411, 0.13, 0.1106, 0.0963, 0.0822, 0.0686, 0.0522, 0.0382, 0.0216, 0.0]
+  erro interpolação 0.0055
+Traceback (most recent call last):
+  File "/home/runner/work/bias-nq/bias-nq/research/zon/rev3.py", line 36, in <module>
+    D=days(minutes()); corre("NY",D,930,1320,300,True,[.651,.806,1.027],[.704,.913,1.292]); corre("DIA",D,0,1380,900,False,[.670,.849,1.103],[.678,.897,1.294])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/bias-nq/bias-nq/research/zon/rev3.py", line 18, in corre
+    g=tr[tr.s==s]; ks=np.arange(.7,1.2,.025); KS[s]=float(ks[np.argmin([ll(p(g,k),g.y) for k in ks])]); t=te[te.s==s]; q=p(t,KS[s]).values; w=np.digitize(q,[.1,.3,.5,.7,.8,.9]); print(f"  lado {s:+d}: k={KS[s]:.3f} calibração 2019+",[(round(100*q[w==a].mean()),round(100*t.y.values[w==a].mean())) for a in range(7)])
+                                                                                                                         ^^^^^^^^^^^^^^^^^
+AttributeError: 'numpy.ndarray' object has no attribute 'values'
