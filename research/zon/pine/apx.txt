@@ -1,0 +1,73 @@
+[mh, ml, mv] = request.security_lower_tf("CME_MINI:MNQ1!", "1", [high, low, volume])
+var array<float> K1 = array.new<float>()
+var array<float> K2 = array.new<float>()
+var array<float> K3 = array.new<float>()
+var array<float> M1 = array.new<float>()
+var array<float> M2 = array.new<float>()
+var array<float> M3 = array.new<float>()
+var array<float> R = array.new<float>(8, 0.0)
+if nova
+    if K1.size() >= 600 and M1.size() >= 600
+        float base = K2.min()
+        float st = (K1.max() - base) / N
+        array<float> a0 = f_perfil(K1, K2, K3, base, st, 0)
+        array<float> a1 = f_perfil(K1, K2, K3, base, st, 1)
+        array<float> b0 = f_perfil(M1, M2, M3, base, st, 0)
+        array<float> b1 = f_perfil(M1, M2, M3, base, st, 1)
+        array<float> r = f_lvn(a0, a1, f_alisa(f_soma(a0, a1)))
+        [wc, wf, wa, wb] = f_vales(f_alisa(f_soma(b0, b1)), 0.06)
+        R.set(0, R.get(0) + 1)
+        R.set(1, R.get(1) + r.size())
+        R.set(2, R.get(2) + (r.size() < 3 ? 1 : 0))
+        int o = 0
+        for c in r
+            bool ok = false
+            for u in wc
+                if math.abs(u - c) <= 2.01
+                    ok := true
+            R.set(3, R.get(3) + (ok ? 1 : 0))
+            if o < 3
+                R.set(4, R.get(4) + 1)
+                R.set(5, R.get(5) + (ok ? 1 : 0))
+            o += 1
+        for c = 0 to N - 1
+            bool ok = false
+            for u in wc
+                if math.abs(u - c) <= 2.01
+                    ok := true
+            R.set(6, R.get(6) + (ok ? 1.0 / N : 0))
+    K1.clear()
+    K2.clear()
+    K3.clear()
+    M1.clear()
+    M2.clear()
+    M3.clear()
+if barstate.isconfirmed
+    K1.concat(qh)
+    K2.concat(ql)
+    K3.concat(qv)
+    M1.concat(mh)
+    M2.concat(ml)
+    M3.concat(mv)
+f_z(int k) => Z.size() > k ? Z.get(k).p : na
+plot(zD.size() > 1 ? zD.get(0) : na, "linhas2")
+plot(zD.size() > 1 ? zD.get(1) : na, "linhas1")
+plot(f_z(0), "p0")
+plot(f_z(1), "p1")
+plot(f_z(2), "p2")
+plot(f_z(3), "p3")
+plot(f_z(4), "p4")
+plot(f_z(5), "p5")
+plot(f_z(6), "p6")
+plot(f_z(7), "p7")
+plot(f_z(8), "p8")
+plot(f_z(9), "p9")
+plot(f_z(10), "p10")
+plot(f_z(11), "p11")
+plot(R.get(0), "dias")
+plot(R.get(1), "total")
+plot(R.get(2), "poucos")
+plot(R.get(3), "mnq")
+plot(R.get(4), "top3")
+plot(R.get(5), "top3mnq")
+plot(R.get(6), "acaso")
