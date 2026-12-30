@@ -2,7 +2,7 @@
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 from etbase import *
 import simples as s,json,warnings; warnings.simplefilter("ignore")
-HOJE=650.; NA=10
+HOJE=500.; NA=10
 def dia(a):
     j,liq,pv,na=a[:4]; real=len(a)>4; s.PV=pv; k=K[j]; rng=np.random.default_rng(j); O=[]; u=1. if real else RM[k]/HOJE
     for n in TF:
@@ -44,7 +44,7 @@ if __name__=="__main__":
         print("\noutro tamanho de low/high:",z,"minutos para cada lado")
         for n in TF: linha(f"{n}m",res(X[X.tf==n]))
     print("\nÚLTIMOS 250 DIAS, pontos reais"); J["real"]={}; G["n0"]=0; CG,_=casos(G); print("dia médio",np.mean([rg[k] for k in K[-250:]]),"últimos 20 do índice",np.mean([rg[k] for k in K[-20:]]))
-    for c in("tudo","depois","primeiro","interno","extremo"):
+    for c in("tudo","depois","primeiro","interno","extremo","forte","short","long"):
         print(c); J["real"][c]=[]
         for n in TF: o=res(G[CG[c]&(G.tf==n)]); J["real"][c].append(o); linha(f"{n}m",o)
     J["corpo"]={n:[round(float(f[R.tf==n].quantile(q)),1) for q in(1/3,.5,2/3)] for n in TF}; print("corpo",J["corpo"])
