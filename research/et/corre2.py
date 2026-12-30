@@ -28,10 +28,10 @@ if __name__=="__main__":
     with Pool() as p: R=pd.DataFrame([r for L in p.imap(dia,range(len(K)),chunksize=40) for r in L])
     C=pd.read_csv("ciclos.csv.gz",parse_dates=["d"]); C["lado"]=C.s; q=R[R.tf>0].merge(C[["d","lado","P","prot","rb","z4","t4","hold"]],on=["d","lado"],how="left"); N=len(K); ini=max(K[0],C.d.min()); print("dias",N,K[0].date(),K[-1].date(),"ciclos",C.d.min().date(),C.d.max().date(),round(time.time()-t),"s")
     sg=-q.lado; Pp=q.P*sg   # preço do protegido no sentido short
-    q["livre"]=(q.w==1)&(q.ext<q.topo-1e-9); q["igual"]=(q.w==1)&(q.prot.astype(str)=="True")&(q.H<Pp-1e-9)&(q.ext<Pp-1e-9); q["ob"]=q.igual&(q.z4.astype(str)=="True"); q["tend"]=q.igual&(q.t4.astype(str)=="True")
+    q["livre"]=(q.w==1)&(q.ext<q.topo-1e-9); q["tirou"]=(q.w==1)&~q.livre; q["igual"]=(q.w==1)&(q.prot.astype(str)=="True")&(q.H<Pp-1e-9)&(q.ext<Pp-1e-9); q["ob"]=q.igual&(q.z4.astype(str)=="True"); q["tend"]=q.igual&(q.t4.astype(str)=="True")
     pc=lambda x:f"{100*np.nanmean(x):5.1f}"; S=R[R.tf==0]
     CS=("s1","s2","s3","c1","c2","c3","so","co","sn","cn")
-    for nm,m in(("todos",q.w>=0),("depois 9:30",q.w==1),("9:30, extremo da noite por tirar",q.livre),("9:30, já tirou o extremo da noite",(q.w==1)&~q.livre),("COMO O EXEMPLO (protegido)",q.igual),("  2011-18",q.igual&(q.d<"2019")),("  2019+",q.igual&(q.d>="2019")),("  2023+",q.igual&(q.d>="2023")),("exemplo + OB 4H",q.ob),("exemplo + 4H a favor",q.tend),("exemplo short",q.igual&(q.lado<0)),("exemplo long",q.igual&(q.lado>0))):
+    for nm,m in(("todos",q.w>=0),("depois 9:30",q.w==1),("9:30, extremo da noite por tirar",q.livre),("9:30, já tirou o extremo da noite",(q.w==1)&~q.livre),("  tirou 2011-14",q.tirou&(q.d<"2015")),("  tirou 2015-18",q.tirou&(q.d>="2015")&(q.d<"2019")),("  tirou 2019-22",q.tirou&(q.d>="2019")&(q.d<"2023")),("  tirou 2023+",q.tirou&(q.d>="2023")),("  tirou short",q.tirou&(q.lado<0)),("  tirou long",q.tirou&(q.lado>0)),("COMO O EXEMPLO (protegido)",q.igual),("  2011-18",q.igual&(q.d<"2019")),("  2019+",q.igual&(q.d>="2019")),("  2023+",q.igual&(q.d>="2023")),("exemplo + OB 4H",q.ob),("exemplo + 4H a favor",q.tend),("exemplo short",q.igual&(q.lado<0)),("exemplo long",q.igual&(q.lado>0))):
         print("\n--",nm)
         for n in TF:
             g=q[m&(q.tf==n)]
@@ -39,10 +39,10 @@ if __name__=="__main__":
             print(f"  {n}m n {len(g):5}",*[f"{c} {pc(g['v'+c])}/{pc(g['xv'+c])} {np.nanmean(g['g'+c]):+.2f}/{np.nanmean(g['xg'+c]):+.2f} |" for c in("s2","c2","c3","so","sn","cn")],"ep",round(100*.5/len(g)**.5,1))
     J={"n_dias":N,"de":str(K[0].date()),"ate":str(K[-1].date()),"sweeps":{},"t":{},"stop":{}}
     for w in(0,1,2): s=S if w==2 else S[S.w==w]; J["sweeps"][w]=[len(s),int(s.d.nunique())]
-    for caso in("todos","igual"):
+    for caso in("todos","igual","tirou"):
         for w in((0,1,2) if caso=="todos" else (1,)):
             for ld in(-1,1,0):
-                g=q[q.igual] if caso=="igual" else q; g=g if w==2 else g[g.w==w]; g=g if not ld else g[g.lado==ld]; L=[]
+                g=q if caso=="todos" else q[q[caso]]; g=g if w==2 else g[g.w==w]; g=g if not ld else g[g.lado==ld]; L=[]
                 for n in TF:
                     h=g[g.tf==n]; L.append([len(h),int(h.d.nunique())]+[[round(100*np.nanmean(h["v"+c]),1),round(100*np.nanmean(h["xv"+c]),1),round(np.nanmean(h["g"+c]),2)] for c in CS])
                 J["t"][f"{caso}{w}{ld}"]=L
@@ -72,4 +72,4 @@ if __name__=="__main__":
                 a={(r["lado"],r["w"]):r["te"] for r in eventos(Y[d],("vela",),(n,),n) if r["tf"]}; h=q[(q.d==d)&(q.tf==n)]; b={(x.lado,x.w):x.te for x in h.itertuples()}; ig[0]+=len(set(a)|set(b)); ig[1]+=len(set(a)&set(b)); ig[2]+=sum(a[v]==b[v] for v in set(a)&set(b))
             print("NQ futuro contra CFD",iv,"casos",ig[0],"nos dois",ig[1],"à mesma hora",ig[2])
         except Exception as x: print(iv,repr(x)[:200])
-    json.dump(J,open("et/et.json","w"),separators=(",",":")); print(round(time.time()-t),"s")
+    J["dias_igual"]=int(q[q.igual].d.nunique()); json.dump(J,open("et/et.json","w"),separators=(",",":")); print(round(time.time()-t),"s")
