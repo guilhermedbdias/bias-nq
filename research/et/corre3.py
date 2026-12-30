@@ -2,10 +2,10 @@
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 from etbase import *
 import simples as s,json,warnings; warnings.simplefilter("ignore")
-HOJE=500.; NA=10
+HOJE=500.; NA=10; TF=(1,2,3,5)
 def dia(a):
     j,liq,pv,na=a[:4]; real=len(a)>4; s.PV=pv; k=K[j]; rng=np.random.default_rng(j); O=[]; u=1. if real else RM[k]/HOJE
-    for n in TF:
+    for n in (2,3,5,1) if liq else (2,3,5):   # o de 1 no fim para o acaso dos outros ficar igual
         for r in s.ets(D[k],n,liq):
             Z=Pa if r["lado"]<0 else Pb; r["d"]=k; r["u"]=u; r.update(zip(s.COL,s.mede(Z[k],r["te"],25*u,r["dp"],u))); q=[]
             for _ in range(na):
@@ -39,7 +39,7 @@ if __name__=="__main__":
             for n in TF:
                 g=R[m&z&(R.tf==n)]; o=res(g); J["t"][c+y].append(o); linha(f"{n}m",o)
     print("\nTODAS as velas contrárias, sem liquidez"); J["todas"]=[]
-    for n in TF: o=res(T0[T0.tf==n]); J["todas"].append(o); linha(f"{n}m",o)
+    for n in (2,3,5): o=res(T0[T0.tf==n]); J["todas"].append(o); linha(f"{n}m",o)
     for z,X in V.items():
         print("\noutro tamanho de low/high:",z,"minutos para cada lado")
         for n in TF: linha(f"{n}m",res(X[X.tf==n]))
