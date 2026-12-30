@@ -1,11 +1,11 @@
-{'period': '7d', 'interval': '1m'} 7060
-{'period': '8d', 'interval': '1m'} 8435
-5m 13341 DatetimeIndex(['2026-10-20 00:05:00-04:00'],
+{'period': '7d', 'interval': '1m'} 7070
+{'period': '8d', 'interval': '1m'} 8437
+5m 13345 DatetimeIndex(['2026-10-20 00:05:00-04:00'],
               dtype='datetime64[us, America/New_York]', name='Datetime',
               freq=None) DatetimeIndex(['2026-12-30 16:55:00-05:00'],
               dtype='datetime64[us, America/New_York]', name='Datetime',
               freq=None)
-NQ verdadeiro ao minuto: 8435 velas 2026-12-21 00:00:00-05:00 2026-12-30 16:59:00-05:00 dias 7
+NQ verdadeiro ao minuto: 8437 velas 2026-12-21 00:00:00-05:00 2026-12-30 16:59:00-05:00 dias 7
 
 2026-12-29 am main move sobe 126.50 pontos, das 09:29 às 09:42
    low  das 07:01  28064.50 não foi tirado | força 999 | tirou 0

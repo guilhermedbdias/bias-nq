@@ -38,11 +38,106 @@ minutos soltos 2021-26: AUC 0.891 erro 0.69 | 2→1(26365) 15→15(5435) 25→24
      14:03 dito 34.5 real 32.1 n 5710
      15:48 dito 11.5 real 13.0 n 7023
      15:54 dito 6.8 real 7.5 n 6819
-25 s
+23 s
 
-2026-12-29 am range médio dos 10 dias antes 700.1 (10 dias) minutos do dia 1360, primeiro 18:00
-Traceback (most recent call last):
-  File "/home/runner/work/bias-nq/bias-nq/research/niv/fecho.py", line 60, in <module>
-    if t+R<T and qq>=T and s*(pr-P)>=0: ff=feat(si,T,s*(pr-P)/v,r60,r15,on); a=ff@np.array(wt["w"])+wt["b"]; best[s]=max(best[s],a); L.append(f"{'high' if s>0 else 'low'} {hh(t)} {pr:.2f}: {100*sg(a):.0f}% (antes, se o main move for ao contrário {100*sg(ff@np.array(wv['w'])+wv['b']):.0f}%) {'tirado '+hh(qq) if qq<w1 else 'ficou'}")
-       ~^~
-TypeError: unsupported operand type(s) for +: 'float' and 'dict'
+2026-12-29 am range médio dos 10 dias antes 700.5 (10 dias) minutos do dia 1370, primeiro 18:00
+  às 09:00 preço 28123.25 | sem tirar nada 27%
+       high 08:06 28151.75: 83% (antes, se o main move for ao contrário 65%) tirado 09:30
+       low 08:40 28095.75: 84% (antes, se o main move for ao contrário 66%) tirado 09:28
+       low 07:23 28076.00: 73% (antes, se o main move for ao contrário 49%) ficou
+       low 07:01 28064.50: 67% (antes, se o main move for ao contrário 41%) ficou
+  às 09:15 preço 28135.00 | sem tirar nada 19%
+       high 08:06 28151.75: 90% (antes, se o main move for ao contrário 76%) tirado 09:30
+       low 08:40 28095.75: 77% (antes, se o main move for ao contrário 54%) tirado 09:28
+       low 07:23 28076.00: 66% (antes, se o main move for ao contrário 39%) ficou
+       low 07:01 28064.50: 60% (antes, se o main move for ao contrário 32%) ficou
+  às 09:25 preço 28133.25 | sem tirar nada 20%
+       high 08:06 28151.75: 89% (antes, se o main move for ao contrário 74%) tirado 09:30
+       high 09:13 28151.25: 89% (antes, se o main move for ao contrário 75%) tirado 09:30
+       low 08:40 28095.75: 78% (antes, se o main move for ao contrário 56%) tirado 09:28
+       low 07:23 28076.00: 67% (antes, se o main move for ao contrário 41%) ficou
+       low 07:01 28064.50: 61% (antes, se o main move for ao contrário 34%) ficou
+  às 09:30 preço 28091.50 | sem tirar nada 18%
+       high 08:06 28151.75: 69% (antes, se o main move for ao contrário 43%) tirado 09:30
+       high 09:13 28151.25: 69% (antes, se o main move for ao contrário 44%) tirado 09:30
+       low 07:23 28076.00: 91% (antes, se o main move for ao contrário 79%) ficou
+       low 07:01 28064.50: 85% (antes, se o main move for ao contrário 68%) ficou
+
+2026-12-30 am range médio dos 10 dias antes 642.1 (10 dias) minutos do dia 1370, primeiro 18:00
+  às 09:00 preço 28155.00 | sem tirar nada 34%
+       high 07:51 28196.00: 76% (antes, se o main move for ao contrário 54%) ficou
+       high 08:16 28187.25: 81% (antes, se o main move for ao contrário 62%) ficou
+       low 06:50 28107.75: 73% (antes, se o main move for ao contrário 49%) tirado 09:28
+       low 06:15 28087.00: 62% (antes, se o main move for ao contrário 35%) tirado 09:29
+       low 05:16 28075.00: 56% (antes, se o main move for ao contrário 28%) tirado 09:34
+  às 09:15 preço 28151.50 | sem tirar nada 23%
+       high 07:51 28196.00: 73% (antes, se o main move for ao contrário 48%) ficou
+       high 08:16 28187.25: 78% (antes, se o main move for ao contrário 56%) ficou
+       low 08:50 28131.25: 88% (antes, se o main move for ao contrário 72%) tirado 09:25
+       low 06:50 28107.75: 73% (antes, se o main move for ao contrário 49%) tirado 09:28
+       low 06:15 28087.00: 62% (antes, se o main move for ao contrário 34%) tirado 09:29
+       low 05:16 28075.00: 56% (antes, se o main move for ao contrário 27%) tirado 09:34
+  às 09:20 preço 28161.50 | sem tirar nada 7%
+       high 07:51 28196.00: 79% (antes, se o main move for ao contrário 57%) ficou
+       high 08:16 28187.25: 84% (antes, se o main move for ao contrário 66%) ficou
+       high 09:08 28166.00: 96% (antes, se o main move for ao contrário 89%) ficou
+       low 08:50 28131.25: 82% (antes, se o main move for ao contrário 62%) tirado 09:25
+       low 06:50 28107.75: 68% (antes, se o main move for ao contrário 41%) tirado 09:28
+       low 06:15 28087.00: 57% (antes, se o main move for ao contrário 29%) tirado 09:29
+       low 05:16 28075.00: 51% (antes, se o main move for ao contrário 23%) tirado 09:34
+  às 09:30 preço 28088.75 | sem tirar nada 17%
+       high 07:51 28196.00: 53% (antes, se o main move for ao contrário 25%) ficou
+       high 08:16 28187.25: 56% (antes, se o main move for ao contrário 28%) ficou
+       high 09:08 28166.00: 64% (antes, se o main move for ao contrário 38%) ficou
+       low 05:16 28075.00: 92% (antes, se o main move for ao contrário 81%) tirado 09:34
+
+2026-12-24 am range médio dos 10 dias antes 775.9 (10 dias) minutos do dia 570, primeiro 18:00
+  às 08:30 preço 28152.00 | sem tirar nada 100%
+  às 09:15 preço 28152.00 | sem tirar nada 100%
+  às 09:30 preço 28152.00 | sem tirar nada 100%
+
+2026-12-28 pm range médio dos 10 dias antes 775.9 (10 dias) minutos do dia 1379, primeiro 18:00
+  às 14:30 preço 28163.00 | sem tirar nada 90%
+       low 14:09 28106.75: 48% (antes, se o main move for ao contrário 21%) ficou
+       low 12:51 28046.25: 19% (antes, se o main move for ao contrário 4%) ficou
+       low 11:08 27992.00: 9% (antes, se o main move for ao contrário 1%) ficou
+       low 09:43 27918.25: 3% (antes, se o main move for ao contrário 0%) ficou
+  às 15:00 preço 28141.00 | sem tirar nada 74%
+       high 14:41 28180.50: 49% (antes, se o main move for ao contrário 22%) tirado 15:23
+       low 14:09 28106.75: 55% (antes, se o main move for ao contrário 27%) ficou
+       low 12:51 28046.25: 15% (antes, se o main move for ao contrário 3%) ficou
+       low 11:08 27992.00: 6% (antes, se o main move for ao contrário 1%) ficou
+       low 09:43 27918.25: 2% (antes, se o main move for ao contrário 0%) ficou
+  às 15:45 preço 28146.25 | sem tirar nada 51%
+       high 15:24 28183.75: 30% (antes, se o main move for ao contrário 9%) tirado 15:55
+       low 15:00 28136.00: 77% (antes, se o main move for ao contrário 54%) tirado 15:45
+       low 14:09 28106.75: 28% (antes, se o main move for ao contrário 8%) ficou
+       low 12:51 28046.25: 5% (antes, se o main move for ao contrário 0%) ficou
+       low 11:08 27992.00: 1% (antes, se o main move for ao contrário 0%) ficou
+       low 09:43 27918.25: 0% (antes, se o main move for ao contrário 0%) ficou
+
+2026-12-23 pm range médio dos 10 dias antes 787.9 (10 dias) minutos do dia 1370, primeiro 18:00
+  às 14:30 preço 28040.00 | sem tirar nada 37%
+       high 14:02 28057.50: 81% (antes, se o main move for ao contrário 61%) tirado 14:35
+       low 14:17 28020.50: 79% (antes, se o main move for ao contrário 57%) ficou
+       low 11:51 27903.75: 11% (antes, se o main move for ao contrário 1%) ficou
+       low 11:03 27883.25: 8% (antes, se o main move for ao contrário 1%) ficou
+       low 10:19 27836.75: 4% (antes, se o main move for ao contrário 0%) ficou
+       low 09:31 27701.00: 1% (antes, se o main move for ao contrário 0%) ficou
+  às 15:00 preço 28057.75 | sem tirar nada 17%
+       high 14:42 28063.25: 93% (antes, se o main move for ao contrário 82%) tirado 15:04
+       low 14:49 28032.50: 64% (antes, se o main move for ao contrário 37%) ficou
+       low 14:17 28020.50: 49% (antes, se o main move for ao contrário 22%) ficou
+       low 11:51 27903.75: 5% (antes, se o main move for ao contrário 0%) ficou
+       low 11:03 27883.25: 3% (antes, se o main move for ao contrário 0%) ficou
+       low 10:19 27836.75: 2% (antes, se o main move for ao contrário 0%) ficou
+       low 09:31 27701.00: 0% (antes, se o main move for ao contrário 0%) ficou
+  às 15:45 preço 28069.25 | sem tirar nada 70%
+       low 15:31 28057.50: 74% (antes, se o main move for ao contrário 50%) tirado 15:50
+       low 14:49 28032.50: 32% (antes, se o main move for ao contrário 10%) ficou
+       low 14:17 28020.50: 22% (antes, se o main move for ao contrário 5%) ficou
+       low 11:51 27903.75: 1% (antes, se o main move for ao contrário 0%) ficou
+       low 11:03 27883.25: 1% (antes, se o main move for ao contrário 0%) ficou
+       low 10:19 27836.75: 0% (antes, se o main move for ao contrário 0%) ficou
+       low 09:31 27701.00: 0% (antes, se o main move for ao contrário 0%) ficou
+23 s

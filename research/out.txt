@@ -1,3 +1,3 @@
-    if t+R<T and qq>=T and s*(pr-P)>=0: ff=feat(si,T,s*(pr-P)/v,r60,r15,on); a=ff@np.array(wt["w"])+wt["b"]; best[s]=max(best[s],a); L.append(f"{'high' if s>0 else 'low'} {hh(t)} {pr:.2f}: {100*sg(a):.0f}% (antes, se o main move for ao contrário {100*sg(ff@np.array(wv['w'])+wv['b']):.0f}%) {'tirado '+hh(qq) if qq<w1 else 'ficou'}")
-       ~^~
-TypeError: unsupported operand type(s) for +: 'float' and 'dict'
+       low 10:19 27836.75: 0% (antes, se o main move for ao contrário 0%) ficou
+       low 09:31 27701.00: 0% (antes, se o main move for ao contrário 0%) ficou
+23 s
