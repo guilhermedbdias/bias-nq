@@ -1,0 +1,8 @@
+falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
+dias 4089 linhas por dia 5.1
+1 dia(s) antes LVN 8662 toques | virou antes de atravessar: ['47.9%', '49.8%', '48.9%'] ± 0.5
+1 dia(s) antes acaso 26233 toques | virou antes de atravessar: ['47.5%', '49.4%', '48.5%'] ± 0.3
+2 dia(s) antes LVN 6049 toques | virou antes de atravessar: ['44.3%', '46.2%', '45.7%'] ± 0.6
+2 dia(s) antes acaso 18760 toques | virou antes de atravessar: ['45.8%', '46.7%', '46.7%'] ± 0.4
+os dois LVN 14711 ['46.4%', '48.3%', '47.6%']
+os dois acaso 44993 ['46.8%', '48.3%', '47.8%']
