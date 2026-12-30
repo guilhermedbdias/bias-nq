@@ -1,5 +1,5 @@
 falhou 2026 12 TypeError("'NoneType' object is not subscriptable")
-dias 3581 2010-12-15 2026-11-13 ciclos 2011-01-03 2026-11-13 11 s
+dias 3581 2010-12-15 2026-11-13 ciclos 2011-01-03 2026-11-13 5 s
 
 -- todos
   2m n  5274 s2  29.2/ 30.1 -0.18/-0.12 | c2  31.3/ 31.6 -0.20/-0.16 | c3  21.8/ 22.4 -0.20/-0.15 | so  34.2/ 34.0 -0.16/-0.12 | sn  26.2/ 25.7 -0.15/-0.11 | cn  22.6/ 22.0 -0.16/-0.13 | ep 0.7
@@ -144,4 +144,4 @@ Yahoo 1m 2026-12-22 2026-12-30
 ['2026-12-30', 1, '09:34', ['09:44', '09:45', '09:45'], [0, 0, 0], 1]
 NQ futuro contra CFD 2m casos 0 nos dois 0 à mesma hora 0
 NQ futuro contra CFD 5m casos 20 nos dois 20 à mesma hora 19
-13 s
+7 s
