@@ -280,8 +280,8 @@ def t_preco_em_direto_completa():
     r = np.random.default_rng(4).normal(0, .01, len(i)) + 1
     assert direto.completa(y, 1, now, {}, lambda iv, a, b: p.mul(r, axis=0))[1] is None       # não andam juntos: fica como estava
     assert direto.completa(p, 1, now, {}, None)[1] is None                                       # está em dia: nem pergunta
-    F = pd.Series(pd.to_datetime(["2026-12-30 16:00", "2026-12-31 16:00", "2027-01-04 16:00", "2027-01-05 16:00", "2027-01-06 16:00", "2027-01-07 16:00", "2027-01-08 16:00", "2027-01-11 16:00"]).tz_localize(NY),
-                  index=pd.to_datetime(["2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11"]))
+    F = pd.Series(pd.to_datetime(["2026-12-29 16:00", "2026-12-30 16:00", "2026-12-31 16:00", "2027-01-04 16:00", "2027-01-05 16:00", "2027-01-06 16:00", "2027-01-07 16:00", "2027-01-08 16:00", "2027-01-11 16:00"]).tz_localize(NY),
+                  index=pd.to_datetime(["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11"]))
     f = direto.feriados(F, now)
     assert f == {"2027-01-01": 0}
     a = lambda t: bool(direto.aberto(pd.DatetimeIndex([pd.Timestamp(t, tz=NY)]), f)[0])
