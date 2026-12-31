@@ -267,6 +267,27 @@ def t_dias():
         assert all(0 <= b[0] < 78 and b[3] <= min(b[1], b[4]) and b[2] >= max(b[1], b[4]) for b in z["b"])
 
 
+def t_preco_em_direto_completa():
+    import direto
+    now = pd.Timestamp("2026-12-30 11:43", tz=NY)
+    i = pd.date_range("2026-12-30 02:00", "2026-12-30 11:43", freq="1min", tz=NY)
+    c = 27000 + np.cumsum(np.random.default_rng(3).normal(0, 3, len(i)))
+    p = pd.DataFrame({"Open": c, "High": c + 2, "Low": c - 2, "Close": c, "Volume": 10.}, index=i)
+    y = p[p.index <= now - pd.Timedelta(minutes=39)] * [1.01, 1.01, 1.01, 1.01, 5]          # o Yahoo parou às 11:04
+    d, real = direto.completa(y, 1, now, {}, lambda iv, a, b: p[(p.index >= a) & (p.index <= b)])
+    assert d.index[-1] == i[-1] and d.index.is_monotonic_increasing and not d.index.duplicated().any()
+    assert abs(d.Close.iloc[-1] / c[-1] - 1.01) < 1e-4 and abs(d.Volume.iloc[-1] - 50) < 1 and real == y.index[-2] and list(d.columns) == list(y.columns)
+    r = np.random.default_rng(4).normal(0, .01, len(i)) + 1
+    assert direto.completa(y, 1, now, {}, lambda iv, a, b: p.mul(r, axis=0))[1] is None       # não andam juntos: fica como estava
+    assert direto.completa(p, 1, now, {}, None)[1] is None                                       # está em dia: nem pergunta
+    F = pd.Series(pd.to_datetime(["2026-12-30 16:00", "2026-12-31 16:00", "2027-01-04 16:00", "2027-01-05 16:00", "2027-01-06 16:00", "2027-01-07 16:00", "2027-01-08 16:00", "2027-01-11 16:00"]).tz_localize(NY),
+                  index=pd.to_datetime(["2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11"]))
+    f = direto.feriados(F, now)
+    assert f == {"2027-01-01": 0}
+    a = lambda t: bool(direto.aberto(pd.DatetimeIndex([pd.Timestamp(t, tz=NY)]), f)[0])
+    assert a("2026-12-31 16:30") and not a("2026-12-31 17:30") and not a("2026-12-31 19:00") and not a("2027-01-01 10:00") and a("2027-01-03 18:30")
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura", "dias"):
         json.load(open(f"docs/data/{f}.json"))

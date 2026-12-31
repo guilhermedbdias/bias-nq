@@ -470,6 +470,14 @@ def main():
     n5, n1, q1 = yf_bars("^NDX", "60d", "5m"), yf_bars("^NDX", "5d", "1m"), yf_bars("QQQ", "5d", "1m")
     d5, fora = limpa(yf_bars("NQ=F", "60d", "5m"), n5)
     d1, fora1 = limpa(yf_bars("NQ=F", "7d", "1m"), n1)
+    import direto
+    real, fer = None, direto.feriados(closes, now)
+    try:                                # o que o Yahoo ainda não tem vem do preço em direto
+        a, b = direto.completa(d1, 1, now, fer), direto.completa(d5, 5, now, fer)
+        if a[1] is not None and b[1] is not None:
+            (d1, real), (d5, _) = a, b
+    except Exception as e:
+        print("preço em direto:", repr(e)[:160])
     d5, d1 = tag(d5), tag(d1)
     try:
         d5 = aberturas(d5, yf_bars("NQ=F", "60d", "1d"))
@@ -584,7 +592,7 @@ def main():
     top = []
     try:
         import mercado
-        top = [x["k"] for x in mercado.run(d5, day, prev, now, px, L["PDC"][0], m_now, close_m, OUT, vagora)["top"]]
+        top = [x["k"] for x in mercado.run(d5, day, prev, now, px, L["PDC"][0], m_now, close_m, OUT, vagora, real)["top"]]
     except Exception as e:
         traceback.print_exc()
         warn.append("Mercado indisponível nesta atualização: " + str(e)[:90])
@@ -671,7 +679,7 @@ def main():
     wr("calls.json", calls)
     wr("record.json", rec)
 
-    out = {"updated": now.tz_convert("UTC").isoformat(), "px": rounded(px), "px_t": px_t.tz_convert("UTC").isoformat(), "day": str(day.date()), "prev": str(prev.date()), "phase": phase,
+    out = {"updated": now.tz_convert("UTC").isoformat(), "px": rounded(px), "px_t": px_t.tz_convert("UTC").isoformat(), "real": real and real.tz_convert("UTC").isoformat(), "fer": fer, "day": str(day.date()), "prev": str(prev.date()), "phase": phase,
            "open": pd.Timestamp(f"{day.date()} 09:30", tz=NY).tz_convert(LX).strftime("%H:%M"), "close": close_at.tz_convert(LX).strftime("%H:%M"), "short": close_m < CLOSE,
            "chg": round((px / L["PDC"][0] - 1) * 100, 2), "pdc": rounded(L["PDC"][0]), "bias": c, "range": {"exp": rng, "avg20": round(R), "so_far": round(hs - ls) if len(s) else None,
            "hi": [q("qu", .25), q("qu", .5), q("qu", .75)], "lo": [q("qd", .25), q("qd", .5), q("qd", .75)]},

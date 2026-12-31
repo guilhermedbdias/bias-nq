@@ -64,19 +64,20 @@ def relacao(c, nq, day):
     return out
 
 
-def dia(d5, day, m):
-    """Amplitude e volume até agora, contra as últimas 20 sessões à mesma hora."""
+def dia(d5, day, m, real=None):
+    """Amplitude e volume até agora, contra as últimas 20 sessões à mesma hora. O volume conta só até à última vela verdadeira (real)."""
     n = d5[(d5.m >= OPEN) & (d5.m < CLOSE)].groupby("day").size()
     full = [k for k in n.index if k < day and n[k] >= 76][-20:]
     x = d5[d5.day == day]
     if not len(x) or len(full) < 15 or m < 30:
         return None
+    mv = m if real is None else int(x[x.index <= real].m.max()) if (x.index <= real).any() else 0
     A, V, T = [], [], []
     for k in full:
         g = d5[(d5.day == k) & (d5.m < CLOSE)]
         q = g[g.m < m]
-        A.append(q.High.max() - q.Low.min()); V.append(q.Volume.sum()); T.append(g.High.max() - g.Low.min())
-    r, v = float(x.High.max() - x.Low.min()), float(x[x.m < m].Volume.sum())
+        A.append(q.High.max() - q.Low.min()); V.append(q[q.m < mv].Volume.sum()); T.append(g.High.max() - g.Low.min())
+    r, v = float(x.High.max() - x.Low.min()), float(x[x.m < mv].Volume.sum())
     return {"m": m, "amp": round(r), "amp_n": round(float(np.median(A))), "amp_d": round(float(np.median(T))), "maior": round(float((np.array(T) > r).mean()) * 100),
             "vol": round(v / float(np.median(V)), 2) if np.median(V) > 0 else None, "n": len(full)}
 
@@ -116,7 +117,7 @@ def resultados(tk):
     return out
 
 
-def run(d5, day, prev, now, px, pdc, m, close_m, out, vix=None):
+def run(d5, day, prev, now, px, pdc, m, close_m, out, vix=None, real=None):
     f = os.path.join(out, "mercado.json")
     old = json.load(open(f)) if os.path.exists(f) else {}
     try:
@@ -143,7 +144,7 @@ def run(d5, day, prev, now, px, pdc, m, close_m, out, vix=None):
     if res.get("dia") != str(now.date()) or not res.get("v"):
         v = resultados([k for k, _, _ in w])
         res = {"dia": str(now.date()), "v": v} if v else res
-    r = {"updated": now.tz_convert("UTC").isoformat(), "day": str(pd.Timestamp(day).date()), "prev": str(pd.Timestamp(prev).date()), "px": round(px * 4) / 4, "pdc": round(pdc * 4) / 4, "top": top, "ctx": ctx, "dia": dia(d5, day, m), "abre": abertura(d5, day, close_m), "res": res}
+    r = {"updated": now.tz_convert("UTC").isoformat(), "day": str(pd.Timestamp(day).date()), "prev": str(pd.Timestamp(prev).date()), "px": round(px * 4) / 4, "pdc": round(pdc * 4) / 4, "top": top, "ctx": ctx, "dia": dia(d5, day, m, real), "abre": abertura(d5, day, close_m), "res": res}
     r = json.loads(json.dumps(r, default=float).replace("NaN", "null"))
     with open(f, "w") as fh:
         json.dump(r, fh, ensure_ascii=False, separators=(",", ":"))
