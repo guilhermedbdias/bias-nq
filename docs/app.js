@@ -16,12 +16,15 @@ function hm(t){return new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',min
 function dday(s,o){return new Date(s+'T12:00:00').toLocaleDateString('pt-PT',o||{weekday:'long',day:'numeric',month:'long'})}
 function lx(t){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'})}
 function J(f){return fetch('data/'+f+'?'+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw new Error(f);return r.json()})}
+/* o que está guardado continua cima/baixo, Alta/Baixa e Long/Short; no ecrã é sempre bullish/bearish */
+var LADO={cima:'bullish',baixo:'bearish',Alta:'Bullish',Baixa:'Bearish',Long:'Bullish',Short:'Bearish'};
+function ld(x){return LADO[x]||x||''}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WEIGHT.indexOf(b)}).map(function(x){return SHORT[x]||x});return o.filter(function(x,i){return o.indexOf(x)===i})}
 
 /* tema, grupos, páginas do grupo, preço em cima e rodapé */
 (function(){
-  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=41'};
+  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=42'};
   var cor=function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=R.dataset.t==='claro'?'#e9e9e7':'#09090a'};
   try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}cor();
   var gi=0;MENU.forEach(function(g,i){if(g[1].some(function(p){return p[0]===PAGE}))gi=i});
@@ -35,14 +38,14 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=41';document.body.appendChild(sc)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=42';document.body.appendChild(sc)}
   if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
 })();
 function tick(h){var b=h.bias,g=h.gamma,n=g&&g.niveis||{},c=h.pdc?(h.px/h.pdc-1)*100:null,z=n.zg||g&&g.all.zero;
   $('tick').innerHTML='<b>'+nf(h.px,2)+'</b>'+(c==null?'':'<span class="'+(c<0?'dn':'up')+'">'+(c<0?'−':'+')+nf(Math.abs(c),2)+'%</span>')+'<span class="mut">'+hm(h.px_t)+'</span>';
-  $('hs').innerHTML=[['Bias',!b?'Sem lado':b.side==='dividido'?'Dividido':cap(b.side)+' '+b.p+'%',b&&b.side==='cima'?'up':b&&b.side==='baixo'?'dn':''],['Gamma',z?h.px>z?'Positivo':'Negativo':'',z&&h.px>z?'up':'']].concat([['Call wall',n.cw],['Zero gamma',n.zg],['Put wall',n.pw]].map(function(x){return [x[0],x[1]?pt(x[1]):'',''] })).filter(function(x){return x[1]}).map(function(x){return '<span>'+x[0]+'<b class="'+x[2]+'">'+x[1]+'</b></span>'}).join('')}
+  $('hs').innerHTML=[['Bias',!b?'Sem lado':b.side==='dividido'?'Dividido':cap(ld(b.side))+' '+b.p+'%',b&&b.side==='cima'?'up':b&&b.side==='baixo'?'dn':''],['Gamma',z?h.px>z?'Positivo':'Negativo':'',z&&h.px>z?'up':'']].concat([['Call wall',n.cw],['Zero gamma',n.zg],['Put wall',n.pw]].map(function(x){return [x[0],x[1]?pt(x[1]):'',''] })).filter(function(x){return x[1]}).map(function(x){return '<span>'+x[0]+'<b class="'+x[2]+'">'+x[1]+'</b></span>'}).join('')}
 function fail(){$('app').innerHTML='<h1>Sem dados</h1><p class="lead">Não consegui ler os dados agora. Recarrega a página daqui a um minuto.</p>'}
 
 /* ---- modelo no browser: igual ao hub.py, para recalcular com o preço em direto ---- */

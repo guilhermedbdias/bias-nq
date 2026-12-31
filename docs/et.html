@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>ET · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"><style>
+<title>ET · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"><style>
 .fl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:980px;margin:0 0 24px}.fl label{display:block;margin:0 0 5px}.fl select{width:100%}
 .bb{display:grid;grid-template-columns:210px 1fr 62px;gap:14px 16px;align-items:center;max-width:860px;margin:0 0 14px}.bb b{font-weight:650;display:block}.bb small{color:var(--mut);font-size:13.5px;display:block;line-height:1.35}.bb .t{position:relative;height:22px}.bb .t i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bb .t u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gam);box-shadow:0 0 0 1.5px var(--bg)}.bb .v{text-align:right;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
 .key i.m{width:3px;height:14px;background:var(--gam);vertical-align:-3px}.big{font-size:15.5px;max-width:70ch}figure{margin:0 0 26px;max-width:1000px}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}figcaption{color:var(--mut);font-size:13.5px;margin-top:6px;max-width:90ch}td b{white-space:nowrap}
@@ -24,8 +24,8 @@
 <div class="scroll"><table style="max-width:680px"><thead><tr><th>Antes do stop de 25</th><th class="r">1 em 2 passa de</th><th class="r">1 em 4 passa de</th><th class="r">1 em 10 passa de</th></tr></thead><tbody id="pn"></tbody></table></div></section>
 
 <section><h2>Os teus dois trades</h2>
-<figure><img src="tv/et_nq.png?v=41" width="2250" height="1230" alt="MNQ a 2 minutos no dia 18 de dezembro: o preço tira o low das 9:14, dá ET de 2 minutos às 9:36 e sobe" loading="lazy"><figcaption>18 de dezembro de 2026, MNQ a 2 minutos, horas de Nova Iorque. Tirou o low das 9:14 e a vela das 9:34 fechou acima da vela contrária. Com 25 pontos de stop, andou 545 pontos a favor até às 16:00, mas às 10:06 esteve a 2 pontos do stop.</figcaption></figure>
-<figure><img src="tv/et.png?v=41" width="2250" height="1230" alt="MNQ a 3 minutos no dia 21 de dezembro: o preço tira o high das 5:00 às 9:30, dá ET de 2, 3 e 5 minutos e cai até ao low da noite" loading="lazy"><figcaption>21 de dezembro de 2026, MNQ a 3 minutos. Tirou o high da manhã às 9:32 e o ET de 3m às 9:36 andou 266 pontos. Com 25 pontos de stop, os ET de 2m e de 5m desse mesmo movimento saíam no stop.</figcaption></figure></section>
+<figure><img src="tv/et_nq.png?v=42" width="2250" height="1230" alt="MNQ a 2 minutos no dia 18 de dezembro: o preço tira o low das 9:14, dá ET de 2 minutos às 9:36 e sobe" loading="lazy"><figcaption>18 de dezembro de 2026, MNQ a 2 minutos, horas de Nova Iorque. Tirou o low das 9:14 e a vela das 9:34 fechou acima da vela contrária. Com 25 pontos de stop, andou 545 pontos a favor até às 16:00, mas às 10:06 esteve a 2 pontos do stop.</figcaption></figure>
+<figure><img src="tv/et.png?v=42" width="2250" height="1230" alt="MNQ a 3 minutos no dia 21 de dezembro: o preço tira o high das 5:00 às 9:30, dá ET de 2, 3 e 5 minutos e cai até ao low da noite" loading="lazy"><figcaption>21 de dezembro de 2026, MNQ a 3 minutos. Tirou o high da manhã às 9:32 e o ET de 3m às 9:36 andou 266 pontos. Com 25 pontos de stop, os ET de 2m e de 5m desse mesmo movimento saíam no stop.</figcaption></figure></section>
 
 <section><h2>O que podes usar</h2><dl id="us" style="max-width:860px"></dl></section>
 
@@ -43,7 +43,7 @@
 <div><dt>Média</dt><dd>Em R, já com 1 ponto de custo por trade.</dd></div>
 <div><dt>Dados</dt><dd id="da"></dd></div></dl></section>
 </main>
-<script src="app.js?v=41"></script><script src="sync.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="sync.js?v=42"></script>
 <script>
 var X=null,T=[1,2,3,5],DM={day:'numeric',month:'long',year:'numeric'};function pc(v){return nf(v,0)+'%'}function rr(v){return (v<0?'−':'+')+nf(Math.abs(v),2)+'R'}
 function lis(f){return T.map(function(n,i){return (i?i===T.length-1?' e ':', ':'')+f(n,i)}).join('')}
@@ -66,8 +66,8 @@ J('et.json').then(function(d){X=d;var A=d.c.tudo.ano,B=d.c.tudo['2010'],g=functi
  ['Stop de 25','Costuma ficar antes do pavio, por isso o preço pode voltar lá e tirar-te. Com o stop no pavio, 2R sai em '+P(p2)+Q(p2)+': também não ganha mais vezes.'],
  ['Dia 18 ou dia 21','Desde 2010, tirar um high ou low interno a favor (dia 18) deu 2R em '+P(it)+Q(it)+'. Tirar o extremo da manhã (dia 21) deu '+P(ex)+Q(ex)+'. No último ano essa ordem não se manteve no 1m nem no 5m.'],
  ['Vela grande','Não faz diferença: 2R em '+P(fo)+Q(fo)+'.'],
- ['Short ou long','Igual desde 2010: 2R em '+P(sh)+' nos shorts e '+P(lo)+' nos longs.']].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
- var D=d.ult.map(function(r){return r[0]}).filter(function(x,i,a){return a.indexOf(x)===i}).reverse(),dia=function(){$('ud').innerHTML=d.ult.filter(function(r){return r[0]===$('fd').value}).map(function(r){return '<tr><td>'+r[3]+'</td><td><b>'+r[1]+' min</b></td><td>'+(r[2]<0?'Short':'Long')+'</td><td class="r">'+nf(r[4],0)+' pts</td></tr>'}).join('')};
+ ['Bearish ou bullish','Igual desde 2010: 2R em '+P(sh)+' nos bearish e '+P(lo)+' nos bullish.']].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
+ var D=d.ult.map(function(r){return r[0]}).filter(function(x,i,a){return a.indexOf(x)===i}).reverse(),dia=function(){$('ud').innerHTML=d.ult.filter(function(r){return r[0]===$('fd').value}).map(function(r){return '<tr><td>'+r[3]+'</td><td><b>'+r[1]+' min</b></td><td>'+(r[2]<0?'Bearish':'Bullish')+'</td><td class="r">'+nf(r[4],0)+' pts</td></tr>'}).join('')};
  $('fd').innerHTML=D.map(function(x){return '<option value="'+x+'">'+dday(x,{day:'numeric',month:'long'})+'</option>'}).join('');$('fd').onchange=dia;dia();
  $('st').textContent='No último ano são 25 pontos reais. Nos outros períodos o stop muda com o tamanho dos dias: 25 pontos para dias de '+d.hoje+', que é o que o MNQ anda agora em Nova Iorque das 9:30 às 16:00.';
  $('da').textContent='Índice Nasdaq-100 ao minuto (CFD), '+nf(d.n_dias)+' dias, de '+dday(d.de,DM)+' a '+dday(d.ate,DM)+'. O último ano são os 250 dias até essa data. Os dias para confirmares são do NQ e do MNQ. Faltam as semanas em que Londres e Nova Iorque mudam a hora em datas diferentes.';

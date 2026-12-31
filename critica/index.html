@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><title>Crítica da análise de NQ</title>
-<meta name="claude:search" content="Página escura para rever a análise do NQ antes da abertura de Nova Iorque. Escreve-se ou cola-se a análise, junta-se um print do gráfico e o Claude diz ponto por ponto o que está certo, errado ou em falta, com os dados do NQ Hub. Guarda as críticas anteriores e mostra os erros que se repetem.">
+<meta name="claude:search" content="Página escura para rever a análise do NQ antes da abertura de Nova Iorque. Escreve-se ou cola-se a análise, junta-se um print do gráfico e o Claude diz ponto por ponto o que está certo, errado ou em falta, com os dados do NQ Hub, e em que passo de um gráfico-modelo explicado está a ideia. Guarda as críticas anteriores e mostra os erros que se repetem.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@450..800&display=swap">
 <style>
@@ -28,8 +28,8 @@ ol{list-style:none;margin:0;padding:0}ol>li{display:grid;grid-template-columns:7
 .tag{justify-self:start;align-self:start;font-size:13px;font-weight:750;line-height:24px;padding:0 9px;border-radius:5px;background:var(--wash);color:var(--ink)}.certo>.tag{background:var(--blue);color:#0a1022}.errado>.tag{background:var(--red);color:#220a06}.falta>.tag{background:var(--amb);color:#1c1505}
 li p{margin:0;max-width:68ch}li p.d{font-weight:650;margin-bottom:2px}li p.d+p{color:#c9c8c4}
 .err{color:var(--red)}#hist ol>li{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 0}#hist li b{font-weight:650}
-#vaz svg{display:block;width:100%;height:auto;margin:4px 0 14px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-top:14px}textarea{min-height:190px}main>div{display:contents}#res{order:2}#hist{order:3;margin-top:0!important}}
+#exm img{display:block;width:100%;height:auto;border-radius:6px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-top:14px}textarea{min-height:190px}main>div{display:contents}#res{order:2}#hist{order:3;margin-top:0!important}#exm{order:4;margin-top:0!important}}
 @media(max-width:460px){ol>li{grid-template-columns:minmax(0,1fr)}.top{gap:6px}.top div{padding:8px 9px}#hist ol>li{grid-template-columns:minmax(0,1fr) auto}}
 </style></head><body>
 <header><div><b>NQ<span>Hub</span></b><span id="rel">Antes de NY AM</span></div></header>
@@ -45,13 +45,15 @@ li p{margin:0;max-width:68ch}li p.d{font-weight:650;margin-bottom:2px}li p.d+p{c
 <p class="err s" id="err" role="alert" style="margin:10px 0 0"></p>
 </section>
 <section id="hist" style="margin-top:14px" hidden><h2>Críticas anteriores</h2><p class="s mut" id="rep"></p><ol id="hl"></ol></section>
+<section style="margin-top:14px" id="exm"><h2>O exemplo que o Claude usa sempre</h2><img src="exemplo.jpg" alt="NQ em 5 minutos, 7 e 8 de outubro de 2026, com cada passo do modelo explicado no gráfico" onerror="document.getElementById('exm').hidden=true"><p class="s mut" style="margin:10px 0 0">7 e 8 de outubro de 2026. Os preços marcados foram confirmados um a um. É um dia que correu bem: ensina a ler, não garante que se repita.</p></section>
 </div>
 <section id="res" aria-live="polite">
 <div id="vaz"><h2>O que vais receber</h2><ol>
 <li class="certo"><span class="tag">Certo</span><p>O que bate com os dados e com as tuas regras.</p></li>
 <li class="errado"><span class="tag">Errado</span><p>O que os dados contradizem, com o número que o mostra.</p></li>
 <li class="depende"><span class="tag">Depende</span><p>O que só vale se acontecer outra coisa primeiro.</p></li>
-<li class="falta"><span class="tag">Falta</span><p>O que não disseste e tinhas de dizer antes de entrar.</p></li></ol>
+<li class="falta"><span class="tag">Falta</span><p>O que não disseste e tinhas de dizer antes de entrar.</p></li>
+<li><span class="tag">Modelo</span><p>Em que passo do gráfico de exemplo estás e que peça falta.</p></li></ol>
 <p class="s mut" style="margin:12px 0 0">Não diz para comprar nem para vender. Usa o teu plano do Claude e a primeira vez pede autorização.</p></div>
 <div id="cri" hidden><div class="top"><div class="certo"><b id="n1">0</b>certos</div><div class="errado"><b id="n2">0</b>errados</div><div><b id="n3">0</b>dependem</div><div class="falta"><b id="n4">0</b>em falta</div></div><p class="sum" id="sum"></p><ol id="pts"></ol><p class="s mut" id="fim" style="margin:12px 0 0"></p></div>
 </section>
@@ -77,7 +79,10 @@ async function juntaImg(F){$('err').textContent='';for(const f of F){if(img.leng
 async function poeImg(f){try{const u=URL.createObjectURL(f),i=new Image();await new Promise((r,x)=>{i.onload=r;i.onerror=x;i.src=u});const k=Math.min(1,2400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),d=document.createElement('div'),m=document.createElement('img'),t=document.createElement('button');img.push(b);m.src=u;m.alt='Print '+img.length+' do gráfico';t.type='button';t.className='lk';t.textContent='Tirar';t.setAttribute('aria-label','Tirar este print');t.onclick=()=>{img.splice(img.indexOf(b),1);d.remove();URL.revokeObjectURL(u);$('err').textContent=''};d.append(m,t);$('thumb').append(d)}catch(e){$('err').textContent='Não consegui abrir essa imagem. Tenta com um print normal.'}}
 $('pr').addEventListener('change',e=>{juntaImg([...e.target.files]).then(()=>e.target.value='')});
 
-const REGRAS=`És o revisor da análise diária de NQ (futuros do Nasdaq-100) de uma pessoa que faz day trade de MNQ. Ela escreve a análise antes de NY AM e quer que lhe digas, ponto por ponto, o que está certo e o que está errado. Escreve em português de Portugal, trata por tu, frases curtas e diretas, sem elogios vazios.
+/* o gráfico explicado que vai com todas as críticas; sem ele, seguem só as palavras */
+let exB=null;async function exemplo(){if(exB)return exB;try{const r=await fetch('exemplo.jpg');if(!r.ok)return null;return exB=new Blob([await r.arrayBuffer()],{type:'image/jpeg'})}catch(e){return null}}
+
+const REGRAS=`És o revisor da análise diária de NQ (futuros do Nasdaq-100) de uma pessoa que faz day trade de MNQ. Ela escreve a análise antes de NY AM e quer que lhe digas, ponto por ponto, o que está certo e o que está errado. Escreve em português de Portugal, trata por tu, frases curtas e diretas, sem elogios vazios. Para o lado do mercado diz sempre bullish ou bearish, nunca alta, baixa, long ou short.
 
 AS REGRAS DELA (é por aqui que julgas):
 - AMD: acumulação, manipulação, distribuição. No NQ a manipulação sai muitas vezes na abertura de Nova Iorque.
@@ -92,11 +97,31 @@ AS REGRAS DELA (é por aqui que julgas):
 - Stop: tem de aguentar o ruído. Na abertura um stop de 20 pontos é tocado quase sempre. O campo stop_ruido dos dados diz o tamanho de hoje.
 - Se ela diz que perdeu hoje, que quer recuperar ou aumentar o tamanho, o primeiro ponto é parar.
 
+GRÁFICO-MODELO (é o padrão com que comparas tudo; se houver imagens, é sempre a primeira). NQ em velas de 5 minutos, 7 e 8 de outubro de 2026, horas de Nova Iorque. Todas as marcações foram confirmadas com os preços reais. Não é o gráfico dela nem o mercado de hoje: nunca uses os preços dele como níveis de agora e nunca critiques as marcações dele.
+1. OB falso dentro da acumulação. Low às 14:00 em 31 341,50; às 15:05 o preço vai a 31 335,25, tira-o e sobe. Uma zona que nasce no meio de uma acumulação não é para segurar: só deixa sellside por baixo. Contra ela, não a favor.
+2. Topo fabricado (engineered high). Às 19:35, 31 459: um topo limpo que toda a gente vê. Passa a ser liquidez ($$$).
+3. Varredela do inducement. Às 22:30, dentro da Ásia, 31 466 tira esse topo já dentro da zona de cima (31 450 a 31 482) e volta para dentro.
+4. OB a sério. O preço ressalta no OB falso (31 349,50 às 00:20, até 31 411,25 à 01:10) e depois parte-o. A perna que ressaltou deixa a zona 31 349 a 31 374: ficou feita com compradores presos, por isso reage muito.
+5. Londres em displacement. A perna que desce do high de Londres (31 350 às 02:05) não parou para acumular. Quando é assim, espera-se que o extremo da perna aguente, e o high de Londres fica como buyside para mais tarde.
+6. Reacumulação em cima da sellside (03:05 às 05:35, entre 31 197 e 31 294). Não é inversão: é combustível. O low sai às 06:30 em 31 119,75, dentro da zona de destino que já estava marcada.
+7. Acumulação antes de Nova Iorque (06:30 às 09:20). Prepara a subida para ir buscar a liquidez que ficou em cima.
+8. Velocidade para a zona (speed into POI). Das 09:55 às 10:25 sobe 213 pontos, de 31 156,25 a 31 369,75: tira o high de Londres e entra na zona do ponto 4, perto da projeção 1,618 (31 362,50). Chegar depressa, sem acumular pelo caminho, e tirando liquidez, é o que dá valor à zona.
+9. Confirmação e saída. Reage, parte para baixo e deixa um high de acumulação em 31 277,25 (10:55). Às 12:15 um pavio a 31 305 tira-o, às 12:45 uma vela vai de 31 194 a 31 069,50 e o low do dia sai às 13:25 em 30 792, 578 pontos abaixo da zona.
+Em bullish é igual, ao contrário.
+Como o usar na análise dela:
+- Diz em que passo do modelo está a ideia de hoje e que peça falta (topo ou fundo fabricado, varredela do inducement, zona de uma perna com força, velocidade até à zona, confirmação).
+- Para cada zona dela pergunta: nasceu dentro de uma acumulação (fraca, tende a ser liquidez) ou de uma perna que apanhou gente do lado errado (forte)? Há liquidez por tirar mesmo antes dela? O preço vem depressa ou a acumular?
+- Para cada perna: houve acumulação pelo meio? Se não houve, o extremo dela tende a aguentar. Se houve, há liquidez à espera nesse meio.
+- Entre dois highs ou lows iguais, qual é o fabricado e qual já foi tirado?
+- Se hoje não se parece com o modelo, diz isso e não o forces.
+- É um exemplo só, escolhido depois de correr bem. Mostra como ler, não prova que ganha. Se ela o tratar como certeza, é um ponto errado. O que o hub mediu vale mais do que o exemplo.
+
 COMO LER OS PRINTS DELA (gráficos do TradingView marcados à mão, muitas vezes em linha e com fundo claro):
 - Curvas por baixo ou por cima do preço: consolidação arredondada, onde se acumula ou distribui.
 - Duas linhas inclinadas à volta do preço: canal ou cunha. Uma só linha inclinada encostada aos topos ou aos fundos: liquidez de trendline, o IDM.
 - Linha horizontal que sai de um topo ou fundo e acaba num x: liquidez até à vela que a tirou. Se vai até à direita, ainda está por tirar.
 - Caixa lilás: zona de onde o preço saiu com força (POI). Caixa cinzenta: a Ásia. Etiquetas pequenas por cima do preço: Ásia, Londres, NY AM e NY PM.
+- $$$: liquidez. Caixa azul: zona de onde se espera reação (OB, supply ou demand). Caixa vermelha: zona de destino. lokz, ny-am e ny-pm: as sessões. 0, 1, 1.618 e 2.618: projeção de uma perna.
 - Linhas curtas coloridas empilhadas: projeções ou desvios de uma perna. Linhas compridas com nome à direita: máximos e mínimos anteriores, abertura, POC.
 - Num quadro de estrutura: range high e range low, internal (topos e fundos dentro do range), value area, call wall, put wall e gamma flip.
 Para cada marcação que conte: está no sítio certo? A linha de liquidez acaba mesmo onde o preço a tirou, ou já foi tirada e está marcada como viva? O BOS é um fecho ou só um pavio? A zona já foi usada? O IDM foi tirado antes da zona? Compara os preços do print com os DADOS. Se não consegues ler um número, diz que não se lê e não o adivinhes.
@@ -105,6 +130,7 @@ COMO CRITICAR:
 - Separa a análise nas afirmações que ela faz (bias, DOL, liquidez, zona, estrutura, gamma, horário, notícia, stop, invalidação) e julga cada uma.
 - certo: os dados ou as regras confirmam. errado: os dados ou as regras contradizem. depende: só vale com uma condição, e dizes qual.
 - Em cada ponto cita o número dos dados que o prova. Usa só números que estejam nos DADOS, na análise ou legíveis no print. Se não há dados para julgar, diz isso e marca depende. Nunca inventes níveis nem probabilidades.
+- movimento_que_as_opcoes_descontam_por_dia é quanto o mercado paga para esse dia, para cima ou para baixo: um alvo muito para lá disso num dia só é pouco provável. preco_onde_se_negociou_mais_dinheiro_no_qqq é volume do QQQ, não é dark pool.
 - Discordar do bias do hub não é erro por si. O hub acerta mais ou menos o que a percentagem diz. É erro ignorá-lo sem uma razão.
 - Se a análise estiver boa, diz que está. Não procures defeitos para encher.
 - Nunca digas para comprar ou vender. Só níveis, condições e probabilidades.
@@ -115,14 +141,15 @@ FORMATO: só linhas de JSON, uma por linha, sem mais texto e sem blocos de códi
 {"t":"resumo","texto":"uma ou duas frases com o veredicto geral e o ponto mais importante"}
 {"t":"ponto","v":"certo|errado|depende","disse":"o que ela afirmou, em poucas palavras","porque":"uma a três frases com o número que o prova e, se estiver errado, como ficava bem"}  (3 a 8 linhas, as mais importantes primeiro)
 {"t":"falta","disse":"o que falta, em poucas palavras","porque":"porque é que faz falta hoje"}  (0 a 3 linhas, só o que muda a decisão)
+{"t":"modelo","texto":"em que passo do gráfico-modelo está a ideia de hoje, o que já bate e que peça falta, numa ou duas frases"}  (1 linha, sempre)
 {"t":"invalida","texto":"o que tem de acontecer, com nível e hora, para esta ideia deixar de valer"}  (1 linha)
 {"t":"repete","texto":"um erro que já vinha das críticas anteriores"}  (só se for mesmo o mesmo erro)`;
 
-function pedido(ana){const i=idade(),ant=hist.slice(0,5).map(h=>({dia:h.d,erros:(h.l||[]).filter(x=>x.v==='errado'||x.t==='falta').map(x=>x.disse).slice(0,5)}));let d=null;if(pack){d={...pack};delete d.analise}
+function pedido(ana,ex){const i=idade(),ant=hist.slice(0,5).map(h=>({dia:h.d,erros:(h.l||[]).filter(x=>x.v==='errado'||x.t==='falta').map(x=>x.disse).slice(0,5)}));let d=null;if(pack){d={...pack};delete d.analise}
   return REGRAS+'\n\nAGORA: '+new Date().toLocaleString('pt-PT',{timeZone:'Europe/Lisbon',dateStyle:'full',timeStyle:'short'})+' em Lisboa. '+(pack?'Os dados do hub têm '+i+' minutos.'+(i>60?' São velhos: avisa no resumo e não os trates como o preço de agora.':''):'Não há dados do hub: avisa no resumo que só podes julgar pelas regras e pelo print.')+
-    '\n\nDADOS DO HUB (preços em NQ, horas indicadas no campo):\n'+(d?JSON.stringify(d):'nenhuns')+'\n\nANTERIORES:\n'+JSON.stringify(ant)+'\n\nPRINTS: '+(img.length?img.length+' em anexo, por esta ordem':'não há')+'\n\nANÁLISE:\n"""\n'+ana.slice(0,8000)+'\n"""'}
+    '\n\nDADOS DO HUB (preços em NQ, horas indicadas no campo):\n'+(d?JSON.stringify(d):'nenhuns')+'\n\nANTERIORES:\n'+JSON.stringify(ant)+'\n\nPRINTS: '+(ex?'a imagem 1 é o GRÁFICO-MODELO, não é dela. ':'')+(img.length?img.length+' dela em anexo'+(ex?', da imagem 2 em diante':'')+', por esta ordem':'ela não mandou nenhum')+'\n\nANÁLISE:\n"""\n'+ana.slice(0,8000)+'\n"""'}
 function linhas(t,fim){const L=t.split('\n');if(!fim)L.pop();return L.map(x=>{x=x.trim().replace(/,$/,'');if(x[0]!=='{')return null;try{const o=JSON.parse(x);return o&&typeof o.t==='string'?o:null}catch(e){return null}}).filter(Boolean)}
-const TAG={certo:'Certo',errado:'Errado',depende:'Depende',falta:'Falta',invalida:'Fim',repete:'Outra vez'};
+const TAG={certo:'Certo',errado:'Errado',depende:'Depende',falta:'Falta',modelo:'Modelo',invalida:'Fim',repete:'Outra vez'};
 function desenha(L){$('vaz').hidden=true;$('cri').hidden=false;const n={certo:0,errado:0,depende:0,falta:0},ol=$('pts'),R=L.filter(x=>x.t==='resumo')[0];$('sum').textContent=R?R.texto||'':'A ler a tua análise…';
   const P=L.filter(x=>x.t!=='resumo');P.forEach((x,i)=>{const k=x.t==='ponto'?(ORD[x.v]?x.v:'depende'):x.t;if(!TAG[k])return;if(k in n)n[k]++;if(ol.children[i])return;const li=document.createElement('li'),s=document.createElement('span'),d=document.createElement('div');li.className=k;s.className='tag';s.textContent=TAG[k];
     [[x.disse,'d'],[x.porque||x.texto,'']].forEach(q=>{if(!q[0])return;const p=document.createElement('p');p.className=q[1];p.textContent=q[0];d.append(p)});li.append(s,d);ol.append(li)});Object.keys(n).forEach(k=>$(ORD[k]).textContent=n[k]);return n}
@@ -131,8 +158,8 @@ let ocupado=false;
 $('go').addEventListener('click',async()=>{if(ocupado){ctl&&ctl.abort();return}const ana=$('ana').value.trim();if(ana.length<15&&!img.length){$('err').textContent='Escreve primeiro a análise ou junta um print.';$('ana').focus();return}
   ocupado=true;$('err').textContent='';$('go').textContent='Parar';$('pts').textContent='';$('fim').textContent='';desenha([]);if(innerWidth<861)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   let txt='';try{const sample=await claude.use('sample');if(!sample)throw {code:'sem'};const o={modelTier:'complex',cache:false,signal:(ctl=new AbortController()).signal,onText:x=>{txt=x.text;desenha(linhas(txt))}};
-    if(img.length){if((await sample.limits()).images)o.images=img.slice();else throw {code:'images_unavailable'}}
-    const r=await sample(pedido(ana||'(só os prints)'),o);txt=r.text;const L=linhas(txt,true);if(!L.some(x=>x.t==='ponto'))throw {code:'vazio'};fecha(L,ana,r.truncated)}
+    const li=(await sample.limits().catch(()=>({}))).images;if(img.length&&!li)throw {code:'images_unavailable'};const ex=li&&(li.maxCount||4)>img.length?await exemplo():null;if(ex||img.length)o.images=(ex?[ex]:[]).concat(img);
+    const r=await sample(pedido(ana||'(só os prints)',!!ex),o);txt=r.text;const L=linhas(txt,true);if(!L.some(x=>x.t==='ponto'))throw {code:'vazio'};fecha(L,ana,r.truncated)}
   catch(e){const L=linhas(txt,true);if(ctl&&ctl.signal.aborted)$('fim').textContent='Parado a meio.';else{$('err').textContent=ERR[e&&e.code]||(e&&e.code==='sem'?'Aqui não consigo chamar o Claude. Abre esta página com a tua conta iniciada.':'A resposta não chegou bem. Carrega em Criticar outra vez.')}if(!L.length){$('cri').hidden=true;$('vaz').hidden=false}else desenha(L);if(innerWidth<861&&$('err').textContent)$('err').scrollIntoView({block:'center'})}
   ocupado=false;$('go').textContent='Criticar'});
 async function fecha(L,ana,cortada){const n=desenha(L),t=Date.now(),doc={ts:t,d:lx(t),h:hm(t),ana:ana.slice(0,6000),n:[n.certo,n.errado,n.depende,n.falta],l:L.slice(0,16),px:pack?pack.preco:null,print:img.length};ultima=doc;snap();$('fim').textContent=(cortada?'A resposta ficou cortada. ':'')+(pack?'Com os dados das '+hm(pack.atualizado)+'.':'Sem dados do hub.');

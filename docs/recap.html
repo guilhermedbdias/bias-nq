@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>Semana · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"><link rel="stylesheet" href="journal.css?v=41"></head><body data-p="recap">
+<title>Semana · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"><link rel="stylesheet" href="journal.css?v=42"></head><body data-p="recap">
 <main id="app"></main><div id="lb"><img id="lbi" alt="Foto ampliada"></div>
-<script src="app.js?v=41"></script><script src="sync.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="sync.js?v=42"></script>
 <script>
 var SES=[['ny','NY AM'],['as','Ásia'],['lo','Londres']];
 var MODELS=['Rejeição (9:30)','IDM POI','Order flow','Primeiro FVG','Turtle soup','RBOS M3/M5 + M1','Counter AMD','Outro'];
@@ -37,7 +37,7 @@ function fr(r){return r==null?'–':(r>0?'+':'')+(Math.round(r*100)/100)+'R'}
 function trView(t){
   var h='<div class="tr"><div class="hd"><div><h4>'+esc(t.titulo||'Trade sem título')+'</h4>';
   h+='<span class="tag">'+esc(t.dia||'')+(t.hora?' · '+esc(t.hora):'')+'</span>';
-  if(t.dir)h+='<span class="tag '+(t.dir==='Long'?'l':'s')+'">'+t.dir+'</span>';
+  if(t.dir)h+='<span class="tag '+(t.dir==='Long'?'l':'s')+'">'+ld(t.dir)+'</span>';
   if(t.modelo)h+='<span class="tag">'+esc(t.modelo)+'</span>';
   if(t.nota)h+='<span class="tag">Nota '+esc(t.nota)+'</span>';
   var r=num(t.rr);if(r!=null)h+='<span class="tag '+(r>=0?'l':'s')+'">'+fr(r)+'</span>';
@@ -46,7 +46,7 @@ function trView(t){
   if(t.link)h+='<div class="blk"><b>Gráfico</b><p><a href="'+esc(t.link)+'" target="_blank" rel="noopener" style="color:var(--hi)">'+esc(t.link)+'</a></p></div>';
   if((t.photos||[]).length)h+=phHtml(t.photos,null);
   return h+'</div>'}
-function opts(arr,v){return arr.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')}
+function opts(arr,v){return arr.map(function(o){return '<option value="'+esc(o)+'"'+(o===v?' selected':'')+'>'+esc(ld(o))+'</option>'}).join('')}
 function fTrade(t){
   var days=[];for(var i=0;i<7;i++){var d=new Date(S.mon.getFullYear(),S.mon.getMonth(),S.mon.getDate()+i);days.push(DOW[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()])}
   var h='<section class="card" id="tf"><h2>'+(week(wkey(S.mon)).trades.some(function(z){return z.id===t.id})?'Editar trade':'Nova trade')+'</h2>';

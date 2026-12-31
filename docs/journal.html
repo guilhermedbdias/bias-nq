@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>Journal · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"><link rel="stylesheet" href="journal.css?v=41"></head><body data-p="journal">
+<title>Journal · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"><link rel="stylesheet" href="journal.css?v=42"></head><body data-p="journal">
 <main id="app"></main><div id="lb"><img id="lbi" alt="Foto ampliada"></div>
-<script src="app.js?v=41"></script><script src="sync.js?v=41"></script><script src="plano.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="sync.js?v=42"></script><script src="plano.js?v=42"></script>
 <script>
 var CT=CHK.reduce(function(s,g){return s+g[1].length},0);
 var GR=['A+','A','B+','B','C'],TF=['Diário','4H','1H','15m','5m','3m','1m'];
@@ -73,9 +73,9 @@ function vCal(){
 /* ---- dia ---- */
 function vTrade(t,k){
   var p=tp(t),m=tm(t);
-  return '<div class="tr"><div class="hd"><div><b>'+esc(t.hora||'')+' '+esc(t.dir||'')+'</b> '+(t.qty?esc(t.qty)+' '+esc(t.inst||'')+' ':'')+(t.entry?'· '+esc(t.entry)+' → '+esc(t.exit):'')+'<br>'+(t.firm?'<span class="tag" style="color:var(--hi);border-color:var(--hi)">'+esc(t.firm)+'</span>':'')+(t.phase?'<span class="tag">'+esc(t.phase)+'</span>':'')+(m>1?'<span class="tag">×'+m+' contas</span>':'')+(t.grade?'<span class="tag">Qualidade '+esc(t.grade)+'</span>':'')+(t.tf?'<span class="tag">POI '+esc(t.tf)+'</span>':'')+metHtml(t)+'</div><div style="text-align:right"><b class="'+cls(p)+'" style="font-size:18px">'+money(p)+'</b>'+(m>1?'<br><span class="n">'+money(+t.pnl||0)+' × '+m+'</span>':'')+'<br><button class="sm" data-et="'+t.id+'">editar</button> <button class="sm" data-dup="'+t.id+'" title="Copiar para outra firma/conta">duplicar</button></div></div>'+(t.setup?'<p class="wrap" style="margin:8px 0 0"><b>Setup:</b> '+esc(t.setup)+'</p>':'')+(t.notes?'<p style="margin:6px 0 0" class="n wrap">'+esc(t.notes)+'</p>':'')+phHtml(t.photos,0)+'</div>'}
+  return '<div class="tr"><div class="hd"><div><b>'+esc(t.hora||'')+' '+esc(ld(t.dir))+'</b> '+(t.qty?esc(t.qty)+' '+esc(t.inst||'')+' ':'')+(t.entry?'· '+esc(t.entry)+' → '+esc(t.exit):'')+'<br>'+(t.firm?'<span class="tag" style="color:var(--hi);border-color:var(--hi)">'+esc(t.firm)+'</span>':'')+(t.phase?'<span class="tag">'+esc(t.phase)+'</span>':'')+(m>1?'<span class="tag">×'+m+' contas</span>':'')+(t.grade?'<span class="tag">Qualidade '+esc(t.grade)+'</span>':'')+(t.tf?'<span class="tag">POI '+esc(t.tf)+'</span>':'')+metHtml(t)+'</div><div style="text-align:right"><b class="'+cls(p)+'" style="font-size:18px">'+money(p)+'</b>'+(m>1?'<br><span class="n">'+money(+t.pnl||0)+' × '+m+'</span>':'')+'<br><button class="sm" data-et="'+t.id+'">editar</button> <button class="sm" data-dup="'+t.id+'" title="Copiar para outra firma/conta">duplicar</button></div></div>'+(t.setup?'<p class="wrap" style="margin:8px 0 0"><b>Setup:</b> '+esc(t.setup)+'</p>':'')+(t.notes?'<p style="margin:6px 0 0" class="n wrap">'+esc(t.notes)+'</p>':'')+phHtml(t.photos,0)+'</div>'}
 function fTrade(t){
-  var o=function(a,v){return a.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')};
+  var o=function(a,v){return a.map(function(x){return '<option value="'+x+'"'+(x===v?' selected':'')+'>'+ld(x)+'</option>'}).join('')};
   return '<div class="tr" id="tf"><div class="f">'+
    '<div><label>Hora</label><input id="f_hora" type="time" value="'+esc(t.hora)+'"></div>'+
    '<div><label>Hora de saída</label><input id="f_hora2" type="time" value="'+esc(t.hora2)+'"></div>'+
@@ -101,7 +101,7 @@ function vDay(){
   var k=S.sel;if(!k)return '';var x=day(k),pl=plan(k),p=dpnl(k),dt=new Date(k+'T12:00:00');
   var done=Object.keys(pl.c||{}).filter(function(z){return pl.c[z]}).length;
   var h='<section class="card" id="dia"><div class="mh"><div><b>'+cap(dt.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b><br><span class="n">'+x.trades.length+(x.trades.length===1?' trade':' trades')+'</span>'+dayAc(x)+'</div><div style="text-align:right"><b class="'+cls(p)+'" style="font-size:26px">'+money(p)+'</b>'+(dRR(x)!==null?'<br><span style="font-size:20px">'+fRR(dRR(x))+'</span>':'')+'<br><button class="sm" id="cl">fechar</button></div></div><label>'+(x.trades.length?'PnL do dia, somado das trades (já com as contas ×)':'PnL do dia ($), só para dias sem trades detalhadas')+'</label><input id="pm" type="number" step="0.01" value="'+(hasM(x)?esc(x.pnlM):'')+'"'+(x.trades.length?' disabled':'')+' placeholder="'+(x.trades.length?'soma das trades: '+tsum(x):'ex.: 350')+'"></section>';
-  h+='<section class="card"><h2>Plano do dia</h2><div class="f"><div><label>O meu bias</label><select id="p_bias"><option value="">–</option>'+['Alta','Baixa','Neutro'].map(function(v){return '<option'+(pl.bias===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></div>'+
+  h+='<section class="card"><h2>Plano do dia</h2><div class="f"><div><label>O meu bias</label><select id="p_bias"><option value="">–</option>'+['Alta','Baixa','Neutro'].map(function(v){return '<option value="'+v+'"'+(pl.bias===v?' selected':'')+'>'+ld(v)+'</option>'}).join('')+'</select></div>'+
    '<div><label>Decisão</label><select id="p_dec"><option value="">–</option>'+['TRADE','NO TRADE'].map(function(v){return '<option'+(pl.dec===v?' selected':'')+'>'+v+'</option>'}).join('')+'</select></div>'+
    '<div><label>DOL principal</label><textarea id="p_dol" rows="1" style="min-height:40px">'+esc(pl.dol)+'</textarea></div></div>'+
    '<label style="margin-top:10px">O que queria que acontecesse</label><textarea id="p_que">'+esc(pl.que)+'</textarea>'+

@@ -1,37 +1,39 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>Crítica · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"><style>
+<title>Crítica · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"><style>
 #ana{min-height:260px}.cb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.cb a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:7px;background:var(--ink);color:var(--p1);font-weight:750;text-decoration:none;flex:1 1 230px}.cb button{min-height:46px}
 .ps{margin:0;padding-left:20px}.ps li{margin:0 0 8px;padding-left:4px}</style></head><body data-p="critica">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=41"></script><script src="plano.js?v=41"></script><script src="terminal.js?v=41"></script><script src="sync.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="plano.js?v=42"></script><script src="terminal.js?v=42"></script><script src="sync.js?v=42"></script>
 <script>
 var URLC='https://claude.ai/artifact/4mR32VrJmsFKr546beiyjy';
 /* tudo o que o hub sabe sobre hoje, num texto pequeno para levar para a crítica */
-function pacote(h,E,X,C,p,txt){
+function pacote(h,E,X,C,p,txt,D){
   var g=h.gamma,n=g&&g.niveis||{},b=h.bias,nyh=function(t){return nyF.format(new Date(t))},q=function(v){return v==null?null:Math.round(v*4)/4},o={analise:txt,atualizado:h.updated,preco:h.px,hora_do_preco_ny:nyh(h.px_t),sessao:h.day,fase:h.phase,abre_fecha_lisboa:[h.open,h.close]};
-  o.bias=b?{lado:b.side,prob:b.p,alvo_cima:{nome:LONG[b.up.k]||b.up.k,preco:b.up.v,prob_toque:b.up.touch},alvo_baixo:{nome:LONG[b.dn.k]||b.dn.k,preco:b.dn.v,prob_toque:b.dn.touch},concorda_com_pdh_pdl:b.agree==null?null:b.agree}:{lado:null};
+  o.bias=b?{lado:ld(b.side),prob:b.p,alvo_bullish:{nome:LONG[b.up.k]||b.up.k,preco:b.up.v,prob_toque:b.up.touch},alvo_bearish:{nome:LONG[b.dn.k]||b.dn.k,preco:b.dn.v,prob_toque:b.dn.touch},concorda_com_pdh_pdl:b.agree==null?null:b.agree}:{lado:null};
   o.niveis_prob_de_toque_ate_ao_fecho=h.levels.map(function(z){return [z.name,z.v,z.p+'%'+(z.taken?' já tocado':'')]});
   o.falta_andar_pontos={quase_minimo:h.range.exp[0],normal:h.range.exp[2],quase_maximo:h.range.exp[4]};o.stop_ruido=h.stop;o.vix=h.vol.vix;o.vxn=h.vol.vxn;if(h.session)o.o_que_ja_fez=h.session;
   if(g)o.gamma={lado:n.zg||g.all.zero?h.px>(n.zg||g.all.zero)?'positivo':'negativo':null,call_wall:n.cw||null,put_wall:n.pw||null,zero_gamma:n.zg||null,niveis_fechados:!!n.fixo,movimento_que_as_opcoes_descontam:g.move||null};
   if(h.po3&&h.po3.p){var w=h.po3.p.w,d=h.po3.p.d;o.po3={semana:w&&h.po3.w?{abertura:h.po3.w[1],maximo:h.po3.w[2],minimo:h.po3.w[3],prob_fechar_acima_da_abertura:w.p}:null,dia:d&&h.po3.d?{abertura:h.po3.d[1],maximo:h.po3.d[2],minimo:h.po3.d[3],prob_fechar_acima_da_abertura:d.p}:null}}
   if(h.mexe)o.tamanho_do_dia={previsao:h.mexe.v,pontos_esperados:h.mexe.exp&&h.mexe.exp[2]};
-  if(E){var v=function(z,vela){return z&&{estrutura:z.lado>0?'alta':z.lado<0?'baixa':'por definir',protegido:z.prot,ultimo_bos:z.bos&&{nivel:z.bos.v,lado:z.bos.lado>0?'cima':'baixo',dia:lx(z.bos.t*1000)},range:[z.lo,z.hi],posicao_no_range_pct:Math.round((h.px-z.lo)/(z.hi-z.lo)*100),val_poc_vah:z.va&&[z.va.val,z.va.poc,z.va.vah],velas:vela}};
+  if(E){var v=function(z,vela){return z&&{estrutura:z.lado>0?'bullish':z.lado<0?'bearish':'por definir',protegido:z.prot,ultimo_bos:z.bos&&{nivel:z.bos.v,lado:z.bos.lado>0?'bullish':'bearish',dia:lx(z.bos.t*1000)},range:[z.lo,z.hi],posicao_no_range_pct:Math.round((h.px-z.lo)/(z.hi-z.lo)*100),val_poc_vah:z.va&&[z.va.val,z.va.poc,z.va.vah],velas:vela}};
     o.estrutura={mes:v(E.v.mes,'1 hora, 20 sessões'),semana:v(E.v.semana,'15 minutos, 5 sessões')};
     o.liquidez_por_tirar=(E.liq||[]).map(function(l){return [l[0]>0?'topo':'fundo',l[1],lx(l[2]*1000)]});if(E.op)o.max_pain=E.op.pain}
-  if(X){var O=Opcoes(X,h);o.gamma_por_strike_em_nq=O.linhas('QQQ','*','g').sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])}).slice(0,8).map(function(r){return [Math.round(r[0]*X.f),Math.round(r[1])+' M$']})}
+  if(X){var O=Opcoes(X,h);o.gamma_por_strike_em_nq=O.linhas('QQQ','*','g').sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])}).slice(0,8).map(function(r){return [Math.round(r[0]*X.f),Math.round(r[1])+' M$']});
+    if(X.t.QQQ){var NT=comNoticia(O,D,O.ex),S=O.saltos('QQQ');o.movimento_que_as_opcoes_descontam_por_dia=X.t.QQQ.exps.map(function(e,i){return S[i]?[e,'±'+Math.round(S[i]*X.t.QQQ.spot*X.f)+' pts',NT[e]?NT[e].map(function(q){return q[0]+' às '+hm(q[1])+' de Lisboa'}).join(', '):'sem notícia forte']:null}).filter(Boolean)}}
+  if(D&&D.vol)o.preco_onde_se_negociou_mais_dinheiro_no_qqq=D.vol.map(function(l){return [l[0],l[1],l[3]+' M$']});
   o.noticias_lisboa=C.filter(function(e){return e.t.slice(0,10)===lx(Date.now())&&e.imp!==1}).map(function(e){return [e.imp?hm(e.t):'todo o dia',e.name,e.imp===3?'forte':e.imp===2?'média':'horário reduzido ou fechado',e.f?'previsto '+e.f:'']});
   o.velas_15m_ny=h.bars.slice(-36).map(function(z){return [nyh(z[0]*1000),q(z[1]),q(z[2]),q(z[3]),q(z[4])]});
-  var falta=[];CHK.forEach(function(c,i){c[1].forEach(function(t,j){if(!(p.c||{})[i+'-'+j])falta.push(t)})});o.plano={bias:p.bias||null,dol:p.dol||null,que_quer_ver:p.que||null,notas:p.nota||null,decisao:p.dec||null,checklist_por_marcar:falta.length===CHK_TOTAL?'nada marcado':falta};
+  var falta=[];CHK.forEach(function(c,i){c[1].forEach(function(t,j){if(!(p.c||{})[i+'-'+j])falta.push(t)})});o.plano={bias:ld(p.bias)||null,dol:p.dol||null,que_quer_ver:p.que||null,notas:p.nota||null,decisao:p.dec||null,checklist_por_marcar:falta.length===CHK_TOTAL?'nada marcado':falta};
   return 'NQHUB1|'+JSON.stringify(o)}
-Promise.all([J('hub.json')].concat(['estrutura.json','escada.json'].map(function(f){return J(f).catch(function(){return null})}),J('calendar.json').catch(function(){return []}))).then(function(R){
+Promise.all([J('hub.json')].concat(['estrutura.json','escada.json','dias.json'].map(function(f){return J(f).catch(function(){return null})}),J('calendar.json').catch(function(){return []}))).then(function(R){
   var h=R[0],k=todayKey(),p=loadPlan(k),mi=Math.round((Date.now()-Date.parse(h.updated))/6e4);tick(h);
   $('app').innerHTML='<h1>Crítica</h1><p class="lead">Escreve a tua análise antes de NY AM. O Claude compara-a com os dados do hub e diz o que está certo, o que está errado e o que falta.</p>'+
    '<div class="two"><section><h2>A tua análise de hoje</h2><textarea id="ana" aria-label="A tua análise de hoje" placeholder="Bias, DOL, onde está a liquidez, que zona esperas, o que tem de acontecer para entrares e o que te tira a ideia."></textarea><div class="cb"><a id="ir" href="'+URLC+'" target="_blank" rel="noopener">Copiar e abrir a crítica</a><button type="button" id="so">Só copiar</button></div><p class="n" id="ok" role="status" style="margin:10px 0 0">'+(mi>60?'Os dados do hub são das '+hm(h.updated)+'. Vão com essa hora para a crítica contar com isso.':'Dados do hub das '+hm(h.updated)+'.')+'</p></section>'+
-   '<section><h2>Como funciona</h2><ol class="ps"><li>Escreve aqui. Fica guardado no plano de hoje.</li><li>Carrega em copiar e abrir. Vai a análise e o que o hub sabe agora: bias, níveis, gamma, estrutura e notícias.</li><li>Na página que abre, cola na caixa. Junta os prints do teu gráfico, até três.</li><li>Carrega em Criticar.</li></ol><p class="mut" style="margin:14px 0 0">A crítica corre na tua conta do Claude e só tu a vês. Gasta do teu plano, como uma conversa normal.</p></section></div>'+
-   '<section><h2>O que uma boa análise tem de dizer</h2><dl><div><dt>Lado</dt><dd>Alta ou baixa, e o que te faz pensar isso.</dd></div><div><dt>DOL</dt><dd>O nível que o preço vai buscar, com o preço.</dd></div><div><dt>Zona</dt><dd>Onde esperas a varridela, numa ponta do range.</dd></div><div><dt>Gatilho</dt><dd>IDM e BOS em que timeframe, e a que horas.</dd></div><div><dt>Fim da ideia</dt><dd>O preço que te diz que estavas errado.</dd></div></dl></section>';
+   '<section><h2>Como funciona</h2><ol class="ps"><li>Escreve aqui. Fica guardado no plano de hoje.</li><li>Carrega em copiar e abrir. Vai a análise e o que o hub sabe agora: bias, níveis, gamma, estrutura e notícias.</li><li>Na página que abre, cola na caixa. Junta os prints do teu gráfico, até três.</li><li>Carrega em Criticar. O Claude tem sempre ao lado o gráfico explicado que escolheste como exemplo e diz em que passo desse modelo estás.</li></ol><p class="mut" style="margin:14px 0 0">A crítica corre na tua conta do Claude e só tu a vês. Gasta do teu plano, como uma conversa normal.</p></section></div>'+
+   '<section><h2>O que uma boa análise tem de dizer</h2><dl><div><dt>Lado</dt><dd>Bullish ou bearish, e o que te faz pensar isso.</dd></div><div><dt>DOL</dt><dd>O nível que o preço vai buscar, com o preço.</dd></div><div><dt>Zona</dt><dd>Onde esperas a varridela, numa ponta do range.</dd></div><div><dt>Gatilho</dt><dd>IDM e BOS em que timeframe, e a que horas.</dd></div><div><dt>Fim da ideia</dt><dd>O preço que te diz que estavas errado.</dd></div></dl></section>';
   var a=$('ana');a.value=p.ana||'';a.oninput=function(){p=loadPlan(k);p.ana=a.value;savePlan(p,k)};
-  var cp=function(){copyTo(pacote(h,R[1],R[2],R[3],loadPlan(k),a.value.trim()),$('ok'),'Copiado. Agora cola na página da crítica.')};$('ir').onclick=cp;$('so').onclick=cp;
+  var cp=function(){copyTo(pacote(h,R[1],R[2],R[4],loadPlan(k),a.value.trim(),R[3]),$('ok'),'Copiado. Agora cola na página da crítica.')};$('ir').onclick=cp;$('so').onclick=cp;
 }).catch(fail);
 </script></body></html>

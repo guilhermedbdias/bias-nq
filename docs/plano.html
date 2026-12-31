@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>Plano · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"></head><body data-p="plano">
+<title>Plano · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"></head><body data-p="plano">
 <main id="app"><p class="n">A carregar…</p></main>
-<script src="app.js?v=41"></script><script src="sync.js?v=41"></script><script src="plano.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="sync.js?v=42"></script><script src="plano.js?v=42"></script>
 <script>
-function hubTxt(h){var b=h.bias;return !b?'sem lado':b.side==='dividido'?'dividido, sem bias':b.side+', '+b.p+'% de '+SHORT[b.side==='cima'?b.up.k:b.dn.k]+' '+pt(b.side==='cima'?b.up.v:b.dn.v)+' primeiro'}
+function hubTxt(h){var b=h.bias;return !b?'sem lado':b.side==='dividido'?'dividido, sem bias':ld(b.side)+', '+b.p+'% de '+SHORT[b.side==='cima'?b.up.k:b.dn.k]+' '+pt(b.side==='cima'?b.up.v:b.dn.v)+' primeiro'}
 function vPlano(b){
   var key=todayKey(),p=loadPlan(key);p.c=p.c||{};
   var done=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
   var h='<h1>Plano de hoje</h1><p class="mut">'+cap(new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+'. Fica guardado neste browser. Para o Notion, usa "Copiar resumo".</p><div class="half"><div>';
   h+='<section class="card"><h2>A tua leitura</h2><label>O meu bias</label><div class="btns seg" id="bb">';
-  ['Alta','Baixa','Neutro'].forEach(function(x){h+='<button data-b="'+x+'" class="'+(p.bias===x?'sel '+(x==='Alta'?'go':x==='Baixa'?'no':''):'')+'">'+x+'</button>'});
+  ['Alta','Baixa','Neutro'].forEach(function(x){h+='<button data-b="'+x+'" class="'+(p.bias===x?'sel '+(x==='Alta'?'go':x==='Baixa'?'no':''):'')+'">'+ld(x)+'</button>'});
   h+='</div>'+(b?'<p class="n" style="margin:8px 0 0">Hub: '+hubTxt(b)+'</p>':'')+
    '<label for="dol">DOL principal</label><input type="text" id="dol" value="'+esc(p.dol||'')+'" placeholder="ex.: PDL, EQL, OB 4H…">'+
    '<label for="que">O que quero que aconteça</label><textarea id="que">'+esc(p.que||'')+'</textarea>'+
@@ -27,7 +27,7 @@ function vPlano(b){
     ['dol','que','nota'].forEach(function(id){var e=document.getElementById(id);e.oninput=function(){p[id]=e.value;upd()}});
     document.getElementById('cp').onclick=function(){
       var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
-      var t='Plano '+new Date().toLocaleDateString('pt-PT')+'\nO meu bias: '+(p.bias||'-')+(b?' (hub: '+hubTxt(b)+')':'')+'\nDOL: '+(p.dol||'-')+'\nO que quero que aconteça: '+(p.que||'-')+'\nNotas: '+(p.nota||'-')+'\nChecklist: '+n+'/'+CHK_TOTAL+'\nDecisão: '+(p.dec||'-');
+      var t='Plano '+new Date().toLocaleDateString('pt-PT')+'\nO meu bias: '+(ld(p.bias)||'-')+(b?' (hub: '+hubTxt(b)+')':'')+'\nDOL: '+(p.dol||'-')+'\nO que quero que aconteça: '+(p.que||'-')+'\nNotas: '+(p.nota||'-')+'\nChecklist: '+n+'/'+CHK_TOTAL+'\nDecisão: '+(p.dec||'-');
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById('ok').textContent='copiado'}).catch(function(){document.getElementById('ok').textContent='não deu para copiar'})}
   },0);
   return h}

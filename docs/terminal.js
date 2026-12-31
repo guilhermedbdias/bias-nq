@@ -21,6 +21,10 @@ function Opcoes(E,h){
     var U=O.usa(n,'*'),T0=null,g=function(S){return X[n].rows.reduce(function(a,r){return a+U.reduce(function(b,u){return b+O.expo(S,r[0],r[1][u[0]],u[1],O.t0,10800000,'g')},0)},0)};
     for(var i=-30;i<=30;i++){var S=sp*(1+i/1000),v=g(S);if(T0&&T0[1]*v<0){var q=T0[0]+(S-T0[0])*T0[1]/(T0[1]-v);if(z===null||Math.abs(q-sp)<Math.abs(z-sp))z=q}T0=[S,v]}
     return {c:c&&c[0],p:p&&p[0],z:z}};
+  /* quanto as opções contam que o preço ande em cada vencimento, só nesse dia: a variância até ele menos a do anterior */
+  O.saltos=function(n){var x=X[n],u0=Date.parse(E.updated),w0=0,L=x.rows.slice().sort(function(a,b){return a[0]-b[0]});return x.exps.map(function(e,i){
+    var a=null,b=null;L.forEach(function(r){if(r[1][i]&&r[1][i][2]){if(r[0]<=x.spot)a=r;else if(!b)b=r}});if(!a||!b||O.fecho(e)<=u0)return null;
+    var v=(a[1][i][2]+(b[1][i][2]-a[1][i][2])*(x.spot-a[0])/(b[0]-a[0]))/1000,w=v*v*(O.fecho(e)-u0)/YR,d=w-w0;if(d<=0)return null;w0=w;return Math.sqrt(d)})};
   /* mapa preço × hora até ao fecho, em imagem com degraus */
   O.mapa=function(lo,hi,t1,w,H,m){var x=X.QQQ||X[O.N[0]],U=O.usa(O.N[0],'*'),nx=22,ny=64,V=[],mx=0,i,j;m=m==='d'?'g':m;
     for(i=0;i<=nx;i++){V.push([]);for(j=0;j<=ny;j++){var S=(hi-j*(hi-lo)/ny)/E.f,t=O.t0+(t1-O.t0)*i/nx,v=0;x.rows.forEach(function(r){U.forEach(function(u){v+=O.expo(S,r[0],r[1][u[0]],u[1],t,3600000,m)})});V[i].push(v/1e6);mx=Math.max(mx,Math.abs(v/1e6))}}
@@ -84,4 +88,49 @@ function gammaChart(el,O,r,get){
     var svg=el.firstChild,cr=svg.lastChild,tip=el.lastChild;svg.onpointermove=function(e){var q=svg.getBoundingClientRect(),mx=e.clientX-q.left,my=e.clientY-q.top;if(mx>xr||my<top||my>H-bot)return svg.onpointerleave();var p=hi-(my-top)/(H-top-bot)*(hi-lo),t='<b>'+pt(p)+'</b> ('+sgn(p-px)+' pts)<br>QQQ '+nf(p/O.E.f,2);cr.innerHTML=Ln(0,my,xr,my,'var(--mut)')+Ln(mx,top,mx,H-bot,'var(--mut)');
       if(mx<pw){var c=C[Math.min(n-1,Math.floor(mx/st))];t+='<br>'+hm(c[0]*1000)+' · '+pt(c[4])}else if(M){var u=M.em((mx-pw)/fw*(M.W-1),(my-top)/(H-top-bot)*(M.H-1));t+='<br>Às '+hm(O.t0+(mx-pw)/fw*(t1-O.t0))+': '+(u<0?'−':'+')+nf(Math.abs(u))+' M$'}tipAt(tip,el,mx,my,t)};
     svg.onpointerleave=function(){tip.style.display='none';cr.innerHTML=''}}
+  onSize(el,draw);return function(){if(el.clientWidth>150)draw(el.clientWidth)}}
+
+/* notícias fortes que caem em cada vencimento: o primeiro que ainda está vivo à hora da notícia */
+function comNoticia(O,D,exps){var R={};(D&&D.agenda||[]).forEach(function(a){var t=Date.parse(a[0]);if(t<Date.now()-36e5)return;var e=exps.filter(function(e){return O.fecho(e)>t})[0];if(e)(R[e]=R[e]||[]).push([a[1],t])});return R}
+function milM(v){v=Math.abs(v);return v>=1000?nf(v/1000,1)+' mil M$':nf(v)+' M$'}
+/* os últimos dias lado a lado: velas, o gamma que cada strike tinha em cada dia, NY AM e PM, highs e lows por tirar e o preço com mais dinheiro */
+function diasChart(el,O,D,get){
+  var AM=[0,18],PM=[48,78],dia=function(z){return O.fecho(z.d)-234e5};
+  /* gamma de cada strike de 10 em 10 minutos, com os contratos dessa manhã; depois da última vela o preço fica parado e só anda o relógio */
+  function rails(z){if(!z.c||z.r)return;var a=dia(z),U=z.c.e.map(function(e){return O.fecho(e)}),P=[],j=0,S=z.b.length?z.b[0][1]:D.px,mx=0;for(var i=0;i<78;i+=2){while(j<z.b.length&&z.b[j][0]<=i+1)S=z.b[j++][4];P.push(S/z.f)}
+    z.r=z.c.k.map(function(k){return [k[0],P.map(function(s,i){var t=a+i*6e5,v=0;k[1].forEach(function(o,m){if(o&&U[m]>t)v+=O.expo(s,k[0],o,U[m],t,3600000,'g')});v/=1e6;mx=Math.max(mx,Math.abs(v));return v})]});z.mx=mx||1}
+  function draw(W){
+    var h=get(),sm=W<620,A=D.d.slice(sm?-5:-6),H=innerWidth<1000?430:600,gl=sm?0:44,gut=sm?46:58,xe=W-gut,xr=xe-(sm?0:138),top=8,bot=24,px=h.px,G=h.gamma&&h.gamma.niveis||{},s='',cor={},claro=document.documentElement.dataset.t==='claro';['--gam','--neg'].forEach(function(n){cor[n]=rgb(n).join(',')});
+    A.forEach(rails);var hoje=A[A.length-1],LEN=A.map(function(z){return z!==hoje&&z.b.length&&z.b[z.b.length-1][0]<50?42:78}),gap=sm?3:8,st=(xr-gl-gap*(A.length-1))/LEN.reduce(function(a,b){return a+b},0),X0=[],c=gl;A.forEach(function(z,i){X0.push(c);c+=LEN[i]*st+gap});
+    var V=[];A.forEach(function(z){z.b.forEach(function(q){V.push(q[2],q[3])})});var hi=Math.max.apply(0,V.concat(px)),lo=Math.min.apply(0,V.concat(px)),R=hi-lo,LV=[[G.cw,'Call wall','var(--gam)'],[G.pw,'Put wall','var(--neg)'],[G.zg,'Zero gamma','var(--ink)']].filter(function(l){return l[0]&&l[0]<hi+R*.25&&l[0]>lo-R*.25});
+    LV.forEach(function(l){hi=Math.max(hi,l[0]);lo=Math.min(lo,l[0])});hi+=R*.05;lo-=R*.05;var y=function(v){return top+(hi-v)/(hi-lo)*(H-top-bot)},k=[1,2,3,6].filter(function(k){return st*k>=(sm?3.4:3)})[0]||6;
+    /* o brilho: só os strikes que pesam acendem */
+    var cv=document.createElement('canvas'),q=Math.min(3,window.devicePixelRatio||1),g;cv.width=W*q;cv.height=H*q;g=cv.getContext('2d');g.scale(q,q);g.globalCompositeOperation=claro?'source-over':'lighter';
+    A.forEach(function(z,i){if(!z.r)return;z.r.forEach(function(r){var Y=y(r[0]*z.f);if(Y<top+2||Y>H-bot-2)return;for(var j=0;j*2<LEN[i];j++){var v=r[1][j],p=Math.abs(v)/z.mx,a=Math.min(1,Math.pow(p,.95)*1.15);if(a<.03)continue;var x=Math.round((X0[i]+j*2*st)*q)/q,w=Math.round((X0[i]+Math.min(LEN[i],j*2+2)*st)*q)/q-x,C=cor[v<0?'--neg':'--gam'],e=1+p*(sm?1.8:2.6);
+      [[e*5,.12],[e*2.4,.26],[e,1]].forEach(function(l){g.fillStyle='rgba('+C+','+Math.min(1,a*l[1]).toFixed(3)+')';g.fillRect(x,Y-l[0]/2,w,l[0])})}})});
+    var ps=[25,50,100,200,250,500].filter(function(q){return (hi-lo)/q<=(sm?9:13)})[0]||1000,ocupa=[px].concat(sm?LV.map(function(l){return l[0]}):[]);for(var v=Math.ceil(lo/ps)*ps;v<hi;v+=ps)if(ocupa.every(function(o){return Math.abs(y(v)-y(o))>15}))s+=T(W,y(v)+4,nf(v),'end');
+    if(gl){var qs=[1,2,5,10].filter(function(q){return (hi-lo)/hoje.f/q<=16})[0]||20;for(v=Math.ceil(lo/hoje.f/qs)*qs;v*hoje.f<hi;v+=qs)s+=T(0,y(v*hoje.f)+4,nf(v))}
+    /* dias e sessões */
+    A.forEach(function(z,i){var x=X0[i],w=LEN[i]*st;if(i)s+=Ln(x-gap/2,top,x-gap/2,H-bot,'var(--line)');var d=dday(z.d,sm?{day:'numeric',month:'numeric'}:{weekday:'short',day:'numeric',month:'numeric'}).replace('.','');s+=T(x+w/2,H-6,z===hoje?'Hoje':d,'middle',z===hoje?'k b':'k');
+      [[AM,'ny-am'],[PM,'ny-pm']].forEach(function(e){var B=z.b.filter(function(q){return q[0]>=e[0][0]&&q[0]<e[0][1]});if(B.length<3||e[0][0]>=LEN[i])return;var a=y(Math.max.apply(0,B.map(function(q){return q[2]})))-3,b=y(Math.min.apply(0,B.map(function(q){return q[3]})))+3,X=x+e[0][0]*st,L=(Math.min(e[0][1],LEN[i])-e[0][0])*st;
+        s+='<rect x="'+X+'" y="'+a+'" width="'+L+'" height="'+(b-a)+'" rx="2" fill="var(--gam)" fill-opacity=".07" stroke="var(--gam)" stroke-opacity=".4"/>';if(!sm)s+='<text x="'+(X+4)+'" y="'+(a-5)+'" style="font-size:11px;fill:var(--mut)">'+e[1]+'</text>'})});
+    /* highs e lows que ninguém voltou a tirar */
+    var xt=function(t){for(var i=A.length-1;i>=0;i--){var a=dia(A[i]);if(t*1000>=a)return X0[i]+Math.min(LEN[i],(t*1000-a)/3e5)*st}return gl};
+    (D.liq||[]).forEach(function(l){var Y=y(l[1]);if(Y<top+4||Y>H-bot-4)return;var x=xt(l[2]);s+=Ln(x,Y,xr,Y,'var(--ink)',1,' opacity=".55"')+'<circle cx="'+x+'" cy="'+Y+'" r="2" fill="var(--ink)"/>'});
+    /* o preço onde se negociou mais dinheiro em cada dia */
+    var lab=[];(D.vol||[]).forEach(function(l){var i=A.findIndex(function(z){return z.d===l[0]}),Y=y(l[1]);if(i<0||Y<top+4||Y>H-bot-4)return;s+=Ln(X0[i],Y,xr,Y,'var(--amb)',1.2,' stroke-dasharray="5 4" opacity=".85"');lab.push({y:Y,t:ddc(l[0])+' · '+milM(l[3]),c:'var(--amb)'})});
+    /* velas */
+    var P={u:'',d:'',ru:'',rd:''},bw=Math.max(1,st*k*.64);A.forEach(function(z,i){junta(z.b,k).forEach(function(q){var X=X0[i]+(q[0]+k/2)*st,u=q[4]>=q[1],a=y(Math.max(q[1],q[4])),e=Math.max(y(Math.min(q[1],q[4])),a+1);P[u?'u':'d']+='M'+X.toFixed(1)+' '+y(q[2]).toFixed(1)+'V'+y(q[3]).toFixed(1);P[u?'ru':'rd']+='M'+(X-bw/2).toFixed(1)+' '+a.toFixed(1)+'h'+bw.toFixed(1)+'V'+e.toFixed(1)+'h-'+bw.toFixed(1)+'Z'})});
+    s+='<path d="'+P.d+'" stroke="var(--ink)"/><path d="'+P.rd+'" fill="var(--ink)"/><path d="'+P.u+'" stroke="var(--gam)"/><path d="'+P.ru+'" fill="var(--gam)"/>';
+    LV.forEach(function(l){var Y=y(l[0]);s+=Ln(X0[A.length-1],Y,xr,Y,l[2],1,' stroke-dasharray="1.5 4"');lab.push({y:Y,t:l[1]+' '+pt(l[0]),n:l[0],bg:l[2],m:l[1]})});
+    /* no computador as etiquetas têm uma coluna só delas; no telemóvel fica o número no eixo e o nome por cima da linha, para não tapar o dia de hoje */
+    if(sm){lab=lab.filter(function(l){return l.bg});lab.push({y:y(px),px:1});separa(lab,19,top+9,H-bot-9);lab.forEach(function(l){if(l.px)return;s+='<text x="'+(xr-2)+'" y="'+(l.y-4)+'" text-anchor="end" style="font-size:10.5px;font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--p1);stroke-width:3px">'+l.m+'</text>'+pilula(W,l.q,nf(l.n),l.bg,'var(--p1)',gut-1)})}
+    else{separa(lab,19,top+9,H-bot-9);lab.forEach(function(l){s+='<path d="M'+xr+' '+l.y+'L'+(xr+8)+' '+l.q+'" stroke="'+(l.c||l.bg)+'" fill="none"/>'+(l.bg?pilula(xe-2,l.q,l.t,l.bg,'var(--p1)',128):T(xr+12,l.q+4,l.t,'','k'))})}
+    var qp=(lab.filter(function(l){return l.px})[0]||{q:y(px)}).q;
+    s+=Ln(gl,y(px),xe,y(px),'var(--ink)',1,' stroke-dasharray="2 3" opacity=".7"')+'<rect x="'+(xe+1)+'" y="'+(qp-9)+'" width="'+(gut-1)+'" height="18" rx="4" fill="var(--ink)"/><text x="'+W+'" dx="-4" y="'+(qp+4)+'" text-anchor="end" style="fill:var(--p1);font-weight:750;font-size:11.5px">'+nf(px)+'</text>';
+    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="NQ nos últimos dias, na sessão de Nova Iorque, com o gamma que cada strike tinha em cada dia"><image href="'+cv.toDataURL()+'" width="'+W+'" height="'+H+'"/>'+s+'<g></g></svg><div class="tip"></div>';
+    var svg=el.firstChild,cr=svg.lastChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,i=-1;X0.forEach(function(x,j){if(mx>=x&&mx<=x+LEN[j]*st)i=j});if(i<0||my<top||my>H-bot)return svg.onpointerleave();
+      var z=A[i],p=hi-(my-top)/(H-top-bot)*(hi-lo),m=Math.min(77,Math.floor((mx-X0[i])/st)),b=z.b.filter(function(q){return q[0]<=m}).pop(),t='<b>'+pt(p)+'</b> · QQQ '+nf(p/z.f,2)+'<br>'+cap(dday(z.d,{weekday:'short',day:'numeric',month:'short'}))+', '+hm(dia(z)+m*3e5)+(b&&(z.b[z.b.length-1][0]>=m)?' · '+pt(b[4]):'');
+      if(z.r){var n=z.r.reduce(function(a,q){return Math.abs(q[0]*z.f-p)<Math.abs(a[0]*z.f-p)?q:a}),g=n[1][Math.min(38,m>>1)];if(Math.abs(n[0]*z.f-p)<z.f*.6)t+='<br>Strike '+nf(n[0])+': '+(g<0?'−':'+')+milM(g)}
+      cr.innerHTML=Ln(gl,my,xr,my,'var(--mut)')+Ln(mx,top,mx,H-bot,'var(--mut)');tipAt(tip,el,mx,my,t)};svg.onpointerleave=function(){tip.style.display='none';cr.innerHTML=''}}
   onSize(el,draw);return function(){if(el.clientWidth>150)draw(el.clientWidth)}}

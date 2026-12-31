@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
-<title>TDA · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"></head><body data-p="tda">
+<title>TDA · NQ Hub</title><link rel="stylesheet" href="app.css?v=42"></head><body data-p="tda">
 <main id="app"><p class="n">A carregar…</p></main>
-<script src="app.js?v=41"></script><script src="sync.js?v=41"></script><script src="plano.js?v=41"></script>
+<script src="app.js?v=42"></script><script src="sync.js?v=42"></script><script src="plano.js?v=42"></script>
 <script>
 var TDA_STEPS=[
  ['1. HTF AMD','Estrutura HTF pela vela semanal (OHLC ou OLHC). Vários AMD bullish seguidos = bullish; vários bearish = bearish. O AMD diário segue a estrutura HTF.'],
@@ -33,7 +33,7 @@ function tdaDays(){var o=[];for(var i=0;i<localStorage.length;i++){var k=localSt
   return o.sort(function(a,b){return tdaDate(b)-tdaDate(a)})}
 /* passa um valor do TDA para o Plano do mesmo dia, sem apagar o que foi escrito à mão no Plano */
 function tdaToPlan(k,f,old,v){var pk=k.replace('plano-tda-','plano-'),q=loadPlan(pk);if(q[f]&&q[f]!==old)return;q.c=q.c||{};q[f]=v;savePlan(q,pk)}
-function tdaBtns(f,opts,cur,cls){return '<div class="btns seg" data-f="'+f+'">'+opts.map(function(x,i){return '<button type="button" data-v="'+x+'" data-c="'+(cls[i]||'on')+'" aria-pressed="'+(cur===x)+'" class="'+(cur===x?'sel '+(cls[i]||'on'):'')+'">'+x+'</button>'}).join('')+'</div>'}
+function tdaBtns(f,opts,cur,cls){return '<div class="btns seg" data-f="'+f+'">'+opts.map(function(x,i){return '<button type="button" data-v="'+x+'" data-c="'+(cls[i]||'on')+'" aria-pressed="'+(cur===x)+'" class="'+(cur===x?'sel '+(cls[i]||'on'):'')+'">'+ld(x)+'</button>'}).join('')+'</div>'}
 function tdaHelp(t,items){return '<details ><summary>'+t+'</summary>'+items.map(function(s){return '<p><b>'+s[0]+'</b><br>'+s[1]+'</p>'}).join('')+'</details>'}
 function tdaList(g){return [g[0],g[1].map(function(t,i){return (i+1)+'. '+t}).join('<br>')]}
 function tdaChk(k,t,p){return '<label class="chk'+(p.c[k]?' done':'')+'" ><input type="checkbox" data-k="'+k+'"'+(p.c[k]?' checked':'')+'><span>'+t+'</span></label>'}
@@ -45,7 +45,7 @@ function tdaLevels(h){
   function c(k){var z=by[k];if(!z)return '<td class="mut" style="padding-left:12px">Ainda não há</td>';
     return '<td><button type="button" class="lv" data-dol="'+SHORT[k]+' '+Math.round(z.v)+'"><b>'+pt(z.v)+'</b><small>'+SHORT[k]+(z.p!=null?', '+z.p+'%':'')+'</small></button></td>'}
   var b=h.bias,old=lx(h.updated)!==lx(Date.now());
-  return '<section><h2>Níveis de hoje</h2><p class="mut" style="max-width:68ch">Preço '+pt(h.px)+' às '+hm(h.px_t)+(old?' de '+dday(lx(h.px_t),{day:'numeric',month:'long'})+'. Ainda não são os níveis de hoje.':'.')+(b?' Bias do hub: <b style="color:var(--ink)">'+(b.side==='dividido'?'dividido':b.side+', '+b.p+'%')+'</b>.':'')+' Carrega num nível para o usares como DOL. A percentagem é a probabilidade de ser tocado até às '+h.close+'.</p>'+
+  return '<section><h2>Níveis de hoje</h2><p class="mut" style="max-width:68ch">Preço '+pt(h.px)+' às '+hm(h.px_t)+(old?' de '+dday(lx(h.px_t),{day:'numeric',month:'long'})+'. Ainda não são os níveis de hoje.':'.')+(b?' Bias do hub: <b style="color:var(--ink)">'+(b.side==='dividido'?'dividido':ld(b.side)+', '+b.p+'%')+'</b>.':'')+' Carrega num nível para o usares como DOL. A percentagem é a probabilidade de ser tocado até às '+h.close+'.</p>'+
    '<table class="lvt">'+TDA_LV.map(function(r){return '<tr><td>'+r[0]+'</td>'+c(r[1])+c(r[2])+'</tr>'}).join('')+'</table></section>'}
 function tdaProg(p){var a=['htf','dol','ltf','est','pom'].filter(function(f){return p[f]}).length,o=TDA_OBC.filter(function(t,i){return p.c['ob'+i]}).length,n=TDA_CHK.filter(function(t,i){return p.c['t'+i]}).length;
   return {n:n,txt:'Leitura '+a+'/5, OB '+o+'/'+TDA_OBC.length+', checklist '+n+'/'+TDA_CHK.length,pct:(a+o+n)/(5+TDA_OBC.length+TDA_CHK.length)*100}}
@@ -62,7 +62,7 @@ function vTDA(L){
    '<label>LTF AMD</label>'+tdaBtns('ltf',['Alta','Baixa','Neutro'],p.ltf,['go','no'])+
    '<label>Estrutura</label>'+tdaBtns('est',['Protegida','Fraca'],p.est,['go','no'])+
    '<label>POM (fase atual)</label>'+tdaBtns('pom',['Manipulação','Distribuição'],p.pom,[])+
-   (past?'':'<p class="n" style="margin-top:12px">O HTF AMD e a DOL passam sozinhos para o <a class="lnk" href="plano.html?v=41">Plano</a>. O que escreveres à mão no Plano não é alterado.</p>')+
+   (past?'':'<p class="n" style="margin-top:12px">O HTF AMD e a DOL passam sozinhos para o <a class="lnk" href="plano.html?v=42">Plano</a>. O que escreveres à mão no Plano não é alterado.</p>')+
    '</section><section class="card"><h2>2. OB de alta probabilidade</h2>'+TDA_OBC.map(function(t,i){return tdaChk('ob'+i,t,p)}).join('')+
    tdaArea('ob','OB / POI e entry trigger',p)+'</section></div><div>'+
    '<section class="card"><h2>3. SVP HD e TPO</h2>'+tdaArea('svp','SVP HD (POC / VAH / VAL)',p,'Aceita ou rejeita? Há LVN ou HVN até à DOL?')+
