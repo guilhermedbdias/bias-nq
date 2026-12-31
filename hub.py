@@ -513,7 +513,7 @@ def main():
     grid = mexe.ajusta(MODEL["grid"], mexe.extra(day, vix, v9, v3, T.c, saidas, sessoes, MODEL["mexe"]))
     rh, g = predict(t, px, R, r1, r5, vclose(vix), vclose(vxn), hs, ls, day.weekday(), grid)
 
-    gam, keep, niv = None, {}, None
+    gam, keep, niv, q5 = None, {}, None, None
     try:
         import options
         j = n1[["Close"]].join(q1[["Close"]].rename(columns={"Close": "Closeq"}), how="inner").join(d1[["Close"]].rename(columns={"Close": "nq"}), how="inner").tail(30)
@@ -573,6 +573,14 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Estrutura para a crítica indisponível nesta atualização: " + str(e)[:90])
+    try:
+        import dias
+        if q5 is None:
+            raise ValueError("sem o QQQ")
+        dias.run(d5, q5, keep.get("q"), (niv or {}).get("f") or (gam or {}).get("ratio"), px, now, day.date(), ev, (rd("estrutura.json", {}) or {}).get("liq"), OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Gráfico dos últimos dias indisponível nesta atualização: " + str(e)[:90])
     top = []
     try:
         import mercado

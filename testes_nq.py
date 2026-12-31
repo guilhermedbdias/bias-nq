@@ -1,6 +1,7 @@
 """Testes do NQ Hub (dados e zonas). Correr: python3 testes_nq.py"""
 import json, sys
 from datetime import date, timedelta
+import numpy as np
 import pandas as pd
 import hub, mexe, rails
 
@@ -243,8 +244,31 @@ def t_max_pain():
     assert e.opcoes(None, 40.0, "2026-12-31") is None and e.opcoes(q, None, "2026-12-31") is None and e.opcoes(q, 40.0, "2027-01-04") is None
 
 
+def t_dias():
+    import tempfile
+    import dias as g
+    x = pd.DataFrame({"High": [101., 100.6, 104.], "Low": [100., 100.4, 100.], "Close": [100.5, 100.5, 102.], "Volume": [10., 1000., 100.]})
+    p, v = g.dinheiro(x)
+    assert abs(p - 100.5) <= .3 and v > 100000                                         # onde a vela pequena pôs o dinheiro
+    assert g.dinheiro(x.assign(Volume=0)) is None
+    A = g.agenda([["2026-12-01T13:30:00Z", "PPI"], ["2027-01-08T13:30:00Z", "Emprego"]], [{"t": "2027-01-13T13:30:00+00:00", "name": "Inflação subjacente (Core CPI) m/m", "imp": 3}, {"t": "2027-01-12T13:30:00+00:00", "name": "Outra", "imp": 3}], "2027-01-01")
+    assert [a[1] for a in A] == ["Emprego", "CPI"]
+    d = passeio()
+    dia = d.index[-1].date()
+    q5 = (d[["Open", "High", "Low", "Close"]] / 40).assign(Volume=1000.)
+    q = pd.DataFrame([{"exp": str(dia), "K": k, "sgn": s, "oi": 100 + i, "iv": .2} for i, k in enumerate(np.round(d.Close.iloc[-1] / 40) + np.arange(-8., 9.)) for s in (1., -1.)])
+    with tempfile.TemporaryDirectory() as o:
+        for h in ("08:00", "09:40", "12:00"):
+            r = g.run(d, q5, q, 40., float(d.Close.iloc[-1]), pd.Timestamp(f"{dia} {h}", tz=NY), dia, [], [[1, 1., 2]], o)
+        assert json.load(open(o + "/dias.json"))["liq"] == [[1, 1., 2]]
+    u = r["d"][-1]
+    assert u["d"] == str(dia) and u["fixo"] == 1 and abs(u["f"] - 40) < .01 and len(u["c"]["k"]) == 17 and len(r["d"]) <= g.SESSOES + 1
+    for z in r["d"]:
+        assert all(0 <= b[0] < 78 and b[3] <= min(b[1], b[4]) and b[2] >= max(b[1], b[4]) for b in z["b"])
+
+
 def t_ficheiros_do_site():
-    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura"):
+    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura", "dias"):
         json.load(open(f"docs/data/{f}.json"))
 
 
