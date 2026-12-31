@@ -1,0 +1,44 @@
+name: diag temporario
+on:
+  push:
+    branches: ["claude/practical-allen-otjd89"]
+    paths: [".github/workflows/diag.yml"]
+permissions:
+  contents: read
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q yfinance pandas curl_cffi
+      - run: |
+          cat > /tmp/d.py <<'P'
+          import time, json, pandas as pd, yfinance as yf
+          from curl_cffi import requests as R
+          def diz(n, v): print(f"::notice title={n}::{v}", flush=True)
+          now = pd.Timestamp.now(tz="UTC"); diz("agora", f"{now:%H:%M:%S} yfinance {yf.__version__}")
+          def u(d):
+              return f"{d.index[-1].tz_convert('UTC'):%H:%M} {float(d.Close.iloc[-1].iloc[0] if hasattr(d.Close.iloc[-1],'iloc') else d.Close.iloc[-1]):.2f} n={len(d)}"
+          def t(n, f):
+              try: diz(n, f())
+              except Exception as e: diz(n, "ERRO " + repr(e)[:200])
+          dl = lambda s, **k: u(yf.download(s, progress=False, auto_adjust=True, **k).dropna())
+          t("1m period7d", lambda: dl("NQ=F", period="7d", interval="1m"))
+          t("5m period60d", lambda: dl("NQ=F", period="60d", interval="5m"))
+          t("1m period1d", lambda: dl("NQ=F", period="1d", interval="1m"))
+          t("1m start end", lambda: dl("NQ=F", start=now - pd.Timedelta(days=6, hours=23), end=now + pd.Timedelta(minutes=1), interval="1m"))
+          t("5m start end", lambda: dl("NQ=F", start=now - pd.Timedelta(days=58), end=now + pd.Timedelta(minutes=1), interval="5m"))
+          t("1m prepost QQQ", lambda: dl("QQQ", period="1d", interval="1m", prepost=True))
+          t("1m prepost QQQ start", lambda: dl("QQQ", start=now - pd.Timedelta(days=1), end=now + pd.Timedelta(minutes=1), interval="1m", prepost=True))
+          s = R.Session(impersonate="chrome")
+          for h in ("query1", "query2"):
+              for n, q in (("range1d", "range=1d&interval=1m"), ("range5d+x", f"range=5d&interval=1m&_={int(time.time())}"), ("p1p2", f"period1={int(time.time())-86400}&period2={int(time.time())+60}&interval=1m")):
+                  def f():
+                      r = s.get(f"https://{h}.finance.yahoo.com/v8/finance/chart/NQ=F?{q}", timeout=15); j = r.json()["chart"]["result"][0]
+                      ts = j["timestamp"][-1]; m = j["meta"]
+                      return f"{pd.Timestamp(ts, unit='s'):%H:%M} meta {pd.Timestamp(m['regularMarketTime'], unit='s'):%H:%M} {m['regularMarketPrice']} age={r.headers.get('age')} cc={r.headers.get('cache-control')} x={r.headers.get('x-cache') or r.headers.get('via')}"
+                  t(h + " " + n, f)
+          P
+          python /tmp/d.py
