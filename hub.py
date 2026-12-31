@@ -572,7 +572,7 @@ def main():
         estrutura.run(d5, px, now, day, OUT, keep.get("q"), (niv or {}).get("f") or (gam or {}).get("ratio"))
     except Exception as e:
         traceback.print_exc()
-        warn.append("Gráfico da estrutura indisponível nesta atualização: " + str(e)[:90])
+        warn.append("Estrutura para a crítica indisponível nesta atualização: " + str(e)[:90])
     top = []
     try:
         import mercado

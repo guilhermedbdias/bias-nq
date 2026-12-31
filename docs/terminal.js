@@ -1,4 +1,4 @@
-/* Terminal: opções por strike e vencimento, gráfico com o gamma ao longo do tempo e gráfico de linha com os desenhos */
+/* Terminal: opções por strike e vencimento e gráfico com o gamma ao longo do tempo */
 var MET={g:['Gamma','por cada 1% que o preço ande','Azul trava o preço, cinzento acelera.'],v:['Vanna','por cada ponto que a volatilidade mude','Azul e cinzento puxam para lados contrários.'],d:['Delta','em ações equivalentes','Azul são as calls, cinzento as puts.']};
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function rgb(n){var h=cssv(n).replace('#','');return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
@@ -83,28 +83,5 @@ function gammaChart(el,O,r,get){
     el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="NQ com o gamma de cada strike ao longo do tempo e o mapa até ao fecho">'+s+'<g></g></svg><div class="tip"></div>';
     var svg=el.firstChild,cr=svg.lastChild,tip=el.lastChild;svg.onpointermove=function(e){var q=svg.getBoundingClientRect(),mx=e.clientX-q.left,my=e.clientY-q.top;if(mx>xr||my<top||my>H-bot)return svg.onpointerleave();var p=hi-(my-top)/(H-top-bot)*(hi-lo),t='<b>'+pt(p)+'</b> ('+sgn(p-px)+' pts)<br>QQQ '+nf(p/O.E.f,2);cr.innerHTML=Ln(0,my,xr,my,'var(--mut)')+Ln(mx,top,mx,H-bot,'var(--mut)');
       if(mx<pw){var c=C[Math.min(n-1,Math.floor(mx/st))];t+='<br>'+hm(c[0]*1000)+' · '+pt(c[4])}else if(M){var u=M.em((mx-pw)/fw*(M.W-1),(my-top)/(H-top-bot)*(M.H-1));t+='<br>Às '+hm(O.t0+(mx-pw)/fw*(t1-O.t0))+': '+(u<0?'−':'+')+nf(Math.abs(u))+' M$'}tipAt(tip,el,mx,my,t)};
-    svg.onpointerleave=function(){tip.style.display='none';cr.innerHTML=''}}
-  onSize(el,draw);return function(){if(el.clientWidth>150)draw(el.clientWidth)}}
-
-/* gráfico de linha com as consolidações, a liquidez, as zonas e a Ásia. No telemóvel anda-se para trás com o dedo */
-function linhaChart(el,get){
-  function draw(W){
-    var o=get(),L=o.linha,C=L.c,n=C.length,sm=W<620,H=sm?440:Math.max(520,Math.min(680,W*.52)),gut=sm?52:62,top=16,bot=24,pv=W-gut,mar=sm?26:46,pw=Math.max(pv,n*2.15+mar),st=(pw-mar)/n,x=function(i){return (i+.5)*st},px=o.px;
-    var P=C.map(function(q){return q[1]}),hi=Math.max.apply(0,P.concat(px,L.sess.map(function(z){return z[3]}))),lo=Math.min.apply(0,P.concat(px,L.sess.map(function(z){return z[4]}))),pd=(hi-lo)*.05;hi+=pd;lo-=pd;
-    var y=function(v){return top+(hi-v)/(hi-lo)*(H-top-bot)},s='',a='',lab=[],ult='';
-    C.forEach(function(q,i){var d=new Date((q[0]+21600)*1000).toLocaleDateString('sv-SE',{timeZone:'America/New_York'});if(d!==ult){ult=d;if(i)s+=Ln(x(i),top,x(i),H-bot,'var(--line)');s+=T(x(i)+4,H-7,new Date(d+'T12:00').toLocaleDateString('pt-PT',pw-x(i)<62?{day:'numeric'}:{weekday:'short',day:'numeric'}).replace('.',''))}});
-    L.sess.forEach(function(z){if(z[0]!=='Ásia')return;var f;s+='<rect x="'+x(z[1])+'" y="'+y(z[3])+'" width="'+(x(z[2])-x(z[1]))+'" height="'+(y(z[4])-y(z[3]))+'" fill="var(--ink)" opacity=".1"/>';f=Math.min(n-1,z[2]+52);s+=Ln(x(z[2]),y(z[3]),x(f),y(z[3]),'var(--mut)',.7,' opacity=".6"')+Ln(x(z[2]),y(z[4]),x(f),y(z[4]),'var(--mut)',.7,' opacity=".6"')});
-    L.zon.forEach(function(z){var b=z[1]==null?pw:x(z[1]);s+='<rect x="'+x(z[0])+'" y="'+y(z[3])+'" width="'+Math.max(3,b-x(z[0]))+'" height="'+Math.max(4,y(z[2])-y(z[3]))+'" fill="var(--zona)" opacity=".26"/>'});
-    s+='<path d="'+C.map(function(q,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(q[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--ink)" stroke-width="1.05" stroke-linejoin="round" opacity=".78"/>';
-    L.liq.forEach(function(q){var Y=y(q[1]),b=q[2]==null?pw:x(q[2]);s+=Ln(x(q[0]),Y,b,Y,'var(--ink)',q[2]==null?1:1.6)+(q[2]==null?'':'<circle cx="'+b+'" cy="'+Y+'" r="2" fill="var(--ink)"/>');if(q[2]==null)lab.push({y:Y,t:pt(q[1])})});
-    L.des.forEach(function(d){s+='<path d="M'+x(d[1])+' '+y(d[2])+(d[0]==='c'?'Q'+x(d[3])+' '+y(d[4])+' '+x(d[5])+' '+y(d[6]):'L'+x(d[3])+' '+y(d[4]))+'" fill="none" stroke="var(--gam)" stroke-width="1.8" stroke-linecap="round"/>'});
-    var oc=[];L.sess.forEach(function(z){var t=z[0],w=t.length*5.7+10,X=(x(z[1])+x(z[2]))/2,Y=y(z[3])-13;if(oc.some(function(q){return Math.abs(q[0]-X)<(q[2]+w)/2+3&&Math.abs(q[1]-Y)<17}))return;Y=Math.max(9,Y);oc.push([X,Y,w]);s+='<rect x="'+(X-w/2)+'" y="'+(Y-7.5)+'" width="'+w+'" height="15" rx="3" fill="var(--wash)" stroke="var(--line)"/><text x="'+X+'" y="'+(Y+3.5)+'" text-anchor="middle" style="font-size:10.5px">'+t+'</text>'});
-    s+=Ln(x(n-1),y(px),pw,y(px),'var(--ink)',1,' stroke-dasharray="2 3"')+'<circle cx="'+x(n-1)+'" cy="'+y(px)+'" r="3.5" fill="var(--ink)"/>';
-    var ps=[50,100,200,250,500,1000].filter(function(q){return (hi-lo)/q<=(sm?10:13)})[0]||1000;lab.push({y:y(px),t:nf(px),px:1});separa(lab,19,10,H-bot-6);
-    for(var v=Math.ceil(lo/ps)*ps;v<hi;v+=ps)if(!lab.some(function(l){return Math.abs(l.q-y(v))<15}))a+=T(gut-2,y(v)+4,nf(v),'end');
-    lab.forEach(function(l){a+='<rect x="2" y="'+(l.q-8.5)+'" width="'+(gut-2)+'" height="17" rx="4" fill="'+(l.px?'var(--ink)':'var(--wash)')+'"/><text x="'+(gut-5)+'" y="'+(l.q+4)+'" text-anchor="end" style="font-weight:700;font-size:11.5px;fill:'+(l.px?'var(--p1)':'var(--ink)')+'">'+l.t+'</text>'});
-    el.innerHTML='<div class="lc"><div class="ls" tabindex="0" aria-label="Gráfico, anda para o lado"><div style="position:relative;width:'+pw+'px"><svg height="'+H+'" viewBox="0 0 '+pw+' '+H+'" role="img" aria-label="NQ em linha com consolidações, liquidez e zonas">'+s+'<g></g></svg><div class="tip"></div></div></div><svg style="width:'+gut+'px;flex:none" height="'+H+'" viewBox="0 0 '+gut+' '+H+'" aria-hidden="true">'+a+'</svg></div>';
-    var sc=el.querySelector('.ls'),bx=sc.firstChild,svg=bx.firstChild,cr=svg.lastChild,tip=bx.lastChild;sc.scrollLeft=1e6;
-    svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),mx=e.clientX-r.left,i=Math.max(0,Math.min(n-1,Math.floor(mx/st))),q=C[i],t=q[0]*1000;cr.innerHTML=Ln(x(i),top,x(i),H-bot,'var(--mut)')+'<circle cx="'+x(i)+'" cy="'+y(q[1])+'" r="3.5" fill="var(--gam)"/>';tipAt(tip,bx,x(i),y(q[1]),'<b>'+nf(q[1],2)+'</b><br>'+new Date(t).toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Lisbon'})+', '+hm(t))};
     svg.onpointerleave=function(){tip.style.display='none';cr.innerHTML=''}}
   onSize(el,draw);return function(){if(el.clientWidth>150)draw(el.clientWidth)}}

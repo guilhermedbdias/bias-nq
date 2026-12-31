@@ -224,23 +224,15 @@ def t_estrutura():
     with tempfile.TemporaryDirectory() as o:
         r = e.run(d, px, pd.Timestamp("2026-12-11 12:00", tz=NY), dia, o)
         assert json.load(open(o + "/estrutura.json"))["day"] == str(dia.date())
-    L = r["linha"]
-    n = len(L["c"])
     for v in r["v"].values():
-        lo, hi = v["lo"][1], v["hi"][1]
+        lo, hi = v["lo"], v["hi"]
         assert lo < hi and 0 <= v["pos"] <= 100 and lo <= v["va"]["val"] <= v["va"]["poc"] <= v["va"]["vah"] <= hi
-        assert min(b[3] for b in v["bars"]) == lo and max(b[2] for b in v["bars"]) == hi
         if v["lado"]:                                                                  # o nível protegido fica do lado de trás do último fecho
-            assert (v["bars"][-1][4] - v["prot"][1]) * v["lado"] >= 0
-    assert all(0 <= q[0] < n and (q[2] is None or q[0] < q[2] < n) for q in L["liq"])
-    for i, v, j, s in L["liq"]:
-        if j is None:                                                                  # por tirar quer dizer que nenhuma vela lá voltou
-            t = pd.Timestamp(L["c"][i][0], unit="s", tz="UTC").tz_convert(NY) + pd.Timedelta(minutes=15)
-            x = d[d.index >= t]
-            assert (x.High.max() <= v + .25) if s > 0 else (x.Low.min() >= v - .25)
-    assert all(z[2] < z[3] for z in L["zon"]) and all(g[1] <= g[2] < n and g[3] >= g[4] for g in L["sess"])
-    for x in L["des"]:                                                                 # nada desenhado fora do gráfico
-        assert x[0] in "cl" and 0 <= x[1] < n and x[-2] <= n
+            assert (px - v["prot"]) * v["lado"] >= 0
+    assert r["liq"]
+    for s, v, t in r["liq"]:                                                           # por tirar quer dizer que nenhuma vela lá voltou
+        x = d[d.index >= pd.Timestamp(t, unit="s", tz="UTC").tz_convert(NY) + pd.Timedelta(minutes=15)]
+        assert (x.High.max() <= v + .25) if s > 0 else (x.Low.min() >= v - .25)
 
 
 def t_max_pain():

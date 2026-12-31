@@ -15,6 +15,18 @@ Antes de opinar, ler na imagem e dizer numa linha: instrumento, timeframe, preç
 
 Se alguma coisa não se lê bem, dizer qual e não a adivinhar. Um nível mal lido estraga o plano todo.
 
+### Os gráficos em linha marcados à mão
+
+A pessoa usa o estilo do @triad_trades: gráfico em linha, fundo claro, tudo marcado à mão. Ler assim:
+
+- Curva por baixo ou por cima do preço: consolidação arredondada, onde se acumula ou distribui.
+- Duas linhas inclinadas: canal ou cunha. Uma só, encostada aos topos ou aos fundos: liquidez de trendline (IDM).
+- Linha horizontal que acaba num x: liquidez até à vela que a tirou. Se segue até à direita, está por tirar.
+- Caixa lilás: zona de onde o preço saiu com força. Caixa cinzenta: a Ásia. Etiquetas pequenas: as sessões.
+- Quadro escuro "market structure": range high e low, internal, value area, perfil de volume e walls.
+
+Quando chega um destes, é para criticar as marcações ponto por ponto: o que está certo, o que está errado e o que falta. Não é para copiar para o site.
+
 ## 2. Ir buscar o contexto do dia
 
 Dados públicos, atualizados de meia em meia hora durante a sessão, em `https://raw.githubusercontent.com/guilhermedbdias/bias-nq/main/docs/data/`:
