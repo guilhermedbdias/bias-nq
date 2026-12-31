@@ -471,13 +471,20 @@ def main():
     d5, fora = limpa(yf_bars("NQ=F", "60d", "5m"), n5)
     d1, fora1 = limpa(yf_bars("NQ=F", "7d", "1m"), n1)
     import direto
-    real, fer = None, direto.feriados(closes, now)
+    real, real5, fer, qh = None, None, direto.feriados(closes, now), None
     try:                                # o que o Yahoo ainda não tem vem do preço em direto
         a, b = direto.completa(d1, 1, now, fer), direto.completa(d5, 5, now, fer)
         if a[1] is not None and b[1] is not None:
-            (d1, real), (d5, _) = a, b
+            (d1, real), (d5, real5) = a, b
     except Exception as e:
         print("preço em direto:", repr(e)[:160])
+    try:
+        qh = yf_bars("QQQ", "1d", "1m", prepost=True)
+        if real is not None:
+            (d1, k1), (d5, k5) = direto.bolsa(d1, 1, real, qh), direto.bolsa(d5, 5, real5, qh)
+            print("velas acertadas pelo QQQ:", k1, k5)
+    except Exception as e:
+        print("QQQ fora de horas:", repr(e)[:160])
     d5, d1 = tag(d5), tag(d1)
     try:
         d5 = aberturas(d5, yf_bars("NQ=F", "60d", "1d"))
@@ -530,7 +537,7 @@ def main():
         j = jd if medida else j
         b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
         try:                              # o QQQ negoceia desde as 4h de Nova Iorque: a razão de hoje mede-se logo de manhã
-            r0 = direto.razao(d1, yf_bars("QQQ", "1d", "1m", prepost=True), now)
+            r0 = direto.razao(d1, qh, now)
             if r0 and abs(r0 / (b * qr) - 1) < .01:
                 b, medida = r0 / qr, True
         except Exception as e:
@@ -575,6 +582,12 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Ruído por hora indisponível nesta atualização: " + str(e)[:90])
+    try:
+        import ib
+        ib.run(d5, T, now, day, close_at, px_t, OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("IB indisponível nesta atualização: " + str(e)[:90])
     try:
         import quando
         quando.run(d5, day, ev, OUT)

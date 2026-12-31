@@ -1,4 +1,4 @@
-"""Mantém o site atualizado durante a sessão: corre o hub.py aos :13 e :43 até ao fecho de Nova Iorque.
+"""Mantém o site atualizado durante a sessão: corre o hub.py aos :13 e :43 até ao fecho de Nova Iorque, e às 10:32 (IB fechado).
 
 Os horários do GitHub falham arranques. Assim basta que arranque uma vez por dia:
 essa execução fica ligada e, perto do limite de 6 horas, passa a vez a outra.
@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 NY = ZoneInfo("America/New_York")
 SLOTS = (13, 43)
+IB = 992                 # 10:32 de Nova Iorque: o IB de 60 minutos acabou de fechar
 START = 630              # 04:30 de Nova Iorque (9h30 de Lisboa), em minutos desde as 18:00 da véspera
 ESPERA = 480             # minutos antes de START em que já vale a pena ficar ligada
 LAST = 5                 # minutos depois do fecho em que ainda faz a última
@@ -39,7 +40,7 @@ def falta_ligar(h, now, vivas):
 
 def next_slot(now, gap=GAP):
     t = (now + timedelta(seconds=gap)).replace(second=0, microsecond=0) + timedelta(minutes=1)
-    while t.minute not in SLOTS or minuto(t)[1] < START:
+    while t.minute not in SLOTS and minuto(t)[1] != IB or minuto(t)[1] < START:
         t += timedelta(minutes=1)
     return t
 

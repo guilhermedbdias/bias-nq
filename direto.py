@@ -64,6 +64,28 @@ def completa(d, iv, now, fer={}, fonte=hiper):
     return pd.concat([d0, novas.reindex(columns=d.columns)]), d0.index[-1]
 
 
+def bolsa(d, iv, real, q):
+    """Com a bolsa aberta, o QQQ copia melhor os máximos e mínimos do NQ do que o contrato em direto: troca por ele as velas que vieram desse
+    contrato (as que começam depois de real, a última vela verdadeira). q = QQQ ao minuto, com o fora de horas. Devolve (velas, quantas trocou)."""
+    c = ["Open", "High", "Low", "Close"]
+    hoje = d.index[-1].date()
+    m = lambda i: i.hour * 60 + i.minute
+    q = q[(q.index >= pd.Timestamp(hoje, tz=NY)) & (m(q.index) >= 480)]
+    g = q.resample(f"{iv}min").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna() if iv > 1 else q[c]
+    v = d[(d.index <= real) & (d.index >= pd.Timestamp(hoje, tz=NY))]
+    r = (v.Close / g.Close.reindex(v.index)).dropna().tail(60 // iv)
+    if len(r) < 20 // iv or float((r / r.median() - 1).abs().median()) > .0004:
+        return d, 0
+    k = d.index[(d.index > real) & (m(d.index) >= 570) & (m(d.index) < 960)].intersection(g.index)
+    if len(k) and k[-1] == d.index[-1]:
+        k = k[:-1]                        # a que está a decorrer fica com o preço em direto
+    d = d.copy()
+    n = g.loc[k, c] * float(r.median())
+    k = k[(n.Close / d.Close.reindex(k) - 1).abs() < .004]
+    d.loc[k, c] = np.round(n.loc[k] * 4) / 4
+    return d, len(k)
+
+
 def razao(nq, qqq, now):
     """Quantos pontos de NQ vale um dólar de QQQ hoje: mediana dos últimos 40 minutos em que há os dois, mesmo antes da abertura.
     Muda de um dia para o outro (a 31 de dezembro de 2026 eram 17 pontos numa wall) e quase nada durante o dia. None se não der para medir."""

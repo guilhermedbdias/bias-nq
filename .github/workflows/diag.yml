@@ -1,0 +1,22 @@
+name: diag temporario
+on:
+  push:
+    branches: [claude/practical-allen-otjd89]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python hub.py > /tmp/o.txt 2>&1; tail -c 400 /tmp/o.txt | tr '\n' '~' | sed 's/^/::notice title=saida::/'; echo; grep -n -i "acertadas\|em direto:\|fora de horas\|Traceback\|Error" /tmp/o.txt | head -5 | tr '\n' '~' | sed 's/^/::notice title=erros::/'; echo
+      - run: |
+          python - <<'P'
+          import json, pandas as pd
+          h = json.load(open("docs/data/hub.json")); y = json.load(open("docs/data/ib.json"))
+          print("::notice title=hub::" + json.dumps({k: h[k] for k in ("updated", "px", "px_t", "real", "warn")}) + " ph %s pl %s ate %s" % (y["ph"], y["pl"], y["ate"]))
+          b = pd.DataFrame(y["b"], columns=list("tohlc")); g = b.groupby((b.t - y["abre"]) // 900).agg(dict(o="first", h="max", l="min", c="last"))
+          print("::notice title=hoje::" + " | ".join("%s %s %s %s" % tuple(r) for r in g.to_numpy()))
+          for i in (0, 20): print("::notice title=dias%d::" % i + " ".join("%s:%s:%s:%s:%s%s:%s:%s:%s:%s" % (d["d"][5:], d["ab"], d["p"], d["c15"], d["f"], d["q"], int(d["dois"]), d["am"], d["fim"], d["o"]) for d in y["dias"][i:i+20]))
+          P
