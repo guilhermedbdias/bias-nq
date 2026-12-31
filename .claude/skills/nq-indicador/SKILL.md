@@ -13,7 +13,7 @@ A pessoa não programa. Recebe um botão para copiar ou o código completo pront
 2. **Repinta?** Sinais de aviso: setas perfeitas nos topos e fundos, `lookahead_on` sem `[1]`, sinais que só aparecem depois de `pivothigh` e são desenhados para trás. No replay, ver se a seta aparece na hora ou só mais tarde.
 3. **Funciona no plano dela?** `request.footprint()` precisa de Premium ou Ultimate. Velas de segundos também não existem em todos os planos.
 4. **É aberto?** Código fechado e pago não se consegue verificar. Dizer isso.
-5. Já existe no NQ Hub? `bigtrades` (bolas de volume fora do normal, absorção, escada de compras e vendas por preço, perfil da sessão), `ordens_nq` (stops, varridelas, absorção, VWAP), `vp_amd` (AMD, IDM, BOS e volume profile), `ob_htf` (OB de 1H e 4H), `gamma_nq` (gamma), `painel_nq` (painel do dia), `premarket` (só o high e o low das 05:00 às 09:30). Dois ou três no gráfico chegam.
+5. Já existe no NQ Hub? `bigtrades` (bolas de volume fora do normal, absorção, escada de compras e vendas por preço, perfil da sessão), `ordens_nq` (stops, varridelas, absorção, VWAP), `vp_amd` (AMD, IDM, BOS e volume profile), `ob_htf` (OB de 1H e 4H), `gamma_nq` (gamma), `painel_nq` (painel do dia), `premarket` (só o high e o low das 05:00 às 09:30), `ib_dia` (IB da abertura do dia, chop ou trend). Dois ou três no gráfico chegam.
 
 Não copiar código de outros sem ver a licença. MIT dá, com o nome do autor. "Todos os direitos reservados" não dá.
 
@@ -25,6 +25,7 @@ Regras que evitaram problemas até aqui:
 - Dados de outro timeframe: `request.security` com `[1]` e `lookahead_on`, ou o valor muda depois.
 - Textos em português, por palavras e não por siglas. Cada etiqueta com `tooltip` a dizer o que é e o que se faz.
 - Cores que funcionem em fundo claro e escuro: usar `chart.fg_color` e `chart.bg_color` para textos e quadros.
+- Uma zona larga traçada com `plot()` esmaga o gráfico. Desenhá-la com `polyline` e deixar os valores em `display.data_window`.
 - Apagar caixas e etiquetas antigas. O TradingView só deixa 500 de cada.
 - O TradingView **não vai buscar dados à internet**. Valores de opções têm de ser colados num campo.
 - Compra e venda sem footprint são estimativas. Escrever isso no código e na página.
@@ -49,7 +50,7 @@ Isto **não é o compilador do TradingView**. Se o conector do TradingView estiv
 
 Sem o conector, dizer sempre que não foi compilado lá, e que se aparecer uma linha vermelha basta mandar o print.
 
-Já correram no TradingView sem erros, em 25/12/2026: `bigtrades`, `gamma_nq` e `premarket`. Faltam `ob_htf`, `ordens_nq`, `painel_nq` e `vp_amd`.
+Já correram no TradingView sem erros: `bigtrades`, `gamma_nq` e `premarket` (25/12/2026) e `ib_dia` (31/12/2026). Faltam `ob_htf`, `ordens_nq`, `painel_nq` e `vp_amd`.
 
 ## Quando chega um print de erro
 

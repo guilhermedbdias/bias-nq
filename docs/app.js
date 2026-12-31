@@ -24,7 +24,7 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 
 /* tema, grupos, páginas do grupo, preço em cima e rodapé */
 (function(){
-  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=47'};
+  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=48'};
   var cor=function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=R.dataset.t==='claro'?'#e9e9e7':'#09090a'};
   try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}cor();
   var gi=0;MENU.forEach(function(g,i){if(g[1].some(function(p){return p[0]===PAGE}))gi=i});
@@ -38,8 +38,8 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='vivo'&&PAGE!=='escada'){var pr=document.createElement('script');pr.src='direto.js?v=47';document.body.appendChild(pr)}
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=47';document.body.appendChild(sc)}
+  if(PAGE!=='vivo'&&PAGE!=='escada'){var pr=document.createElement('script');pr.src='direto.js?v=48';document.body.appendChild(pr)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=48';document.body.appendChild(sc)}
   if(['gamma','zonas'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);

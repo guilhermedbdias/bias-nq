@@ -1,0 +1,275 @@
+//@version=6
+// Strikeboard · IB do dia
+// O IB da abertura do dia é o máximo e o mínimo da primeira hora da sessão: 18:00 às 19:00 de Nova Iorque, 23:00 às 00:00 em Lisboa.
+// Chop: o preço volta ao IB. Trend: afasta-se e não volta. A conta usa a distância ao IB e o que falta andar até às 17:00 (depois, até às 22:00),
+// medida em 554 dias do NQ, de agosto de 2024 a dezembro de 2026. É a mesma da página Chop ou trend.
+// As ordens são estimadas pelas velas de 1 minuto: o TradingView não dá as verdadeiras ao código. São para ver, não entram na conta.
+indicator("Strikeboard · IB do dia", "IB do dia", overlay = true, max_boxes_count = 60, max_lines_count = 120, max_labels_count = 120, max_polylines_count = 60)
+
+G1 = "No gráfico"
+int   dias = input.int(5, "Quantos dias mostrar", minval = 1, maxval = 30, group = G1)
+bool  verZ = input.bool(true, "Zona de chop", group = G1, tooltip = "Dentro dela o preço ainda costuma voltar ao IB. Aperta à medida que o dia passa.")
+bool  verM = input.bool(true, "Marcar quando sai da zona e quando volta", group = G1)
+color cZ   = input.color(#d9a441, "Zona", group = G1)
+color cA   = input.color(#4f7fe8, "Bullish", group = G1)
+color cB   = input.color(#e0604f, "Bearish", group = G1)
+G2 = "Quadro"
+bool   verT = input.bool(true, "Mostrar quadro", group = G2)
+string onde = input.string("Em baixo, à esquerda", "Posição", options = ["Em baixo, à esquerda", "Em cima, à esquerda", "Em cima, à direita", "Em baixo, à direita"], group = G2)
+string tam  = input.string("Normal", "Texto", options = ["Pequeno", "Normal", "Grande"], group = G2, tooltip = "No telemóvel, experimenta Pequeno.")
+string det  = input.string("1 minuto", "Detalhe das ordens", options = ["1 minuto", "15 segundos"], group = G2, tooltip = "15 segundos é mais certo, mas só funciona nos planos do TradingView que têm velas de segundos.")
+
+// ───── Sessão: o minuto 0 são as 18:00 de Nova Iorque ─────
+string NY  = "America/New_York"
+string LX  = "Europe/Lisbon"
+int  nyT   = time + 21600000
+int  dia   = year(nyT, NY) * 10000 + month(nyT, NY) * 100 + dayofmonth(nyT, NY)
+int  mn    = hour(nyT, NY) * 60 + minute(nyT, NY)
+int  tfm   = math.max(1, int(timeframe.in_seconds() / 60))
+bool serve = timeframe.isintraday and timeframe.in_seconds() >= 60 and timeframe.in_seconds() <= 1800
+bool nova  = na(dia[1]) or dia != dia[1]
+bool perto = time >= last_bar_time - dias * 7 / 5 * 86400000
+
+// ───── Ordens da primeira hora: estimativa pelo corpo de cada vela pequena ─────
+f_lado() => high > low ? volume * (close - open) / (high - low) : 0.0
+string pq = det == "15 segundos" ? "15S" : "1"
+string tf = timeframe.in_seconds() > timeframe.in_seconds(pq) ? pq : timeframe.period
+array<float> LD = request.security_lower_tf(syminfo.tickerid, tf, f_lado())
+float dl = LD.size() > 0 ? LD.sum() : f_lado()
+
+// ───── Das velas de 1 hora: quanto anda um dia e o volume normal da primeira hora ─────
+// O dia normal é a média dos últimos 14 dias já acabados. Dias com menos horas, como a véspera de Natal, não contam
+f_horas() =>
+    var array<float> R = array.new<float>()
+    var array<float> V = array.new<float>()
+    var float h = na
+    var float l = na
+    var int   k = 0
+    var float a = na
+    var float v = na
+    if hour(time, NY) == 18
+        if k >= 22
+            R.push(h - l)
+            if R.size() > 14
+                R.shift()
+        a := R.size() >= 10 ? R.avg() : na
+        v := V.size() >= 5 ? V.median() : na
+        if barstate.isconfirmed
+            V.push(volume)
+            if V.size() > 10
+                V.shift()
+        h := high
+        l := low
+        k := 1
+    else
+        h := math.max(h, high)
+        l := math.min(l, low)
+        k += 1
+    [a, v]
+[adr, normal] = request.security(syminfo.tickerid, "60", f_horas())
+
+// ───── A conta ─────
+// Parte do movimento de um dia em cada meia hora, desde as 18:00 de Nova Iorque, somada
+f_soma() =>
+    array<float> p = array.from(2.4, 0.7, 1.2, 1.0, 1.6, 1.1, 1.2, 1.1, 0.5, 0.5, 0.3, 0.5, 0.5, 0.4, 0.6, 0.9, 0.9, 0.7, 1.6, 0.9, 1.6, 1.0, 1.0, 0.7, 0.9, 0.9, 1.9, 1.3, 1.6, 3.2, 2.0, 13.5, 8.1, 5.3, 4.5, 3.7, 2.9, 2.2, 3.4, 3.2, 3.0, 3.0, 3.5, 5.3, 2.8, 0.8)
+    array<float> s = array.new<float>(1, 0.0)
+    for x in p
+        s.push(s.last() + x)
+    s
+var array<float> AC  = f_soma()
+var array<float> ZA  = array.from(0.0, 0.05, 0.15, 0.27, 0.42, 0.61, 0.86, 1.11, 1.37, 1.73, 2.24, 3.0)
+var array<float> PAM = array.from(0.0, 5.0, 19.0, 27.0, 35.0, 49.0, 65.0, 73.0, 82.0, 91.0, 98.0, 99.0)
+var array<float> PDI = array.from(0.0, 6.0, 17.0, 28.0, 42.0, 55.0, 70.0, 82.0, 88.0, 96.0, 98.0, 99.0)
+
+f_ate(float m) =>
+    float k = math.max(0.0, math.min(m, 1379.99))
+    int i = int(k / 30)
+    AC.get(i) + (AC.get(i + 1) - AC.get(i)) * (k - i * 30) / 30
+f_entre(array<float> X, array<float> Y, float x) =>
+    float r = Y.last()
+    for i = 1 to X.size() - 1
+        if x <= X.get(i)
+            r := Y.get(i - 1) + (Y.get(i) - Y.get(i - 1)) * (x - X.get(i - 1)) / (X.get(i) - X.get(i - 1))
+            break
+    r
+f_n(float v) => str.replace_all(str.tostring(v, "#,##0"), ",", " ")
+
+// ───── IB ─────
+var float H  = na
+var float L  = na
+var float O  = na
+var float C  = na
+var float hs = na
+var float ls = na
+var float dIB = 0.0
+var float vIB = 0.0
+var int   abre = na
+var bool  ok = false
+var bool  mU = false
+var bool  mD = false
+var int   ult = 0
+var box   cx = na
+var line  lH = na
+var line  lL = na
+
+if nova
+    ok   := serve and mn < tfm
+    H    := high
+    L    := low
+    O    := open
+    C    := close
+    hs   := high
+    ls   := low
+    dIB  := dl
+    vIB  := volume
+    abre := time
+    mU   := false
+    mD   := false
+    ult  := 0
+    if ok and perto
+        cx := box.new(bar_index, high, bar_index + 1, low, border_color = color(na), bgcolor = color.new(chart.fg_color, 90))
+        lH := line.new(bar_index, high, bar_index + 1, high, color = chart.fg_color, width = 2)
+        lL := line.new(bar_index, low, bar_index + 1, low, color = chart.fg_color, width = 2)
+else if ok
+    hs := math.max(hs, high)
+    ls := math.min(ls, low)
+    if mn < 60
+        H   := math.max(H, high)
+        L   := math.min(L, low)
+        C   := close
+        dIB += dl
+        vIB += volume
+bool feito = ok and mn >= 60
+
+if ok and perto and not nova
+    if mn < 60
+        cx.set_top(H)
+        cx.set_bottom(L)
+        cx.set_right(bar_index + 1)
+        lH.set_y1(H)
+        lH.set_y2(H)
+        lL.set_y1(L)
+        lL.set_y2(L)
+    lH.set_x2(bar_index + 1)
+    lL.set_x2(bar_index + 1)
+
+// Minutos já passados: na vela a andar conta a hora de agora
+float e    = mn + (barstate.isrealtime ? math.min(tfm, math.max(0.0, (timenow - time) / 60000)) : tfm)
+bool  noAM = e < 1080
+int   alvo = noAM ? 1080 : 1380
+f_anda(float a, float b) => adr * 0.686 * math.sqrt(math.max(0.0, f_ate(b) - f_ate(a)) / 100)
+float sg   = f_anda(e, alvo)
+float sgD  = f_anda(e, 1380)
+float x60  = f_entre(noAM ? PAM : PDI, ZA, 60.0) * sg
+float up   = H + x60
+float dn   = L - x60
+int   lado = close > H ? 1 : close < L ? -1 : 0
+float dist = lado > 0 ? close - H : lado < 0 ? L - close : 0.0
+float p    = lado == 0 ? 0.0 : f_entre(ZA, noAM ? PAM : PDI, sg > 0 ? dist / sg : 9.0)
+float pd   = lado == 0 ? 0.0 : f_entre(ZA, PDI, sgD > 0 ? dist / sgD : 9.0)
+
+// ───── Zona de chop: um funil à volta do IB que fecha com as horas ─────
+// É desenhada e não traçada, para o gráfico não se esmagar quando ela ainda é larga
+bool vz = feito and perto and verZ and not na(adr)
+var array<chart.point> PC = array.new<chart.point>()
+var array<chart.point> PB = array.new<chart.point>()
+var polyline zona = na
+f_zona(array<chart.point> A, array<chart.point> B) =>
+    array<chart.point> t = A.copy()
+    for i = B.size() - 1 to 0
+        t.push(B.get(i))
+    polyline.new(t, closed = true, line_color = color.new(cZ, 45), fill_color = color.new(cZ, 88), line_width = 1)
+if nova
+    zona := na
+    PC.clear()
+    PB.clear()
+if vz and (PC.size() == 0 or mn % 15 == 0 or e >= 1080 and mn < 1080 or barstate.islast or mn + tfm >= 1380)
+    // Só fica um ponto por vela, mesmo com a vela a andar
+    if PC.size() > 0 and PC.last().index == bar_index
+        PC.pop()
+        PB.pop()
+    PC.push(chart.point.from_index(bar_index, up))
+    PB.push(chart.point.from_index(bar_index, dn))
+    if PC.size() > 1
+        if not na(zona)
+            polyline.delete(zona)
+        zona := f_zona(PC, PB)
+plot(feito ? up : na, "Trend acima de", cA, display = display.data_window)
+plot(feito ? dn : na, "Trend abaixo de", cB, display = display.data_window)
+
+// ───── Marcas: uma por lado e por dia, só com a vela fechada. No fim de cada período a zona fecha-se sozinha e aí não se marca ─────
+bool hora  = feito and not na(adr) and (e < 1020 or e >= 1110 and e < 1290)
+bool saiU  = barstate.isconfirmed and hora and not mU and close > up
+bool saiD  = barstate.isconfirmed and hora and not mD and close < dn
+bool volta = barstate.isconfirmed and feito and not nova and (ult > 0 and low <= H or ult < 0 and high >= L)
+string ate = str.format_time(abre + alvo * 60000, "HH:mm", LX)
+if saiU or saiD
+    mU  := mU or saiU
+    mD  := mD or saiD
+    ult := saiU ? 1 : -1
+    if verM and perto
+        label.new(bar_index, saiU ? low : high, "trend", color = saiU ? cA : cB, textcolor = color.white, style = saiU ? label.style_label_up : label.style_label_down, size = size.small, tooltip = "Fechou fora da zona de chop, a " + f_n(dist) + " pontos do IB da abertura do dia. Em casos iguais, " + str.tostring(math.round(p)) + "% não voltaram lá até às " + ate + ". Não é uma entrada: a partir daqui o preço só continuou para o mesmo lado em 54% das vezes.")
+if volta
+    if verM and perto
+        label.new(bar_index, ult > 0 ? low : high, "voltou", color = chart.bg_color, textcolor = chart.fg_color, style = ult > 0 ? label.style_label_up : label.style_label_down, size = size.small, tooltip = "O preço voltou a tocar no IB da abertura do dia. O trend acabou, está outra vez em chop.")
+    ult := 0
+
+alertcondition(saiU, "Passou a trend, bullish", "IB do dia: saiu da zona de chop para cima, {{close}}")
+alertcondition(saiD, "Passou a trend, bearish", "IB do dia: saiu da zona de chop para baixo, {{close}}")
+alertcondition(volta, "Voltou ao IB do dia", "IB do dia: o preço voltou ao IB da abertura, {{close}}")
+
+// ───── Nomes à direita ─────
+f_nome(label b, string t, float y, color c, string dica) =>
+    if not na(b)
+        label.delete(b)
+    na(y) ? label(na) : label.new(bar_index + 2, y, t, color = color(na), textcolor = c, style = label.style_label_left, size = size.small, tooltip = dica)
+var label b1 = na
+var label b2 = na
+var label b3 = na
+var label b4 = na
+if barstate.islast and ok
+    b1 := f_nome(b1, "IB máx.", H, chart.fg_color, "Máximo da primeira hora do dia: " + str.tostring(H, format.mintick))
+    b2 := f_nome(b2, "IB mín.", L, chart.fg_color, "Mínimo da primeira hora do dia: " + str.tostring(L, format.mintick))
+    b3 := f_nome(b3, "trend " + f_n(up), vz and e < 1380 ? up : na, cA, "Acima daqui o dia passa a trend, bullish. Este valor aproxima-se do IB com as horas.")
+    b4 := f_nome(b4, "trend " + f_n(dn), vz and e < 1380 ? dn : na, cB, "Abaixo daqui o dia passa a trend, bearish. Este valor aproxima-se do IB com as horas.")
+
+// ───── Quadro ─────
+string pos = onde == "Em cima, à direita" ? position.top_right : onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : position.bottom_left
+string s1  = tam == "Pequeno" ? size.normal : tam == "Normal" ? size.large : size.huge
+string s2  = tam == "Pequeno" ? size.small : tam == "Normal" ? size.normal : size.large
+var table q = table.new(pos, 1, 6, bgcolor = color.new(chart.bg_color, 8), border_width = 0)
+f_l(int i, string t, color c, string s, string dica) => q.cell(0, i, t, text_color = c, text_size = s, text_halign = text.align_left, tooltip = dica)
+
+if barstate.islast and verT
+    q.clear(0, 0, 0, 5)
+    color f = chart.fg_color
+    color g = color.new(chart.fg_color, 30)
+    if not serve
+        f_l(0, "IB do dia: usa de 1 a 30 minutos", f, s2, "")
+    else if not ok
+        f_l(0, "IB do dia: falta a abertura das 23:00", f, s2, "O gráfico precisa das horas da noite (sessão eletrónica, ETH) e de ter carregado a abertura do dia.")
+    else if mn < 60
+        f_l(0, "IB a formar", f, s1, "")
+        f_l(1, "Fecha às " + str.format_time(abre + 3600000, "HH:mm", LX) + ". Vai de " + f_n(L) + " a " + f_n(H), g, s2, "")
+    else if na(adr)
+        f_l(0, "IB do dia: faltam dias para fazer a conta", f, s2, "A conta precisa de 14 dias acabados.")
+    else if e >= 1380
+        f_l(0, lado == 0 ? "Fechou dentro do IB" : lado > 0 ? "Fechou acima do IB" : "Fechou abaixo do IB", f, s1, "")
+        f_l(1, lado == 0 ? "O dia acabou onde começou" : "A " + f_n(dist) + " pontos", g, s2, "")
+    else
+        int pr = int(math.round(p))
+        string sit = lado == 0 ? "Chop" : pr >= 80 ? "Trend, " : pr >= 60 ? "Mais para trend, " : pr >= 40 ? "Por decidir" : "Mais para chop"
+        bool tr = lado != 0 and pr >= 60
+        string pc = pr >= 98 ? "mais de 98" : str.tostring(pr)
+        f_l(0, sit + (tr ? lado > 0 ? "bullish" : "bearish" : ""), tr ? lado > 0 ? cA : cB : f, s1, "Trend é o preço afastar-se do IB da abertura do dia e não voltar. Fala do dia, não diz se a manhã de Nova Iorque vai andar.")
+        f_l(1, lado == 0 ? "Dentro do IB, " + f_n(L) + " a " + f_n(H) : f_n(dist) + " pontos " + (lado > 0 ? "acima" : "abaixo") + " do IB", f, s2, "")
+        f_l(2, lado == 0 ? "" : "Não voltar até às " + ate + ": " + pc + "%" + (noAM ? "\nNão voltar até às " + str.format_time(abre + 82800000, "HH:mm", LX) + ": " + str.tostring(math.round(pd)) + "%" : ""), g, s2, "Quantas vezes, em casos com a mesma distância e as mesmas horas por passar, o preço não voltou a tocar no IB.")
+        f_l(3, "Trend acima de " + f_n(up) + "\nTrend abaixo de " + f_n(dn), g, s2, "No meio destes dois preços é chop ou está por decidir. Aproximam-se do IB com as horas.")
+        float r = (H - L) / adr
+        f_l(4, "IB de " + f_n(H - L) + " pontos: " + (r < 0.1 ? "pequeno, dia mais parado" : r < 0.2 ? "normal" : "grande, dia com movimento"), g, s2, "Um dia inteiro tem andado " + f_n(adr) + " pontos.")
+        float d = vIB > 0 ? dIB / vIB : 0.0
+        int  c = int(math.round(50 + d * 50))
+        string w = math.abs(d) < 0.1 ? "equilibradas" : d > 0 ? "mais compras, " + str.tostring(c) + "%" : "mais vendas, " + str.tostring(100 - c) + "%"
+        float mv = H > L ? (C - O) / (H - L) : 0.0
+        string ab = d >= 0.1 and mv < 0.15 ? "\nCompraram e o preço não subiu" : d <= -0.1 and mv > -0.15 ? "\nVenderam e o preço não desceu" : ""
+        f_l(5, "Ordens no IB: " + w + ab + (na(normal) or normal <= 0 ? "" : "\nVolume: " + str.replace_all(str.tostring(vIB / normal, "0.0"), ".", ",") + "x o normal"), g, s2, "Compras e vendas estimadas pelas velas pequenas. Quando dizem claramente um lado, acertam em cerca de 8 em cada 10 noites. Não adivinham para que lado o dia vai: 54%, quase moeda ao ar.")
