@@ -584,10 +584,15 @@ def main():
         warn.append("Ruído por hora indisponível nesta atualização: " + str(e)[:90])
     try:
         import ib
-        ib.run(d5, T, now, day, close_at, px_t, OUT)
+        ib.run(d5, T, now, day, close_at, px_t, OUT, fer.get(str(day.date()), 1380) or 1380)
     except Exception as e:
         traceback.print_exc()
         warn.append("IB indisponível nesta atualização: " + str(e)[:90])
+    try:
+        import ordens
+        ordens.arquivo([str(d.date()) for d in T.index if d < day][-40:] + [str(day.date())], OUT)
+    except Exception as e:               # é só informação: sem ela a página diz que não há
+        print("ordens da abertura:", repr(e)[:160])
     try:
         import quando
         quando.run(d5, day, ev, OUT)

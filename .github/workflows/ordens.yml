@@ -1,0 +1,29 @@
+name: Ordens da abertura do dia
+
+on:
+  schedule:            # UTC. O NQ abre às 22:00 (verão) ou 23:00 (inverno): chega-se cedo e ordens.py espera. Basta um destes arrancar.
+    - cron: "7 20 * * 0-4"
+    - cron: "52 20 * * 0-4"
+    - cron: "33 21 * * 0-4"
+    - cron: "14 22 * * 0-4"
+  workflow_dispatch:   # à mão só experimenta a ligação, durante 25 segundos
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ordens
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 270
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q pandas requests websocket-client
+      - run: python -u ordens.py ${{ github.event_name == 'workflow_dispatch' && 'teste' || '' }}

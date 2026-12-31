@@ -316,6 +316,35 @@ def t_ib():
     assert y["b"][0] == [y["abre"], 100, 101, 99, 100] and (y["ph"], y["pl"]) == (101, 97) and y["fecha"] - y["abre"] == 23400
 
 
+def t_ib_da_abertura():
+    import ib
+    D = [pd.Timestamp(d) for d in ("2026-12-21", "2026-12-22", "2026-12-23", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31")]
+    V = []
+    for d in D:
+        i = pd.date_range(ib.abertura(d, NY), periods=276, freq="5min")
+        c = np.r_[np.full(12, 100.), np.full(174, 120.), np.full(30, 95.), np.full(60, 130.)]        # sobe à noite, volta em NY AM, sobe à tarde
+        V.append(pd.DataFrame({"Open": c, "High": c + 1, "Low": c - 1, "Close": c, "m": 5 * np.arange(276), "day": d}, index=i))
+    x = pd.concat(V)
+    a = ib.mede_dia(V[0])
+    assert (a["h"], a["l"], a["s"], a["v"], a["r"]) == (101, 99, [1, -1, 1], True, 37) and ib.mede_dia(V[0].iloc[:200]) is None
+    y = ib.dia(x, D, D[-1], NY, V[-1].index[100], 1380)
+    assert y["abre"] == int(pd.Timestamp("2026-12-30 18:00", tz=NY).timestamp()) and y["fecha"] - y["abre"] == 23 * 3600 and y["adr"] == 37 and len(y["dias"]) == 6
+    assert ib.abertura("2026-11-02", NY) == pd.Timestamp("2026-11-01 18:00", tz=NY)                   # mudança da hora
+
+
+def t_ordens_da_abertura():
+    import ordens
+    u = lambda s: pd.Timestamp(s, tz=NY)
+    assert ordens.soma([100, 399, 400, 3699, 3700, 99], [1e6, 0, 2e6, 0, 9e6, 9e6], [0, 5e5, 0, 3e6, 0, 0], 100)[:2] == [[1000, 500], [2000, 0]]
+    assert ordens.soma([3699], [0], [3e6], 100)[11] == [0, 3000]
+    assert ordens.alvo(u("2026-12-30 15:30"), {})[0] == "2026-12-31" and ordens.alvo(u("2026-12-30 18:02"), {})[1] == u("2026-12-30 18:00")
+    assert ordens.alvo(u("2026-12-30 18:10"), {})[0] is None and ordens.alvo(u("2026-12-30 12:00"), {})[0] is None                    # tarde de mais; cedo de mais
+    assert ordens.alvo(u("2026-12-31 17:00"), {"2027-01-01": 0})[0] is None and ordens.alvo(u("2027-01-01 17:00"), {})[0] is None      # feriado; sexta à noite
+    assert ordens.alvo(u("2027-01-03 17:00"), {})[0] == "2027-01-04"
+    k = "open_time,o\n" and "\n".join(",".join(map(str, [int(u("2026-12-30 18:00").timestamp() + 60 * i) * 1000, 1, 1, 1, 1, 5, 0, 3000, 9, 3, 2000, 0])) for i in range(-5, 65))
+    assert ordens.da_binance(k, u("2026-12-30 18:00").timestamp()) == [[10, 5]] * 12
+
+
 def t_maximos_pelo_qqq():
     import direto
     i = pd.date_range("2026-12-31 08:00", "2026-12-31 10:40", freq="1min", tz=NY)
