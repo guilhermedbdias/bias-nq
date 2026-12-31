@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
 <title>NQ Hub</title>
-<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=40')})()</script>
-<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=40">
+<script>(function(){var m={tda:'tda',plano:'plano',testes:'metodo'}[location.hash.slice(1)];if(m)location.replace(m+'.html?v=41')})()</script>
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="app.css?v=41">
 <style>
 .call{font-size:44px;line-height:1;letter-spacing:-.045em;font-weight:800;margin:0 0 10px}
 main{max-width:none}.live{display:flex;gap:10px;align-items:end;margin:14px 0 0}.live label{margin:0;flex:1}.live input{margin-top:4px}
 .term{display:grid;grid-template-columns:320px minmax(0,1fr) 372px;gap:12px;margin:0 0 12px}.term>section{margin:0}.tb dl>div{grid-template-columns:92px 1fr}.tb .lead{font-size:14.5px}.et{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0 0 12px}#vg{width:200px}#vn{flex:1 1 220px}.tl .et{flex-wrap:nowrap}#lm{flex:1}#lm button{padding-inline:8px}#le{width:112px;font-size:13px;padding:7px 8px}
 @media(max-width:1439px){.term{grid-template-columns:320px minmax(0,1fr)}.tl{grid-column:1/-1}}@media(max-width:999px){.term{grid-template-columns:minmax(0,1fr)}#vg{width:100%}#le{font-size:16px;width:124px}}
+.odds{margin:14px 0 16px}.odds>div{display:flex;gap:3px;height:8px}.odds i{background:var(--line);border-radius:3px}.odds i.d.g{background:var(--bear)}.odds i.u.g{background:var(--bull)}.odds p{display:flex;justify-content:space-between;margin:7px 0 0;font-size:12.5px;color:var(--mut)}.odds span+span{text-align:right}.odds b{display:block;font-size:15px;line-height:1.3;color:var(--mut)}.odds .f b{color:var(--ink)}
+@media(max-width:999px){.tb dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tb dl>div{display:block;border:0;background:var(--wash);border-radius:8px;padding:9px 11px 10px;line-height:1.35}.tb dl>div:last-child:nth-child(odd){grid-column:1/-1}.tb dt{font-size:12.5px;margin-bottom:2px}.tb dd small{margin-top:3px;line-height:1.4}}
 .ev{display:grid;grid-template-columns:58px 1fr;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}.ev b{font-weight:650}.ev span{color:var(--mut);font-size:13.5px}
 .day1{margin:14px 0 6px;font-weight:650}
 .fac{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.fac p{margin:0}.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}
@@ -15,7 +18,7 @@ main{max-width:none}.live{display:flex;gap:10px;align-items:end;margin:14px 0 0}
 .po h3{font-size:19px;font-weight:650;margin:0 0 2px}.po .lead{margin:0 0 6px}.po dl>div{grid-template-columns:118px 1fr}.po .chart{margin:0 0 8px}@media(max-width:900px){.po>div+div{margin-top:30px}}
 </style></head><body data-p="index">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=40"></script><script src="terminal.js?v=40"></script><script src="sync.js?v=40"></script>
+<script src="app.js?v=41"></script><script src="terminal.js?v=41"></script><script src="sync.js?v=41"></script>
 <script>
 var H,H0,G,EV=[],OPC=null,RL=null,VG='g';try{VG=localStorage.getItem('nqvista')==='z'?'z':'g'}catch(e){}
 function target2(h){var b=h.bias;if(!b||b.side==='dividido')return null;var up=b.side==='cima',v=up?b.up.v:b.dn.v,m=.1*h.rh;
@@ -23,6 +26,9 @@ function target2(h){var b=h.bias;if(!b||b.side==='dividido')return null;var up=b
 function regime(h){var g=h.gamma;if(!g)return null;var z=g.all.zero,P=g.all.profile,n=P.reduce(function(a,b){return Math.abs(b[0]-h.px)<Math.abs(a[0]-h.px)?b:a})[1];
   return {pos:n>0,z:z,t:n>0?'Positivo: costuma travar os movimentos':'Negativo: costuma acelerar os movimentos'}}
 function row(a,b){return '<div><dt>'+a+'</dt><dd>'+b+'</dd></div>'}
+/* quem toma primeiro: baixo à esquerda, cima à direita */
+function odds(b){var u=b.p_up!=null?b.p_up:b.side==='cima'?b.p:100-b.p,d=100-u,c=function(k,z,p,f){return '<span'+(f?' class="f"':'')+'><b>'+p+'%</b>'+SHORT[k]+' '+pt(z)+'</span>'};
+  return '<div class="odds" role="img" aria-label="'+d+'% para o '+SHORT[b.dn.k]+' primeiro, '+u+'% para o '+SHORT[b.up.k]+'"><div><i class="d'+(d>u?' g':'')+'" style="flex:'+d+'"></i><i class="u'+(u>d?' g':'')+'" style="flex:'+u+'"></i></div><p>'+c(b.dn.k,b.dn.v,d,d>=u)+c(b.up.k,b.up.v,u,u>=d)+'</p></div>'}
 function call(h){
   var b=h.bias,s='';if(!b){var q=h.levels.filter(function(z){return !z.taken&&LIQ.indexOf(z.k)>=0&&Math.abs(z.v-h.px)>.02*h.rh}),c1=q.filter(function(z){return z.v>h.px}).pop(),c2=q.filter(function(z){return z.v<h.px})[0],nl=function(z){return z?pt(z.v)+' <span class="mut">('+sgn(z.v-h.px)+' pts)</span><small>'+esc(z.name)+', '+z.p+'% de ser tocado até às '+h.close+'</small>':'<span class="mut">nada ao alcance hoje</span>'};
     return '<h1 class="call">Sem lado</h1><p class="lead">'+(Math.max(c1?c1.p:0,c2?c2.p:0)<30?'O mais provável é não tomar nenhum máximo ou mínimo importante até às '+h.close+'.':'Só há liquidez ao alcance de um dos lados, por isso não há duas hipóteses para comparar.')+'</p><dl>'+row('Por cima',nl(c1))+row('Por baixo',nl(c2))+tail(h)+'</dl>'}
@@ -30,7 +36,7 @@ function call(h){
   if(dv){a=b.p_up>=50?b.up:b.dn;o=b.p_up>=50?b.dn:b.up;
     s='<h1 class="call">Dividido</h1><p class="lead">'+b.p+'% para tomar primeiro o <b>'+LONG[a.k]+' ('+pt(a.v)+')</b> e '+(100-b.p)+'% para o <b>'+LONG[o.k]+' ('+pt(o.v)+')</b>. É quase cara ou coroa: não há bias.</p>'}
   else s='<h1 class="call"><span class="'+(up?'up':'dn')+'">'+(up?'Cima':'Baixo')+'</span> '+b.p+'%</h1><p class="lead">O mais provável é tomar o <b>'+LONG[a.k]+' ('+pt(a.v)+')</b> antes do <b>'+LONG[o.k]+' ('+pt(o.v)+')</b>.</p>';
-  s+='<dl>';
+  s+=odds(b)+'<dl>';
   if(dv)s+=row('Lado de cima',pt(b.up.v)+'<small>'+cap(LONG[b.up.k])+', '+b.up.touch+'% de ser tocado até às '+h.close+'</small>')+row('Lado de baixo',pt(b.dn.v)+'<small>'+cap(LONG[b.dn.k])+', '+b.dn.touch+'% de ser tocado até às '+h.close+'</small>');
   else{s+=row('Alvo 1',pt(a.v)+' <span class="mut">('+sgn(a.v-h.px)+' pts)</span><small>'+cap(LONG[a.k])+', '+a.touch+'% de ser tocado até às '+h.close+'</small>');
     if(t2)s+=row('Alvo 2',pt(t2.v)+' <span class="mut">('+sgn(t2.v-h.px)+' pts)</span><small>'+esc(t2.name)+', '+t2.p+'% de ser tocado</small>');
@@ -92,7 +98,7 @@ function p3chart(id,V,cur,h,nomes){var el=$(id);if(!el)return;
     var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),j=Math.floor((e.clientX-r.left)/st),q=A[j];if(!q)return svg.onpointerleave();tipAt(tip,el,x(j),y(q[2]),'<b>'+(cur&&j===n-1?nomes[4]:nomes[3]+dday(q[0],{day:'numeric',month:'short'}))+'</b><br>O '+pt(q[1])+' · H '+pt(q[2])+'<br>L '+pt(q[3])+' · C '+pt(q[4])+'<br>'+(q[5]?'OLHC: primeiro o low':'OHLC: primeiro o high'))};
     svg.onpointerleave=function(){tip.style.display='none'}})}
 function p3(h){var el=$('p3');if(!el||!h.po3||!h.po3.p)return;
-  el.innerHTML='<div class="half po"><div>'+p3sem(h)+'</div><div>'+p3dia(h)+'</div></div>'+(P3?'<p class="n" style="margin:14px 0 0;max-width:86ch">Triângulo para cima: a vela fez primeiro o low (OLHC). Para baixo: fez primeiro o high (OHLC). Em '+nf(P3.sem.n)+' semanas desde 2011, o low das semanas de alta ficou feito até terça em '+(P3.sem.low[0]+P3.sem.low[1])+'% e o high das semanas de baixa em '+(P3.sem.high[0]+P3.sem.high[1])+'%. <a class="lnk" href="metodo.html?v=40#po3">Como foi medido</a></p>':'');
+  el.innerHTML='<div class="half po"><div>'+p3sem(h)+'</div><div>'+p3dia(h)+'</div></div>'+(P3?'<p class="n" style="margin:14px 0 0;max-width:86ch">Triângulo para cima: a vela fez primeiro o low (OLHC). Para baixo: fez primeiro o high (OHLC). Em '+nf(P3.sem.n)+' semanas desde 2011, o low das semanas de alta ficou feito até terça em '+(P3.sem.low[0]+P3.sem.low[1])+'% e o high das semanas de baixa em '+(P3.sem.high[0]+P3.sem.high[1])+'%. <a class="lnk" href="metodo.html?v=41#po3">Como foi medido</a></p>':'');
   p3chart('cw',h.po3.ws,h.po3.w,h,['PWH','PWL','semanais','Semana de ','Esta semana']);p3chart('cd',h.po3.ds,h.po3.d,h,['Máx. ontem','Mín. ontem','diárias','Sessão de ','Hoje'])}
 /* ---- tamanho do dia ---- */
 var MXN={noite:['Noite',function(x){return 'Andou '+pt(x.pts)+' pts até à abertura de Nova Iorque, '+nf(x.v*100)+'% da média'}],
@@ -112,7 +118,7 @@ function mexe(h){var el=$('tam'),x=h.mexe;if(!el||!x)return;
   s+='<div><h3>Porquê</h3><table><thead><tr><th>Sinal</th><th class="hm">Leitura</th><th>Dias grandes em casos iguais</th></tr></thead><tbody>'+x.sin.map(function(q){var n=MXN[q.k];
       return '<tr><td><b>'+n[0]+'</b><small>'+n[1](q)+'</small></td><td class="hm" style="white-space:nowrap">'+G(q.g)+'</td><td><span class="num">'+q.g+'%</span><span class="mxb" title="'+nf(q.n)+' sessões"><i style="width:'+Math.min(100,q.g/60*100)+'%"></i><u style="left:'+b[0]/60*100+'%"></u></span></td></tr>'}).join('')+'</tbody></table>'+
     '<p class="n" style="margin-top:10px">O traço marca os '+b[0]+'% de um dia qualquer. O VIX sozinho diz pouco: abaixo de 14 houve '+x.vix[0][2]+'% de dias grandes, acima de 28 houve '+x.vix[4][2]+'%.</p>'+
-    '<p class="n">Nos testes, quando isto diz que sim, '+t.mexido[1]+'% foram dias grandes e '+t.mexido[2]+'% parados. Quando diz que não, '+t.calmo[1]+'% foram grandes e '+t.calmo[2]+'% parados. Não diz para que lado. <a class="lnk" href="metodo.html?v=40#mexe">Como foi medido</a></p></div>';
+    '<p class="n">Nos testes, quando isto diz que sim, '+t.mexido[1]+'% foram dias grandes e '+t.mexido[2]+'% parados. Quando diz que não, '+t.calmo[1]+'% foram grandes e '+t.calmo[2]+'% parados. Não diz para que lado. <a class="lnk" href="metodo.html?v=41#mexe">Como foi medido</a></p></div>';
   el.innerHTML=s;
   onSize($('mc'),function(W){
     var D=x.dias.slice(),n=D.length+1,H=170,top=16,bot=22,mx=Math.max.apply(0,D.map(function(q){return q[1]}).concat(e[4],x.real||0))*1.04,gut=64,pw=W-gut,st=pw/n,y=function(v){return top+(1-v/mx)*(H-top-bot)},bw=Math.max(3,Math.min(14,st*.55)),X=function(i){return (i+.5)*st},g='';
@@ -138,7 +144,7 @@ function start(){
    (OPC?'<section class="tl"><div class="et">'+segB('lm',[['g','Gamma'],['v','Vanna'],['d','Delta']],OPC.met)+'<select id="le" aria-label="Vencimento"><option value="*">Todos</option>'+OPC.ex.map(function(e){return '<option value="'+e+'"'+(e===OPC.sel?' selected':'')+'>Só '+ddc(e)+'</option>'}).join('')+'</select></div><div id="ld"></div><p class="n" style="margin:10px 0 0" id="lt"></p></section>':'')+'</div>'+
    (h.mexe?'<section id="tamanho"><h2>Vai mexer muito?</h2><div class="half mx" id="tam"></div></section>':'')+
    (h.po3&&h.po3.p?'<section><h2>PO3 da semana e do dia</h2><div id="p3"></div></section>':'')+
-   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=40">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
+   '<div class="two"><section><h2>Zonas perto do preço</h2><div id="zn"></div><p style="margin:12px 0 0"><a class="lnk" href="zonas.html?v=41">Todas as zonas e texto para o TradingView</a></p></section><section><h2>Notícias dos EUA</h2>'+events(h)+'</section></div>'+
    (h.ctx.length?'<section><h2>Pano de fundo</h2><p class="mut">Não entra na conta do bias. Serve para saberes em que ambiente estás.</p>'+'<div class="facs">'+h.ctx.map(function(f){return '<div class="fac"><b class="'+(f.s>0?'up':f.s<0?'dn':'mut')+'" title="'+(f.s>0?'A favor da alta':f.s<0?'A favor da baixa':'Neutro')+'">'+(f.s>0?'+':f.s<0?'−':'0')+'</b><p>'+esc(f.name)+'<br><span class="n">'+esc(f.txt)+'</span></p></div>'}).join('')+'</div></section>':'');
   dyn();mexe(h);var pz=priceChart($('pc'),function(){return H}),pg=OPC&&RL?gammaChart($('gc'),OPC,RL,function(){return H}):null;if(!pg){$('vg').hidden=true;VG='z'}
   var vista=function(){$('gc').hidden=VG!=='g';$('pc').hidden=VG!=='z';$('vn').textContent=VG==='g'?'Mais grosso, mais gamma nesse strike. À direita, o modelo até ao fecho.':'Metade dos dias passa a sombra escura de cada lado, um em cada quatro passa a clara.'},lad=function(){if(!OPC)return;$('ld').innerHTML=escada(OPC,innerWidth<1000?11:14);$('lt').textContent='Milhões de dólares '+MET[OPC.met][1]+'. '+MET[OPC.met][2]};

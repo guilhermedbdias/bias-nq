@@ -21,20 +21,21 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 
 /* tema, grupos, páginas do grupo, preço em cima e rodapé */
 (function(){
-  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=40'};
-  try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}
+  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=41'};
+  var cor=function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=R.dataset.t==='claro'?'#e9e9e7':'#09090a'};
+  try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}cor();
   var gi=0;MENU.forEach(function(g,i){if(g[1].some(function(p){return p[0]===PAGE}))gi=i});
   add('nav','rail',MENU.map(function(g,i){return '<a href="'+url(g[1][0][0])+'"'+(i===gi?' class="on"':'')+'>'+ico(ICON[i])+g[0]+'</a>'}).join('')).setAttribute('aria-label','Grupos');
   add('div','head','<header class="bar"><a class="logo" href="'+url('index')+'">NQ<span>Hub</span></a><span class="tick" id="tick"></span><span class="hs" id="hs"></span><button class="tm" id="tema" type="button" aria-label="Mudar entre escuro e claro">'+ico('<circle cx="10" cy="10" r="6.500"/><path d="M10 3.5a6.500 6.500 0 010 13z" fill="currentColor"/>')+'</button></header>');
   var tb=add('nav','tabs',MENU[gi][1].map(function(p){return '<a href="'+url(p[0])+'"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join(''));tb.setAttribute('aria-label','Páginas de '+MENU[gi][0]);
   var on=tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
-  $('tema').onclick=function(){var c=R.dataset.t!=='claro';if(c)R.dataset.t='claro';else delete R.dataset.t;try{localStorage.setItem('nqtema',c?'claro':'')}catch(e){}window.dispatchEvent(new Event('tema'))};
+  $('tema').onclick=function(){var c=R.dataset.t!=='claro';if(c)R.dataset.t='claro';else delete R.dataset.t;try{localStorage.setItem('nqtema',c?'claro':'')}catch(e){}cor();window.dispatchEvent(new Event('tema'))};
   var ft=document.createElement('footer');ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';B.appendChild(ft);
   J('hub.json').then(function(h){if(!$('tick').innerHTML)tick(h)}).catch(function(){});
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=40';document.body.appendChild(sc)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=41';document.body.appendChild(sc)}
   if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);

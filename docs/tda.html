@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TDA · NQ Hub</title><link rel="stylesheet" href="app.css?v=40"></head><body data-p="tda">
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
+<title>TDA · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"></head><body data-p="tda">
 <main id="app"><p class="n">A carregar…</p></main>
-<script src="app.js?v=40"></script><script src="sync.js?v=40"></script><script src="plano.js?v=40"></script>
+<script src="app.js?v=41"></script><script src="sync.js?v=41"></script><script src="plano.js?v=41"></script>
 <script>
 var TDA_STEPS=[
  ['1. HTF AMD','Estrutura HTF pela vela semanal (OHLC ou OLHC). Vários AMD bullish seguidos = bullish; vários bearish = bearish. O AMD diário segue a estrutura HTF.'],
@@ -61,7 +62,7 @@ function vTDA(L){
    '<label>LTF AMD</label>'+tdaBtns('ltf',['Alta','Baixa','Neutro'],p.ltf,['go','no'])+
    '<label>Estrutura</label>'+tdaBtns('est',['Protegida','Fraca'],p.est,['go','no'])+
    '<label>POM (fase atual)</label>'+tdaBtns('pom',['Manipulação','Distribuição'],p.pom,[])+
-   (past?'':'<p class="n" style="margin-top:12px">O HTF AMD e a DOL passam sozinhos para o <a class="lnk" href="plano.html?v=40">Plano</a>. O que escreveres à mão no Plano não é alterado.</p>')+
+   (past?'':'<p class="n" style="margin-top:12px">O HTF AMD e a DOL passam sozinhos para o <a class="lnk" href="plano.html?v=41">Plano</a>. O que escreveres à mão no Plano não é alterado.</p>')+
    '</section><section class="card"><h2>2. OB de alta probabilidade</h2>'+TDA_OBC.map(function(t,i){return tdaChk('ob'+i,t,p)}).join('')+
    tdaArea('ob','OB / POI e entry trigger',p)+'</section></div><div>'+
    '<section class="card"><h2>3. SVP HD e TPO</h2>'+tdaArea('svp','SVP HD (POC / VAH / VAL)',p,'Aceita ou rejeita? Há LVN ou HVN até à DOL?')+

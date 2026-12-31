@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mercado · NQ Hub</title><link rel="stylesheet" href="app.css?v=40"><style>
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
+<title>Mercado · NQ Hub</title><link rel="stylesheet" href="app.css?v=41"><style>
 td.r{white-space:nowrap}.em td{vertical-align:middle}.db{display:grid;grid-template-columns:1fr 1fr;min-width:90px;height:16px}.db i{display:block;height:16px}.db .a{border-right:1px solid var(--mut);display:flex;justify-content:flex-end}.db .a i{background:var(--bear);border-radius:3px 0 0 3px}.db .b i{background:var(--bull);border-radius:0 3px 3px 0}
 .em td.bar{width:38%}.meter{height:10px;background:var(--wash);position:relative;margin:6px 0 4px}.meter i{display:block;height:10px;background:var(--ink);border-radius:0 3px 3px 0;max-width:100%}.meter u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gam)}
-@media(max-width:520px){.em td.bar{width:30%}}
+@media(max-width:520px){.em td.bar{width:30%}.scroll th,.scroll td{padding-right:9px}.scroll td.r:nth-child(3){white-space:normal}.scroll td .onm{font-size:12.5px;color:var(--mut);line-height:1.35}}
 </style></head><body data-p="mercado">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=40"></script><script src="news.js?v=40"></script><script src="sync.js?v=40"></script>
+<script src="app.js?v=41"></script><script src="news.js?v=41"></script><script src="sync.js?v=41"></script>
 <script>
 function pc(v,d){if(v==null)return '';d=d==null?1:d;v=+v.toFixed(d);return (v<0?'−':v>0?'+':'')+nf(Math.abs(v),d)+'%'}
 function cor(v){return v>0?'up':v<0?'dn':''}
@@ -34,7 +35,7 @@ Promise.all([J('mercado.json'),J('noticias.json').catch(function(){return null})
   var cal=(r[3]||[]).filter(function(e){return new Date(e.t)>Date.now()-36e5}).slice(0,8).map(function(e){return '<tr'+(e.imp<3?' class="off"':'')+'><td>'+cap(new Date(e.t).toLocaleDateString('pt-PT',{weekday:'short',timeZone:'Europe/Lisbon'}).slice(0,3))+' '+(+lx(e.t).slice(8))+'</td><td>'+(e.imp?hm(e.t):'')+'</td><td>'+(e.imp===3?'<b>'+esc(e.name)+'</b>':esc(e.name))+'</td><td class="r hm">'+(e.f?'previsto '+esc(e.f):'')+'</td></tr>'}).join('');
   var hj=lx(Date.now()),R=Object.keys((M.res||{}).v||{}).map(function(k){var x=T.filter(function(y){return y.k===k})[0];return {n:x?x.name:k,d:M.res.v[k][0],e:M.res.v[k][1]}}).filter(function(x){return x.d>=hj}).sort(function(a,b){return a.d<b.d?-1:1}).slice(0,6);
   $('app').innerHTML='<h1>'+h1+'</h1><p class="lead">'+sub+'</p><div class="two"><section><h2>Quem empurra o NQ</h2><div class="scroll"><table class="em"><thead><tr><th>Empresa</th><th class="r hm">Peso</th><th class="r">Hoje</th><th class="r">Pontos NQ</th><th></th></tr></thead><tbody>'+lin+'</tbody></table></div><p class="n" style="margin-top:10px">Desde o fecho de '+dday(M.prev,{weekday:'long'})+'. Pontos aproximados, pelo peso no QQQ. Às '+hm(M.updated)+'.</p></section><div><section><h2>Quanto já andou</h2>'+dd+'</section><section><h2>Até onde costuma ir</h2>'+ab+'</section></div></div>'+
-    '<section><h2>Os outros mercados</h2><div class="scroll"><table><thead><tr><th>Mercado</th><th class="r">Agora</th><th class="r">Hoje</th><th class="offm">Relação com o NQ</th><th>Efeito agora</th></tr></thead><tbody>'+ctx+'</tbody></table></div><p class="n" style="margin-top:10px;max-width:75ch">Relação medida de meia em meia hora nas últimas 20 sessões. '+(ld.length?(av.length?'O que mais avisou antes: '+lista(av.map(esc))+'. É pouco e pode ser acaso.':'Nenhum destes avisa antes: explicam o movimento, não o preveem.'):'')+'</p></section>'+
+    '<section><h2>Os outros mercados</h2><div class="scroll"><table><thead><tr><th>Mercado</th><th class="r">Agora</th><th class="r">Hoje</th><th class="offm">Relação com o NQ</th><th class="ef">Efeito</th></tr></thead><tbody>'+ctx+'</tbody></table></div><p class="n" style="margin-top:10px;max-width:75ch">Relação medida de meia em meia hora nas últimas 20 sessões. '+(ld.length?(av.length?'O que mais avisou antes: '+lista(av.map(esc))+'. É pouco e pode ser acaso.':'Nenhum destes avisa antes: explicam o movimento, não o preveem.'):'')+'</p></section>'+
     '<div class="half"><section><h2>Calendário</h2>'+(cal?'<table>'+cal+'</table><p class="n" style="margin-top:10px">A negrito, as notícias fortes. Hora de Lisboa.</p>':'<p class="mut">Nada marcado para o resto da semana.</p>')+'</section><section><h2>Próximos resultados</h2>'+(R.length?'<dl>'+R.map(function(x){return '<div><dt>'+esc(x.n)+'</dt><dd>'+dday(x.d,{day:'numeric',month:'long'})+(x.e?' <span class="mut">(data provável)</span>':'')+'</dd></div>'}).join('')+'</dl>':'<p class="mut">Sem datas marcadas.</p>')+'</section></div>'+
     '<section><h2>Notícias que mexem com o Nasdaq</h2><div id="nw"></div></section>';
   var nm={};T.forEach(function(x){nm[x.k]=x.name.replace(/ [AC]$/,'')});news('nw',N?N.bolsa:[],N&&N.updated,{tags:T.map(function(x){return x.k}),names:nm});
