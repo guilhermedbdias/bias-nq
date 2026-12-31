@@ -1,67 +1,45 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escada de strikes · NQ Hub</title><link rel="stylesheet" href="app.css?v=39"><style>
-.esc{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;align-items:start}.esc h3{display:flex;justify-content:space-between;font-size:17px;margin:0 0 6px}
-.esc table{font-size:14.5px}.esc td{padding:3px 8px;border:0;border-bottom:1px solid var(--bg);vertical-align:middle}.esc td.v{width:44%;text-align:right}.esc td.t{font-size:13px;color:var(--mut);white-space:nowrap}.esc tr.w td{font-weight:650}.esc tr.w td.t{color:var(--ink)}
-.esc tr.now td{background:var(--ink);color:var(--bg);font-weight:650;padding-block:2px}#mob{display:none}
-@media(max-width:860px){.esc{grid-template-columns:1fr}.esc>div{display:none}.esc>div.on{display:block}#mob{display:flex}#s2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#s2 button{margin:0;padding:9px 4px;border:1px solid var(--mut)}}</style></head><body data-p="escada">
+<title>Opções · NQ Hub</title><link rel="stylesheet" href="app.css?v=40"><style>
+main{max-width:none}.ct{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.ct label{display:flex;align-items:center;gap:10px;margin:0;flex:0 1 330px;white-space:nowrap}.ct output{color:var(--ink);min-width:58px;font-weight:650}#s1{width:270px}#mob{display:none}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mt section{padding:12px 12px 14px}.mt .sts{gap:10px 20px;margin-bottom:10px}.mt .sts b{font-size:14.5px}.mt h2{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}.mt h2 span{font-size:12.5px;color:var(--mut);font-weight:500}
+.vb{display:flex;align-items:flex-end;gap:3px;height:20px}.vb i{width:7px;border-radius:2px 2px 0 0;background:var(--gam)}.vb i.m{background:var(--neg)}
+.mx{table-layout:fixed;font-size:11.5px}.mx th{padding:4px 2px;text-align:right;font-size:11.5px;font-weight:650;color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0}.mx th small{display:block;color:var(--mut);font-weight:500;font-size:11px}.mx td{border:0;padding:1px 1.5px;text-align:right;height:20px;vertical-align:middle}.mx td:first-child,.mx th:first-child{text-align:left;width:40px;font-weight:600;color:var(--mut)}.mx .q{width:46px;color:var(--mut)}
+.mx i{display:block;font-style:normal;border-radius:4px;padding:0 5px;line-height:18px;white-space:nowrap}.mx tr.w td:first-child{color:var(--ink);font-weight:800}.mx tr.c td:first-child{box-shadow:inset 2px 0 var(--gam);padding-left:6px}.mx tr.p td:first-child{box-shadow:inset 2px 0 var(--neg);padding-left:6px}
+.mx tr.now td{padding:2px 0;border-top:0;text-align:left;width:auto}.mx tr.now span{display:block;background:var(--ink);color:var(--p1);border-radius:4px;padding:0 6px;line-height:18px;font-weight:750}
+@media(max-width:1240px){.mt{grid-template-columns:minmax(0,1fr)}.mt section{display:none}.mt section.on{display:block}#mob{display:flex;width:270px}}@media(max-width:520px){#s1,#mob{width:100%}.ct label{flex:1 1 100%}.mt .sts{grid-template-columns:repeat(3,1fr)}}</style></head><body data-p="escada">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=39"></script><script src="sync.js?v=39"></script>
+<script src="app.js?v=40"></script><script src="terminal.js?v=40"></script><script src="sync.js?v=40"></script>
 <script>
 Promise.all([J('escada.json'),J('hub.json')]).then(function(R){
-  var E=R[0],h=R[1],T_=E.t,N=Object.keys(T_),met='g',sel=null,mob=N[0],YR=31536000000,now=Date.now();tick(h);
-  /* 16:00 de Nova Iorque do dia e, em ms */
-  function fecho(e){var t=Date.parse(e+'T20:00:00Z');return +nyF.format(new Date(t)).slice(0,2)===16?t:t+3600000}
-  var EX=T_[N[0]].exps.filter(function(e){return fecho(e)>now});if(!EX.length)EX=T_[N[0]].exps.slice(-1);sel=EX[0];
-  var t0=Math.min(Math.max(now,Date.parse(E.updated)),fecho(EX[0])-60000);
-  /* exposição de um strike: g = $ por 1% de movimento, v = $ por 1 ponto de volatilidade. Calls contam a favor, puts contra. */
-  function expo(S,K,o,fim,t,min,m){if(!o)return 0;var Y=Math.max(fim-t,min)/YR,s=o[2]/1000*Math.sqrt(Y);if(!(s>0))return 0;var d=(Math.log(S/K)+.034*Y)/s+s/2,f=Math.exp(-d*d/2)/2.5066283,n=o[0]-o[1];
-    return m==='g'?n*f/s*S:-n*100*f*(d-s)/(o[2]/1000)*S*.01}
-  function usa(x){return x.exps.map(function(e,i){return [i,fecho(e),e]}).filter(function(q){return q[1]>t0&&(sel==='*'||q[2]===sel)})}
-  function linhas(n){var x=T_[n],U=usa(x);return x.rows.map(function(r){return [r[0],U.reduce(function(a,u){return a+expo(x.spot,r[0],r[1][u[0]],u[1],t0,10800000,met)},0)/1e6]}).sort(function(a,b){return b[0]-a[0]})}
-  function fm(v){var a=Math.abs(v),s=v<0?'−':'+';return a>=1000?s+nf(a/1000,1)+' mil M$':s+nf(a,a<10?1:0)+' M$'}
-  function col(n){
-    if(!usa(T_[n]).length)return '<div data-n="'+n+'"'+(n===mob?' class="on"':'')+'><h3>'+n+'</h3><p class="mut">Sem preços para este vencimento.</p></div>';
-    var x=T_[n],L=linhas(n),mx=Math.max.apply(0,L.map(function(r){return Math.abs(r[1])}))||1,top=null,cw=null,pw=null,done=false,b='';
-    var i0=L.findIndex(function(r){return r[0]<x.spot}),TT=tot(L);if(i0<0)i0=L.length;
-    L.forEach(function(r){if(!top||Math.abs(r[1])>Math.abs(top[1]))top=r;if(r[0]>x.spot&&r[1]>0&&(!cw||r[1]>cw[1]))cw=r;if(r[0]<x.spot&&r[1]<0&&(!pw||r[1]<pw[1]))pw=r});
-    if(cw&&cw[1]<.1*mx)cw=null;if(pw&&-pw[1]<.1*mx)pw=null;
-    var nv=h.gamma&&h.gamma.niveis;if(n==='QQQ'&&nv){var ach=function(k){return L.filter(function(r){return r[0]===k})[0]||null};cw=ach(nv.ck);pw=ach(nv.pk)}   /* no QQQ, os mesmos níveis da página Gamma */
-    L.slice(Math.max(0,i0-20),i0+20).forEach(function(r){
-      if(!done&&r[0]<x.spot){b+='<tr class="now"><td>'+nf(x.spot,2)+'</td><td></td><td>'+(n==='QQQ'?'NQ '+pt(x.spot*E.f):'')+'</td></tr>';done=true}
-      var g=[];if(met==='g'){if(r===cw)g.push('call wall');if(r===pw)g.push('put wall')}if(r===top)g.push('o maior');
-      b+='<tr'+(g.length?' class="w"':'')+'><td>'+nf(r[0])+(n==='QQQ'?' <span class="mut" style="font-weight:400">'+pt(r[0]*E.f)+'</span>':'')+'</td><td class="v" style="background:color-mix(in srgb,var('+(r[1]<0?'--bear':'--gam')+') '+Math.round(Math.pow(Math.abs(r[1])/mx,.7)*48)+'%,transparent)">'+(Math.abs(r[1])<.05?'':(r[1]<0?'−':'')+nf(Math.abs(r[1]),Math.abs(r[1])<10?1:0))+'</td><td class="t">'+g.join(', ')+'</td></tr>'});
-    return '<div data-n="'+n+'"'+(n===mob?' class="on"':'')+'><h3><span>'+n+'</span><span class="'+(TT<0?'dn':'gm')+'">'+fm(TT)+'</span></h3><table><tbody>'+b+'</tbody></table></div>'}
-  function tot(L){return L.reduce(function(a,r){return a+r[1]},0)}
-  function dd(e){return dday(e,{day:'numeric',month:'short'}).replace('.','')}
-  function seg(id,A,v){return '<div class="btns seg" id="'+id+'" style="margin:0 0 14px">'+A.map(function(a){return '<button type="button" data-v="'+a[0]+'" aria-pressed="'+(a[0]===v)+'"'+(a[0]===v?' class="sel"':'')+'>'+a[1]+'</button>'}).join('')+'</div>'}
-  var TX={g:['Gamma','Quanto os market makers têm de comprar ou vender por cada 1% de movimento. Azul trava o preço, vermelho acelera.'],v:['Vanna','Quanto têm de comprar ou vender se a volatilidade mudar 1 ponto. Azul e vermelho são lados contrários.']};
-  function head(){
-    var V=N.filter(function(n){return usa(T_[n]).length}).map(function(n){return [n,tot(linhas(n))]}),ng=V.filter(function(x){return x[1]<0}).length,q=met==='g'?'Gamma':'Vanna';
-    $('h').textContent=ng===0?q+' positiv'+(met==='g'?'o':'a')+(V.length>1?' em todos':''):ng===V.length?q+' negativ'+(met==='g'?'o':'a')+(V.length>1?' em todos':''):q+' dividid'+(met==='g'?'o':'a');
-    $('l').textContent=met!=='g'?TX.v[1]:ng===0?'O mercado tende a ficar mais preso e a voltar ao meio.':ng===V.length?'Os movimentos tendem a ser mais rápidos e mais longos.':V.map(function(x){return x[0]}).join(', ').replace(/, (\w+)$/,' e $1')+' não dizem o mesmo. O sinal vale menos.'}
-  function mapa(el,W){
-    var x=T_.QQQ||T_[N[0]],U=usa(x),H=W<620?330:400,L=8,Rr=66,B=26,tp=8,f0=fecho(EX[0]),dur=f0-t0;
-    if(dur<1800000){el.innerHTML='<p class="mut">Falta menos de meia hora para o fecho. O mapa volta na próxima sessão.</p>';return}
-    var nx=W<620?20:36,ny=W<620?40:50,lo=x.spot*.98,hi=x.spot*1.02,V=[],mx=1,s='',cw=(W-L-Rr)/nx,ch=(H-B-tp)/ny;
-    for(var i=0;i<nx;i++)for(var j=0;j<ny;j++){var S=hi-(j+.5)*(hi-lo)/ny,t=t0+(i+.5)*dur/nx,v=0;x.rows.forEach(function(r){U.forEach(function(u){v+=expo(S,r[0],r[1][u[0]],u[1],t,2700000,met)})});v/=1e6;V.push([i,j,v,S,t]);mx=Math.max(mx,Math.abs(v))}
-    V.forEach(function(q){var X0=Math.round(L+q[0]*cw),Y0=Math.round(tp+q[1]*ch);s+='<rect x="'+X0+'" y="'+Y0+'" width="'+(Math.round(L+(q[0]+1)*cw)-X0)+'" height="'+(Math.round(tp+(q[1]+1)*ch)-Y0)+'" shape-rendering="crispEdges" fill="var('+(q[2]<0?'--bear':'--gam')+')" opacity="'+(Math.pow(Math.abs(q[2])/mx,.7)*.8).toFixed(3)+'"/>'});
-    var y=function(S){return tp+(hi-S)/(hi-lo)*(H-B-tp)},st=W<620?200:100;
-    for(var p=Math.ceil(lo*E.f/st)*st;p<hi*E.f;p+=st)if(Math.abs(y(p/E.f)-y(x.spot))>12)s+=T(W-Rr+8,y(p/E.f)+4,pt(p));
-    s+=Ln(L,y(x.spot),W-Rr,y(x.spot),'var(--ink)',1.5)+T(W-Rr+8,y(x.spot)+4,pt(x.spot*E.f),'','k b');
-    var last=-99;for(var c=Math.ceil(t0/3600000)*3600000;c<=f0;c+=3600000){var X=L+(c-t0)/dur*(W-L-Rr);if(X-last>(W<620?60:74)&&X<W-Rr-10){s+=T(X,H-6,hm(c),X<20?'start':'middle');last=X}}
-    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+TX[met][0]+' por preço do NQ e por hora até ao fecho">'+s+'</svg><div class="tip"></div>';
-    var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-L)/cw),j=Math.floor((e.clientY-r.top-tp)/ch),q=i>=0&&j>=0&&i<nx&&j<ny?V[i*ny+j]:null;if(!q){tip.style.display='none';return}tipAt(tip,el,e.clientX-r.left,e.clientY-r.top,'NQ '+pt(q[3]*E.f)+' às '+hm(q[4])+'<br><b>'+fm(q[2])+'</b>')};svg.onpointerleave=function(){tip.style.display='none'}}
-  $('app').innerHTML='<h1 id="h"></h1><p class="lead" id="l"></p><p class="n">Opções das '+hm(E.updated)+' de '+dday(lx(E.updated),{day:'numeric',month:'long'})+'. Os contratos em aberto mudam uma vez por dia, de manhã.</p><div id="c1"></div><div id="c2"></div><div id="c3"></div>'+
-    '<section style="margin-top:12px"><h2>Strikes</h2><p class="n" id="u"></p><div class="esc" id="e"></div></section>'+
-    '<section><h2>Até ao fecho</h2><p style="max-width:70ch">O mesmo cálculo do QQQ para cada preço do NQ e cada hora até às '+hm(fecho(EX[0]))+'. Mostra onde o mercado tende a travar (azul) ou a acelerar (vermelho) se lá chegar.</p><div class="chart" id="m"></div></section>'+
-    '<section><h2>O que isto vale</h2><p style="max-width:70ch">No QQQ, a call wall e a put wall são as que fecham na abertura. São testadas todos os dias e os resultados estão em <a class="lnk" href="gamma.html?v=39#zc">Gamma</a>. O SPY, o SPX, a vanna e o mapa ainda não têm teste nenhum: usa-os como contexto, não como entrada. A conta assume que os market makers compram calls e vendem puts. Ninguém de fora sabe se é verdade em cada dia.</p></section>';
-  function up(){
-    $('c1').innerHTML=seg('s1',[['g','Gamma'],['v','Vanna']],met);
-    $('c2').innerHTML=seg('s2',EX.map(function(e,i){return [e,dd(e)]}).concat([['*','Todos']]),sel);
-    $('c3').innerHTML=N.length>1?seg('mob',N.map(function(n){return [n,n]}),mob):'';
-    $('u').textContent=TX[met][1]+' Milhões de dólares.';$('e').innerHTML=N.map(col).join('');head();mapa($('m'),$('m').clientWidth)}
-  $('app').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;var p=b.parentNode.id,v=b.dataset.v;if(p==='s1')met=v;else if(p==='s2')sel=v;else mob=v;up();var n=document.querySelector('#'+p+' [data-v="'+v+'"]');if(n)n.focus({preventScroll:true})};
-  up();onSize($('m'),function(W){mapa($('m'),W)});
+  var E=R[0],h=R[1],O=Opcoes(E,h),mob=O.N[0],cut=0;tick(h);
+  function dias(e){var d=Math.round((Date.parse(e)-Date.parse(lx(Date.now())))/864e5);return d<=0?'hoje':d+' d'}
+  function painel(n){
+    var x=E.t[n],M=O.tabela(n),U=M.U;if(innerWidth<520&&U.length>5){U=M.U=U.slice(0,5);M.L.forEach(function(r){r[1]=r[1].slice(0,5)})}if(!U.length)return '<section class="'+(n===mob?'on':'')+'"><h2>'+n+'</h2><p class="mut">Sem preços para estes vencimentos.</p></section>';
+    var w=O.walls(n),mx=0,top=null,tot=0,col=U.map(function(){return 0});M.L.forEach(function(r){r[1].forEach(function(v,i){tot+=v;col[i]+=v;if(Math.abs(v)>mx){mx=Math.abs(v);top=[r[0],i]}})});
+    tot=O.linhas(n).reduce(function(a,r){return a+r[1]},0);var lim=mx*Math.pow(cut/100,2),mc=Math.max.apply(0,col.map(Math.abs))||1,q=n==='QQQ',i0=M.L.findIndex(function(r){return r[0]<x.spot});if(i0<0)i0=M.L.length;
+    var s='<section class="'+(n===mob?'on':'')+'"><h2>'+n+'<span>'+nf(x.spot,2)+(q?' · NQ '+pt(x.spot*E.f):'')+'</span></h2><div class="sts">'+
+      [[MET[O.met][0]+' total','<b class="'+(tot<0?'':'up')+'">'+(tot<0?'−':'+')+(Math.abs(tot)>=1000?nf(Math.abs(tot)/1000,1)+' mil M$':nf(Math.abs(tot))+' M$')+'</b>'],['Zero gamma','<b>'+(w.z?q?pt(w.z*E.f):nf(w.z,n==='SPX'?0:1):'fora')+'</b>'],['O maior','<b>'+nf(top[0])+'</b> '],['Call wall','<b class="up">'+(w.c?nf(w.c):'não há')+'</b>'],['Put wall','<b>'+(w.p?nf(w.p):'não há')+'</b>'],['Por dia','<div class="vb">'+col.map(function(v){return '<i class="'+(v<0?'m':'')+'" style="height:'+Math.max(2,Math.abs(v)/mc*20)+'px"></i>'}).join('')+'</div>']].map(function(c){return '<div><span>'+c[0]+'</span>'+c[1]+'</div>'}).join('')+'</div>';
+    s+='<table class="mx"><thead><tr><th>Strike</th>'+(q?'<th class="q">NQ</th>':'')+U.map(function(u,i){return '<th class="u'+(i+1)+'">'+ddc(u[2])+'<small>'+dias(u[2])+'</small></th>'}).join('')+'</tr></thead><tbody>';
+    var feito=false,agora='<tr class="now"><td colspan="'+(U.length+1+(q?1:0))+'"><span>'+nf(x.spot,2)+(q?' · NQ '+pt(x.spot*E.f):'')+'</span></td></tr>';
+    M.L.forEach(function(r){if(!feito&&r[0]<x.spot){s+=agora;feito=true}
+      s+='<tr class="'+(r[0]===w.c?'w c':r[0]===w.p?'w p':'')+'"><td>'+nf(r[0])+'</td>'+(q?'<td class="q">'+pt(r[0]*E.f)+'</td>':'')+r[1].map(function(v,i){return '<td class="u'+(i+1)+'">'+(Math.abs(v)<lim||Math.abs(v)<.05?'':'<i style="'+cel(v,mx,top[0]===r[0]&&top[1]===i)+'">'+celv(v)+'</i>')+'</td>'}).join('')+'</tr>'});
+    return s+(feito?'':agora)+'</tbody></table></section>'}
+  function cab(){var V=O.N.map(function(n){return [n,O.linhas(n,'*','g').reduce(function(a,r){return a+r[1]},0)]}),ng=V.filter(function(v){return v[1]<0}).length;
+    $('h').textContent=ng===0?'Gamma positivo nos três':ng===V.length?'Gamma negativo nos três':'Gamma dividido';
+    $('l').textContent=ng===0?'O mercado tende a ficar mais preso e a voltar ao meio.':ng===V.length?'Os movimentos tendem a ser mais rápidos e mais longos.':V.map(function(v){return v[0]+(v[1]<0?' negativo':' positivo')}).join(', ')+'. Não dizem o mesmo, por isso o sinal vale menos.'}
+  function up(){$('m').innerHTML=O.N.map(painel).join('');$('u').textContent=MET[O.met][0]+' em milhões de dólares '+MET[O.met][1]+'. '+MET[O.met][2]+' Amarelo é o maior de todos.'}
+  function mapa(){var el=$('map'),W=el.clientWidth;if(W<150)return;var sp=E.t[O.N[0]].spot*E.f,lo=sp*.98,hi=sp*1.02,H=W<620?330:420,g=58,B=24,w=W-g,t1=O.fecho(O.ex[0]),s='';if(t1-O.t0<1800000){el.innerHTML='<p class="mut">Falta menos de meia hora para o fecho. O mapa volta na próxima sessão.</p>';return}
+    var M=O.mapa(lo,hi,t1,w,H-B,O.met),y=function(v){return (hi-v)/(hi-lo)*(H-B)},st=W<620?200:100;s='<image href="'+M.url+'" width="'+w+'" height="'+(H-B)+'" preserveAspectRatio="none"/>';
+    for(var p=Math.ceil(lo/st)*st;p<hi;p+=st)if(Math.abs(y(p)-y(sp))>14)s+=T(W,y(p)+4,pt(p),'end');[[h.gamma&&h.gamma.niveis&&h.gamma.niveis.cw,'Call wall'],[h.gamma&&h.gamma.niveis&&h.gamma.niveis.pw,'Put wall'],[h.gamma&&h.gamma.niveis&&h.gamma.niveis.zg,'Zero gamma']].forEach(function(l){if(l[0]>lo&&l[0]<hi)s+=Ln(0,y(l[0]),w,y(l[0]),'var(--ink)',1,' stroke-dasharray="1.5 4"')+pilula(w-4,y(l[0]),l[1],'var(--ink)','var(--p1)',l[1].length*6.1+12)});
+    s+=Ln(0,y(sp),w,y(sp),'var(--ink)',1.5)+'<text x="'+W+'" y="'+(y(sp)+4)+'" text-anchor="end" class="k b">'+pt(sp)+'</text>';var last=-99;for(var c=Math.ceil(O.t0/36e5)*36e5;c<=t1;c+=36e5){var X=(c-O.t0)/(t1-O.t0)*w;if(X-last>66&&X<w-14&&X>16){s+=T(X,H-6,hm(c),'middle');last=X}}
+    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+MET[O.met==='d'?'g':O.met][0]+' por preço do NQ e por hora até ao fecho">'+s+'</svg><div class="tip"></div>';var svg=el.firstChild,tip=el.lastChild;
+    svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top;if(a>w||b>H-B){tip.style.display='none';return}var v=M.em(a/w*(M.W-1),b/(H-B)*(M.H-1));tipAt(tip,el,a,b,'NQ '+pt(hi-b/(H-B)*(hi-lo))+' às '+hm(O.t0+a/w*(t1-O.t0))+'<br><b>'+(v<0?'−':'+')+nf(Math.abs(v))+' M$</b>')};svg.onpointerleave=function(){tip.style.display='none'}}
+  $('app').innerHTML='<h1 id="h"></h1><p class="lead" id="l"></p><div class="ct">'+segB('s1',[['g','Gamma'],['v','Vanna'],['d','Delta']],O.met)+(O.N.length>1?segB('mob',O.N.map(function(n){return [n,n]}),mob):'')+'<label>Esconder os pequenos<input type="range" id="cut" min="0" max="80" value="0"></label></div>'+
+    '<div class="mt" id="m"></div><p class="n" id="u" style="margin:10px 2px 14px"></p>'+
+    '<section><h2>Até ao fecho</h2><p class="mut" style="max-width:80ch">O mesmo cálculo no QQQ para cada preço do NQ e cada hora até às '+hm(O.fecho(O.ex[0]))+'. Onde está azul o preço tende a travar, onde está cinzento tende a acelerar.</p><div class="chart" id="map"></div></section>'+
+    '<details><summary>O que isto vale</summary><p>As opções são das '+hm(E.updated)+' de '+dday(lx(E.updated),{day:'numeric',month:'long'})+'. Os contratos em aberto mudam uma vez por dia, de manhã. Aqui só entram os vencimentos da tabela. A página Gamma junta o NDX e mais vencimentos, por isso o sinal pode não ser o mesmo.</p><p>No QQQ, a call wall e a put wall são as que fecham na abertura. São testadas todos os dias e os resultados estão em <a class="lnk" href="gamma.html?v=40#zc">Gamma</a>. O SPY, o SPX, a vanna, o delta e o mapa ainda não têm teste nenhum: usa-os como contexto, não como entrada.</p><p>A conta assume que os market makers compram calls e vendem puts. Ninguém de fora sabe se é verdade em cada dia.</p></details>';
+  segOn($('app'),function(id,v){if(id==='s1'){O.met=v;mapa()}else mob=v;up()});$('cut').oninput=function(){cut=+this.value;up()};
+  cab();up();onSize($('map'),mapa);window.addEventListener('tema',mapa);
 }).catch(fail);
 </script></body></html>

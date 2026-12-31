@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfico · NQ Hub</title><link rel="stylesheet" href="app.css?v=40"><style>
+main{max-width:none}.et{display:flex;justify-content:space-between;align-items:center;gap:10px 28px;flex-wrap:wrap;margin:0 0 14px}#vs{width:300px}.lc{display:flex}.ls{flex:1;overflow-x:auto;scrollbar-width:none}.ls::-webkit-scrollbar{display:none}
+#ch text.q{paint-order:stroke;stroke:var(--p1);stroke-width:4px;stroke-linejoin:round}@media(max-width:520px){#vs{width:100%}}</style></head><body data-p="estrutura">
+<main id="app"><p class="n">A carregar os dados…</p></main>
+<script src="app.js?v=40"></script><script src="terminal.js?v=40"></script><script src="sync.js?v=40"></script>
+<script>
+var NOME={linha:'Linha',semana:'Semana',mes:'Mês'},VELA={mes:'1 hora',semana:'15 minutos'};
+function dir(l){return l>0?'alta':l<0?'baixa':'por definir'}
+function lugar(p){return p<0?'por baixo do range':p>100?'por cima do range':p<33?'no fundo do range':p>67?'no topo do range':'a meio do range'}
+function vira(v,k){return v.lado&&v.prot?'Vira para '+(v.lado>0?'baixa':'alta')+' se uma vela de '+VELA[k]+' fechar '+(v.lado>0?'abaixo':'acima')+' de '+nf(v.prot[1],2)+'.':'Ainda não há uma quebra clara.'}
+/* pontos do perfil: sempre os mesmos para os mesmos dados */
+function sorte(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function grafico(el,get){
+  function draw(W){
+    var o=get(),v=o.v,sm=W<620,H=sm?500:620,gut=sm?98:136,pf=sm?66:Math.min(210,W*.17),med=sm?26:58,top=30,bot=26,pw=W-gut-pf-med,xr=W-gut,B0=v.bars,n0=B0.length,st0=pw/n0,k=Math.max(1,Math.ceil((sm?1.75:2.1)/st0)),B=junta(B0,k),st=st0*k,G=o.g||{},va=v.va,s='';
+    var hi=Math.max(v.hi[1],o.px),lo=Math.min(v.lo[1],o.px),am=hi-lo;
+    [G.cw,G.pw,G.zg].forEach(function(g){if(g&&g>lo-am*.3&&g<hi+am*.3){hi=Math.max(hi,g);lo=Math.min(lo,g)}});
+    v.canais.forEach(function(c){hi=Math.max(hi,Math.min(c[2],hi+am*.06),Math.min(c[3],hi+am*.06));lo=Math.min(lo,Math.max(c[4],lo-am*.06),Math.max(c[5],lo-am*.06))});
+    var pad=(hi-lo)*.03;hi+=pad;lo-=pad;
+    var y=function(p){return top+(hi-p)/(hi-lo)*(H-top-bot)},x=function(i){return (i+.5)*st0},dentro=function(p){return p<=hi&&p>=lo};
+    /* eixo dos dias */
+    var ult='',lx0=-99;B0.forEach(function(q,i){var d=new Date((q[0]+21600)*1000).toLocaleDateString('sv-SE',{timeZone:'America/New_York'});if(d!==ult){ult=d;if(i&&x(i)-lx0>(sm?34:42)){s+=Ln(x(i)-st0/2,top,x(i)-st0/2,H-bot,'var(--line)')+T(x(i)-st0/2+3,H-8,+d.slice(8)+(+d.slice(8)<8||lx0<0?' '+new Date(d+'T12:00').toLocaleDateString('pt-PT',{month:'short'}).replace('.',''):''));lx0=x(i)}}});
+    /* zona de valor e rotação */
+    if(va){s+='<rect x="0" y="'+y(va.vah)+'" width="'+xr+'" height="'+(y(va.val)-y(va.vah))+'" fill="var(--gam)" opacity=".06"/>'}
+    /* canais */
+    v.canais.forEach(function(c){var a=x(c[0]),b=x(c[1]);s+='<path d="M'+a+' '+y(c[2])+'L'+b+' '+y(c[3])+'V'+y(c[5])+'L'+a+' '+y(c[4])+'Z" fill="var(--ink)" opacity=".045"/>'+Ln(a,y(c[2]),b,y(c[3]),c[6]>0?'var(--gam)':'var(--ink)',1,' opacity=".75"')+Ln(a,y(c[4]),b,y(c[5]),c[6]>0?'var(--gam)':'var(--ink)',1,' opacity=".75"')});
+    /* níveis para a direita */
+    var lab=[],niv=function(p,nome,c,de,tr,w){if(p==null||!dentro(p))return;var j=lab.filter(function(l){return Math.abs(l.v-p)<.6})[0];if(j){if(j.n.indexOf(nome)<0)j.n+=' · '+nome;return}s+=Ln(de==null?0:x(de),y(p),xr,y(p),c,w||1,tr?' stroke-dasharray="'+tr+'"':'');lab.push({v:p,y:y(p),n:nome,c:c})};
+    niv(v.hi[1],'range high','var(--ink)',v.hi[0]);niv(v.lo[1],'range low','var(--ink)',v.lo[0]);
+    if(v.lado&&v.prot)niv(v.prot[1],'protegido','var(--ink)',v.prot[0],'5 4');
+    niv(G.cw,'call wall','var(--gam)');niv(G.pw,'put wall','var(--gam)');niv(G.zg,'zero gamma','var(--gam)',null,'5 4');
+    if(va){niv(va.vah,'VAH','var(--gam)',n0-1);niv(va.poc,'POC','var(--gam)',n0-1);niv(va.val,'VAL','var(--gam)',n0-1)}
+    v.int.forEach(function(q){if(q&&!(v.prot&&q[1]===v.prot[1]))niv(q[1],'interno','var(--mut)',q[0],'2 3')});
+    /* velas */
+    var bw=Math.max(1,st*.58);
+    var d1='',d2='',r1='',r2='';B.forEach(function(q,i){var X=(i+.5)*st,u=q[4]>=q[1],a=y(Math.max(q[1],q[4])),b=Math.max(y(Math.min(q[1],q[4])),a+1),w='M'+X.toFixed(1)+' '+y(q[2]).toFixed(1)+'V'+y(q[3]).toFixed(1),c='M'+(X-bw/2).toFixed(1)+' '+a.toFixed(1)+'h'+bw.toFixed(1)+'V'+b.toFixed(1)+'h-'+bw.toFixed(1)+'Z';if(u){d1+=w;r1+=c}else{d2+=w;r2+=c}});
+    s+='<path d="'+d2+'" stroke="var(--ink)" stroke-width="1" opacity=".8"/><path d="'+r2+'" fill="var(--ink)" opacity=".8"/><path d="'+d1+'" stroke="var(--gam)" stroke-width="1"/><path d="'+r1+'" fill="var(--gam)"/>';
+    /* perfil em pontos */
+    var F=v.perfil,rnd=sorte(7),p1='',p2='',alt=y(0)-y(F.passo);
+    F.f.forEach(function(f){var m=f[0]+F.passo/2,l=f[1]/100*pf,n=Math.round(f[1]/100*(sm?30:64))+1,z='';for(var i=0;i<n;i++){var t=1-Math.pow(rnd(),1.7);z+='M'+(xr-4-l*t).toFixed(1)+' '+(y(m)+(rnd()-.5)*alt).toFixed(1)+'h.01'}if(va&&m>=va.val&&m<=va.vah)p1+=z;else p2+=z});
+    s+='<g fill="none" stroke-linecap="round" stroke-width="'+(sm?1.9:2.3)+'"><path d="'+p2+'" stroke="var(--ink)" opacity=".7"/><path d="'+p1+'" stroke="var(--gam)"/></g>';
+    /* seta da rotação */
+    if(va){var ax=pw+med*.5,a=y(va.vah),b=y(va.val);s+=Ln(ax,b-1,ax,a+1,'var(--ink)')+'<path d="M'+(ax-3.5)+' '+(a+7)+'L'+ax+' '+(a+1)+'L'+(ax+3.5)+' '+(a+7)+'M'+(ax-3.5)+' '+(b-7)+'L'+ax+' '+(b-1)+'L'+(ax+3.5)+' '+(b-7)+'" fill="none" stroke="var(--ink)"/>'}
+    /* etiquetas no desenho */
+    var oc=[],et=function(i,p,t,cima,meio){var X=x(i),w=t.length*6.6+6,Y=y(p)+(cima?-8:17);X=Math.max(w/2,Math.min(X,pw+med-w/2));for(var z=0;z<6;z++){if(!oc.some(function(q){return Math.abs(q[0]-X)<(q[2]+w)/2&&Math.abs(q[1]-Y)<14}))break;Y+=cima?-14:14}Y=Math.max(12,Math.min(Y,H-bot-2));oc.push([X,Y,w]);s+='<text x="'+X+'" y="'+Y+'" text-anchor="middle" class="k q'+(meio?'':' b')+'">'+t+'</text>'};
+    et(v.hi[0],v.hi[1],'range high',1);et(v.lo[0],v.lo[1],'range low',0);
+    v.int.forEach(function(q){if(q&&!(v.prot&&q[1]===v.prot[1]))et(q[0],q[1],'interno',q[2]>0,1)});
+    if(v.lado&&v.prot)et(v.prot[0],v.prot[1],'protegido',v.lado<0,1);
+    if(v.bos){var b0=v.bos;s+=Ln(x(b0.de),y(b0.v),x(b0.i),y(b0.v),b0.lado>0?'var(--gam)':'var(--ink)',1.5);et((b0.de+b0.i)/2,b0.v,'BOS',b0.lado>0)}
+    [v.hi,v.lo].concat(v.int).forEach(function(q){if(q)s+='<circle cx="'+x(q[0])+'" cy="'+y(q[1])+'" r="2.6" fill="var(--bg)" stroke="var(--ink)"/>'});
+    if(va)et(((pw+med*.5)/st0)-.5,va.vah,pt(va.vah-va.val),1);
+    /* preço */
+    var yp=y(o.px);s+=Ln(x(n0-1),yp,xr,yp,'var(--ink)',1,' stroke-dasharray="2 3"')+'<circle cx="'+x(n0-1)+'" cy="'+yp+'" r="7" fill="none" stroke="var(--ink)" opacity=".5"/><circle cx="'+x(n0-1)+'" cy="'+yp+'" r="4" fill="var(--ink)" stroke="var(--bg)"/>';
+    lab.push({v:o.px,y:yp,px:1});lab.sort(function(a,b){return a.y-b.y});
+    var g=sm?18:19,i;for(i=0;i<lab.length;i++)lab[i].q=lab[i].y;
+    for(var it=0;it<80;it++)for(i=1;i<lab.length;i++){var ov=g-(lab[i].q-lab[i-1].q);if(ov>0){lab[i].q+=ov/2;lab[i-1].q-=ov/2}}
+    for(i=0;i<lab.length;i++)lab[i].q=Math.max(lab[i].q,10+i*g);for(i=lab.length-1;i>=0;i--)lab[i].q=Math.min(lab[i].q,H-8-(lab.length-1-i)*g);
+    lab.forEach(function(l){var X=xr+10;s+='<path d="M'+xr+' '+l.y+'L'+(X-2)+' '+l.q+'" stroke="'+(l.c||'var(--ink)')+'" fill="none"/>';
+      if(l.px)s+='<rect x="'+(X-2)+'" y="'+(l.q-8.5)+'" width="'+(sm?47:62)+'" height="17" rx="2" fill="var(--ink)"/><text x="'+(X+2)+'" y="'+(l.q+4.5)+'" style="fill:var(--bg);font-weight:650">'+nf(l.v,sm?0:2)+'</text>';
+      else{var nm=sm?l.n.split(' · ')[0]:l.n;nm=sm?({'range high':'high','range low':'low','zero gamma':'zero g.','protegido':'proteg.'})[nm]||nm:nm;s+=T(X,l.q+4.5,pt(l.v),'','k')+'<text x="'+(X+42)+'" y="'+(l.q+4.5)+'"'+(l.c==='var(--gam)'?' style="fill:var(--gam)"':'')+'>'+nm+'</text>'}});
+    s+='<g id="cr"></g>';
+    el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Estrutura do NQ, '+NOME[o.k].toLowerCase()+', com canais, zona de valor e perfil de volume">'+s+'</svg><div class="tip"></div>';
+    var svg=el.firstChild,tip=el.lastChild,cr=svg.querySelector('#cr');
+    svg.onpointermove=function(e){var r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,p=hi-(my-top)/(H-top-bot)*(hi-lo);if(mx>xr||my<top||my>H-bot){svg.onpointerleave();return}
+      var h='<b>'+pt(p)+'</b> ('+sgn(p-o.px)+' pts)';
+      if(mx<pw){var j=Math.min(B.length-1,Math.max(0,Math.floor(mx/st))),q=B[j],t=q[0]*1000;cr.innerHTML=Ln((j+.5)*st,top,(j+.5)*st,H-bot,'var(--mut)');h+='<br>'+new Date(t).toLocaleDateString('pt-PT',{day:'numeric',month:'short',timeZone:'Europe/Lisbon'})+', '+hm(t)+'<br>Máx. '+pt(q[2])+' · Mín. '+pt(q[3])}
+      else{cr.innerHTML='';var f=F.f.filter(function(f){return p>=f[0]&&p<f[0]+F.passo})[0];if(f)h+='<br>Volume: '+f[1]+'% do POC'}
+      cr.innerHTML+=Ln(0,my,xr,my,'var(--mut)');tipAt(tip,el,mx,my,h)};
+    svg.onpointerleave=function(){tip.style.display='none';cr.innerHTML=''}}
+  onSize(el,draw);return function(){draw(el.clientWidth)}}
+/* quadro maior: só os swings de 60 dias */
+function quadro(el,m,px){onSize(el,function(W){var Z=m.zz,H=190,top=16,bot=22,gut=62,P=Z.map(function(z){return z[1]}),hi=Math.max.apply(0,P),lo=Math.min.apply(0,P),t0=Z[0][0],t1=Z[Z.length-1][0],x=function(t){return 4+(t-t0)/(t1-t0)*(W-gut-10)},y=function(p){return top+(hi-p)/(hi-lo)*(H-top-bot)},s='';
+  if(m.prot&&m.lado)s+=Ln(x(m.prot[0]),y(m.prot[1]),W-gut,y(m.prot[1]),'var(--ink)',1,' stroke-dasharray="5 4"')+T(W-gut+6,y(m.prot[1])+4,pt(m.prot[1]),'','k');
+  if(m.bos)s+=Ln(x(m.bos.t)-46,y(m.bos.v),x(m.bos.t)+8,y(m.bos.v),'var(--gam)',1.5)+T(x(m.bos.t)-50,y(m.bos.v)+4,'BOS','end','k b');
+  s+='<path d="'+Z.map(function(z,i){return (i?'L':'M')+x(z[0]).toFixed(1)+' '+y(z[1]).toFixed(1)}).join('')+'" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/><circle cx="'+x(t1)+'" cy="'+y(Z[Z.length-1][1])+'" r="4" fill="var(--ink)" stroke="var(--bg)"/>'+(m.prot&&Math.abs(y(m.prot[1])-y(px))<15?'':T(W-gut+6,y(px)+4,pt(px),'','k b'));
+  s+=T(4,H-4,new Date(t0*1000).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}))+T(W-gut,H-4,new Date(t1*1000).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}),'end');
+  el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Swings do NQ nos últimos 60 dias">'+s+'</svg>'})}
+Promise.all([J('estrutura.json'),J('hub.json')]).then(function(R){
+  var e=R[0],h=R[1],g=h.gamma,n=g&&g.niveis,G=n?{cw:n.cw,pw:n.pw,zg:n.zg}:g?{cw:g.all.call_wall,pw:g.all.put_wall,zg:g.all.zero}:null,px=Math.abs(Date.parse(h.updated)-Date.parse(e.updated))<36e5?h.px:e.px,M=e.v.mes,S=e.v.semana,K='linha';tick(h);
+  try{K=NOME[localStorage.getItem('nqestr')]?localStorage.getItem('nqestr'):'linha'}catch(x){}
+  var pos=function(v){return Math.round((px-v.lo[1])/(v.hi[1]-v.lo[1])*100)},pm=pos(M);
+  var KY={linha:[['--gam','Consolidações, canais e curvas'],['--ink','Liquidez: a linha acaba quando é tirada'],['--zona','Zona do extremo, até o preço fechar para lá'],['--mut','Ásia']],o:[['--gam','Sobe, ou dentro da zona de valor'],['--ink','Desce, ou fora dela']]};
+  $('app').innerHTML='<h1>'+(M.lado===S.lado?'Estrutura '+(M.lado?'de '+dir(M.lado):'por definir')+' no mês e na semana':'Mês em '+dir(M.lado)+', semana em '+dir(S.lado))+'</h1><p class="lead">O preço está '+lugar(pm)+' do mês. '+vira(M,'mes')+'</p>'+
+   '<section><div class="et">'+segB('vs',Object.keys(NOME).map(function(k){return [k,NOME[k]]}),K)+'<p class="key" style="margin:0" id="ky"></p></div><div class="sts" id="cab"></div><div class="chart" id="ch"></div><div class="chart" id="cl"></div></section>'+
+   (G?'<section><h2>Gamma nos preços do NQ</h2><div class="sts" style="margin:0">'+
+     [['Lado',G.zg?px>G.zg?'Positivo':'Negativo':'',G.zg?'':'','up'],['Call wall',G.cw?pt(G.cw):'não há',n&&n.ck?'QQQ '+n.ck:''],['Put wall',G.pw?pt(G.pw):'não há',n&&n.pk?'QQQ '+n.pk:''],['Zero gamma',G.zg?pt(G.zg):'não há',''],e.op?['Max pain',pt(e.op.pain),'QQQ '+e.op.pk]:null,['Gamma total',(g.all.net>0?'+':'−')+nf(Math.abs(g.all.net))+' M$','NDX e QQQ'],e.op&&e.op.pcr?['Puts por call',nf(e.op.pcr,2),'em aberto']:null,g.atm?['Volatilidade',nf(g.atm,1)+'%','opções de '+ddc(g.exp)]:null,['Feito às',hm(g.updated),ddc(lx(g.updated))]].filter(function(c){return c&&c[1]}).map(function(c){return '<div><span>'+c[0]+'</span><b>'+esc(c[1])+'</b><small>'+esc(c[2])+'</small></div>'}).join('')+'</div>'+(n&&!n.fixo?'<p class="n" style="margin:12px 0 0">As walls ainda são provisórias. Fecham às '+h.open+' de Lisboa.</p>':'')+'</section>':'')+
+   '<div class="half"><section><h2>60 dias em '+dir(e.maior.lado)+'</h2><div class="chart" id="qm"></div></section>'+
+   '<section><h2>Como ler</h2><dl><div><dt>BOS</dt><dd>Uma vela fechou para lá do último topo ou fundo, a favor da estrutura.</dd></div><div><dt>Protegido</dt><dd>O extremo de onde saiu esse BOS. Enquanto não fechar para lá dele, a estrutura mantém-se.</dd></div><div><dt>Liquidez</dt><dd>Topos e fundos por tirar. Os que têm preço à direita ainda lá estão.</dd></div><div><dt>Rotação</dt><dd>Os pontos entre o VAL e o VAH, onde se fez 70% do volume.</dd></div></dl></section></div>'+
+   '<details><summary>Como é feito</summary><p>A linha são fechos de 15 minutos de 7 sessões. O programa procura sozinho as consolidações, as curvas e os canais e encosta-lhes as linhas, sem cortar nenhum fecho. Pode não marcar o mesmo que tu.</p><p>O mês são 20 sessões com velas de 1 hora e a semana são 5 com velas de 15 minutos. Só conta como topo ou fundo o que andou pelo menos '+pt(e.R*.85)+' pontos no mês e '+pt(e.R*.32)+' na semana.</p><p>Serve para te situares. Não medi se estes desenhos dão vantagem sobre o acaso.</p></details>';
+  var des=grafico($('ch'),function(){return {v:e.v[K==='linha'?'semana':K],g:G,px:px,k:K==='linha'?'semana':K}}),dl=linhaChart($('cl'),function(){return {linha:e.linha,px:px}});
+  function mostra(){var li=K==='linha',v=e.v[li?'semana':K],p=pos(v),lq=e.linha.liq.filter(function(q){return q[2]==null}),ac=lq.filter(function(q){return q[1]>px}).sort(function(a,b){return a[1]-b[1]})[0],ab=lq.filter(function(q){return q[1]<px}).sort(function(a,b){return b[1]-a[1]})[0];
+    $('ch').hidden=li;$('cl').hidden=!li;$('ky').innerHTML=KY[li?'linha':'o'].map(function(c){return '<span><i style="background:var('+c[0]+')"></i>'+c[1]+'</span>'}).join('');
+    $('cab').innerHTML=(li?[['Preço',nf(px,2),hm(h.px_t)],['Liquidez por cima',ac?pt(ac[1]):'não há',ac?sgn(ac[1]-px)+' pts':''],['Liquidez por baixo',ab?pt(ab[1]):'não há',ab?sgn(ab[1]-px)+' pts':'']]:[['Preço',nf(px,2),hm(h.px_t)],['Estrutura',cap(dir(v.lado)),v.bos?'BOS a '+new Date(v.bos.t*1000).toLocaleDateString('pt-PT',{day:'numeric',month:'short'}):''],['Rotação',v.va?pt(v.va.vah-v.va.val):'','pontos'],['No range',p+'%',p<33?'perto do low':p>67?'perto do high':'a meio, sem trade']]).map(function(c){return '<div><span>'+c[0]+'</span><b>'+c[1]+'</b><small>'+c[2]+'</small></div>'}).join('')}
+  segOn($('vs'),function(id,k){K=k;try{localStorage.setItem('nqestr',k)}catch(x){}mostra();(k==='linha'?dl:des)()});
+  mostra();quadro($('qm'),e.maior,px);
+}).catch(fail);
+</script></body></html>

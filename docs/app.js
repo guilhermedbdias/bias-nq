@@ -1,5 +1,6 @@
 /* NQ Hub · partes comuns a todas as páginas */
-var MENU=[['NQ',[['index','Hoje'],['zonas','Zonas'],['gamma','Gamma'],['escada','Escada'],['mercado','Mercado']]],['Preparar',[['tda','TDA'],['modelo','Modelo'],['ciclos','Ciclos AMD'],['et','ET'],['quando','Quando mexe'],['highlow','Horas do high e low'],['allstrat','ALL STRAT'],['plano','Plano'],['risco','Risco']]],['Registo',[['journal','Journal'],['recap','Semana']]],['Cripto',[['cripto','Preços e notícias'],['mesa','Mesa'],['robo','Robô']]],['Ferramentas',[['indicadores','Indicadores'],['verificar','Verificar resultados'],['metodo','Método']]]];
+var MENU=[['Mercado',[['index','Hoje'],['estrutura','Gráfico'],['escada','Opções'],['gamma','Gamma'],['zonas','Zonas'],['mercado','Mercado']]],['Preparar',[['plano','Plano'],['critica','Crítica'],['tda','TDA'],['quando','Quando mexe'],['highlow','Horas do high e low'],['risco','Risco']]],['Método',[['modelo','Modelo'],['allstrat','ALL STRAT'],['ciclos','Ciclos AMD'],['et','ET']]],['Registo',[['journal','Journal'],['recap','Semana']]],['Cripto',[['cripto','Preços e notícias'],['mesa','Mesa'],['robo','Robô']]],['Ajustes',[['indicadores','Indicadores'],['verificar','Verificar resultados'],['metodo','Como é feito']]]];
+var ICON=['<path d="M6 4v3m0 7v3M14 3v3m0 6v3"/><rect x="4" y="7" width="4" height="7" rx="1"/><rect x="12" y="6" width="4" height="6" rx="1"/>','<rect x="4" y="3.5" width="12" height="14" rx="2"/><path d="M7.5 8.5l1.5 1.5 3.5-3.5M7.5 13.5h5"/>','<path d="M2.5 14.5l4-6 3.5 4L14 5l3.5 5"/><path d="M2.5 17.500h15"/>','<rect x="3" y="4.500" width="14" height="12.5" rx="2"/><path d="M3 8.500h14M7 2.800v3M13 2.800v3"/>','<circle cx="10" cy="10" r="7"/><path d="M8 6.800h3.200a1.600 1.600 0 010 3.200H8zm0 3.200h3.700a1.600 1.600 0 010 3.200H8zM9.800 5.300v1.500m0 6.400v1.500"/>','<path d="M3 6h8m4 0h2M3 14h2m4 0h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'];
 var PAGE=document.body.dataset.p;
 var SHORT={ONH:'ONH',ONL:'ONL',HOD:'Máx. hoje',LOD:'Mín. hoje',ASH:'Ásia máx.',ASL:'Ásia mín.',LOH:'Londres máx.',LOL:'Londres mín.',PDH:'PDH',PDL:'PDL',PDC:'Fecho',POC:'POC',VAH:'VAH',VAL:'VAL',PWH:'PWH',PWL:'PWL',H5:'Máx. 5d',L5:'Mín. 5d',H20:'Máx. 20d',L20:'Mín. 20d',WOPEN:'Ab. semana',DOPEN:'Abertura',MOPEN:'00h NY',CW:'Call wall',PW:'Put wall',ZG:'Zero gamma',GX:'Gamma'};
 var LONG={ONH:'máximo overnight',ONL:'mínimo overnight',HOD:'máximo da sessão',LOD:'mínimo da sessão',PDH:'PDH',PDL:'PDL',PWH:'PWH',PWL:'PWL',ASH:'máximo da Ásia',ASL:'mínimo da Ásia',LOH:'máximo de Londres',LOL:'mínimo de Londres',H5:'máximo de 5 dias',L5:'mínimo de 5 dias',H20:'máximo de 20 dias',L20:'mínimo de 20 dias'};
@@ -18,36 +19,29 @@ function J(f){return fetch('data/'+f+'?'+Math.floor(Date.now()/60000)).then(func
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WEIGHT.indexOf(b)}).map(function(x){return SHORT[x]||x});return o.filter(function(x,i){return o.indexOf(x)===i})}
 
-/* menu à esquerda, cabeçalho e rodapé */
+/* tema, grupos, páginas do grupo, preço em cima e rodapé */
 (function(){
-  var R=document.documentElement,wide=matchMedia('(min-width:1000px)'),K='nqmenu',get=function(){try{return localStorage.getItem(K)}catch(e){return null}};
-  var ic='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>';
-  var hd=document.createElement('div');hd.className='head';
-  hd.innerHTML='<header class="bar"><button class="mb" id="mb" type="button" aria-controls="side" aria-label="Menu">'+ic+'</button><a class="logo" href="index.html?v=39">NQ Hub</a><span class="tick" id="tick"></span></header>';
-  document.body.insertBefore(hd,document.body.firstChild);
-  var sd=document.createElement('aside');sd.className='side';sd.id='side';
-  sd.innerHTML='<div class="sh"><a class="logo" href="index.html?v=39">NQ Hub</a><button class="mb" id="mx" type="button" aria-label="Fechar o menu">'+ic+'</button></div><nav aria-label="Páginas">'+MENU.map(function(g){return '<div class="sg"><p>'+g[0]+'</p>'+g[1].map(function(p){return '<a href="'+p[0]+'.html?v=39"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join('')+'</div>'}).join('')+'</nav>';
-  document.body.insertBefore(sd,document.body.firstChild);
-  var sc=document.createElement('div');sc.className='scrim';document.body.appendChild(sc);
-  var ft=document.createElement('footer');
-  ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';
-  document.body.appendChild(ft);
-  var mb=$('mb'),open=function(){return R.classList.contains('menu')};
-  function set(v,user){R.classList.toggle('menu',v);sd.inert=!v;mb.setAttribute('aria-expanded',v);sc.hidden=wide.matches;if(user&&wide.matches)try{localStorage.setItem(K,v?'1':'0')}catch(e){}
-    if(user){if(v)(sd.querySelector('.on')||sd.querySelector('a')).focus({preventScroll:true});else mb.focus({preventScroll:true})}}
-  mb.onclick=function(){set(!open(),true)};$('mx').onclick=sc.onclick=function(){set(false,true)};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open()&&!wide.matches)set(false,true)});
-  var ini=function(){set(wide.matches&&get()!=='0')};wide.addEventListener('change',ini);ini();
-  requestAnimationFrame(function(){requestAnimationFrame(function(){R.classList.add('mov')})});
+  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=40'};
+  try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}
+  var gi=0;MENU.forEach(function(g,i){if(g[1].some(function(p){return p[0]===PAGE}))gi=i});
+  add('nav','rail',MENU.map(function(g,i){return '<a href="'+url(g[1][0][0])+'"'+(i===gi?' class="on"':'')+'>'+ico(ICON[i])+g[0]+'</a>'}).join('')).setAttribute('aria-label','Grupos');
+  add('div','head','<header class="bar"><a class="logo" href="'+url('index')+'">NQ<span>Hub</span></a><span class="tick" id="tick"></span><span class="hs" id="hs"></span><button class="tm" id="tema" type="button" aria-label="Mudar entre escuro e claro">'+ico('<circle cx="10" cy="10" r="6.500"/><path d="M10 3.5a6.500 6.500 0 010 13z" fill="currentColor"/>')+'</button></header>');
+  var tb=add('nav','tabs',MENU[gi][1].map(function(p){return '<a href="'+url(p[0])+'"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join(''));tb.setAttribute('aria-label','Páginas de '+MENU[gi][0]);
+  var on=tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
+  $('tema').onclick=function(){var c=R.dataset.t!=='claro';if(c)R.dataset.t='claro';else delete R.dataset.t;try{localStorage.setItem('nqtema',c?'claro':'')}catch(e){}window.dispatchEvent(new Event('tema'))};
+  var ft=document.createElement('footer');ft.innerHTML='<p>Probabilidades medidas no passado. Não são garantias nem aconselhamento financeiro.</p><button class="txt" id="sync" type="button" hidden></button>';B.appendChild(ft);
+  J('hub.json').then(function(h){if(!$('tick').innerHTML)tick(h)}).catch(function(){});
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=39';document.body.appendChild(sc)}
-  if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=40';document.body.appendChild(sc)}
+  if(['gamma','zonas','escada','estrutura'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
 })();
-function tick(h){$('tick').innerHTML='<b>'+nf(h.px,2)+'</b> <span class="mut">às '+hm(h.px_t)+'</span>'}
+function tick(h){var b=h.bias,g=h.gamma,n=g&&g.niveis||{},c=h.pdc?(h.px/h.pdc-1)*100:null,z=n.zg||g&&g.all.zero;
+  $('tick').innerHTML='<b>'+nf(h.px,2)+'</b>'+(c==null?'':'<span class="'+(c<0?'dn':'up')+'">'+(c<0?'−':'+')+nf(Math.abs(c),2)+'%</span>')+'<span class="mut">'+hm(h.px_t)+'</span>';
+  $('hs').innerHTML=[['Bias',!b?'Sem lado':b.side==='dividido'?'Dividido':cap(b.side)+' '+b.p+'%',b&&b.side==='cima'?'up':b&&b.side==='baixo'?'dn':''],['Gamma',z?h.px>z?'Positivo':'Negativo':'',z&&h.px>z?'up':'']].concat([['Call wall',n.cw],['Zero gamma',n.zg],['Put wall',n.pw]].map(function(x){return [x[0],x[1]?pt(x[1]):'',''] })).filter(function(x){return x[1]}).map(function(x){return '<span>'+x[0]+'<b class="'+x[2]+'">'+x[1]+'</b></span>'}).join('')}
 function fail(){$('app').innerHTML='<h1>Sem dados</h1><p class="lead">Não consegui ler os dados agora. Recarrega a página daqui a um minuto.</p>'}
 
 /* ---- modelo no browser: igual ao hub.py, para recalcular com o preço em direto ---- */
@@ -130,7 +124,7 @@ function priceChart(el,get){
       if(up||dn){var vv=up?b.up.v:b.dn.v;s+=Ln(0,y(vv),xr,y(vv),c,2)}else s+=Ln(0,(a+d)/2,xr,(a+d)/2,c,1,d-a>2?' opacity="0"':' opacity=".6"');
       var nm=short(z.k),mx=sm||nm.slice(0,2).join(', ').length>17?1:2;lab.push({y:up?y(b.up.v):dn?y(b.dn.v):(a+d)/2,t:pt(up?b.up.v:dn?b.dn.v:(z.hi+z.lo)/2),n:nm.slice(0,mx).join(', ')+(nm.length>mx?' +'+(nm.length-mx):''),b:up||dn,c:c})});
     var bw=Math.max(1.5,st*.62);
-    B.forEach(function(q,i){var u=q[4]>=q[1],c=u?'var(--bull)':'var(--bear)',a=y(Math.max(q[1],q[4])),d=y(Math.min(q[1],q[4]));s+=Ln(x(i),y(q[2]),x(i),y(q[3]),c)+'<rect x="'+(x(i)-bw/2)+'" y="'+a+'" width="'+bw+'" height="'+Math.max(1,d-a)+'" fill="'+c+'"/>'});
+    B.forEach(function(q,i){var u=q[4]>=q[1],c=u?'var(--gam)':'var(--ink)',a=y(Math.max(q[1],q[4])),d=y(Math.min(q[1],q[4]));s+=Ln(x(i),y(q[2]),x(i),y(q[3]),c)+'<rect x="'+(x(i)-bw/2)+'" y="'+a+'" width="'+bw+'" height="'+Math.max(1,d-a)+'" fill="'+c+'"/>'});
     s+=Ln(0,yp,xr,yp,'var(--ink)',1,' stroke-dasharray="2 3"');
     lab.push({y:yp,px:1,t:nf(h.px,sm?0:2)});lab.sort(function(a,c){return a.y-c.y});
     var g=17,i;for(i=0;i<lab.length;i++)lab[i].q=lab[i].y;

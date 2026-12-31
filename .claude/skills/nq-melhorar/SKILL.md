@@ -13,7 +13,7 @@ Pedidos abertos acabam muitas vezes em mais uma página que ninguém abre. O obj
 - Efeito imediato e explicação simples de para que serve.
 - Coisas prontas e publicadas. Não código para montar.
 - **Não quer estatísticas de velas e de pontos por iniciativa própria.** Só testar resultados quando ela perguntar se uma coisa funciona (`nq-testar-ideia`).
-- Um site que não pareça feito por IA: sem caixas a mais, sem emojis, sem frases de marketing.
+- Um site com ar de terminal profissional, escuro, com gráficos grandes. Sem emojis nem frases de marketing.
 
 ## 1. Ver onde dói
 

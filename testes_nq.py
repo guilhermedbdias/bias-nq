@@ -199,8 +199,60 @@ def t_quando_mexe():
     assert len(B["dias"]) == n
 
 
+def passeio(n=2600, semente=4):
+    """Velas de 5 minutos inventadas, só com as horas em que o NQ negoceia."""
+    import numpy as np
+    i = pd.date_range("2026-11-30 18:00", periods=n * 2, freq="5min", tz=NY)
+    i = i[(i.hour != 17) & ~((i.day_of_week == 5) | ((i.day_of_week == 4) & (i.hour >= 17)) | ((i.day_of_week == 6) & (i.hour < 18)))][:n]
+    g = np.random.default_rng(semente)
+    c = 27800 + g.normal(0, 9, len(i)).cumsum()
+    a = np.r_[27800, c[:-1]]
+    d = pd.DataFrame({"Open": a, "High": np.maximum(a, c) + 4, "Low": np.minimum(a, c) - 4, "Close": c, "Volume": 1000.0}, index=i)
+    return hub.tag(d)
+
+
+def t_estrutura():
+    import estrutura as e
+    h, l = [10, 12, 20, 14, 9, 11, 18, 25, 22], [8, 10, 17, 9, 5, 8, 14, 20, 15]
+    P = e.swings(h, l, 6)
+    assert [p[2] for p in P] == [1, -1, 1, -1][:len(P)] or [p[2] for p in P][:3] == [-1, 1, -1]      # alterna topo e fundo
+    assert all(a[2] != b[2] for a, b in zip(P, P[1:])) and P[-1][3] is None
+    import tempfile
+    d = passeio()
+    dia = pd.Timestamp(d.day.iloc[-1])
+    px = float(d.Close.iloc[-1])
+    with tempfile.TemporaryDirectory() as o:
+        r = e.run(d, px, pd.Timestamp("2026-12-11 12:00", tz=NY), dia, o)
+        assert json.load(open(o + "/estrutura.json"))["day"] == str(dia.date())
+    L = r["linha"]
+    n = len(L["c"])
+    for v in r["v"].values():
+        lo, hi = v["lo"][1], v["hi"][1]
+        assert lo < hi and 0 <= v["pos"] <= 100 and lo <= v["va"]["val"] <= v["va"]["poc"] <= v["va"]["vah"] <= hi
+        assert min(b[3] for b in v["bars"]) == lo and max(b[2] for b in v["bars"]) == hi
+        if v["lado"]:                                                                  # o nível protegido fica do lado de trás do último fecho
+            assert (v["bars"][-1][4] - v["prot"][1]) * v["lado"] >= 0
+    assert all(0 <= q[0] < n and (q[2] is None or q[0] < q[2] < n) for q in L["liq"])
+    for i, v, j, s in L["liq"]:
+        if j is None:                                                                  # por tirar quer dizer que nenhuma vela lá voltou
+            t = pd.Timestamp(L["c"][i][0], unit="s", tz="UTC").tz_convert(NY) + pd.Timedelta(minutes=15)
+            x = d[d.index >= t]
+            assert (x.High.max() <= v + .25) if s > 0 else (x.Low.min() >= v - .25)
+    assert all(z[2] < z[3] for z in L["zon"]) and all(g[1] <= g[2] < n and g[3] >= g[4] for g in L["sess"])
+    for x in L["des"]:                                                                 # nada desenhado fora do gráfico
+        assert x[0] in "cl" and 0 <= x[1] < n and x[-2] <= n
+
+
+def t_max_pain():
+    import estrutura as e
+    q = pd.DataFrame([{"exp": x, "K": float(k), "sgn": s, "oi": o} for x in ("2026-12-30", "2026-12-31") for k, s, o in ((670, -1, 500), (680, -1, 100), (680, 1, 100), (690, 1, 500), (700, 1, 0))])
+    r = e.opcoes(q, 40.0, "2026-12-31")
+    assert r["exp"] == "2026-12-31" and r["pk"] == 680 and r["pain"] == 27200 and r["pcr"] == 1.0
+    assert e.opcoes(None, 40.0, "2026-12-31") is None and e.opcoes(q, None, "2026-12-31") is None and e.opcoes(q, 40.0, "2027-01-04") is None
+
+
 def t_ficheiros_do_site():
-    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base"):
+    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura"):
         json.load(open(f"docs/data/{f}.json"))
 
 

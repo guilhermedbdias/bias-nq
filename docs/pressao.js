@@ -5,7 +5,7 @@ function pressao(root,r,h){
   if(r.ant&&r.ant.p)ses.push(mk(r.ant));if(hj)ses.push(mk(r));if(!ses.length)return false;
   var S=ses[ses.length-1],A=ses.length>1?ses[0]:null,st={m:S.p.s0?'s0':'s7',tipo:'bolas',tam:1,fonte:'g',fx:false,t:S.B.length-1},F=((r.fluxo||{})[S.day]||[]);
   var dia=dday(S.day,{weekday:'long',day:'numeric',month:'long'});
-  root.innerHTML='<div class="pxt"><label class="pxr">Replay<input type="range" id="pxt" min="12" max="'+(S.B.length-1)+'" value="'+st.t+'"><output id="pxh"></output></label></div>'+
+  root.innerHTML='<div class="pxt"><label class="pxr">Replay<input type="range" id="pxt" min="'+Math.min(12,S.B.length-1)+'" max="'+(S.B.length-1)+'" value="'+st.t+'"><output id="pxh"></output></label></div>'+
     (hj?'':'<p class="note">A bolsa está fechada. Isto é a sessão de '+dia+'. A próxima aparece quando abrir.</p>')+
     '<div class="chart pxb" id="pxc"></div><p class="n" style="margin-top:8px">Velas de 5 minutos, hora de Lisboa. A ponteado, antes de os níveis fecharem.'+(A?' À esquerda, a sessão anterior com os níveis desse dia.':'')+'</p>'+
     '<details id="pxt2"><summary>Ver o gamma de todos os strikes</summary><p class="n" style="max-width:76ch">Isto já não entra nos níveis. Serve para veres onde estão as outras opções. Violeta: pesam mais as calls. Cinzento: pesam mais as puts.</p><div class="pxt"><div class="btns seg" data-s="m"><button type="button" data-v="s0">Vence nesse dia</button><button type="button" data-v="s7">Até 7 dias</button></div><label class="chk" style="border:0;padding:0"><input type="checkbox" id="pxf"><span>Mostrar as faixas no gráfico</span></label></div>'+
@@ -18,7 +18,7 @@ function pressao(root,r,h){
 
   function grafico(W){
     var el=$('pxc'),sm=W<560,H=sm?400:560,gut=sm?50:62,top=10,bot=26,xr=W-gut,B=S.B.slice(0,st.t+1),a0=[];
-    if(A&&!sm)a0=A.B.filter(function(q,i){return ny(q[0])>='09:30'&&ny(q[0])<'17:00'});
+    if(A&&(!sm||B.length<70))a0=A.B.filter(function(q,i){return ny(q[0])>='09:30'&&ny(q[0])<'17:00'});if(sm&&a0.length)a0=a0.slice(-Math.max(12,100-B.length));
     var cut=sm?Math.max(0,B.length-150):0,C=a0.concat(B.slice(cut)),n=C.length,na=a0.length,sx=xr/(n+(sm?10:Math.max(14,n*.1))),x=function(i){return (i+.5)*sx},px=C[n-1][4];
     var hi=Math.max.apply(0,C.map(function(q){return q[2]})),lo=Math.min.apply(0,C.map(function(q){return q[3]})),fo=st.fx?forca(S,10):[],ex=(hi-lo)*.45;var R0=hi-lo,h0=hi,l0=lo;[[S.n.ck*S.f,1.1],[S.n.pk*S.f,1.1],[S.n.zg,.7]].forEach(function(q){var v=q[0];if(v&&v<h0+R0*q[1]&&v>l0-R0*q[1]){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
     fo.forEach(function(z){var v=z.k*S.f;if(v<hi+ex&&v>lo-ex){hi=Math.max(hi,v);lo=Math.min(lo,v)}});var pd=(hi-lo)*.05;hi+=pd;lo-=pd;

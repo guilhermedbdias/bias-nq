@@ -27,7 +27,7 @@ Diz a idade de cada ficheiro de dados, os avisos, se os indicadores têm botão 
 
 1. `git pull --rebase` primeiro. Outra conversa pode estar a trabalhar no mesmo repositório. `robo.*` e `mesa.*` são dela: não mexer sem ser pedido.
 2. Copiar a estrutura de uma página pequena, como `docs/zonas.html`: `<body data-p="nome">`, um `main`, e no fim `app.js` e `sync.js`. O menu está em `MENU`, no topo do `docs/app.js`.
-3. Usar só o que já existe em `docs/app.css`: secções com linha por cima, `.two`, `.half`, `dl`, `table`, `.btns`. As cores são `--ink`, `--mut`, `--bull`, `--bear`, `--gam`. O estilo é o de um jornal: sem caixas, sombras, gradientes, emojis ou frases de marketing.
+3. O estilo é o de um terminal de opções, pedido a 31 de dezembro de 2026 com imagens: fundo quase preto, painéis com linha fina, letra Manrope, azul para o que sobe ou trava, cinzento e branco para o resto, amarelo só para o maior de todos. Escuro para toda a gente; o claro só com o botão do cabeçalho (`html[data-t=claro]`). Usar o que já existe em `docs/app.css`: `section` (painel), `.two`, `.half`, `.sts` (números em fila), `.btns.seg` (escolhas), `.lad` (escada), `dl`, `table`. Cores: `--ink`, `--mut`, `--bull`, `--bear`, `--gam`, `--neg`, `--amb`, `--zona`. Sem sombras, gradientes, emojis ou frases de marketing. Uma página nova entra num dos grupos do `MENU`.
 4. Textos em português de Portugal, frases curtas, com "o que é" e "o que fazes".
 5. Dados que venham de fora entram sempre com `esc()`.
 6. Subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
