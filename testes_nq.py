@@ -288,6 +288,17 @@ def t_preco_em_direto_completa():
     assert a("2026-12-31 16:30") and not a("2026-12-31 17:30") and not a("2026-12-31 19:00") and not a("2027-01-01 10:00") and a("2027-01-03 18:30")
 
 
+def t_razao_do_dia():
+    import direto
+    i = pd.date_range("2026-12-31 04:00", "2026-12-31 08:43", freq="1min", tz=NY)
+    q = pd.DataFrame({"Close": 666 + np.sin(np.arange(len(i)) / 30)}, index=i)
+    n = q * 41.5
+    now = i[-1]
+    assert abs(direto.razao(n, q, now) - 41.5) < 1e-6
+    assert direto.razao(n.iloc[:5], q, now) is None and direto.razao(n, q, now + pd.Timedelta(days=1)) is None
+    assert direto.razao(n.mul(1 + np.random.default_rng(1).normal(0, .003, len(i)), axis=0), q, now) is None
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura", "dias"):
         json.load(open(f"docs/data/{f}.json"))

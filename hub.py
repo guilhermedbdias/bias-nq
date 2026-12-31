@@ -529,6 +529,12 @@ def main():
         medida = len(jd) >= 5             # logo depois da abertura não se misturam minutos de ontem: a razão muda de um dia para o outro
         j = jd if medida else j
         b, qr = float((j.nq / j.Close).median()), float((j.Close / j.Closeq).median())
+        try:                              # o QQQ negoceia desde as 4h de Nova Iorque: a razão de hoje mede-se logo de manhã
+            r0 = direto.razao(d1, yf_bars("QQQ", "1d", "1m", prepost=True), now)
+            if r0 and abs(r0 / (b * qr) - 1) < .01:
+                b, medida = r0 / qr, True
+        except Exception as e:
+            print("razão do dia:", repr(e)[:120])
         last_rth = j.index[-1].date()
         gam = options.build(px, b, qr, {"ndx": float(n1.Close.iloc[-1]), "qqq": float(q1.Close.iloc[-1])}, now, last_rth, day.date(), keep)
         gam.update(basis=round(b, 5), ratio=round(b * qr, 4), updated=now.isoformat(), px=rounded(px))

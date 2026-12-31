@@ -62,3 +62,14 @@ def completa(d, iv, now, fer={}, fonte=hiper):
         v = p.Volume.reindex(r.index).sum()
         novas["Volume"] *= float(d0.Volume.reindex(r.index).sum()) / v if v > 0 else 0.
     return pd.concat([d0, novas.reindex(columns=d.columns)]), d0.index[-1]
+
+
+def razao(nq, qqq, now):
+    """Quantos pontos de NQ vale um dólar de QQQ hoje: mediana dos últimos 40 minutos em que há os dois, mesmo antes da abertura.
+    Muda de um dia para o outro (a 31 de dezembro de 2026 eram 17 pontos numa wall) e quase nada durante o dia. None se não der para medir."""
+    j = nq[["Close"]].join(qqq[["Close"]].rename(columns={"Close": "q"}), how="inner")
+    r = (j.Close / j.q)[[t.date() == now.date() for t in j.index]].dropna().tail(40)
+    if len(r) < 10:
+        return None
+    m = float(r.median())
+    return m if float((r / m - 1).abs().median()) < .0004 else None

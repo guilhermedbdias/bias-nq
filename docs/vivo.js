@@ -2,27 +2,10 @@
    O preço em tempo real do NQ é pago. Aqui usa-se um contrato aberto a toda a gente que copia o Nasdaq-100 (Hyperliquid) ou, se esse falhar, o QQQ (Binance),
    e acerta-se pelas velas verdadeiras do NQ que o site já tem. As velas de 5 e 15 minutos passam às verdadeiras a cada atualização do site. */
 var VIVO=(function(){
-  /* ---- horas: 18:00 de Nova Iorque é o minuto 0 da sessão ---- */
-  function fuso(tz){var f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}),C={};
-    return function(t){var h=Math.floor(t/3600);if(C[h]==null){var p={};f.formatToParts(new Date(h*36e5)).forEach(function(x){p[x.type]=+x.value});C[h]=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)/1000-h*3600}return C[h]}}
-  var oNY=fuso('America/New_York'),oLX=fuso('Europe/Lisbon'),DC={};
-  function ses(t){var n=t+oNY(t)+21600,d=Math.floor(n/86400);return {d:DC[d]||(DC[d]=new Date(d*864e5).toISOString().slice(0,10)),m:(n-d*86400)/60,w:(d+4)%7}}
-  function aberto(t){var s=ses(t);return s.w>0&&s.w<6&&s.m<1380}
-  function q4(v){return Math.round(v*4)/4}
-  function mediana(a){a=a.slice().sort(function(x,y){return x-y});return a[a.length>>1]}
-
-  /* ---- de onde vem o preço. Barras: [segundos, abre, máx, mín, fecha] ---- */
-  function pede(u,o){var c=new AbortController(),x=setTimeout(function(){c.abort()},9000);o=o||{};o.signal=c.signal;return fetch(u,o).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).finally(function(){clearTimeout(x)})}
-  var FONTES=[
-    {nome:'contrato do Nasdaq-100 na Hyperliquid',hist:function(iv,de){return pede('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'candleSnapshot',req:{coin:'xyz:XYZ100',interval:iv+'m',startTime:de*1000,endTime:Date.now()}})}).then(function(r){return r.map(function(k){return [k.t/1000,+k.o,+k.h,+k.l,+k.c]})})},
-      ws:'wss://api.hyperliquid.xyz/ws',ola:[{method:'subscribe',subscription:{type:'candle',coin:'xyz:XYZ100',interval:'1m'}},{method:'subscribe',subscription:{type:'bbo',coin:'xyz:XYZ100'}}],
-      /* o meio entre quem compra e quem vende mexe muito mais vezes do que os negócios */
-      meio:function(m){var d=m.channel==='bbo'&&m.data,b=d&&d.bbo;return b&&b[0]&&b[1]?[d.time/1000,(+b[0].px+ +b[1].px)/2]:null},ping:{method:'ping'},le:function(m){var k=m.channel==='candle'&&m.data;return k&&k.i==='1m'?[k.t/1000,+k.o,+k.h,+k.l,+k.c]:null}},
-    {nome:'contrato do QQQ na Binance',hist:function(iv,de,n){n=n||1500;var o=[],vai=function(a){return pede('https://fapi.binance.com/fapi/v1/klines?symbol=QQQUSDT&interval='+iv+'m&startTime='+a*1000+'&limit='+n).then(function(r){r.forEach(function(k){o.push([k[0]/1000,+k[1],+k[2],+k[3],+k[4]])});return n===1500&&r.length===n&&o.length<9000?vai(o[o.length-1][0]+iv*60):o})};return vai(de)},
-      ws:'wss://fstream.binance.com/market/ws/qqqusdt@kline_1m',le:function(m){m=m.data||m;var k=m.k;return k&&k.i==='1m'?[k.t/1000,+k.o,+k.h,+k.l,+k.c]:null}}];
+  var ses=DIR.ses,oLX=DIR.oLX,q4=DIR.q4,mediana=DIR.mediana;
 
   /* ---- o que o site sabe: velas verdadeiras do NQ, dias, contratos ---- */
-  function site(R){var h=R.h,D=R.D,r=R.r,E=R.E,N=new Map(),lim=Date.parse(h.px_t)/1000-240,dias={},O=Opcoes(E,h),z4=(R.n||[]).reduce(function(a,x){a[x.d]=x.z;return a},{});
+  function site(R){var h=R.h,D=R.D,r=R.r,E=R.E,N=new Map(),lim=Date.parse(h.real||h.px_t)/1000-240,dias={},O=Opcoes(E,h),z4=(R.n||[]).reduce(function(a,x){a[x.d]=x.z;return a},{});
     (r.ant&&r.ant.bars||[]).concat(r.bars||[]).forEach(function(b){if(b[0]<=lim)N.set(b[0],b)});
     D.d.forEach(function(z){var a=O.fecho(z.d)/1000-23400;z.b.forEach(function(b){var t=a+b[0]*300;if(t<=lim)N.set(t,[t,b[1],b[2],b[3],b[4]])});
       dias[z.d]={d:z.d,f:z.f,fim:z.b.length&&z.d<h.day?a+(z.b[z.b.length-1][0]+1)*300:0,zg:z4[z.d]||null,k:z.c?z.c.k.map(function(k){return k[0]}):[],o:z.c?z.c.k.map(function(k){return k[1]}):[],u:z.c?z.c.e.map(function(e){return O.fecho(e)/1000}):[]}});
@@ -50,7 +33,7 @@ var VIVO=(function(){
       var g=Math.floor(t/(iv*60))*iv*60,u=o[o.length-1];if(u&&u.t===g){u.high=Math.max(u.high,b[2]);u.low=Math.min(u.low,b[3]);u.close=b[4]}else o.push({t:g,time:g+oLX(g),open:b[1],high:b[2],low:b[3],close:b[4],d:s.d,m:s.m})});
     o.forEach(arruma);return o}
   function arruma(b){b.open=q4(b.open);b.high=q4(b.high);b.low=q4(b.low);b.close=q4(b.close)}
-  return {ses:ses,aberto:aberto,q4:q4,FONTES:FONTES,site:site,gammas:gammas,walls:walls,acerto:acerto,velas:velas,oLX:oLX,mediana:mediana}})();
+  return {ses:ses,aberto:DIR.aberto,q4:q4,FONTES:DIR.FONTES,site:site,gammas:gammas,walls:walls,acerto:acerto,velas:velas,oLX:oLX,mediana:mediana}})();
 
 /* ---- desenho por cima das velas: faixas por strike, sessões, níveis e a escada à direita ---- */
 function camadas(G){

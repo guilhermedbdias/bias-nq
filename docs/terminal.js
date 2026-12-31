@@ -38,6 +38,10 @@ function Opcoes(E,h){
 function celv(v){var a=Math.abs(v);return a<.05?'':(v<0?'−':'')+nf(a,a<10?1:0)}
 function cel(v,mx,top){var a=Math.pow(Math.abs(v)/(mx||1),.7),c=v<0?'--neg':'--gam';if(top)return 'background:var(--amb);color:#17130a;font-weight:750';
   if(a<.2)return 'color:var(--mut)';var f=Math.round(14+a*86);return 'background:color-mix(in srgb,var('+c+') '+f+'%,var(--p1));color:'+(f>58?'var(--p1);font-weight:700':'var(--ink)')}
+/* troca o conteúdo e acende por um instante os números que mudaram; novo = foi a pessoa que mudou a vista, não acende nada */
+function troca(el,html,novo){var a={};if(!novo)[].forEach.call(el.querySelectorAll('[data-k]'),function(e){a[e.dataset.k]=e.textContent});el.innerHTML=html;if(!novo)[].forEach.call(el.querySelectorAll('[data-k]'),function(e){var v=a[e.dataset.k];if(v!=null&&v!==e.textContent)e.classList.add('mu')})}
+/* linhas {t: segundos, s: QQQ, c: {g: gamma total, k: strike mais pesado, v: o seu gamma}, j: ainda a decorrer} */
+function tabMin(L){return '<table class="tm1"><thead><tr><th>Minuto</th><th>QQQ</th><th>Mexeu</th><th>Gamma total</th><th>O maior</th></tr></thead><tbody>'+L.slice(1).map(function(l,i){var d=l.s-L[i].s,k='m'+l.t;return '<tr'+(l.j?' class="j"':'')+'><td>'+hm(l.t*1000)+'</td><td><b data-k="'+k+'s">'+nf(l.s,2)+'</b></td><td class="'+(d>.004?'up':d<-.004?'dn':'mut')+'">'+(d<0?'−':'+')+nf(Math.abs(d),2)+'</td><td data-k="'+k+'g">'+(l.c.g<0?'−':'+')+nf(Math.abs(l.c.g))+' M$</td><td data-k="'+k+'k">'+nf(l.c.k)+'</td></tr>'}).reverse().join('')+'</tbody></table>'}
 function segB(id,A,v){return '<div class="btns seg" id="'+id+'">'+A.map(function(a){return '<button type="button" data-v="'+a[0]+'" aria-pressed="'+(a[0]===v)+'"'+(a[0]===v?' class="sel"':'')+'>'+a[1]+'</button>'}).join('')+'</div>'}
 function segOn(el,f){el.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b||b.classList.contains('sel'))return;[].forEach.call(b.parentNode.children,function(x){x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)});f(b.parentNode.id,b.dataset.v)})}
 function ddc(e){return dday(e,{day:'numeric',month:'numeric'})}

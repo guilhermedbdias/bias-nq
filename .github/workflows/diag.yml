@@ -14,24 +14,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -q -r requirements.txt
+      - run: python hub.py > /tmp/o.txt 2>&1; tail -c 500 /tmp/o.txt | tr '\n' '~' | sed 's/^/::notice title=saida::/'; echo; grep -n -i "razão do dia\|em direto:\|Traceback" /tmp/o.txt | head -3 | tr '\n' '~' | sed 's/^/::notice title=erros::/'; echo
       - run: |
-          cat > /tmp/d.py <<'P'
-          import sys; sys.path.insert(0, ".")
-          import pandas as pd, hub, direto
-          now = pd.Timestamp.now(tz=hub.NY)
-          n = hub.yf_bars("NQ=F", "7d", "1m"); q = hub.yf_bars("QQQ", "5d", "1m", prepost=True)
-          c, real = direto.completa(n, 1, now)
-          j = n[["Close"]].join(q[["Close"]].rename(columns={"Close": "q"}), how="inner").iloc[:-1]
-          j["r"] = j.Close / j.q; m = j.index.hour * 60 + j.index.minute
-          o = []
-          for d, x in j.groupby(j.index.date):
-              k = x.index.hour * 60 + x.index.minute
-              f = lambda a, b: round(float(x.r[(k >= a) & (k < b)].median()), 4)
-              o.append([str(d)[5:], "4h", f(240, 420), "7h", f(420, 510), "8h30", f(510, 565), "9h30", f(570, 600), "11h", f(660, 720), "15h30", f(930, 960), "17h", f(975, 1020)])
-          for x in o: print("::notice title=dia::" + str(x))
-          t = c[["Close"]].join(q[["Close"]].rename(columns={"Close": "q"}), how="inner").tail(40); r = t.Close / t.q
-          print(f"::notice title=agora::{now:%H:%M} real {real:%H:%M} ratio40 {r.median():.4f} dispersao {(r / r.median() - 1).abs().median() * 1e4:.2f} pb ultimo q {t.q.iloc[-1]:.2f} nq {t.Close.iloc[-1]:.2f} {t.index[-1]:%H:%M}")
-          e = hub.yf_bars("^NDX", "5d", "1m"); w = n[["Close"]].join(e[["Close"]].rename(columns={"Close": "x"}), how="inner"); b = w.Close / w.x
-          print("::notice title=ndx::" + str({str(d)[5:]: [round(float(g.iloc[:30].median()), 5), round(float(g.iloc[-30:].median()), 5)] for d, g in b.groupby(b.index.date)}))
+          python - <<'P'
+          import json
+          h = json.load(open("docs/data/hub.json")); e = json.load(open("docs/data/escada.json"))
+          print("::notice title=hub::" + json.dumps({k: h[k] for k in ("updated", "px", "px_t", "real", "phase", "warn")}) + " escada " + str((e["f"], e["px"], e["t"]["QQQ"]["spot"], e["t"]["SPY"]["spot"])) + " niveis " + json.dumps(h["gamma"]["niveis"], default=str)[:240])
           P
-          python /tmp/d.py
