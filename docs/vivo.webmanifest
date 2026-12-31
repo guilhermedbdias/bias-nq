@@ -1,0 +1,22 @@
+{
+ "name": "NQ ao vivo",
+ "short_name": "NQ ao vivo",
+ "start_url": "vivo.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#09090a",
+ "theme_color": "#09090a",
+ "lang": "pt-PT",
+ "icons": [
+  {
+   "src": "icone.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icone.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
