@@ -5,7 +5,7 @@
 // 3. Repete a conta só com os minutos pares e só com os ímpares. O vale só conta se aparecer nas duas.
 // 4. Ficam os mais fundos de cada dia, sem repetir linhas dentro do mesmo vale.
 // O nível não segura o preço sozinho: em 15 anos, o preço virou nos LVN tantas vezes como num preço ao acaso.
-indicator("NQ Desk · LVN do dia anterior", "LVN", overlay = true, max_lines_count = 500, max_labels_count = 500, max_polylines_count = 100)
+indicator("Strikeboard · LVN do dia anterior", "LVN", overlay = true, max_lines_count = 500, max_labels_count = 500, max_polylines_count = 100)
 
 int    dias  = input.int(2, "Quantos dias anteriores", minval = 1, maxval = 10, tooltip = "2 mostra o dia anterior e o dia antes desse. O mais antigo fica mais claro.")
 int    maxi  = input.int(6, "Máximo de linhas por dia", minval = 1, maxval = 15, tooltip = "Ficam as dos buracos mais fundos.")

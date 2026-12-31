@@ -1,9 +1,9 @@
 //@version=6
-// NQ Desk · Order blocks de 1H e 4H
+// Strikeboard · Order blocks de 1H e 4H
 // OB = a última vela contrária antes de um movimento forte que faz BOS (fecho).
 // Marcado do corpo ao pavio: abertura da vela do OB até ao pavio mais longe das duas velas da viragem.
 // Só usa velas de 1H/4H já fechadas: o que aparece não muda depois.
-indicator("NQ Desk · OB 1H e 4H", "OB HTF", overlay = true, max_boxes_count = 200, max_lines_count = 200, max_labels_count = 100)
+indicator("Strikeboard · OB 1H e 4H", "OB HTF", overlay = true, max_boxes_count = 200, max_lines_count = 200, max_labels_count = 100)
 
 G1 = "O que mostrar"
 bool   on1    = input.bool(true, "OB de 1H", group = G1, inline = "a")

@@ -1,4 +1,4 @@
-/* NQ Desk · lista de notícias com filtros */
+/* Strikeboard · lista de notícias com filtros */
 function news(id,L,upd,o){
   o=o||{};L=(L||[]).slice();var tag='',lang='',max=20,box=$(id),K='nqnews';try{lang=localStorage.getItem(K)||''}catch(e){}
   function ok(u){return /^https:\/\/[^\s"'<>]+$/.test(u)}

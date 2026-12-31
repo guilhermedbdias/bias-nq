@@ -3,7 +3,11 @@ name: nq-projeto
 description: Mantém e publica o NQ Hub (site, dados automáticos, indicadores e skills). Vê se está tudo a atualizar, descobre porque é que uma coisa parou, cria páginas novas no mesmo estilo e testa antes de publicar. Usar sempre que a pessoa disser "o site não atualiza", "isto está velho", "não funciona", "mete isto no site", "faz uma página", "muda o menu", "publica", ou quando se for mexer em ficheiros do repositório bias-nq.
 ---
 
-# Tratar do NQ Hub
+# Tratar do NQ Hub, agora Strikeboard
+
+- O site chama-se **Strikeboard** desde 31 de dezembro de 2026. É também uma aplicação: `docs/app.webmanifest` (abre na Ao vivo), `docs/sw.js` e o botão de instalar no `app.js`.
+- O `sw.js` pede sempre à rede e só usa o que guardou se ela falhar ou demorar mais de 4 segundos. As pastas `fonts` e `lib` ficam guardadas para sempre: um ficheiro novo aí tem de ter um nome novo.
+- Os ícones `icone*.png` são feitos a partir do `icone.svg`. No iPhone o ícone e o nome ficam como estavam no dia da instalação. A aplicação instalada guarda trades e planos à parte do Safari: é preciso a sincronização.
 
 A pessoa não programa. Fazer, testar, publicar e dizer numa frase o que mudou. Não dar comandos para ela correr.
 

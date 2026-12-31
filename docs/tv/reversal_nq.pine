@@ -5,7 +5,7 @@
 // 3. A probabilidade de o máximo ou o mínimo já estar feito vem da distância a que o preço está dele e do tempo que falta.
 // Medido em 4131 dias de Nasdaq 100 (2010 a 2026): contas feitas até 2018, confirmadas de 2019 a 2026.
 // A zona sozinha não é entrada: ao chegar lá, o preço virou antes de seguir 44% a 47% das vezes.
-indicator("NQ Desk · Zonas de reversão", "Zonas de reversão", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
+indicator("Strikeboard · Zonas de reversão", "Zonas de reversão", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
 
 string modo = input.string("Abertura das 09:30", "Zonas a partir de", options = ["Abertura das 09:30", "Dia inteiro, desde as 18:00"], tooltip = "Horas de Nova Iorque. A das 09:30 acerta melhor no tamanho do dia, porque já sabe o que a noite andou.")
 int    dias = input.int(10, "Quantos dias mostrar", minval = 1, maxval = 60)

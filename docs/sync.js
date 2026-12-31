@@ -1,4 +1,4 @@
-/* NQ Desk · sincronização entre aparelhos (Gist privado do GitHub) */
+/* Strikeboard · sincronização entre aparelhos (Gist privado do GitHub) */
 (function(){
   var ST=window.localStorage,SP=Storage.prototype,origSet=SP.setItem;
   function getI(k){try{return ST.getItem(k)}catch(e){return null}}

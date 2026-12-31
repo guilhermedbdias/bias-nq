@@ -90,6 +90,7 @@ header.bar{padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-ar
 section,.card,.top>div{padding:13px 13px 15px}details{padding-inline:13px}}
 @media(max-width:900px){.top,.two,.half{grid-template-columns:minmax(0,1fr)}section .two,section .half{gap:26px}}
 @media(max-width:520px){.zt th:nth-child(4){width:27%}th,td{padding-right:9px}dl>div{grid-template-columns:104px 1fr}.hm{display:none}.sts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.sts b{font-size:16px}}
+@media(max-width:374px){.tick .mut{display:none}}@media(max-width:339px){.logo b{display:none}}
 @media print{.head,.rail,.tabs,footer{display:none}body{padding:0}}
 /* escada de strikes, três colunas */
 .lad{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}.lad p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 5px;padding-bottom:5px;border-bottom:1px solid var(--line)}.lad p span{font-size:12px;font-weight:650}.lad table{table-layout:fixed;font-size:11.5px}.lad td{border:0;padding:1px 0;height:20px;vertical-align:middle;text-align:right}.lad td:first-child{width:36px;text-align:left;color:var(--mut)}.lad i{display:block;font-style:normal;border-radius:4px;padding:0 6px;line-height:18px;min-height:18px;white-space:nowrap}

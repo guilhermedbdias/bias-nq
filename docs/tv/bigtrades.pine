@@ -1,9 +1,9 @@
 //@version=6
-// NQ Desk · Big Trades, absorção e ordens
+// Strikeboard · Big Trades, absorção e ordens
 // Bolas onde entrou muito mais volume do que o normal, absorção quando esse volume não levou o preço, e uma escada com compras e vendas por preço.
 // O TradingView não dá ao código cada negócio nem o livro de ordens. Compras e vendas são estimadas pelo sítio onde fecha cada vela pequena.
 // Com velas de 1 segundo fica muito perto dos negócios verdadeiros. Com velas de 1 minuto, cada bola é um minuto forte, não uma ordem só.
-indicator("NQ Desk · Big Trades, absorção e ordens", "Big Trades", overlay = true, max_labels_count = 500, max_lines_count = 100, max_polylines_count = 20)
+indicator("Strikeboard · Big Trades, absorção e ordens", "Big Trades", overlay = true, max_labels_count = 500, max_lines_count = 100, max_polylines_count = 20)
 
 G1 = "Bolas"
 bool   verB  = input.bool(true, "Mostrar", group = G1)

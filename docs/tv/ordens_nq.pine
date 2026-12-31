@@ -1,8 +1,8 @@
 //@version=6
-// NQ Desk · Ordens e liquidez
+// Strikeboard · Ordens e liquidez
 // Mostra onde estão os stops por varrer, avisa quando são varridos e absorvidos, e diz quem está a atacar.
 // O TradingView não dá o livro de ordens ao código. Os stops são estimados pelos máximos e mínimos, e a força pelas velas de 1 minuto.
-indicator("NQ Desk · Ordens e liquidez", "Ordens", overlay = true, max_boxes_count = 60, max_labels_count = 250, max_lines_count = 60)
+indicator("Strikeboard · Ordens e liquidez", "Ordens", overlay = true, max_boxes_count = 60, max_labels_count = 250, max_lines_count = 60)
 
 G1 = "Stops por varrer"
 bool  verP  = input.bool(true, "Mostrar", group = G1)

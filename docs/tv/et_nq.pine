@@ -4,7 +4,7 @@
 // 2. O ET é a primeira vela que fecha para lá da abertura da última vela contrária, já de volta para dentro desse high ou low.
 // 3. A entrada é a abertura do minuto seguinte ao fecho dessa vela.
 // Só marca com a vela fechada e não muda depois.
-indicator("NQ Desk · ET", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
+indicator("Strikeboard · ET", "ET", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
 
 string modo  = input.string("O do gráfico", "ET", options = ["O do gráfico", "m1", "m2", "m3", "m5", "m2, m3 e m5", "m1, m2, m3 e m5"], group = "Que ET mostrar", tooltip = "O do gráfico: muda com o timeframe. No 1 minuto mostra só os de 1, no 2 só os de 2, no 3 só os de 3.")
 string qual  = input.string("Depois das 9:30", "Quais", options = ["Todos", "Depois das 9:30", "Só o primeiro depois das 9:30"], group = "Que ET mostrar")

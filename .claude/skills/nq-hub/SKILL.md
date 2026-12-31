@@ -3,7 +3,9 @@ name: nq-hub
 description: Regras de trading de NQ/MNQ do dono do NQ Hub (AMD, IDM, BOS, DOL, order blocks, volume profile, zonas de gamma), o que já foi testado e como o site e os indicadores funcionam. Usar sempre que se fale de NQ, MNQ, bias, gamma, TDA, order blocks, do NQ Hub, dos indicadores do TradingView ou quando chegar um print de um gráfico.
 ---
 
-# NQ Hub
+# NQ Hub, agora Strikeboard
+
+A 31 de dezembro de 2026 a pessoa mudou o nome do site para **Strikeboard** e escolheu a imagem da escada (`docs/icone.svg`). "NQ Hub" fica só como nome antigo, no repositório e nas skills. No que se vê, dizer sempre Strikeboard.
 
 Responder em português de Portugal, curto e sem jargão técnico. A pessoa é trader e não programa. Se pedir uma coisa clara, fazer e publicar; não devolver código para ela montar.
 
