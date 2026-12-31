@@ -60,6 +60,9 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | Direção da primeira meia hora depois de uma notícia | seguiu até às 16:00 em 20 de 40 (CPI), 14 de 36 (NFP), 14 de 27 (Fed), 39 de 74 (ISM) | cara ou coroa: não perseguir |
 | NQ na primeira meia hora contra o esperado | CPI abaixo: subiu em 9 de 11; CPI acima: desceu em 6 de 10; PPI acima: desceu em 17 de 21; NFP não separa | pista, poucos casos |
 | Os dois lados da noite tirados depois das 09:00 | 28% dos dias; só um lado 68%; nenhum 4% | tirado um lado, o outro aguenta em 7 de cada 10 |
+| IB de 60 minutos, NY AM (742 dias, 2024 a 2026; imagem da edgeful) | às 17:00 o preço está fora do IB em 44% dos dias. Ainda não partiu às 16:15: 14%. Partiu e ficou fora às 16:15: 78%. Partiu e voltou para dentro: 26% | dizer se é chop; não é entrada |
+| Outro lado do IB aguenta depois de partir um | 79% (84% em 2026, 77% antes), mas 74% ao acaso, e só 50% fecham para lá do lado que partiu | não chamar trend a isto |
+| Abertura fora do range, vela de 15m ≥ 0,2%, IB ≥ 0,6% | sem nenhum, 45% partem os dois lados; com dois ou três, 13%. Não mudam nada até às 17:00 | só para o dia inteiro |
 | Low do dia feito na Ásia (18:00–02:00) | 37% das segundas, 23% nos outros dias; igual nas duas metades dos dados | contexto para segunda-feira |
 | SMT com o ES numa varridela, 582 dias | vira em 44%, contra 46% quando o ES também varre | não decide nada sozinho |
 | OB de 1H/4H com o IDM já varrido | 20 trades, 30% ganhas, +1,58R; sem IDM, 13 trades, +0,46R | promete, amostra muito pequena |
@@ -119,6 +122,8 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 - O CBOE bloqueia o GitHub. As opções vêm do Yahoo.
 - Desde 30 de dezembro de 2026 o Yahoo só entrega o NQ de hora a hora (o QQQ continua ao minuto). `direto.completa` junta o que falta com o contrato da Hyperliquid acertado, e o `hub.json` diz em `real` onde acaba a última vela verdadeira.
 - A razão NQ/QQQ muda de um dia para o outro (41,526 a 30 de dezembro, 41,500 a 31) e quase nada durante o dia. Antes da abertura já é a do dia: `direto.razao` mede-a com o QQQ fora de horas.
+- `docs/ib.html` (menu: Chop ou trend) diz ao vivo se NY AM vai ser chop, pelo IB de 60 minutos. As contas estão em `docs/ib.js` (também usadas na Hoje e na Ao vivo) e as velas em `ib.py` (`docs/data/ib.json`). `sessao.py` corre às 10:32 de Nova Iorque para o IB ficar logo certo.
+- Com a bolsa aberta, os máximos e mínimos que o Yahoo ainda não tem vêm do QQQ (`direto.bolsa`): a 31 de dezembro de 2026 deu o IB certo ao tick, e o contrato da Hyperliquid falhava 12 a 23 pontos.
 - A pessoa quer ver o QQQ sempre a mexer e os valores minuto a minuto. `docs/direto.js` liga o preço ao vivo em todas as páginas e avisa com o evento `preco`; as Opções e a Ao vivo refazem os valores a cada segundo. Só os contratos em aberto (uma vez por dia) e a volatilidade (meia em meia hora) é que não mexem ao minuto: dizer sempre isto.
 - No indicador de gamma só se colam os valores (botão "Copiar valores" na página Gamma), no campo Valores das definições. O código só se copia quando muda ou para juntar dias ao replay. De 30 em 30 minutos muda o volume negociado e a volatilidade.
 - Os contratos em aberto só mudam uma vez por dia, de manhã. O texto de gamma feito de madrugada fica velho para a abertura.

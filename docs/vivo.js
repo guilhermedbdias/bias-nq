@@ -5,7 +5,7 @@ var VIVO=(function(){
   var ses=DIR.ses,oLX=DIR.oLX,q4=DIR.q4,mediana=DIR.mediana;
 
   /* ---- o que o site sabe: velas verdadeiras do NQ, dias, contratos ---- */
-  function site(R){var h=R.h,D=R.D,r=R.r,E=R.E,N=new Map(),lim=Date.parse(h.real||h.px_t)/1000-240,dias={},O=Opcoes(E,h),z4=(R.n||[]).reduce(function(a,x){a[x.d]=x.z;return a},{});
+  function site(R){var h=R.h,D=R.D,r=R.r,E=R.E,N=new Map(),lim=Date.parse(h.px_t)/1000-240,dias={},O=Opcoes(E,h),z4=(R.n||[]).reduce(function(a,x){a[x.d]=x.z;return a},{});
     (r.ant&&r.ant.bars||[]).concat(r.bars||[]).forEach(function(b){if(b[0]<=lim)N.set(b[0],b)});
     D.d.forEach(function(z){var a=O.fecho(z.d)/1000-23400;z.b.forEach(function(b){var t=a+b[0]*300;if(t<=lim)N.set(t,[t,b[1],b[2],b[3],b[4]])});
       dias[z.d]={d:z.d,f:z.f,fim:z.b.length&&z.d<h.day?a+(z.b[z.b.length-1][0]+1)*300:0,zg:z4[z.d]||null,k:z.c?z.c.k.map(function(k){return k[0]}):[],o:z.c?z.c.k.map(function(k){return k[1]}):[],u:z.c?z.c.e.map(function(e){return O.fecho(e)/1000}):[]}});

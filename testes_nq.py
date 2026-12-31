@@ -115,7 +115,8 @@ def t_atualizacao_ligada():
     h = {"day": "2026-12-28", "close_m": 1320}
     assert sessao.in_session(h, u(28, 3, 3), sessao.ESPERA) and not sessao.in_session(h, u(28, 3, 3))      # arranca de madrugada: fica à espera
     assert sessao.next_slot(u(28, 3, 3)) == u(28, 9, 43)
-    assert sessao.next_slot(u(28, 15, 14)) == u(28, 15, 43)
+    assert sessao.next_slot(u(28, 15, 14)) == u(28, 15, 32) and sessao.next_slot(u(28, 15, 34)) == u(28, 15, 43)      # às 10:32 de Nova Iorque fecha o IB
+    assert sessao.next_slot(u(28, 16, 14)) == u(28, 16, 43)
     assert sessao.falta_ligar(h, u(28, 12, 3), []) and not sessao.falta_ligar(h, u(28, 12, 3), [1])        # as notícias ligam-na se faltar
     assert sessao.falta_ligar({"day": "2026-12-24", "close_m": 1140}, u(28, 12, 3), [])                    # hub parado num dia antigo
     assert not sessao.falta_ligar({"day": "2026-12-28", "close_m": 1320}, u(25, 15, 0), [])                # feriado
@@ -297,6 +298,36 @@ def t_razao_do_dia():
     assert abs(direto.razao(n, q, now) - 41.5) < 1e-6
     assert direto.razao(n.iloc[:5], q, now) is None and direto.razao(n, q, now + pd.Timedelta(days=1)) is None
     assert direto.razao(n.mul(1 + np.random.default_rng(1).normal(0, .003, len(i)), axis=0), q, now) is None
+
+
+def t_ib():
+    import ib, tempfile
+    i = pd.date_range("2026-12-30 09:30", "2026-12-30 15:55", freq="5min", tz=NY)
+    c = np.r_[np.full(12, 100.), np.full(3, 100.5), np.full(15, 98.), np.full(48, 100.)]
+    x = pd.DataFrame({"Open": c, "High": c + 1, "Low": c - 1, "Close": c, "m": 930 + 5 * np.arange(78)}, index=i)
+    x.loc[i[1], ["High", "Low"]] = [102, 99]
+    a = ib.mede(x)
+    assert (a["h"], a["l"], a["f"], a["q"], a["dois"], a["am"], a["fim"]) == (102, 99, -1, 75, False, -1, 0) and a["p"] == 3
+    x.loc[i[40], "High"] = 103
+    assert ib.mede(x)["dois"] and ib.mede(x[x.m < 1000]) is None
+    x["day"] = pd.Timestamp("2026-12-30")
+    T = pd.DataFrame({"h": [101., 103.], "l": [97., 97.]}, index=pd.to_datetime(["2026-12-29", "2026-12-30"]))
+    y = ib.run(x, T, pd.Timestamp("2026-12-30 12:00", tz=NY), pd.Timestamp("2026-12-30"), pd.Timestamp("2026-12-30 16:00", tz=NY), i[30], tempfile.mkdtemp())
+    assert y["b"][0] == [y["abre"], 100, 101, 99, 100] and (y["ph"], y["pl"]) == (101, 97) and y["fecha"] - y["abre"] == 23400
+
+
+def t_maximos_pelo_qqq():
+    import direto
+    i = pd.date_range("2026-12-31 08:00", "2026-12-31 10:40", freq="1min", tz=NY)
+    q = pd.DataFrame({"Open": 660., "High": 660.2, "Low": 659.8, "Close": 660 + np.sin(np.arange(len(i)) / 9) / 9}, index=i)
+    d = pd.DataFrame({k: q[k] * 41.5 for k in ("Open", "High", "Low", "Close")})
+    real = pd.Timestamp("2026-12-31 09:03", tz=NY)
+    e = d.copy()
+    e.loc[e.index > real] -= 20                                   # o contrato em direto anda 20 pontos ao lado
+    a, k = direto.bolsa(e, 1, real, q)
+    j = (a.index >= pd.Timestamp("2026-12-31 09:30", tz=NY)) & (a.index < a.index[-1])
+    assert k == j.sum() and float((a.High - d.High)[j].abs().max()) <= .3 and a.loc[:real].equals(e.loc[:real])
+    assert direto.bolsa(e, 1, real, q * np.linspace(1, 1.02, len(q))[:, None])[1] == 0      # não andam juntos: não mexe
 
 
 def t_ficheiros_do_site():

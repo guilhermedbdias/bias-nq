@@ -24,7 +24,7 @@ def mede(x):
             dois = True
     lado = lambda c: 1 if c > H else -1 if c < L else 0
     o = float(a.Open.iloc[0])
-    return {"o": o, "h": H, "l": L, "p": round((H - L) / o * 100, 2), "c15": round((float(x[x.m < ABRE + 15].Close.iloc[-1]) / o - 1) * 100, 2),
+    return {"o": round(o, 2), "h": round(H, 2), "l": round(L, 2), "p": round((H - L) / o * 100, 2), "c15": round((float(x[x.m < ABRE + 15].Close.iloc[-1]) / o - 1) * 100, 2),
             "f": f, "q": q, "dois": dois, "am": lado(float(am.Close.iloc[-1])), "fim": lado(float(x.Close.iloc[-1]))}
 
 

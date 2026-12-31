@@ -26,17 +26,17 @@ var DIR=(function(){
 
 (function(){
   if(PAGE==='vivo')return;
-  /* P: nq e sp são os preços; ok quer dizer que está a chegar; m são as velas de 1 minuto [segundos, fecho em NQ] */
-  var P=DIR.P={nq:null,sp:null,ok:false,fechado:false,m:[]},SP='xyz:SP500',opc=PAGE==='escada',h=null,F=null,K=null,w=null,vez=0,tent=0,viu=0,fala=0,mt=0,cru=null,pedido=0;
+  /* P: nq e sp são os preços; ok quer dizer que está a chegar; m são as velas de 1 minuto [segundos, fecho, máx, mín, abertura] em NQ */
+  var P=DIR.P={nq:null,sp:null,ok:false,fechado:false,m:[]},SP='xyz:SP500',opc=PAGE==='escada',ib=PAGE==='ib'||PAGE==='index',h=null,F=null,K=null,w=null,vez=0,tent=0,viu=0,fala=0,mt=0,cru=null,pedido=0;
   function agora(){return Date.now()/1000}
   function avisa(){window.dispatchEvent(new Event('preco'))}
   /* quantos pontos de NQ vale o contrato: mediana das últimas duas horas */
   function razao(f){var t=Date.parse(h.px_t)/1000;return f.hist(15,Math.floor(t/900)*900-14400).then(function(r){var m={};r.forEach(function(b){m[b[0]]=b[4]});var a=h.bars.slice(0,-1).slice(-12).map(function(b){return m[b[0]]?b[4]/m[b[0]]:0}).filter(Boolean).slice(-8);if(a.length<3)throw new Error('sem razão');return [DIR.mediana(a),r[r.length-1][4]]})}
   function cima(){var c=h.pdc?(P.nq/h.pdc-1)*100:null;$('tick').innerHTML='<b>'+nf(P.nq,2)+'</b>'+(c==null?'':'<span class="'+(c<0?'dn':'up')+'">'+(c<0?'−':'+')+nf(Math.abs(c),2)+'%</span>')+'<span class="mut">ao vivo</span>'}
   function chega(p,t){viu=agora();cru=p;if(!K)return;P.ok=true;P.fechado=!DIR.aberto(t);if(P.fechado)return avisa();P.nq=DIR.q4(p*K);
-    if(opc){var g=Math.floor(t/60)*60,u=P.m[P.m.length-1];if(u&&u[0]===g)u[1]=P.nq;else if(!u||g>u[0])P.m.push([g,P.nq]);if(P.m.length>240)P.m.splice(0,120)}
+    if(opc||ib){var g=Math.floor(t/60)*60,u=P.m[P.m.length-1],x=P.nq;if(u&&u[0]===g){u[1]=x;u[2]=Math.max(u[2],x);u[3]=Math.min(u[3],x)}else if(!u||g>u[0])P.m.push([g,x,x,x,x]);if(P.m.length>700)P.m.splice(0,120)}
     if(!mt)mt=setTimeout(function(){mt=0;cima();avisa()},250)}
-  function minutos(f){return !opc?0:f.hist(1,Math.floor(agora()/60)*60-5400,95).then(function(r){P.m=r.filter(function(b){return DIR.aberto(b[0])}).map(function(b){return [b[0],DIR.q4(b[4]*K)]})})}
+  function minutos(f){return !opc&&!ib?0:f.hist(1,Math.floor(agora()/60)*60-(ib?18000:5400),ib?305:95).then(function(r){P.m=r.filter(function(b){return DIR.aberto(b[0])}).map(function(b){return [b[0],DIR.q4(b[4]*K),DIR.q4(b[2]*K),DIR.q4(b[3]*K),DIR.q4(b[1]*K)]})})}
   function liga(){var eu=++vez;solta();
     var tenta=function(i){var f=DIR.FONTES[i];if(!f)return Promise.reject(new Error('sem fonte'));return razao(f).then(function(r){return [f,r]}).catch(function(){return tenta(i+1)})};
     tenta(0).then(function(x){if(eu!==vez)return;F=x[0];K=x[1][0];return Promise.resolve(minutos(F)).then(function(){if(eu!==vez)return;tent=0;chega(x[1][1],agora());fio(eu,5)})})
