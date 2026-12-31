@@ -1,6 +1,6 @@
 /* Strikeboard · guarda o último que se viu, para a aplicação abrir mesmo com rede fraca ou sem rede.
    Primeiro pede sempre à rede. Só usa o que está guardado se a rede falhar ou demorar mais de 4 segundos. */
-var C='strikeboard-3',FIXO=/\/(fonts|lib)\//;
+var C='strikeboard-4',FIXO=/\/(fonts|lib)\//;
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){

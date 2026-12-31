@@ -63,4 +63,4 @@ Mesmo assim, cerca de uma em cada 25 ideias sem vantagem nenhuma passa neste tes
 
 ## O que já foi testado no NQ
 
-Não repetir sem uma razão nova: OB de 1H e 4H iguais ao acaso; SMT com o ES numa varridela, 44% contra 46%; SOX, ES, VIX, dólar, juros e BTC não antecipam a meia hora seguinte; as 5 zonas de gamma mais fortes viraram em 68% de 28 toques contra 45%, promete mas são poucos dias; IB de 60 minutos: diz se NY AM está em chop, mas partir um lado não dá vantagem para entrar (tabela na `nq-hub`).
+Não repetir sem uma razão nova: OB de 1H e 4H iguais ao acaso; SMT com o ES numa varridela, 44% contra 46%; SOX, ES, VIX, dólar, juros e BTC não antecipam a meia hora seguinte; as 5 zonas de gamma mais fortes viraram em 68% de 28 toques contra 45%, promete mas são poucos dias; IB de 60 minutos, o de Nova Iorque e o da abertura do dia: dizem se está em chop, mas partir um lado não dá vantagem para entrar, e as ordens da primeira hora acertam no lado em 54% (tabela na `nq-hub`).

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=46" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=46"><link rel="manifest" href="app.webmanifest?v=46"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=46"><meta name="twitter:card" content="summary">
-<title>Quando mexe · Strikeboard</title><link rel="stylesheet" href="app.css?v=46"><style>
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=47" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=47"><link rel="manifest" href="app.webmanifest?v=47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=47"><meta name="twitter:card" content="summary">
+<title>Quando mexe · Strikeboard</title><link rel="stylesheet" href="app.css?v=47"><style>
 .par{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
 .esc i{width:22px;margin:0}.esc span{display:inline-flex;align-items:center;gap:6px}.esc u{display:inline-flex;text-decoration:none;gap:2px}
 #mp .seg{max-width:340px;margin:0 0 14px}#rl select{max-width:340px}#rl .key{margin-top:14px}
@@ -22,7 +22,7 @@
 <section><h2>O que isto te diz</h2><dl id="us" style="max-width:860px"></dl></section>
 <section id="macro"><h2>O que o NQ fez em cada notícia</h2><div class="btns seg" id="mk"></div><div class="half"><dl id="mr"></dl><div class="scroll"><table id="mt"></table></div></div></section>
 <section><h2>Como contei</h2><dl style="max-width:860px" id="cc"></dl></section></main>
-<script src="app.js?v=46"></script><script src="sync.js?v=46"></script>
+<script src="app.js?v=47"></script><script src="sync.js?v=47"></script>
 <script>
 var X,MODO='x',K='CPI',NK=['CPI','NFP','PPI','PCE','ISM','Fed'],DS=['Segunda','Terça','Quarta','Quinta','Sexta'];
 var INF={CPI:['Inflação','Inflação subjacente no mês','%',1],NFP:['Emprego','Empregos criados',' mil',0],PPI:['Preços no produtor','Preços no produtor no mês','%',1],PCE:['Inflação PCE','PCE subjacente no mês','%',1],ISM:['ISM','Índice ISM: acima de 50 a economia cresce','',1],Fed:['Decisão da Fed','Juros, limite de cima','%',2]};
@@ -75,7 +75,7 @@ function relogio(W){
   sv.onpointerleave=function(){tp.style.display='none'};
   var tres=function(v){return v.map(function(q,i){return [q,i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,3).map(function(q){return '<b>'+hs(q[1])+'</b> ('+p0(q[0])+')'}).join(', ').replace(/, ([^,]*)$/,' e $1')},H=0,LO=0;
   if(A)for(k=0;k<=A.k&&k<46;k++)if(k<A.k){H+=h[k];LO+=l[k]}
-  $('rt').innerHTML='O high sai mais vezes às '+tres(h)+'. O low às '+tres(l)+'. '+(n<150?'São só '+n+' dias: não ligues a diferenças pequenas.':nf(n)+' dias.')+(A&&A.k>0&&A.k<46?' <b>Às '+hs(A.k)+'</b>, o high do dia já costuma estar feito em '+p0(H)+' dos dias e o low em '+p0(LO)+'.':'')+' <a class="lnk" href="highlow.html?v=46">Ver com 2000 dias</a>'}
+  $('rt').innerHTML='O high sai mais vezes às '+tres(h)+'. O low às '+tres(l)+'. '+(n<150?'São só '+n+' dias: não ligues a diferenças pequenas.':nf(n)+' dias.')+(A&&A.k>0&&A.k<46?' <b>Às '+hs(A.k)+'</b>, o high do dia já costuma estar feito em '+p0(H)+' dos dias e o low em '+p0(LO)+'.':'')+' <a class="lnk" href="highlow.html?v=47">Ver com 2000 dias</a>'}
 /* ---- notícias ---- */
 function conta(L){var u=L.filter(function(r){return r.n1>0}).length,n=L.length;return (u*2>=n?'subiu na primeira meia hora em <b>'+u:'desceu na primeira meia hora em <b>'+(n-u))+' de '+n+'</b>'+(n<15?'<small>Poucos casos: é só uma pista</small>':'')}
 function macro(){

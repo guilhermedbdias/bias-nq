@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=47" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=47"><link rel="manifest" href="app.webmanifest?v=47"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=47"><meta name="twitter:card" content="summary">
+<title>IB de Nova Iorque · Strikeboard</title><link rel="stylesheet" href="app.css?v=47"><style>
+main{max-width:1180px}.abas{max-width:380px;margin:0 0 12px}.abas a{flex:1;display:grid;place-items:center;min-height:38px;padding:4px 12px;border-radius:6px;color:var(--mut);font-size:13.5px;text-decoration:none;white-space:nowrap}.abas a.sel{background:var(--ink);color:var(--p1)}.vd h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.04em;line-height:1.04;font-weight:800;margin:0 0 8px}
+.vd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:center}.vd .lead{margin:0}.vd .n{margin:8px 0 0}
+.md{display:grid;gap:16px}.md p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}.md p b{font-size:24px;letter-spacing:-.03em;font-weight:800;line-height:1}
+.md i{position:relative;display:block;height:10px;border-radius:5px;background:var(--wash)}.md i u{display:block;height:100%;border-radius:5px;background:var(--ink);transition:width .4s}.md i s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amb)}
+.md small{display:block;color:var(--mut);font-size:12.5px;margin-top:5px}
+.sg td:first-child{width:56px;color:var(--mut)}.sg td:last-child{text-align:right;white-space:nowrap;font-weight:700}.sg th:last-child{text-align:right}.sg small{display:block;color:var(--mut);font-size:12.5px;font-weight:450}.sg tr.off td{color:var(--mut)}
+.mt{table-layout:fixed}.mt th,.mt td{text-align:center;padding:4px 3px;border:0}.mt th:first-child,.mt td:first-child{text-align:left;width:31%;padding-left:0;color:var(--ink);font-size:13.5px;line-height:1.3}.mt td{vertical-align:middle}.mt td b{display:block;border-radius:6px;padding:8px 0;font-weight:750;background:var(--wash)}.mt td b.t{background:color-mix(in srgb,var(--bull) 26%,var(--p1))}.mt td b.c{background:color-mix(in srgb,var(--amb) 24%,var(--p1))}.mt td b.ag{outline:2px solid var(--ink);outline-offset:-2px}
+.ds td{white-space:nowrap}.ds td small{color:var(--mut);font-weight:450}
+@media(max-width:900px){.vd{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:520px){.ds td small{display:block}.mt th{font-size:12px}}
+</style></head><body data-p="ib">
+<main id="app"><p class="n">A carregar os dados…</p></main>
+<script src="app.js?v=47"></script><script src="terminal.js?v=47"></script><script src="ib.js?v=47"></script><script src="sync.js?v=47"></script>
+<script>
+(function(){
+var Y=null,O=null,UL={};
+function poe(id,h){if(UL[id]===h)return false;UL[id]=h;$(id).innerHTML=h;return true}
+function vivo(){return window.DIR&&DIR.P&&DIR.P.ok&&!DIR.P.fechado}
+function agora(){return Date.now()/1000}
+function H(m){return hm((Y.abre+m*60)*1000)}
+function medidor(t,v,b,s){return '<div><p><span>'+t+'</span><b>'+(v==null?'–':v===0?'menos de 1%':v+'%')+'</b></p><i><u style="width:'+(v||0)+'%"></u><s style="left:'+b+'%"></s></i><small>'+s+'</small></div>'}
+function topo(){
+  var f=IBX.frase(O),h='<div><h1>'+f[0]+'</h1><p class="lead">'+f[1]+'</p><p class="n">'+(O.fase==='antes'||O.fase==='fim'?cap(dday(Y.day)):vivo()?'Ao vivo · NQ '+nf(O.px,2):'Sem preço ao vivo. Contas até às '+hm(Y.ate*1000))+'</p></div>',m='';
+  if(O.am!=null&&O.fase==='am')m=medidor('Estar '+(O.s===1||O.s===2?(O.f>0?'acima':'abaixo')+' do IB':'fora do IB')+' às '+H(150),O.am,44,'O traço é o normal às '+H(60)+': 44%. Abaixo disso é chop.')+(O.s===3?'':medidor('Partir os dois lados até às '+H(390),O.dois,20,'O normal é 20%. '+O.n+' de 3 sinais de dia de um lado só.'));
+  else if(O.fase==='tarde'&&O.fc!=null)m=medidor('Fechar '+(O.s===1||O.s===2?(O.f>0?'acima':'abaixo')+' do IB':'fora do IB'),O.fc,57,'O normal é 57% dos dias fecharem fora do IB.')+(O.s===3?'':medidor('Partir os dois lados até às '+H(390),O.dois,20,'O normal é 20%. '+O.n+' de 3 sinais de dia de um lado só.'));
+  else if(O.fase==='antes'||O.fase==='ib')m=medidor('Dias em que NY AM acaba fora do IB',44,44,'Os outros 56% são chop até às '+H(150)+'.')+medidor('Dias que partem os dois lados',20,20,'Quase sempre só depois das '+H(150)+'. Até lá foram 4%.');
+  poe('vd',h+'<div class="md">'+m+'</div>')}
+function sinais(){
+  var e=O.fase==='antes'?-1:O.e,l=function(q,n,v,ok,p,on){return '<tr'+(on?'':' class="off"')+'><td>'+q+'</td><td><b>'+n+'</b><small>'+(on?v:'Ainda não há')+'</small></td><td>'+(on?p+'%':'')+'<small>'+(on?ok?'abaixo do normal':'acima do normal':'')+'</small></td></tr>'};
+  poe('sg','<table class="sg"><thead><tr><th>Hora</th><th>Sinal</th><th>Parte os dois lados</th></tr></thead><tbody>'+
+    l(H(0),'Abertura',O.ab?'Abriu '+(O.ab>0?'acima do máximo':'abaixo do mínimo')+' de ontem':'Abriu dentro do range de ontem, '+pt(Y.pl)+' a '+pt(Y.ph),O.ab,O.ab?16:23,e>=0)+
+    l(H(15),'Primeira vela de 15 minutos',(O.c15<0?'Desceu ':'Subiu ')+nf(Math.abs(O.c15||0),2)+'%, '+(Math.abs(O.c15)>=.2?'grande':'pequena')+' (o limite é 0,20%)',Math.abs(O.c15)>=.2,Math.abs(O.c15)>=.2?13:27,e>=15)+
+    l(H(60),'Tamanho do IB',pt(O.H-O.L||0)+' pontos, '+nf(O.p||0,2)+'% do preço, '+(O.p>=.6?'grande':'pequeno')+' (o limite é 0,60%)',O.p>=.6,O.p>=.6?15:33,e>=60)+
+    '<tr'+(e>=60?'':' class="off"')+'><td>'+H(60)+'</td><td><b>Quem parte primeiro</b><small>'+(e<60?'Ainda não há':O.f?cap(IBX.lim(O.f))+', na vela das '+hm(O.t*1000)+(O.t2?', e o outro lado na das '+hm(O.t2*1000):O.pos===O.f?', e continua '+(O.f>0?'acima':'abaixo'):', e voltou para dentro'):'Ainda nenhum')+'</small></td><td></td></tr></tbody></table>')}
+function matriz(){
+  var C=[1,2,3,4,5],N=['Saiu e ficou fora','Saiu e voltou','Ainda não saiu'],S=[1,2,0];
+  poe('mt','<table class="mt"><thead><tr><th>O IB às…</th>'+C.map(function(j){return '<th>'+H(IBX.EST[j][0])+'</th>'}).join('')+'</tr></thead><tbody>'+S.map(function(s,i){return '<tr><td>'+N[i]+'</td>'+C.map(function(j){var v=IBX.EST[j][1][s][1];return '<td><b class="'+(v>=60?'t':v<=35?'c':'')+(O.fase==='am'&&!O.curto&&O.j===j&&O.s===s?' ag':'')+'">'+v+'%</b></td>'}).join('')+'</tr>'}).join('')+'</tbody></table>')}
+function grafico(){var el=$('gf');$('gi').hidden=!O.B.length;if(O.B.length)$('gi').textContent=(O.e<60?'IB até agora: ':'IB: ')+pt(O.L)+' a '+pt(O.H)+', '+pt(O.H-O.L)+' pontos';if(!O.B.length){el.innerHTML='<p class="mut" style="margin:0">Aparece às '+H(0)+', com a abertura de Nova Iorque.</p>';return}
+  var W=el.clientWidth;if(!W)return;var B=O.B,h=W<620?290:380,top=12,bot=24,gut=W<620?74:92,pw=W-gut,fim=Math.min(O.fim,Math.max(150,Math.ceil((O.e+20)/30)*30)),n=fim/5,st=pw/n;
+  B=B.filter(function(b){return b[0]<Y.abre+fim*60});var hi=Math.max.apply(0,B.map(function(b){return b[2]})),lo=Math.min.apply(0,B.map(function(b){return b[3]})),r=hi-lo||1,ex=[];
+  [[Y.ph,'PDH'],[Y.pl,'PDL']].forEach(function(l){if(l[0]<hi+r*.2&&l[0]>lo-r*.2)ex.push(l)});ex.forEach(function(l){hi=Math.max(hi,l[0]);lo=Math.min(lo,l[0])});hi+=r*.04;lo-=r*.04;
+  var y=function(v){return top+(hi-v)/(hi-lo)*(h-top-bot)},x=function(t){return (t-Y.abre)/300*st},X6=x(Y.abre+3600),X15=x(Y.abre+9000),s='',lab=[],bw=Math.max(2,Math.min(11,st*.62));
+  s+='<rect x="0" y="'+y(O.H)+'" width="'+Math.min(X6,pw)+'" height="'+(y(O.L)-y(O.H))+'" fill="var(--wash)"/>';
+  if(X15<=pw+.5)s+=Ln(X15,top,X15,h-bot,'var(--mut)',1,' stroke-dasharray="2 4"');
+  [[O.H,'IB máx.'],[O.L,'IB mín.']].forEach(function(l){s+=Ln(0,y(l[0]),pw,y(l[0]),'var(--ink)',1.5);lab.push([y(l[0]),l[1],pt(l[0]),1])});ex.forEach(function(l){s+=Ln(0,y(l[0]),pw,y(l[0]),'var(--mut)',1,' stroke-dasharray="5 4"');lab.push([y(l[0]),l[1],pt(l[0]),0])});
+  B.forEach(function(b){var c=b[4]>=b[1]?'var(--bull)':'var(--bear)',q=x(b[0])+st/2,a=y(Math.max(b[1],b[4])),d=y(Math.min(b[1],b[4]));s+=Ln(q,y(b[2]),q,y(b[3]),c)+'<rect x="'+(q-bw/2)+'" y="'+a+'" width="'+bw+'" height="'+Math.max(1,d-a)+'" fill="'+c+'"/>'});
+  if(O.f&&x(O.t)<pw)s+='<circle cx="'+(x(O.t)+st/2)+'" cy="'+y(O.f>0?O.H:O.L)+'" r="4.5" fill="var(--p1)" stroke="var(--amb)" stroke-width="2"/>';
+  if(O.t2&&x(O.t2)<pw)s+='<circle cx="'+(x(O.t2)+st/2)+'" cy="'+y(O.f>0?O.L:O.H)+'" r="4.5" fill="var(--p1)" stroke="var(--amb)" stroke-width="2"/>';
+  if(O.fase!=='fim'){s+=Ln(x(B[B.length-1][0])+st,y(O.px),pw,y(O.px),'var(--amb)',1,' stroke-dasharray="2 3"');lab.push([y(O.px),'NQ',pt(O.px),2])}
+  lab.sort(function(a,b){return a[0]-b[0]});lab.forEach(function(l){l[4]=l[0]});for(var k=0;k<40;k++)for(var i=1;i<lab.length;i++){var ov=15-(lab[i][4]-lab[i-1][4]);if(ov>0){lab[i][4]+=ov/2;lab[i-1][4]-=ov/2}}
+  lab.forEach(function(l){s+='<path d="M'+pw+' '+l[0]+'L'+(pw+6)+' '+l[4]+'" stroke="var(--mut)" fill="none"/>'+T(pw+9,l[4]+4,W<620?l[3]===2?l[2]:l[1]:l[1]+' '+l[2],'',l[3]?'k'+(l[3]===2?' b':''):'')});
+  var ps=fim>240?60:30;for(var m=0;m<=fim;m+=ps){var q=x(Y.abre+m*60);if(q<=pw+1)s+=T(m?q:0,h-6,H(m),m===0?'':q>pw-16?'end':'middle',m===60||m===150?'k':'')}
+  el.innerHTML='<svg height="'+h+'" viewBox="0 0 '+W+' '+h+'" role="img" aria-label="Velas de 5 minutos do NQ desde a abertura, com o máximo e o mínimo do IB">'+s+'</svg><div class="tip"></div>';
+  var svg=el.firstChild,tip=el.lastChild;svg.onpointermove=function(e){var R=svg.getBoundingClientRect(),b=B[Math.floor((e.clientX-R.left)/st)];if(!b)return svg.onpointerleave();tipAt(tip,el,x(b[0])+st/2,y(b[2]),'<b>'+hm(b[0]*1000)+'</b><br>Máx. '+pt(b[2])+'<br>Mín. '+pt(b[3])+'<br>Fecho '+pt(b[4]))};svg.onpointerleave=function(){tip.style.display='none'}}
+function dias(){var D=Y.dias.slice(-10).reverse(),A=Y.dias,q=A.filter(function(d){return d.am}).length,w=function(v){return v?IBX.cor(v,v>0?'Acima':'Abaixo'):'Dentro'};
+  poe('ds','<p class="lead">Nos últimos '+A.length+' dias inteiros, NY AM acabou fora do IB em '+q+' e dentro em '+(A.length-q)+'. '+A.filter(function(d){return d.dois}).length+' dias partiram os dois lados.</p><table class="ds"><thead><tr><th>Dia</th><th>IB</th><th>Partiu</th><th>'+H(150)+'</th><th>Fecho</th></tr></thead><tbody>'+D.map(function(d){return '<tr><td>'+cap(dday(d.d,{weekday:'short',day:'numeric'})).replace('.','')+'</td><td>'+pt(d.h-d.l)+' <small>'+nf(d.p,2)+'%</small></td><td>'+(d.f?(d.f>0?'Máx.':'Mín.')+(d.dois?' e '+(d.f>0?'mín.':'máx.'):'')+' <small>'+H(d.q)+'</small>':'Nenhum')+'</td><td>'+w(d.am)+'</td><td>'+w(d.fim)+'</td></tr>'}).join('')+'</tbody></table>')}
+function conta(){O=IBX.le(Y,IBX.junta(Y,vivo()?DIR.P.m:[]),vivo()?agora():Math.min(agora(),Y.ate))}
+var ug=0,un=0;function tudo(novo){if(!Y)return;conta();topo();sinais();matriz();var t=agora();if(novo||O.B.length!==un||t-ug>5){ug=t;un=O.B.length;if(novo||!$('gf').querySelector('svg:hover'))grafico()}}
+function dados(){return J('ib.json').then(function(y){if(Y&&y.updated===Y.updated)return;Y=y;if($('vd')){tudo(1);dias()}})}
+dados().then(function(){
+  $('app').innerHTML='<nav class="btns seg abas"><a class="" href="ib.html?v=47">Abertura do dia</a><a class="sel" href="ibny.html?v=47">Nova Iorque</a></nav><section class="vd" id="vd"></section><section><h2>Hoje, desde a abertura</h2><p class="n" id="gi" style="margin:-6px 0 10px"></p><div class="chart" id="gf"></div></section>'+
+  '<div class="half"><section><h2>Quantos dias iguais estavam fora do IB às '+H(150)+'</h2><div id="mt"></div><p class="n" style="margin:12px 0 0">Azul é trend, amarelo é chop. A caixa marca o momento de agora.</p></section><section><h2>Os sinais da manhã</h2><div id="sg"></div></section></div>'+
+  '<section><h2>Últimos dias</h2><div id="ds"></div></section>'+
+  '<section><h2>O que isto vale</h2><p>O IB é o máximo e o mínimo da primeira hora de Nova Iorque. Chop, aqui, é o preço estar dentro do IB às '+H(150)+'. Medi mais de 720 dias inteiros do NQ, de janeiro de 2024 a dezembro de 2026.</p>'+
+  '<p><b>O sinal que mais ajuda:</b> às '+H(105)+' o IB ainda não partiu nenhum lado. Em 86% desses dias o preço continuava preso às '+H(150)+'. Num preço inventado ao acaso seriam 70%.</p>'+
+  '<p><b>Partir um lado só não é o mesmo que trend.</b> Quando um lado parte, o outro aguenta em 79% dos dias, mas só metade fecha para lá do lado que partiu. E ao acaso o outro lado aguentaria em 74%. Serve para saberes onde não te meter, não para entrar.</p>'+
+  '<p><b>Os três sinais</b> (abertura, primeira vela e tamanho do IB) dizem se o dia parte os dois lados: 45% sem nenhum, 13% com dois ou três. Para NY AM não mudam nada, fica sempre entre 43% e 46%.</p>'+
+  '<p class="n" style="margin:0">O preço ao vivo é uma cópia do NQ e pode falhar uns pontos. Se o IB partir à justa, confirma no teu gráfico.</p></section>';
+  tudo(1);dias();onSize($('gf'),function(){grafico()});window.addEventListener('preco',function(){tudo()});setInterval(function(){if(!document.hidden)tudo()},5000);setInterval(function(){if(!document.hidden)dados().catch(function(){})},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)dados().catch(function(){})});window.IBV=function(){return O}
+}).catch(function(e){console.error(e);fail()});
+})();
+</script></body></html>

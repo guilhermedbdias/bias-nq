@@ -37,3 +37,42 @@ var IBX=(function(){
     if(o.fase==='fim')return [t,d+' No fecho estava '+(o.pos>0?'acima.':o.pos<0?'abaixo.':'dentro.')];
     return [t,d+(o.s===3?' O dia já partiu os dois lados.':o.s===0?' Ainda não partiu nenhum lado. Em dias iguais, '+o.fc+'% acabaram fora.':o.s===1?' Agora está '+(o.f>0?'acima':'abaixo')+', e em dias iguais '+o.fc+'% fecharam desse lado.':' Agora está dentro, e em dias iguais só '+o.fc+'% fecharam '+(o.f>0?'acima.':'abaixo.'))]}
   return {EST:EST,junta:junta,le:le,frase:frase,lim:lim,cor:cor,dir:dir}})();
+
+/* IB da abertura do dia: máximo e mínimo da primeira hora da sessão (18:00 às 19:00 de Nova Iorque, 23:00 às 00:00 de Lisboa).
+   Chop é o preço voltar a ele, trend é afastar-se e não voltar. O que decide é a distância ao IB comparada com o que falta andar:
+   z = distância / (adr * SD * raiz da parte do dia que falta). FICA diz em que percentagem dos casos com esse z o preço não voltou a tocar no IB
+   até às 17:00 (am) ou até ao fecho (dia). Medido em 554 sessões do NQ, de agosto de 2024 a dezembro de 2026; a tabela feita só com 2024 e 2025
+   acertou em 2026 (dizia 27, 48, 68, 88 e 98%, aconteceram 30, 58, 77, 93 e 100%). */
+var IBD=(function(){
+  var PESO=[2.4,.7,1.2,1,1.6,1.1,1.2,1.1,.5,.5,.3,.5,.5,.4,.6,.9,.9,.7,1.6,.9,1.6,1,1,.7,.9,.9,1.9,1.3,1.6,3.2,2,13.5,8.1,5.3,4.5,3.7,2.9,2.2,3.4,3.2,3,3,3.5,5.3,2.8,.8],SD=.686,NOON=1080,
+    FICA={am:[[0,0],[.05,5],[.15,19],[.27,27],[.42,35],[.61,49],[.86,65],[1.11,73],[1.37,82],[1.73,91],[2.24,98],[3,99]],dia:[[0,0],[.05,6],[.15,17],[.27,28],[.42,42],[.61,55],[.87,70],[1.12,82],[1.37,88],[1.73,96],[2.24,98],[3,99]]};
+  function entre(T,x,a,b){for(var i=1;i<T.length;i++)if(x<=T[i][a])return T[i-1][b]+(T[i][b]-T[i-1][b])*(x-T[i-1][a])/(T[i][a]-T[i-1][a]);return T[T.length-1][b]}
+  /* quanto costuma andar (desvio) entre dois minutos da sessão */
+  function anda(D,a,b){var s=0;for(var i=0;i<46;i++){var x=Math.max(a,i*30),y=Math.min(b,i*30+30);if(y>x)s+=PESO[i]*(y-x)/30}return D.adr*SD*Math.sqrt(s/100)}
+  function fica(D,m,alvo,dist){if(dist<=0)return 0;var s=anda(D,m,alvo);return Math.round(entre(FICA[alvo===NOON?'am':'dia'],s?dist/s:9,0,1))}
+  /* a que distância do IB se chega a p% */
+  function longe(D,m,alvo,p){return entre(FICA[alvo===NOON?'am':'dia'],p,1,0)*anda(D,m,alvo)}
+  function le(D,M,t){
+    var B=IBX.junta(D,M),o={D:D,B:B,e:(t-D.abre)/60,fim:(D.fecha-D.abre)/60};
+    if(o.e<0||!B.length){o.fase='antes';return o}
+    var a=B.filter(function(b){return b[0]<D.abre+3600});if(!a.length){o.fase='antes';return o}
+    o.H=Math.max.apply(0,a.map(function(b){return b[2]}));o.L=Math.min.apply(0,a.map(function(b){return b[3]}));o.o=a[0][1];o.c=a[a.length-1][4];o.px=B[B.length-1][4];
+    if(o.e<60){o.fase='ib';return o}
+    o.pos=o.px>o.H?1:o.px<o.L?-1:0;o.ds=o.pos>0?o.px-o.H:o.pos<0?o.L-o.px:0;
+    var l=0;o.troca=0;B.forEach(function(b){if(b[0]<D.abre+3600)return;var u=b[2]>o.H,d=b[3]<o.L;if(u&&d)return;var n=u?1:d?-1:0;if(n&&l&&n!==l)o.troca++;if(n)l=n});
+    if(o.e>=o.fim){o.fase='fim';return o}
+    o.fase='dia';o.alvo=o.e<NOON&&o.fim>=NOON?NOON:o.fim;o.p=fica(D,o.e,o.alvo,o.ds);o.pd=fica(D,o.e,o.fim,o.ds);
+    var x=longe(D,o.e,o.alvo,60);o.u=o.H+x;o.d=o.L-x;o.v=!o.pos?'chop':o.p>=60?'trend':o.p<40?'chop':'meio';return o}
+  function hora(D,m){return hm((D.abre+m*60)*1000)}
+  function pc(p){return p>=98?'mais de 98%':p+'%'}
+  /* título e frase, iguais em todas as páginas */
+  function frase(o){var D=o.D,A=hora(D,0),I=hora(D,60),w=o.pos>0?'acima':'abaixo';
+    if(o.fase==='antes'){var q=new Date(D.abre*1000),h=new Date().toDateString()===q.toDateString();return ['Abre '+(h?'':q.toLocaleDateString('pt-PT',{weekday:'long',timeZone:'Europe/Lisbon'})+' ')+'às '+A,'O IB da abertura do dia forma-se entre as '+A+' e as '+I+'.']}
+    if(o.fase==='ib')return ['IB a formar','Fecha às '+I+'. Até agora vai de '+pt(o.L)+' a '+pt(o.H)+'.'];
+    if(o.fase==='fim')return [o.pos?'Fechou '+w+' do IB':'Fechou dentro do IB',o.pos?'Acabou a '+pt(o.ds)+' pontos do IB da abertura do dia.':'O dia acabou onde começou.'];
+    var F=hora(D,o.alvo),P=' Passa a trend acima de '+pt(o.u)+' ou abaixo de '+pt(o.d)+'.';
+    if(!o.pos)return ['Chop','O preço está dentro do IB da abertura do dia, '+pt(o.L)+' a '+pt(o.H)+'.'+P];
+    var s='Está '+pt(o.ds)+' pontos '+w+' do IB da abertura do dia. Em casos iguais, ';
+    if(o.v==='trend')return [(o.p>=80?'Trend, ':'Mais para trend, ')+IBX.cor(o.pos,IBX.dir(o.pos)),s+pc(o.p)+' não voltaram lá até às '+F+'.'];
+    return [o.v==='chop'?'Mais para chop':'Por decidir',s+(100-o.p)+'% voltaram lá até às '+F+'. Passa a trend '+(o.pos>0?'acima de '+pt(o.u):'abaixo de '+pt(o.d))+'.']}
+  return {NOON:NOON,le:le,frase:frase,fica:fica,longe:longe,anda:anda,hora:hora,pc:pc}})();
