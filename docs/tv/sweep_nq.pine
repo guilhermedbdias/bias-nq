@@ -4,7 +4,7 @@
 // Main move: o maior movimento seguido desde esse minuto até ao fim da sessão.
 // A % sai de um modelo feito com 3 795 dias do Nasdaq-100 ao minuto (2010 a 2026): distância ao nível, tempo que falta, volatilidade de agora e range do dia.
 // Só usa minutos já fechados. Na sessão a % muda a cada minuto. No fim fica a das 9:30 (13:30 na PM), ou a primeira que o nível teve.
-indicator("NQ Hub · Sweep %", "Sweep %", overlay = true, max_lines_count = 500, max_labels_count = 500)
+indicator("NQ Desk · Sweep %", "Sweep %", overlay = true, max_lines_count = 500, max_labels_count = 500)
 
 string qual = input.string("Ser tirado antes do main move", "A % é de", options = ["Ser tirado antes do main move", "Ser tirado até ao fim da sessão"], group = "O que mostrar", tooltip = "Antes do main move: num low, é a hipótese de o preço ir lá abaixo tirá-lo primeiro se o main move for a subir. Num high, o mesmo para um main move a descer. Passa o rato na % para veres as duas.")
 bool   umAM = input.bool(true, "NY AM", group = "O que mostrar")

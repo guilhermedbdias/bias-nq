@@ -1,9 +1,9 @@
 //@version=6
-// NQ Hub · AMD + Volume Profile
+// NQ Desk · AMD + Volume Profile
 // 1. Acumulação: caixa da Ásia. 2. Manipulação: varre liquidez (Ásia, Londres, dia ou semana anterior) e o IDM.
 // 3. BOS: fecho para lá do B. 4. Distribuição: o preço volta ao OB da manipulação e segue para o alvo.
 // Volume profile (SVP do dia anterior e PVP do período anterior) e ES confirmam. Só decide com velas fechadas: não muda depois.
-indicator("NQ Hub · AMD + VP", "AMD + VP", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_bars_back = 2000)
+indicator("NQ Desk · AMD + VP", "AMD + VP", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_bars_back = 2000)
 
 TZ = "America/New_York"
 G1 = "Sessões (hora de Nova Iorque)"

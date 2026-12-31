@@ -1,4 +1,4 @@
-/* NQ Hub · partes comuns a todas as páginas */
+/* NQ Desk · partes comuns a todas as páginas */
 var MENU=[['Mercado',[['index','Hoje'],['vivo','Ao vivo'],['escada','Opções'],['gamma','Gamma'],['zonas','Zonas'],['mercado','Mercado']]],['Preparar',[['plano','Plano'],['critica','Crítica'],['tda','TDA'],['quando','Quando mexe'],['highlow','Horas do high e low'],['risco','Risco']]],['Método',[['modelo','Modelo'],['allstrat','ALL STRAT'],['ciclos','Ciclos AMD'],['et','ET']]],['Registo',[['journal','Journal'],['recap','Semana']]],['Cripto',[['cripto','Preços e notícias'],['mesa','Mesa'],['robo','Robô']]],['Ajustes',[['indicadores','Indicadores'],['verificar','Verificar resultados'],['metodo','Como é feito']]]];
 var ICON=['<path d="M6 4v3m0 7v3M14 3v3m0 6v3"/><rect x="4" y="7" width="4" height="7" rx="1"/><rect x="12" y="6" width="4" height="6" rx="1"/>','<rect x="4" y="3.5" width="12" height="14" rx="2"/><path d="M7.5 8.5l1.5 1.5 3.5-3.5M7.5 13.5h5"/>','<path d="M2.5 14.5l4-6 3.5 4L14 5l3.5 5"/><path d="M2.5 17.500h15"/>','<rect x="3" y="4.500" width="14" height="12.5" rx="2"/><path d="M3 8.500h14M7 2.800v3M13 2.800v3"/>','<circle cx="10" cy="10" r="7"/><path d="M8 6.800h3.200a1.600 1.600 0 010 3.200H8zm0 3.200h3.700a1.600 1.600 0 010 3.200H8zM9.800 5.300v1.500m0 6.400v1.500"/>','<path d="M3 6h8m4 0h2M3 14h2m4 0h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'];
 var PAGE=document.body.dataset.p;
@@ -24,12 +24,12 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 
 /* tema, grupos, páginas do grupo, preço em cima e rodapé */
 (function(){
-  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=43'};
+  var R=document.documentElement,B=document.body,first=B.firstChild,add=function(t,c,h){var e=document.createElement(t);e.className=c;e.innerHTML=h;B.insertBefore(e,first);return e},ico=function(d){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'},url=function(p){return p+'.html?v=44'};
   var cor=function(){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=R.dataset.t==='claro'?'#e9e9e7':'#09090a'};
   try{if(localStorage.getItem('nqtema')==='claro')R.dataset.t='claro'}catch(e){}cor();
   var gi=0;MENU.forEach(function(g,i){if(g[1].some(function(p){return p[0]===PAGE}))gi=i});
   add('nav','rail',MENU.map(function(g,i){return '<a href="'+url(g[1][0][0])+'"'+(i===gi?' class="on"':'')+'>'+ico(ICON[i])+g[0]+'</a>'}).join('')).setAttribute('aria-label','Grupos');
-  add('div','head','<header class="bar"><a class="logo" href="'+url('index')+'">NQ<span>Hub</span></a><span class="tick" id="tick"></span><span class="hs" id="hs"></span><button class="tm" id="tema" type="button" aria-label="Mudar entre escuro e claro">'+ico('<circle cx="10" cy="10" r="6.500"/><path d="M10 3.5a6.500 6.500 0 010 13z" fill="currentColor"/>')+'</button></header>');
+  add('div','head','<header class="bar"><a class="logo" href="'+url('index')+'" aria-label="NQ Desk, página Hoje"><svg viewBox="70 72 372 368" aria-hidden="true"><rect x="247" y="80" width="18" height="352" rx="9" style="fill:currentColor"/><rect x="286" y="110" width="120" height="40" rx="9" style="fill:var(--s1)"/><rect x="286" y="174" width="60" height="40" rx="9" style="fill:var(--s1)"/><rect x="286" y="238" width="150" height="40" rx="9" style="fill:var(--s2)"/><rect x="136" y="302" width="90" height="40" rx="9" style="fill:var(--s3)"/><rect x="76" y="366" width="150" height="40" rx="9" style="fill:var(--s3)"/></svg><b>NQ<span>Desk</span></b></a><span class="tick" id="tick"></span><span class="hs" id="hs"></span><button class="tm" id="tema" type="button" aria-label="Mudar entre escuro e claro">'+ico('<circle cx="10" cy="10" r="6.500"/><path d="M10 3.5a6.500 6.500 0 010 13z" fill="currentColor"/>')+'</button></header>');
   var tb=add('nav','tabs',MENU[gi][1].map(function(p){return '<a href="'+url(p[0])+'"'+(p[0]===PAGE?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>'}).join(''));tb.setAttribute('aria-label','Páginas de '+MENU[gi][0]);
   var on=tb.querySelector('.on');if(on)tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
   $('tema').onclick=function(){var c=R.dataset.t!=='claro';if(c)R.dataset.t='claro';else delete R.dataset.t;try{localStorage.setItem('nqtema',c?'claro':'')}catch(e){}cor();window.dispatchEvent(new Event('tema'))};
@@ -38,10 +38,22 @@ function short(k){var o=k.slice().sort(function(a,b){return WEIGHT.indexOf(a)-WE
 })();
 /* aviso de limites e notícias em todas as páginas; Gamma e Zonas recarregam quando há dados novos */
 (function(){
-  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=43';document.body.appendChild(sc)}
+  if(PAGE!=='risco'&&PAGE!=='verificar'){var sc=document.createElement('script');sc.src='risco.js?v=44';document.body.appendChild(sc)}
   if(['gamma','zonas','escada'].indexOf(PAGE)<0)return;
   var u=null,ver=function(){if(document.hidden)return;J('hub.json').then(function(h){if(u===null)u=h.updated;else if(h.updated!==u)location.reload()}).catch(function(){})};
   ver();setInterval(ver,120000);document.addEventListener('visibilitychange',ver);
+})();
+/* aplicação: abre sem rede com o último que viu e instala-se no ecrã principal */
+(function(){
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)return;
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,pede=null,ft=document.querySelector('footer'),b=document.createElement('button'),fx=null,visto=false;
+  try{visto=localStorage.getItem('nqapp')==='0'}catch(e){}
+  b.type='button';b.className='txt';b.textContent='Instalar a aplicação';b.hidden=true;ft.appendChild(b);
+  var passos=function(){var d=document.createElement('dialog');d.className='inst';d.innerHTML='<h2>Pôr o NQ Desk no ecrã principal</h2><ol><li>Abre esta página no Safari.</li><li>Carrega em Partilhar, o quadrado com a seta para cima. Se não o vires, está dentro dos três pontos.</li><li>Escolhe "Adicionar ao ecrã principal" e confirma.</li></ol><p class="mut">A aplicação guarda as coisas à parte do Safari. Se já tens trades ou planos escritos aqui, liga primeiro a sincronização no fundo da página.</p><button type="button">Percebi</button>';document.body.appendChild(d);d.querySelector('button').onclick=function(){d.close();d.remove()};d.showModal()};
+  var vai=function(){if(pede){pede.prompt();pede=null}else passos()},some=function(){if(fx){fx.remove();fx=null}try{localStorage.setItem('nqapp','0')}catch(e){}};
+  var mostra=function(){b.hidden=false;if(PAGE!=='index'||visto||fx)return;fx=document.createElement('div');fx.className='faixa';fx.innerHTML='<span>Usa o NQ Desk como aplicação, em ecrã inteiro.</span><button type="button">Instalar</button><button type="button" class="x" aria-label="Fechar">×</button>';document.querySelector('main').before(fx);var q=fx.querySelectorAll('button');q[0].onclick=vai;q[1].onclick=some};
+  b.onclick=vai;if(ios)mostra();window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();pede=e;mostra()});window.addEventListener('appinstalled',function(){some();b.hidden=true});
 })();
 function tick(h){var b=h.bias,g=h.gamma,n=g&&g.niveis||{},c=h.pdc?(h.px/h.pdc-1)*100:null,z=n.zg||g&&g.all.zero;
   $('tick').innerHTML='<b>'+nf(h.px,2)+'</b>'+(c==null?'':'<span class="'+(c<0?'dn':'up')+'">'+(c<0?'−':'+')+nf(Math.abs(c),2)+'%</span>')+'<span class="mut">'+hm(h.px_t)+'</span>';

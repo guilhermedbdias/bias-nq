@@ -1,8 +1,8 @@
 //@version=6
-// NQ Hub · Painel do dia
+// NQ Desk · Painel do dia
 // Quanto o dia já andou, se o teu stop aguenta o ruído a esta hora, quantos contratos, a primeira hora e as notícias fortes.
 // Tudo é medido no próprio gráfico, nas últimas 20 sessões. Só o bias e as notícias vêm no texto do site.
-indicator("NQ Hub · Painel do dia", "Painel do dia", overlay = true, max_lines_count = 60, max_labels_count = 60, max_boxes_count = 5)
+indicator("NQ Desk · Painel do dia", "Painel do dia", overlay = true, max_lines_count = 60, max_labels_count = 60, max_boxes_count = 5)
 
 G1 = "Dados do site"
 string txt   = input.text_area("", "Texto de hoje (copia no site, em Indicadores)", group = G1)

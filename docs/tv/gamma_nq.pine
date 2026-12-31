@@ -1,10 +1,10 @@
 //@version=6
-// NQ Hub · Gamma
+// NQ Desk · Gamma
 // Três níveis por dia, iguais aos do site: call wall, put wall e zero gamma.
 // Call wall: o strike do QQQ acima do preço onde sobram mais calls depois de descontar as puts. Put wall: o mesmo para as puts, abaixo do preço.
 // Contam as opções que vencem até 7 dias. Os níveis fecham na abertura das 9h30 e não mudam até ao fecho.
 // As faixas por strike são opcionais: grossura = gamma total ali, violeta = mais calls, cinzento = mais puts.
-indicator("NQ Hub · Gamma", "Gamma", overlay = true, max_polylines_count = 100, max_lines_count = 100, max_labels_count = 100)
+indicator("NQ Desk · Gamma", "Gamma", overlay = true, max_polylines_count = 100, max_lines_count = 100, max_labels_count = 100)
 
 G1 = "COLA AQUI OS VALORES DE GAMMA"
 string txt    = input.text_area("", "Valores", group = G1, tooltip = "No site, em Gamma, carrega em Copiar valores e cola aqui por cima do que cá estiver. Basta uma vez por dia, depois das 15:15 de Lisboa. Colado de manhã, o indicador fecha os níveis sozinho na abertura. Se ficarem uns antigos, não faz mal: o indicador usa sempre os mais recentes que conhece.")
