@@ -117,6 +117,9 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 
 - O contrato contínuo do Yahoo salta no rollover (14 de dezembro de 2026, cerca de 280 pontos). Usar `hub.unroll`.
 - O CBOE bloqueia o GitHub. As opções vêm do Yahoo.
+- Desde 30 de dezembro de 2026 o Yahoo só entrega o NQ de hora a hora (o QQQ continua ao minuto). `direto.completa` junta o que falta com o contrato da Hyperliquid acertado, e o `hub.json` diz em `real` onde acaba a última vela verdadeira.
+- A razão NQ/QQQ muda de um dia para o outro (41,526 a 30 de dezembro, 41,500 a 31) e quase nada durante o dia. Antes da abertura já é a do dia: `direto.razao` mede-a com o QQQ fora de horas.
+- A pessoa quer ver o QQQ sempre a mexer e os valores minuto a minuto. `docs/direto.js` liga o preço ao vivo em todas as páginas e avisa com o evento `preco`; as Opções e a Ao vivo refazem os valores a cada segundo. Só os contratos em aberto (uma vez por dia) e a volatilidade (meia em meia hora) é que não mexem ao minuto: dizer sempre isto.
 - No indicador de gamma só se colam os valores (botão "Copiar valores" na página Gamma), no campo Valores das definições. O código só se copia quando muda ou para juntar dias ao replay. De 30 em 30 minutos muda o volume negociado e a volatilidade.
 - Os contratos em aberto só mudam uma vez por dia, de manhã. O texto de gamma feito de madrugada fica velho para a abertura.
 - O gamma cresce sempre que o preço se aproxima. Só conta o que já estava carregado antes.

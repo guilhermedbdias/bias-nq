@@ -25,6 +25,7 @@ Diz a idade de cada ficheiro de dados, os avisos, se os indicadores têm botão 
 | gamma igual ao de ontem | os contratos em aberto só mudam uma vez por dia, de manhã. Não é avaria |
 | indicador de gamma parado | o TradingView não vai buscar valores. É preciso colar os novos |
 | página antiga no telemóvel | falta subir o `?v=` |
+| preço do site parado há mais de 15 minutos | ver `px_t` e `real` no `hub.json`; se `real` estiver vazio, o contrato da Hyperliquid falhou ou deixou de andar com o NQ (`direto.py`) |
 | preço absurdo numa vela | `hub.limpa` já tira os erros do Yahoo. Ver a lista `limpas` no `hub.json` |
 
 ## Mudar ou criar uma página
