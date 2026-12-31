@@ -27,7 +27,7 @@ function vivo(){return window.DIR&&DIR.P&&DIR.P.ok&&!DIR.P.fechado}
 function agora(){return Date.now()/1000}
 function H(m){return IBD.hora(D,m)}
 function topo(){
-  var f=IBD.frase(O),m='',on=O.fase==='dia',md=function(t,v,s){return '<div><p><span>'+t+'</span><b>'+IBD.pc(v)+'</b></p><i><u style="width:'+v+'%"></u></i>'+(s?'<small>'+s+'</small>':'')+'</div>'};
+  var f=IBD.frase(O),m='',on=O.fase==='dia',md=function(t,v,s){return '<div><p><span>'+t+'</span><b>'+(v>=98?'&gt; 98':v)+'%</b></p><i><u style="width:'+v+'%"></u></i>'+(s?'<small>'+s+'</small>':'')+'</div>'};
   if(on){
     if(O.pos)m=md('Não voltar ao IB até às '+H(O.alvo),O.p,'')+(O.alvo<O.fim?md('Não voltar até às '+H(O.fim),O.pd,''):'');
     m+='<dl class="fx">'+[[1,'Acima de '+pt(O.u),IBX.cor(1,'trend, bullish'),O.px>O.u],[0,pt(O.d)+' a '+pt(O.u),'chop ou por decidir',O.px>=O.d&&O.px<=O.u],[-1,'Abaixo de '+pt(O.d),IBX.cor(-1,'trend, bearish'),O.px<O.d]].map(function(l){return '<dt>'+l[1]+'</dt><dd>'+l[2]+(l[3]?' · agora':'')+'</dd>'}).join('')+'</dl>'}
