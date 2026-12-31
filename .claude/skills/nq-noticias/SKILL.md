@@ -29,6 +29,8 @@ Nas semanas em que os relógios de Nova Iorque e Lisboa não mudam ao mesmo temp
 
 O que mexe é a **surpresa**, ou seja, a diferença entre o que saiu e o esperado. Uma notícia boa que já se esperava pode não fazer nada.
 
+Quanto costuma andar em cada uma, e o que o NQ fez nas últimas 12, está em `docs/data/quando.json` (`cols`, `base` e `ev`) e na página "Quando mexe". A direção da primeira meia hora seguiu até às 16:00 em cerca de metade das vezes.
+
 ## 3. A regra
 
 1. **Antes:** sem posição aberta 5 minutos antes de uma notícia forte. Ordens pendentes canceladas.

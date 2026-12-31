@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando mexe · NQ Hub</title><link rel="stylesheet" href="app.css?v=39"><style>
+.par{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.esc i{width:22px;margin:0}.esc span{display:inline-flex;align-items:center;gap:6px}.esc u{display:inline-flex;text-decoration:none;gap:2px}
+#mp .seg{max-width:340px;margin:0 0 14px}#rl select{max-width:340px}#rl .key{margin-top:14px}
+#mm svg text{font-size:12px}#mm .seg button{padding-inline:6px}
+.key i.n{background:var(--ink)}.key i.g{background:var(--gam)}
+#mk{max-width:620px;margin:0 0 22px}#mk button{padding-inline:4px}
+#mt td{white-space:nowrap}#mt small{display:block;color:var(--mut);font-size:13px}
+.big{font-size:15.5px;max-width:62ch;margin-top:12px}
+@media(max-width:900px){.par{grid-template-columns:minmax(0,1fr);gap:0}#mr{margin-bottom:26px}}
+@media(max-width:520px){#mm svg text{font-size:11px}#mt th,#mt td{padding-right:8px}}</style></head><body data-p="quando">
+<main id="app"><h1>Quando é que o NQ mexe</h1><p class="lead" id="ld">A carregar os dados…</p>
+<div class="par"><section id="mp"><h2>Por meia hora</h2>
+<div class="btns seg" id="md"><button type="button" data-m="x">Contra o normal</button><button type="button" data-m="p">Pontos</button></div>
+<p class="key esc" id="ky"></p><div class="chart" id="mm"></div>
+<details style="margin-top:16px"><summary>Ver os números</summary><div class="scroll"><table id="tb"></table></div></details></section>
+<section id="rl"><h2>Relógio do high e do low</h2><select id="fd" aria-label="Que dias contar"><option value="">Todos os dias</option><option value="s">Dias sem notícias fortes</option><optgroup label="Dia da semana"><option value="0">Segunda</option><option value="1">Terça</option><option value="2">Quarta</option><option value="3">Quinta</option><option value="4">Sexta</option></optgroup><optgroup label="Dias de notícias" id="fk"></optgroup></select>
+<div class="key"><span><i class="n"></i>High, para fora</span><span><i class="g"></i>Low, para dentro</span></div><div class="chart" id="rc"></div><p class="big" id="rt"></p></section></div>
+<section><h2>O que isto te diz</h2><dl id="us" style="max-width:860px"></dl></section>
+<section id="macro"><h2>O que o NQ fez em cada notícia</h2><div class="btns seg" id="mk"></div><div class="half"><dl id="mr"></dl><div class="scroll"><table id="mt"></table></div></div></section>
+<section><h2>Como contei</h2><dl style="max-width:860px" id="cc"></dl></section></main>
+<script src="app.js?v=39"></script><script src="sync.js?v=39"></script>
+<script>
+var X,MODO='x',K='CPI',NK=['CPI','NFP','PPI','PCE','ISM','Fed'],DS=['Segunda','Terça','Quarta','Quinta','Sexta'];
+var INF={CPI:['Inflação','Inflação subjacente no mês','%',1],NFP:['Emprego','Empregos criados',' mil',0],PPI:['Preços no produtor','Preços no produtor no mês','%',1],PCE:['Inflação PCE','PCE subjacente no mês','%',1],ISM:['ISM','Índice ISM: acima de 50 a economia cresce','',1],Fed:['Decisão da Fed','Juros, limite de cima','%',2]};
+function z2(v){return ('0'+v).slice(-2)}function hs(k){var m=(1080+k*30)%1440;return z2(Math.floor(m/60))+':'+z2(m%60)}
+function sl(h){return ((+h.slice(0,2)*60+ +h.slice(3)-1080+1440)%1440)/30|0}
+function vz(v){return nf(v,1)+' vezes'}
+function val(k,v){return v==null?'–':(v<0?'−':'')+nf(Math.abs(v),INF[k][3])+INF[k][2]}
+/* hora de Nova Iorque para um instante certo, com a mudança da hora */
+function inst(d,h){for(var o=4;o<6;o++){var t=new Date(Date.parse(d+'T'+h+':00Z')+o*36e5);if(nyF.format(t)===h)return t}return new Date(d+'T'+h+':00-05:00')}
+var LXO=Math.round((function(){var t=new Date(),a=nyF.format(t).split(':'),b=hm(t).split(':');return ((b[0]*60+ +b[1]-a[0]*60-a[1])+1440)%1440})()/30);   // meias horas de Lisboa à frente de Nova Iorque
+function lis(k){return hs(k+LXO)}
+function col(k){return X.cols.filter(function(c){return c.k===k})[0]}
+function agora(){var n=nyMin(new Date()),w=new Date(n.day+'T12:00:00').getDay();return w>0&&w<6&&n.m<1380?{k:Math.floor(n.m/30),m:n.m,w:w-1,d:n.day}:null}
+function mediaNoticia(k){var i=sl(X.ev[k].length?X.ev[k][X.ev[k].length-1].h:'08:30'),x=col(k).v[i];return {i:i,x:x,p:x*X.base[i]}}
+function prox(k){var t=Date.now();return X.agenda.filter(function(a){return (!k||a.k===k)&&inst(a.d,a.h)>t})[0]}
+function nome(a){return INF[a.k][0]+(a.s?' '+a.s:'')+(a.k==='CPI'||a.k==='NFP'||a.k==='PPI'?' ('+a.k+')':'')}
+function quando(a){var t=inst(a.d,a.h);return dday(a.d)+', às '+a.h+' de Nova Iorque ('+hm(t)+' em Lisboa)'}
+/* ---- mapa ---- */
+function colunas(){var h=X.hoje,o=[{k:'Hoje',v:h.v.length?h.v.map(function(v,i){return v==null?null:v/X.base[i]}):Array(46).fill(null),hoje:1}];return o.concat(X.cols)}
+function mapa(W){
+  var C=colunas(),sm=W<520,lb=sm?35:48,gp=sm?6:14,rh=sm?14:13,top=22,g=sm?2:3,cw=(W-lb-2*gp)/C.length,H=top+46*rh+2,s='',A=agora();
+  var xs=C.map(function(c,j){return lb+j*cw+(j>0?gp:0)+(j>5?gp:0)}),mx=0;X.cols.forEach(function(c){c.v.forEach(function(v,i){mx=Math.max(mx,v*X.base[i])})});
+  var op=function(v,i){var t=MODO==='x'?(v-1.05)/2.2:v*X.base[i]/mx;return (.06+.94*Math.pow(Math.max(0,Math.min(1,t)),.85)).toFixed(3)};
+  var hojeN=A?X.agenda.filter(function(a){return a.d===A.d}).map(function(a){return a.k}):[];
+  C.forEach(function(c,j){var b=c.hoje||A&&(j===A.w+1||hojeN.indexOf(c.k)>=0);s+=T(xs[j]+(cw-g)/2,13,c.k,'middle',b?'k b':'');
+    c.v.forEach(function(v,i){var r='<rect x="'+xs[j].toFixed(1)+'" y="'+(top+i*rh)+'" width="'+(cw-g).toFixed(1)+'" height="'+(rh-2)+'" rx="1.5" ';s+=v==null?r+'fill="none" stroke="var(--line)"/>':r+'fill="var(--ink)" opacity="'+op(v,i)+'"/>'})});
+  [0,6,12,18,24,29,31,36,40,44].forEach(function(i){s+=T(0,top+i*rh+rh-3,hs(i),'',i===29||i===31?'k':'')});
+  if(A&&A.k<46)s+='<rect x="'+(lb-3)+'" y="'+(top+A.k*rh-1.5)+'" width="'+(W-lb+3)+'" height="'+(rh+1)+'" fill="none" stroke="var(--gam)" stroke-width="1.5" rx="2"/>';
+  var el=$('mm');el.innerHTML='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Quanto o NQ mexe em cada meia hora, por dia da semana e por notícia. Os números estão na tabela por baixo.">'+s+'</svg><div class="tip"></div>';
+  var sv=el.firstChild,tp=el.lastChild;sv.onpointermove=sv.onpointerdown=function(e){var r=sv.getBoundingClientRect(),px=e.clientX-r.left,i=Math.floor((e.clientY-r.top-top)/rh),j=-1;xs.forEach(function(x,n){if(px>=x-g)j=n});var c=C[j];if(!c||i<0||i>45)return sv.onpointerleave();
+    var v=c.v[i];tipAt(tp,el,xs[j]+cw/2,top+i*rh,'<b>'+(c.hoje?'Hoje':j<6?DS[j-1]:INF[c.k][0])+', '+hs(i)+' às '+hs(i+1)+'</b><br>'+(v==null?'Ainda não aconteceu<br>Costuma andar '+pt(X.base[i])+' pts':(c.hoje?'Andou ':'Costuma andar ')+pt(v*X.base[i])+' pts<br>'+vz(v)+' o normal ('+pt(X.base[i])+')')+'<br>'+lis(i)+' em Lisboa'+(c.n?'<br>'+c.n+' dias':''))};
+  sv.onpointerleave=function(){tp.style.display='none'};
+  $('ky').innerHTML=(MODO==='x'?'<span>Normal<u>'+[1,1.6,2.3,3.3].map(function(v){return '<i style="background:var(--ink);opacity:'+op(v,0)+'"></i>'}).join('')+'</u>3 vezes ou mais</span>':'<span>Pouco<u>'+[.02,.3,.6,1].map(function(v){return '<i style="background:var(--ink);opacity:'+(.06+.94*Math.pow(v,.85))+'"></i>'}).join('')+'</u>'+pt(mx)+' pts</span>')+(A&&A.k<46?'<span><i style="background:none;border:1.5px solid var(--gam)"></i>Agora</span>':'')}
+function tabela(){var C=colunas();$('tb').innerHTML='<thead><tr><th>Nova Iorque</th><th class="r">Normal</th>'+C.map(function(c){return '<th class="r">'+c.k+'</th>'}).join('')+'</tr></thead><tbody>'+X.base.map(function(b,i){return '<tr><td>'+hs(i)+'</td><td class="r">'+pt(b)+'</td>'+C.map(function(c){var v=c.v[i];return '<td class="r">'+(v==null?'–':MODO==='x'?nf(v,1)+'×':pt(v*b))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
+/* ---- relógio ---- */
+function dias(){var f=$('fd').value;return X.ext.filter(function(r){return f===''||(f==='s'?!r[3]:f>='0'&&f<='4'?r[0]===+f:r[3]&1<<NK.indexOf(f))})}
+var RW=0;
+function relogio(W){
+  RW=W;var D=dias(),n=D.length,h=Array(46).fill(0),l=h.slice(),S=Math.min(W,470),c=W/2,cy=S/2,R0=S*.25,L=S*.16,s='';D.forEach(function(r){h[r[1]]++;l[r[2]]++});
+  var mx=Math.max(Math.max.apply(0,h),Math.max.apply(0,l)),an=function(m){return (m/1440*360-90)*Math.PI/180},P=function(a,r){return (c+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)};
+  var seg=function(a,b,r1,r2,x){var g=b-a>Math.PI?1:0;return '<path d="M'+P(a,r2)+'A'+r2+' '+r2+' 0 '+g+' 1 '+P(b,r2)+'L'+P(b,r1)+'A'+r1+' '+r1+' 0 '+g+' 0 '+P(a,r1)+'Z" '+x+'/>'};
+  s+=seg(an(570),an(960),1,R0+L+4,'fill="var(--wash)"');
+  for(var k=0;k<46;k++){var m=(1080+k*30)%1440,a=an(m+2.2),b=an(m+27.8);s+=seg(a,b,R0+1,R0+1+Math.max(1.5,h[k]/mx*L),'fill="var(--ink)"')+seg(a,b,R0-1-Math.max(1.5,l[k]/mx*L),R0-1,'fill="var(--gam)"')}
+  [[0,'00:00'],[180,'03:00'],[360,'06:00'],[570,'09:30'],[720,'12:00'],[960,'16:00'],[1080,'18:00']].forEach(function(q){var a=an(q[0]),r=R0+(q[0]<540?L*.4+12:L+9),x=c+r*Math.cos(a),y=cy+r*Math.sin(a),co=Math.cos(a);s+=T(x.toFixed(1),(y+4.5).toFixed(1),q[1],co>.3?'start':co<-.3?'end':'middle',q[0]===570||q[0]===960?'k':'')});
+  var t=nyF.format(new Date()).split(':'),mn=t[0]*60+ +t[1],A=agora();
+  if(A){var a=an(mn);s+='<line x1="'+c+'" y1="'+cy+'" x2="'+(c+(R0+L)*Math.cos(a))+'" y2="'+(cy+(R0+L)*Math.sin(a))+'" stroke="var(--bg)" stroke-width="4"/><line x1="'+c+'" y1="'+cy+'" x2="'+(c+(R0+L)*Math.cos(a))+'" y2="'+(cy+(R0+L)*Math.sin(a))+'" stroke="var(--ink)" stroke-width="1.5"/><circle cx="'+c+'" cy="'+cy+'" r="3.5" fill="var(--ink)"/>'}
+  var el=$('rc');el.innerHTML='<svg height="'+S+'" viewBox="0 0 '+W+' '+S+'" role="img" aria-label="Relógio de 24 horas com a percentagem de dias em que o high e o low saem em cada meia hora">'+s+'</svg><div class="tip"></div>';
+  var pc=function(v){return nf(100*v/n,1)+'%'},p0=function(v){return nf(100*v/n)+'%'},sv=el.firstChild,tp=el.lastChild;
+  sv.onpointermove=sv.onpointerdown=function(e){var r=sv.getBoundingClientRect(),x=e.clientX-r.left-c,y=e.clientY-r.top-cy,d=Math.hypot(x,y),m=((Math.atan2(y,x)*180/Math.PI+450)%360)*4,k=Math.floor(((m-1080+1440)%1440)/30);if(d<12||d>R0+L+16||k>45)return sv.onpointerleave();tipAt(tp,el,x+c,y+cy,'<b>'+hs(k)+' às '+hs(k+1)+'</b><br>High '+pc(h[k])+'<br>Low '+pc(l[k])+'<br>'+lis(k)+' em Lisboa')};
+  sv.onpointerleave=function(){tp.style.display='none'};
+  var tres=function(v){return v.map(function(q,i){return [q,i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,3).map(function(q){return '<b>'+hs(q[1])+'</b> ('+p0(q[0])+')'}).join(', ').replace(/, ([^,]*)$/,' e $1')},H=0,LO=0;
+  if(A)for(k=0;k<=A.k&&k<46;k++)if(k<A.k){H+=h[k];LO+=l[k]}
+  $('rt').innerHTML='O high sai mais vezes às '+tres(h)+'. O low às '+tres(l)+'. '+(n<150?'São só '+n+' dias: não ligues a diferenças pequenas.':nf(n)+' dias.')+(A&&A.k>0&&A.k<46?' <b>Às '+hs(A.k)+'</b>, o high do dia já costuma estar feito em '+p0(H)+' dos dias e o low em '+p0(LO)+'.':'')+' <a class="lnk" href="highlow.html?v=39">Ver com 2000 dias</a>'}
+/* ---- notícias ---- */
+function conta(L){var u=L.filter(function(r){return r.n1>0}).length,n=L.length;return (u*2>=n?'subiu na primeira meia hora em <b>'+u:'desceu na primeira meia hora em <b>'+(n-u))+' de '+n+'</b>'+(n<15?'<small>Poucos casos: é só uma pista</small>':'')}
+function macro(){
+  document.querySelectorAll('#mk button').forEach(function(b){b.className=b.dataset.k===K?'sel':'';b.setAttribute('aria-pressed',b.dataset.k===K)});
+  var E=X.ev[K],m=mediaNoticia(K),p=prox(K),F=K==='Fed',S=E.filter(function(r){return r.f!=null&&r.a!=null}),li=function(a,b){return '<div><dt>'+a+'</dt><dd>'+b+'</dd></div>'},h='';
+  var ac=S.filter(function(r){return r.a>r.f}),ab=S.filter(function(r){return r.a<r.f}),ig=S.filter(function(r){return r.a===r.f}),se=E.filter(function(r){return r.n1&&r.fim!==r.n1}),co=se.filter(function(r){return r.n1>0===r.fim-r.n1>0}).length;
+  if(p)h+=li('Próxima',cap(quando(p))+(p.f!=null||p.p!=null?'<small>'+[p.f!=null?'Esperado '+val(K,p.f):'',p.p!=null?(p.f!=null?'antes ':'Antes ')+val(K,p.p):''].filter(Boolean).join(', ')+'</small>':''));
+  h+=li('Primeira meia hora','uns <b>'+pt(m.p)+' pts</b><small>'+vz(m.x)+' o normal às '+hs(m.i)+'</small>');
+  if(F){var y=col('Fed').v[41];h+=li('Conferência','uns <b>'+pt(y*X.base[41])+' pts</b> entre as 14:30 e as 15:00<small>'+vz(y)+' o normal'+(y>m.x?'. Mexe mais do que a decisão':'')+'</small>')}
+  else{if(ac.length)h+=li('Acima do esperado','O NQ '+conta(ac));if(ab.length)h+=li('Abaixo do esperado','O NQ '+conta(ab));if(ig.length>4)h+=li('Igual ao esperado','O NQ '+conta(ig))}
+  h+=li('E depois?','Seguiu para o mesmo lado até às 16:00 em <b>'+co+' de '+se.length+'</b><small>'+(Math.abs(co/se.length-.5)<.1?'É cara ou coroa: a primeira meia hora não diz para onde vai o resto do dia':(co/se.length<.5?'Virou':'Seguiu')+' mais vezes, mas são poucos casos para confiares nisso')+'</small>');
+  h+=li('O que fazes','Sem posição 5 minutos antes. Marca o high e o low da primeira meia hora e trata-os como liquidez. Só entras depois da varridela e do BOS.');
+  $('mr').innerHTML=h;
+  var q=function(v){return '<span class="'+(v>0?'up':v<0?'dn':'')+'">'+sgn(v)+'</span>'};
+  $('mt').innerHTML='<caption class="n" style="text-align:left;padding-bottom:4px">'+INF[K][1]+'. O NQ em pontos.</caption><thead><tr><th>Dia</th><th class="r">'+(F?'Antes':'Esperado')+'</th><th class="r">'+(F?'Decisão':'Saiu')+'</th><th class="r">1.ª meia hora</th><th class="r">Até às 16:00</th></tr></thead><tbody>'+E.slice(-12).reverse().map(function(r){var a=F?r.p:r.f;return '<tr><td>'+dday(r.d,{day:'2-digit',month:'2-digit',year:'2-digit'})+(r.s?'<small>'+r.s+'</small>':'')+'</td><td class="r">'+val(K,a)+'</td><td class="r">'+(r.a!=null&&r.a!==a?'<b>'+val(K,r.a)+'</b>':val(K,r.a))+'</td><td class="r">'+q(r.n1)+'<small>andou '+pt(r.r1)+'</small></td><td class="r">'+q(r.fim)+'</td></tr>'}).join('')+'</tbody>'}
+function inicio(){
+  var p=prox(),v=function(k,i){return vz(col(k).v[i])},pp=function(k,i){return pt(col(k).v[i]*X.base[i])};
+  if(p){var m=mediaNoticia(p.k);$('ld').innerHTML='A seguir: <b>'+nome(p)+'</b>, '+quando(p)+'. Costuma andar uns '+pt(m.p)+' pontos na primeira meia hora, '+vz(m.x)+' o normal.'}
+  else $('ld').textContent='Cada quadrado é meia hora. Quanto mais forte a cor, mais o NQ mexe em relação ao normal dessa hora.';
+  $('us').innerHTML=[['08:30','Com CPI ou emprego, a meia hora das 08:30 anda '+v('CPI',29)+' e '+v('NFP',29)+' o normal. Um stop que serve noutros dias não chega.'],
+   ['Quinta','Às 08:30 anda '+v('Qui',29)+' o normal, mesmo sem notícia forte. É a hora dos pedidos de subsídio de desemprego.'],
+   ['10:00','Em dia de ISM são '+v('ISM',32)+' o normal, já com o mercado aberto. Apanha muita gente dentro de um trade.'],
+   ['Fed','Das 14:00 ao fecho anda entre '+nf(Math.min.apply(0,col('Fed').v.slice(40,44)),1)+' e '+vz(Math.max.apply(0,col('Fed').v.slice(40,44)))+' o normal. A manhã é mais parada: na abertura são '+v('Fed',31)+'.'],
+   ['Domingo à noite','A abertura das 18:00 anda '+v('Seg',0)+' o normal, mas são só '+pp('Seg',0)+' pontos. Às 09:30 são '+pt(X.base[31])+'.']].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
+  $('fk').innerHTML=NK.map(function(k){return '<option value="'+k+'">'+INF[k][0]+(k==='CPI'||k==='NFP'||k==='PPI'?' ('+k+')':'')+'</option>'}).join('');
+  $('mk').innerHTML=NK.map(function(k){return '<button type="button" data-k="'+k+'">'+k+'</button>'}).join('');
+  if(p)K=p.k;
+  $('mk').onclick=function(e){if(e.target.dataset.k){K=e.target.dataset.k;macro()}};macro();
+  var DM={day:'numeric',month:'long',year:'numeric'};
+  $('cc').innerHTML=[['Dados','NQ no TradingView em velas de 30 minutos, '+nf(X.n)+' dias, de '+dday(X.de,DM)+' a '+dday(X.ate,DM)+'. Os dias novos entram sozinhos depois do fecho. Sem feriados nem dias curtos.'],
+   ['Normal','O que o NQ anda nessa meia hora, do máximo ao mínimo, num dia típico: dos '+X.sem+' dias sem notícias fortes, metade anda mais e metade anda menos. Cada dia é medido contra os 20 anteriores, para 2023 e agora se poderem comparar.'],
+   ['Pontos','O mesmo, já ao tamanho dos dias de agora.'],['Dias da semana','Só contam os dias sem CPI, NFP, PPI, PCE, ISM e Fed. Assim a quarta não fica com a fama da Fed.'],
+   ['Notícias','Hora, esperado e valor do calendário do TradingView. Nas novas, o que saiu só aparece quando sair a seguinte. No emprego, "esperado" são milhares de empregos.'],
+   ['Horas','De Nova Iorque. Toca num quadrado para veres a hora de Lisboa.']].map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('');
+  var mw=0,modo=function(){document.querySelectorAll('#md button').forEach(function(b){b.className=b.dataset.m===MODO?'sel':'';b.setAttribute('aria-pressed',b.dataset.m===MODO)});if(mw)mapa(mw);tabela()};
+  $('md').onclick=function(e){if(e.target.dataset.m){MODO=e.target.dataset.m;modo()}};$('fd').onchange=function(){relogio(RW)};
+  modo();onSize($('mm'),function(W){mw=W;mapa(W)});onSize($('rc'),relogio);
+  setInterval(function(){if(!document.hidden){mapa(mw);relogio(RW)}},300000)}
+J('quando.json').then(function(d){X=d;inicio()}).catch(fail);
+J('hub.json').then(tick).catch(function(){});
+</script></body></html>

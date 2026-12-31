@@ -561,6 +561,12 @@ def main():
     except Exception as e:
         traceback.print_exc()
         warn.append("Ruído por hora indisponível nesta atualização: " + str(e)[:90])
+    try:
+        import quando
+        quando.run(d5, day, ev, OUT)
+    except Exception as e:
+        traceback.print_exc()
+        warn.append("Mapa de quando mexe indisponível nesta atualização: " + str(e)[:90])
     top = []
     try:
         import mercado

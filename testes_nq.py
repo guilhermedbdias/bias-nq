@@ -160,8 +160,47 @@ def t_yahoo_vazio_repete():
         sys.modules.pop("yfinance") if real is None else sys.modules.update(yfinance=real)
 
 
+def t_quando_mexe():
+    import copy
+    import quando as q
+    assert [q.meia(h) for h in ("18:00", "00:00", "08:30", "09:30", "14:00", "16:30")] == [0, 12, 29, 31, 40, 45]
+    assert [q.num(x) for x in ("0,2%", "-6K", "−0,1%", "55.4", "", None)] == [.2, -6, -.1, 55.4, None, None]
+    B = json.load(open("docs/data/quando_base.json"))
+    B["dias"] = {d: v for d, v in B["dias"].items() if d < "2027-01"}          # o teste não depende do dia em que corre
+    B["ev"], B["agenda"] = {k: [r for r in v if r["d"] < "2027-01"] for k, v in B["ev"].items()}, []
+    n, u = len(B["dias"]), len(B["ev"]["NFP"])
+    i = pd.date_range("2027-01-07 18:00", periods=276, freq="5min", tz=NY)     # a sessão de sexta, dia de NFP
+    p = [28000 + (200 if k >= 174 else 0) for k in range(276)]                 # às 08:30 salta 200 pontos e fica
+    d5 = pd.DataFrame({"Open": p, "High": [x + 5 for x in p], "Low": [x - 5 for x in p], "Close": [x + 1 for x in p]}, index=i, dtype=float)
+    d5["Open"] = d5.Open.where(d5.index != i[174], 28000)
+    d5["Low"] = d5.Low.where(d5.index != i[174], 27990)
+    d5["day"], d5["m"] = pd.Timestamp("2027-01-08"), [5 * k for k in range(276)]
+    q.agenda(B, [{"t": "2027-01-08T13:30:00+00:00", "name": "Emprego (NFP)", "imp": 3, "f": "67K", "prev": "-6K"}, {"t": "2027-01-08T13:30:00+00:00", "name": "Taxa de desemprego", "imp": 3, "f": "4,1%", "prev": "4,0%"}])
+    assert len(B["agenda"]) == 1
+    meio = copy.deepcopy(B)
+    q.junta(meio, d5, pd.Timestamp("2027-01-08"))                              # a sessão ainda aberta não entra
+    assert len(meio["dias"]) == n and len(meio["agenda"]) == 1
+    q.junta(B, d5, pd.Timestamp("2027-01-11"))
+    r = B["ev"]["NFP"][-1]
+    assert len(B["dias"]) == n + 1 and len(B["ev"]["NFP"]) == u + 1 and not B["agenda"]
+    assert (r["d"], r["h"], r["f"], r["a"], r["r1"], r["n1"]) == ("2027-01-08", "08:30", 67, None, 215, 201)
+    q.junta(B, d5, pd.Timestamp("2027-01-12"))                                 # correr outra vez não repete
+    assert len(B["dias"]) == n + 1
+    q.agenda(B, [{"t": "2027-02-05T13:30:00+00:00", "name": "Emprego (NFP)", "imp": 3, "f": "", "prev": "81K"}])
+    q.anterior(B)
+    assert B["ev"]["NFP"][-1]["a"] == 81
+    c = q.conta(B)
+    assert len(c["cols"]) == 11 and all(len(x["v"]) == q.N for x in c["cols"]) and c["n"] == len(c["ext"]) == n + 1
+    v = {x["k"]: x["v"] for x in c["cols"]}
+    assert v["CPI"][29] > 2.5 and v["Fed"][41] > 2.5 and abs(v["Ter"][29] - 1) < .3
+    falha = d5[(d5.m < 900) | (d5.m >= 930)]                                   # faltam velas: o dia não conta
+    B["dias"].pop("2027-01-08")
+    q.junta(B, falha, pd.Timestamp("2027-01-11"))
+    assert len(B["dias"]) == n
+
+
 def t_ficheiros_do_site():
-    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada"):
+    for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base"):
         json.load(open(f"docs/data/{f}.json"))
 
 
