@@ -19,15 +19,20 @@ jobs:
           d = yf.download("NQ=F", period="730d", interval="1h", auto_adjust=False, progress=False)
           d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
           d.index = d.index.tz_convert("America/New_York")
-          L = []; p = 0
-          for t, r in d.iterrows():
-              o = round(float(r.Open) * 4)
-              L.append(",".join(map(str, [int(t.timestamp()) // 3600, o - p, round(float(r.High) * 4) - o, o - round(float(r.Low) * 4), round(float(r.Close) * 4) - o, int(r.Volume) // 10]))); p = o
-          s = base64.b85encode(zlib.compress("\n".join(L).encode(), 9)).decode()
-          s = base64.b64encode(zlib.compress("\n".join(L).encode(), 9)).decode()
+          import bz2, lzma
+          O = d.Open.round().astype(int); C = [[], [], [], [], [], []]; pt = 0; pc = 0
+          for t, o, h, l, c, v in zip(d.index, O, d.High, d.Low, d.Close, d.Volume):
+              k = int(t.timestamp()) // 3600
+              for i, x in enumerate((k - pt, o - pc, round(h) - o, o - round(l), round(c) - o, int(v) // 1000)): C[i].append(x)
+              pt = k; pc = round(c)
+          raw = "\n".join(",".join(map(str, x)) for x in C).encode()
+          s = base64.b64encode(min((lzma.compress(raw, preset=9), bz2.compress(raw, 9)), key=len)).decode()
           open("/tmp/s.txt", "w").write(s)
           print("::notice::N", len(d), len(s), d.index[0], d.index[-1])
           P
           python /tmp/x.py
-      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*32000:(i+1)*32000]) for i in range(0,9) if s[i*32000:]]"
-      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*32000:(i+1)*32000]) for i in range(9,18) if s[i*32000:]]"
+      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*4000:(i+1)*4000]) for i in range(0,9) if s[i*4000:]]"
+      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*4000:(i+1)*4000]) for i in range(9,18) if s[i*4000:]]"
+      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*4000:(i+1)*4000]) for i in range(18,27) if s[i*4000:]]"
+      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*4000:(i+1)*4000]) for i in range(27,36) if s[i*4000:]]"
+      - run: python -c "s=open('/tmp/s.txt').read();[print('::notice::P%02d '%i+s[i*4000:(i+1)*4000]) for i in range(36,45) if s[i*4000:]]"
