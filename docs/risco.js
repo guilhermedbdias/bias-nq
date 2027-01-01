@@ -1,7 +1,7 @@
 /* Risco: contas usadas pela página Risco e pelo aviso de todas as páginas */
 (function(){
 var RK='plano-risco';      // o prefixo plano- faz com que sincronize entre aparelhos
-var RDEF={risco:200,stop:40,alvo:3000,dd:2000,dia:1000,trail:1,win:40,rr:2,tpd:2,maxL:2,maxT:3};
+var RDEF={risco:200,stop:40,alvo:3000,dd:2000,dia:1000,trail:1,win:40,rr:2,tpd:2,maxL:2,maxT:3,cons:0};
 function rCfg(){var c={};try{c=JSON.parse(localStorage.getItem(RK))||{}}catch(e){}var o={};Object.keys(RDEF).forEach(function(k){o[k]=c[k]!=null&&isFinite(c[k])?+c[k]:RDEF[k]});o.on=!!c.on;return o}
 function rSave(c){try{localStorage.setItem(RK,JSON.stringify(c))}catch(e){}}
 function jDays(){try{return (JSON.parse(localStorage.getItem('nqj'))||{}).days||{}}catch(e){return {}}}
@@ -37,7 +37,7 @@ function rSim(c,risco,N){
 function rSerie(win,n){var r=rng(3),o=[];for(var i=0;i<3000;i++){var m=0,k=0;for(var j=0;j<n;j++){if(r()<win/100)k=0;else if(++k>m)m=k}o.push(m)}o.sort(function(a,b){return a-b});return [o[1500],o[2700]]}
 /* percentagem de entradas ao acaso em que um stop de s pontos é tocado em 30 minutos */
 function rNoise(H,h,s){var S=H.stops,p=h.p;if(s<=S[0])return p[0];for(var i=1;i<S.length;i++)if(s<=S[i])return Math.round(p[i-1]+(p[i]-p[i-1])*(s-S[i-1])/(S[i]-S[i-1]));return p[p.length-1]}
-if(PAGE==='risco'||PAGE==='verificar')Object.assign(window,{rCfg:rCfg,rSave:rSave,jDays:jDays,dKey:dKey,jPnl:jPnl,jR:jR,jTrades:jTrades,rHoje:rHoje,rSim:rSim,rSerie:rSerie,rNoise:rNoise});
+if(PAGE==='risco'||PAGE==='verificar'||PAGE==='entrar')Object.assign(window,{rCfg:rCfg,rSave:rSave,jDays:jDays,dKey:dKey,jPnl:jPnl,jR:jR,jTrades:jTrades,rHoje:rHoje,rSim:rSim,rSerie:rSerie,rNoise:rNoise});
 /* aviso no topo: limite do dia e notícias fortes */
   var ev=[],el,hb=null;
   /* na sessão os dados saem de 30 em 30 minutos: com mais de 50 minutos, pararam */

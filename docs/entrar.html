@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=50" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=50"><link rel="manifest" href="app.webmanifest?v=50"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=50"><meta name="twitter:card" content="summary">
+<title>Antes de entrar · Strikeboard</title><link rel="stylesheet" href="app.css?v=50"><link rel="stylesheet" href="journal.css?v=50"><style>
+#res{border-left:4px solid var(--line);padding:2px 0 2px 16px;margin:0 0 26px}#res.sim{border-color:var(--bull)}#res.metade{border-color:var(--amb)}#res.nao{border-color:var(--bear)}#res h1{margin:0 0 6px}#res ul{margin:8px 0 0;padding-left:18px}#res li{margin:4px 0}
+.ct{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:10px}.ct input{width:100%}.ct button{min-height:44px}</style></head><body data-p="entrar">
+<main id="app"></main>
+<script src="app.js?v=50"></script><script src="sync.js?v=50"></script><script src="plano.js?v=50"></script><script src="risco.js?v=50"></script><script src="entrar.js?v=50"></script>
+<script>
+var KC='plano-contas',HB=null,HO=null,EV=[],X={idm:0,bos:0,ext:0},feito='';
+function lerC(){var o={};try{o=JSON.parse(localStorage.getItem(KC))||{}}catch(e){}return {pct:o.pct>0?+o.pct:ENT.pct,l:Array.isArray(o.l)?o.l:[]}}
+var K=lerC();function gravaC(){try{localStorage.setItem(KC,JSON.stringify(K))}catch(e){}}
+function usd(v){return '$'+nf(Math.round(v))}
+function num(v){v=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:0}
+function noticia(){var now=Date.now(),e=EV.filter(function(e){var t=new Date(e.t)-now;return e.imp>=3&&t<20*6e4&&t>-5*6e4})[0];return e?e.name+' às '+hm(e.t):''}
+function ruido(st){if(!HO||!st)return null;var n=nyMin(new Date()).m,b=HO.horas.filter(function(h){return h.m<=n&&n<h.m+30})[0];return b?rNoise(HO,b,st):null}
+function exame(){var p=loadPlan(todayKey());return eExame({e:X.e,s:X.s,a:X.a,idm:X.idm,bos:X.bos,ext:X.ext,bias:p.bias,hoje:rHoje(rCfg(),jDays(),dKey()),not:noticia(),ruido:ruido(Math.abs(X.e-X.s)),contas:K.l,pct:K.pct})}
+function velha(c){return c.d&&c.d!==dKey()}
+function vRes(r){
+  if(r.v==='falta')return '<h1>Antes de entrar</h1><p class="lead">'+(r.erro||'Escreve a entrada, o stop e o alvo. Digo-te se cumpre as tuas regras e quantos contratos cabem em cada conta.')+'</p>';
+  var T=r.v==='nao'?'Não cumpre':r.v==='metade'?'Cumpre, mas mais pequena':'Cumpre as tuas regras',h='<h1>'+T+'</h1>',ok=r.c.filter(function(c){return c.n>0});
+  if(r.v!=='nao')h+=ok.length?'<p class="lead">'+ok.map(function(c){return '<b>'+esc(c.nome||'Conta')+': até '+c.n+' MNQ</b>, arriscas '+usd(c.risco)+' dos '+usd(c.falta)+' que faltam até ela acabar'}).join('<br>')+'</p>':'<p class="lead">Põe a tua conta em baixo para saberes quantos contratos cabem.</p>';
+  if(r.m.length)h+='<ul>'+r.m.map(function(m){return '<li>'+esc(m)+'</li>'}).join('')+'</ul>';
+  return h}
+function vConta(r){
+  if(r.v==='falta')return '';
+  var h='<dl><div><dt>Lado</dt><dd>'+ld(r.lado)+'</dd></div><div><dt>Stop</dt><dd>'+nf(r.st,r.st%1?2:0)+' pontos</dd></div>'+(r.rr!==null?'<div><dt>Alvo</dt><dd>'+nf(r.rr,1)+'R</dd></div><div><dt>Acerto para não perder</dt><dd>'+Math.ceil(r.empate*100)+'%</dd></div>':'')+'</dl>';
+  if(r.rr!==null&&HB){var L=eCaminho(HB.levels,X.e,X.a);h+='<p>'+(L.length?'No caminho até ao alvo: '+L.slice(0,4).map(function(l){return '<b>'+esc(l.name)+'</b> '+pt(l.v)}).join(', ')+(L.length>4?' e mais '+(L.length-4):'')+'.':'Não há níveis marcados entre a entrada e o alvo.')+'</p>'}
+  if(!/^(Alta|Baixa|Neutro)$/.test(loadPlan(todayKey()).bias||''))h+='<p class="n">Ainda não puseste o bias de hoje no <a href="plano.html?v=50">Plano</a>: não sei se esta trade é contra ele.</p>';
+  return h}
+function up(){
+  var r=exame(),e=$('res');e.className=r.v;e.innerHTML=vRes(r);$('det').innerHTML=vConta(r);
+  var b=$('reg');b.style.display=r.v==='falta'?'none':'';b.textContent=r.v==='nao'?'Entrei na mesma: guardar no Journal':'Entrei: guardar no Journal';$('ok').innerHTML=feito}
+function regista(){
+  var r=exame();if(r.v==='falta')return;var c=r.c.filter(function(c){return c.n>0}),c0=c[0]||r.c[0]||{},D={days:{}};try{D=JSON.parse(localStorage.getItem('nqj'))||D}catch(e){}D.days=D.days||{};
+  var k=dKey(),x=D.days[k]=D.days[k]||{trades:[]};x.trades=x.trades||[];
+  x.trades.push({id:'e'+Date.now().toString(36),hora:('0'+new Date().getHours()).slice(-2)+':'+('0'+new Date().getMinutes()).slice(-2),hora2:'',sl:String(r.st),dir:r.lado,inst:'MNQ',qty:c0.n?String(c0.n):'',entry:String(X.e),exit:'',pnl:'',firm:c0.nome||'',phase:c0.fase||'',mult:Math.max(1,c.filter(function(z){return z.n===c0.n}).length),grade:'',tf:'',setup:'',notes:'',photos:[],ex:{v:r.v,idm:X.idm,bos:X.bos,ext:X.ext,contra:r.av.some(function(a){return /contra o bias/.test(a)})?1:0}});
+  try{localStorage.setItem('nqj',JSON.stringify(D))}catch(e){feito='Sem espaço para guardar.';return up()}
+  feito='Guardada. Quando fechares, põe a saída no <a href="journal.html?v=50#hoje">Journal</a>.';X.idm=X.bos=X.ext=0;show();if(window.rAviso)rAviso()}
+function campo(k,l){return '<div><label for="x_'+k+'">'+l+'</label><input id="x_'+k+'" data-x="'+k+'" type="text" inputmode="decimal" autocomplete="off" value="'+(X[k]||'')+'"></div>'}
+function chk(k,t){return '<label class="chk"><input type="checkbox" data-c="'+k+'"'+(X[k]?' checked':'')+'><span>'+t+'</span></label>'}
+function vContas(){return K.l.map(function(c,i){return '<div class="ct"><div><label for="n'+i+'">Nome</label><input id="n'+i+'" data-i="'+i+'" data-f="nome" type="text" value="'+esc(c.nome||'')+'" placeholder="ex.: Eval 1"></div><div><label for="f'+i+'">Falta até acabar ($)</label><input id="f'+i+'" data-i="'+i+'" data-f="falta" type="text" inputmode="decimal" value="'+(c.falta||'')+'"></div><button class="sm" data-del="'+i+'" aria-label="Tirar '+esc(c.nome||'conta')+'">Tirar</button></div>'+(velha(c)&&c.falta?'<p class="n" style="margin:-4px 0 12px">Este número é de '+dday(c.d)+'. Confirma-o no painel da firma.</p>':'')}).join('')}
+function show(){
+  $('app').innerHTML='<div id="res"></div>'+
+   '<div class="half"><section><h2>A entrada</h2><div class="f">'+campo('e','Entrada')+campo('s','Stop')+campo('a','Alvo')+'</div><div id="det"></div></section>'+
+   '<section><h2>O que já aconteceu</h2>'+chk('idm','Varreu liquidez (IDM)')+chk('bos','BOS com a vela fechada')+chk('ext','Estou numa extremidade ou numa zona que marquei antes')+'<p style="margin-top:16px"><button id="reg"></button></p><p class="n" id="ok" role="status"></p></section></div>'+
+   '<section><h2>As tuas contas</h2><div id="cts">'+vContas()+'</div><p><button class="sm" id="mais">Juntar conta</button></p><div class="f"><div><label for="pct">Risco por trade (% do que falta)</label><input id="pct" type="text" inputmode="decimal" value="'+K.pct+'"></div></div><p class="n">"Falta até acabar" é o que podes perder até a firma fechar a conta. Está no painel dela. Com 40% de acerto e 2R, já com custos e contratos inteiros, arriscar perto de 8% do que falta passou 80% das contas simuladas e arriscar 20% passou 55%. Com menos acerto passam muito menos.</p></section>'+
+   '<section><h2>Porque é que isto pede mais do que varrer e BOS</h2><p>Testei 291 entradas ao minuto em 194 dias de 2026: varrer um nível, BOS e entrar, sem escolher mais nada. Com 8 saídas diferentes, nenhuma ganhou dinheiro: ficaram entre −0,01R e −0,17R por trade. O gatilho sozinho não chega. O que pode fazer a diferença é o que escolhes, e cada trade que guardas aqui mede isso na página <a href="risco.html?v=50#onde">Risco</a>.</p></section>';
+  document.querySelectorAll('[data-x]').forEach(function(e){e.oninput=function(){X[e.dataset.x]=num(e.value);feito='';up()}});
+  document.querySelectorAll('[data-c]').forEach(function(e){e.onchange=function(){X[e.dataset.c]=e.checked?1:0;feito='';up()}});
+  document.querySelectorAll('[data-i]').forEach(function(e){e.oninput=function(){var c=K.l[+e.dataset.i];if(e.dataset.f==='falta'){c.falta=num(e.value);c.d=dKey()}else c.nome=e.value;gravaC();up()}});
+  document.querySelectorAll('[data-del]').forEach(function(e){e.onclick=function(){var c=K.l[+e.dataset.del];if((c.nome||c.falta)&&!confirm('Tirar '+(c.nome||'esta conta')+'?'))return;K.l.splice(+e.dataset.del,1);gravaC();show()}});
+  $('mais').onclick=function(){K.l.push({nome:'',falta:0,d:dKey()});gravaC();show();$('n'+(K.l.length-1)).focus()};
+  $('pct').oninput=function(){K.pct=Math.min(100,num(this.value))||ENT.pct;gravaC();up()};$('reg').onclick=regista;up()}
+if(!K.l.length)K.l.push({nome:'',falta:0,d:dKey()});
+show();setInterval(up,30000);
+Promise.all([J('hub.json').catch(function(){return null}),J('horas.json').catch(function(){return null}),J('calendar.json').catch(function(){return []})]).then(function(r){HB=r[0];HO=r[1];EV=r[2];if(HB)tick(HB);up()});
+</script></body></html>

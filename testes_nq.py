@@ -370,6 +370,16 @@ def t_ficheiros_do_site():
         json.load(open(f"docs/data/{f}.json"))
 
 
+def t_entrar():
+    import shutil, subprocess
+    if not shutil.which("node"):
+        return
+    c = "{e:27400,s:27360,a:27480,idm:1,bos:1,ext:1,bias:'Alta',hoje:{stop:false,L:0,m:[]},not:'',ruido:50,contas:[{nome:'A',falta:2000},{nome:'B',falta:900}],pct:20}"
+    js = open("docs/entrar.js", encoding="utf8").read() + f";var x=o=>{{var r=eExame(Object.assign({c},o));return [r.v,r.c.map(k=>k.n).join('/')].join(' ')}};console.log(JSON.stringify([x({{}}),x({{bias:'Baixa'}}),x({{idm:0}}),x({{bos:0}}),x({{ext:0}}),x({{not:'CPI'}}),x({{hoje:{{stop:true,L:2,m:['2 perdas']}}}}),x({{s:27100}}),x({{a:27300}}),x({{pct:8}})]))"
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r == ["sim 4/2", "metade 2/1"] + ["nao 0/0"] * 6 + ["falta ", "sim 1/0"], r
+
+
 if __name__ == "__main__":
     n = 0
     for k, f in list(globals().items()):

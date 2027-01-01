@@ -51,6 +51,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 | Zonas de gamma, 6.ª à 10.ª | 58% de 31 toques, contra 44% | mais fracas, não inúteis |
 | OB de 1H | 35% contra 34% ao acaso | igual ao acaso |
 | OB de 4H | 37% contra 38% ao acaso | igual ao acaso |
+| Varrer um nível + BOS em 1 minuto, mecânico (194 dias do QQQ até dezembro de 2026, 291 entradas a fechar o BOS) | com 8 saídas (1R a 5R, empate a 1R, metade a 1R), todas entre −0,01R e −0,17R, igual ou quase igual ao acaso; voltar a 50% da perna também não ganha. Londres deu +0,10R a 1R em 104, dentro do erro | o gatilho sozinho não é vantagem: medir o que a pessoa escolhe, pelo Journal |
 | AMD + VP | 66 entradas, 9 no alvo, 54 no stop, média +0,24R | poucos ganhos grandes, muitas perdas seguidas |
 | Primeira hora de NY (9:30–10:30), 711 dias do QQQ | 94% rompem primeiro só um lado; só 17% desses rompem depois o outro | útil para o contexto; fechar para lá é 51% |
 | Linhas de extensão desde a abertura (20 sessões) | 51% dos dias chegam à 1.ª, 23% passam a 2.ª | servem para medir, não para apostar na viragem (47%) |
@@ -87,6 +88,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 ## Risco vem primeiro
 
 - Em contas de prop firm, a perda máxima manda mais do que o acerto. Antes de falar de alvos, falar de quanto se arrisca.
+- `docs/entrar.html` (menu: Antes de entrar) examina a trade pelas regras da pessoa (IDM, BOS, extremidade), limite do dia, notícia e bias do Plano, e dá os MNQ por conta. Guarda no Journal com `ex`, e a Risco compara as que cumpriam com as que não cumpriam. As contas estão em `docs/entrar.js`, testadas em `testes_nq.py`; os saldos ficam só no browser (`plano-contas`).
 - `docs/risco.html` faz o tamanho, o ruído por hora, a simulação da conta e as estatísticas do Journal.
 - Se já bateu no limite do dia, dizer para parar.
 - Avisar quando há uma notícia forte por perto (`docs/data/calendar.json`, `imp` 3).

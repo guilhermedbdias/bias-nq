@@ -35,6 +35,8 @@ Mostra, para vários riscos, a hipótese de passar e de rebentar, os dias até p
 
 Usar o acerto e o RR **reais**, tirados do Journal com a skill `nq-rever`. Se a pessoa não os souber, usar 40% e 2R e avisar que é um exemplo. A diferença entre 35% e 45% muda tudo.
 
+Medido a 1 de janeiro de 2027 (alvo 3000, perda máxima 2000 que sobe no fim do dia, stop de 40, 40% e 2R, custos e contratos inteiros): 1 MNQ passa 81%, 2 MNQ 76%, 3 MNQ 65%, 5 MNQ 52%. Arriscar uma percentagem do que falta (8%) dá 80%: conta o tamanho, não a fórmula.
+
 Regra de bolso: arriscar no máximo 1/10 da perda máxima por trade, e 1/20 é bem mais seguro.
 
 ## 3. O stop manda nos contratos, nunca o contrário
