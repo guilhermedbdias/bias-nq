@@ -49,13 +49,14 @@ def cadeia(ch):
 def agenda(velha, ev, hoje):
     """Notícias fortes que aí vêm: as que já se conheciam mais as desta semana. [quando, nome curto]"""
     import quando
-    A = {(t[:10], n): [t, n] for t, n in velha}
-    for e in ev:
+    K = {n: k for k, n in CURTO.items()}
+    A = {(t[:10], n): [t, n] for t, n in velha if n not in K or not quando.mudou(ev, t[:10], K[n])}
+    for e in ev + quando.ano(ev, pd.Timestamp(hoje)):
         k = next((k for nome, k, _ in quando.NOMES if e["name"].startswith(nome)), None)
         if k and e.get("imp") == 3:
             t = pd.Timestamp(e["t"]).tz_convert("UTC")
             A[(str(t.date()), CURTO[k])] = [t.strftime("%Y-%m-%dT%H:%M:%SZ"), CURTO[k]]
-    return sorted(x for x in A.values() if x[0][:10] >= str(hoje))
+    return sorted(x for x in A.values() if str(hoje) <= x[0][:10] <= str((pd.Timestamp(hoje) + pd.Timedelta(days=35)).date()))
 
 
 def run(d5, q5, q, f, px, now, day, ev, liq, out):

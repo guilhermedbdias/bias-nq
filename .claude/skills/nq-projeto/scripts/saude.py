@@ -41,7 +41,7 @@ for nome, dentro, fora in (("hub.json", 75, 1500), ("rails.json", 75, 1500), ("m
             diz(False, f"{nome} avisa: {w}")
         if nome == "dias.json":
             falta = (d.get("agenda") or [["2000"]])[-1][0][:10]
-            diz((datetime.fromisoformat(falta).date() - agora.date()).days >= 8, f"notícias do mês marcadas até {falta}: pedir as próximas ao calendário do TradingView e juntar em agenda")
+            diz((datetime.fromisoformat(falta).date() - agora.date()).days >= 8, f"notícias do mês marcadas até {falta}: quando faltar, pôr as datas oficiais do ano novo em agenda_ano.json")
         if nome == "rails.json":
             diz(bool(d.get("text")), "texto do gamma para colar no TradingView")
         if d.get("limpas"):

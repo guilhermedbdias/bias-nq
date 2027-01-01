@@ -48,3 +48,7 @@ Diz a idade de cada ficheiro de dados, os avisos, se os indicadores têm botão 
 ## Privacidade
 
 O repositório é público. Nunca lá pôr nome, email, saldos, números de conta, trades ou prints. O Journal e o Plano ficam no aparelho da pessoa. Chaves e senhas nunca entram no código.
+
+## Datas do ano
+
+`agenda_ano.json` tem as datas oficiais de CPI, emprego, PPI, PCE e Fed de 2027. O hub junta-as sozinho e, na semana da notícia, o calendário da semana manda: se ela mudou de dia, a data velha sai. Em dezembro, pôr as de 2028 (bls.gov, bea.gov e federalreserve.gov). O PCE só está confirmado até junho: o resto entra pelo calendário da semana.

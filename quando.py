@@ -49,6 +49,23 @@ def sessao(x):
     return {"r": r, "s": s, "n": n, "hs": int(a.h.idxmax()), "ls": int(a.l.idxmin())}
 
 
+def ano(ev, now):
+    """Datas oficiais do resto do ano (agenda_ano.json, [dia, hora de Nova Iorque, nome]), para lá da semana que o calendário já cobre."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "agenda_ano.json"), encoding="utf8") as h:
+            L = json.load(h)
+    except (OSError, ValueError):
+        return []
+    fim = max([str(pd.Timestamp(e["t"]).tz_convert(NY).date()) for e in ev] + [str(now.date())])
+    return [{"t": pd.Timestamp(f"{d} {h}", tz=NY).isoformat(), "name": n, "imp": 3, "f": "", "prev": ""} for d, h, n in L if d > fim]
+
+
+def mudou(ev, d, k):
+    """A notícia estava marcada para um dia desta semana e o calendário da semana já não a tem: mudou de data."""
+    D = [(str(pd.Timestamp(e["t"]).tz_convert(NY).date()), next((c for n, c, _ in NOMES if e["name"].startswith(n)), None)) for e in ev]
+    return bool(D) and min(D)[0] <= d <= max(D)[0] and (d, k) not in D
+
+
 def agenda(B, ev):
     """Junta as notícias desta semana às que já se conhecem. Ficam guardadas até a sessão delas fechar."""
     A = {(a["d"], a["k"], a["s"]): a for a in B["agenda"]}
@@ -125,7 +142,8 @@ def run(d5, day, ev, out):
     f = os.path.join(out, "quando_base.json")
     with open(f) as h:
         B = json.load(h)
-    agenda(B, ev)
+    B["agenda"] = [a for a in B["agenda"] if not mudou(ev, a["d"], a["k"])]
+    agenda(B, ev + ano(ev, pd.Timestamp.now(tz=NY)))
     junta(B, d5, day)
     anterior(B)
     r = conta(B)

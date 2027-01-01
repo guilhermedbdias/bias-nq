@@ -253,7 +253,13 @@ def t_dias():
     assert abs(p - 100.5) <= .3 and v > 100000                                         # onde a vela pequena pôs o dinheiro
     assert g.dinheiro(x.assign(Volume=0)) is None
     A = g.agenda([["2026-12-01T13:30:00Z", "PPI"], ["2027-01-08T13:30:00Z", "Emprego"]], [{"t": "2027-01-13T13:30:00+00:00", "name": "Inflação subjacente (Core CPI) m/m", "imp": 3}, {"t": "2027-01-12T13:30:00+00:00", "name": "Outra", "imp": 3}], "2027-01-01")
-    assert [a[1] for a in A] == ["Emprego", "CPI"]
+    assert [a[1] for a in A] == ["Emprego", "CPI", "ISM", "Emprego"] and A[2][0] == "2027-02-01T15:00:00Z"   # as duas últimas vêm das datas do ano
+    cpi = lambda t: [{"t": "2027-02-08T15:00:00+00:00", "name": "Outra", "imp": 2}, {"t": t, "name": "Inflação subjacente (Core CPI) m/m", "imp": 3}, {"t": "2027-02-12T15:00:00+00:00", "name": "Outra", "imp": 2}]
+    A = g.agenda([["2027-02-11T13:30:00Z", "CPI"]], cpi("2027-02-10T13:30:00+00:00"), "2027-02-08")       # o CPI mudou de dia: fica só o novo
+    assert [a for a in A if a[1] == "CPI"] == [["2027-02-10T13:30:00Z", "CPI"], ["2027-03-10T13:30:00Z", "CPI"]]
+    assert ["2027-03-05T13:30:00Z", "Emprego"] in A and A[-1][0] < "2027-03-16"                            # o resto vem das datas do ano, até 35 dias
+    import quando as w
+    assert ["2027-03-17T18:00:00+00:00"] == [pd.Timestamp(e["t"]).tz_convert("UTC").isoformat() for e in w.ano([], pd.Timestamp("2027-03-16", tz=w.NY)) if e["name"] == "Decisão da Fed"][:1]
     d = passeio()
     dia = d.index[-1].date()
     q5 = (d[["Open", "High", "Low", "Close"]] / 40).assign(Volume=1000.)
