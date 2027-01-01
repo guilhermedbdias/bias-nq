@@ -118,7 +118,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 - `robo.*` e `mesa.*` são projetos à parte, de cripto. Não mexer sem ser pedido.
 - Quando mudar JS, CSS ou HTML, subir o `?v=` em todos os `docs/*.html` e `docs/*.js`.
 - Testar no browser a 1280 e a 390 de largura, claro e escuro, antes de publicar.
-- Indicadores em `docs/tv/*.pine` (Pine v6): `bigtrades` (bolas, absorção, escada de ordens), `ordens_nq` (stops, varridelas, absorção, VWAP), `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`, `premarket` (high e low das 05:00 às 09:30), `ib_dia` (IB das 23:00, zona de chop e marca de trend; as tabelas são as do `IBD` em `docs/ib.js`: mudar num é mudar no outro). O painel lê o campo `tv` do `hub.json`. Provar no conector do TradingView, se estiver ligado (ver `nq-indicador`); sem ele, dizer que não foi compilado lá.
+- Indicadores em `docs/tv/*.pine` (Pine v6): `bigtrades` (bolas, absorção, escada de ordens), `ordens_nq` (stops, varridelas, absorção, VWAP), `painel_nq`, `vp_amd`, `ob_htf`, `gamma_nq`, `premarket` (high e low das 05:00 às 09:30), `ib_dia` (IB das 23:00, zona de chop e marca de trend; as tabelas são as do `IBD` em `docs/ib.js`: mudar num é mudar no outro; tem cerca de 50 definições e, no IB das 14:30, uma correção própria, `KX` e `KY`), `mapa_preco` (tempo por preço: casas, vale, limites, topos e fundos, e a % de tocar em cada nível). O painel lê o campo `tv` do `hub.json`. Provar no conector do TradingView, se estiver ligado (ver `nq-indicador`); sem ele, dizer que não foi compilado lá.
 
 ## Armadilhas já conhecidas
 

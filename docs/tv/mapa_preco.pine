@@ -1,0 +1,463 @@
+//@version=6
+// Strikeboard · Mapa do preço
+// Mostra onde o preço passou mais tempo nas últimas horas. Conta tempo e não volume: cada vela vale o mesmo, com muito ou pouco negócio.
+// Casa: onde passou mais tempo. Vale: entre duas casas, onde passou pouco. Limites: as pontas, onde quase não esteve. Topos e fundos: os que ainda não foram passados.
+// Medido em 178 dias do QQQ ao minuto, que anda como o NQ, de abril a dezembro de 2026:
+//   a percentagem de tocar num nível acerta: feita com a primeira metade dos dias, disse 74, 51, 27 e 11% e na segunda metade aconteceram 72, 48, 27 e 12%;
+//   a casa não puxa o preço (49,7%, moeda ao ar) e os limites e os topos não seguram mais do que um preço qualquer (42 e 43% contra 44%).
+// Ideia vista num gráfico público de @empireDuSol. O código e as contas são feitos de raiz para o Strikeboard.
+indicator("Strikeboard · Mapa do preço", "Mapa do preço", overlay = true, max_bars_back = 3000, max_boxes_count = 200, max_lines_count = 60, max_labels_count = 60)
+
+G1 = "1. Tempo por preço"
+string desde = input.string("Últimas horas", "Contar", options = ["Últimas horas", "Desde a abertura do dia"], group = G1, tooltip = "A abertura do dia são as 23:00 de Lisboa.")
+float  horas = input.float(10, "Quantas horas para trás", minval = 1, maxval = 46, step = 1, group = G1, tooltip = "Menos horas: o mapa muda mais depressa. Mais horas: mostra o dia inteiro.")
+string detC  = input.string("Normal", "Detalhe", options = ["Poucas casas", "Normal", "Muitas casas"], group = G1)
+bool   novo  = input.bool(false, "Dar mais peso ao mais recente", group = G1, tooltip = "Uma vela de há metade das horas escolhidas vale metade da última.")
+G2 = "2. Barras"
+bool   verB = input.bool(true, "Mostrar", group = G2, tooltip = "Quanto maior a barra, mais tempo o preço passou ali. Se não as vires, arrasta o gráfico para a esquerda.")
+int    nB   = input.int(48, "Quantas barras", minval = 20, maxval = 90, group = G2)
+int    lg   = input.int(25, "Largura em velas", minval = 5, maxval = 100, group = G2)
+int    sep  = input.int(4, "Distância ao preço, em velas", minval = 1, maxval = 50, group = G2)
+int    den  = input.int(70, "Parte escura (% do tempo)", minval = 30, maxval = 95, step = 5, group = G2, tooltip = "As barras escuras juntas são onde o preço passou esta parte do tempo.")
+G3 = "3. Linhas"
+bool   verC = input.bool(true, "Casas", group = G3)
+bool   verV = input.bool(true, "Vale entre casas", group = G3)
+bool   verL = input.bool(true, "Limites", group = G3)
+int    pL   = input.int(94, "Limites (% do tempo lá dentro)", minval = 70, maxval = 99, group = G3)
+int    tras = input.int(30, "Comprimento para trás, em velas", minval = 0, maxval = 300, group = G3)
+G4 = "4. Topos e fundos"
+bool   verT = input.bool(true, "Mostrar os que ainda não foram passados", group = G4)
+int    nT   = input.int(2, "Quantos de cada lado", minval = 1, maxval = 5, group = G4)
+float  hT   = input.float(23, "Quantas horas para trás", minval = 1, maxval = 115, step = 1, group = G4)
+float  fT   = input.float(4, "Força mínima", minval = 1, maxval = 30, step = 0.5, group = G4, tooltip = "Quanto o preço teve de fugir dali, dos dois lados, em velas normais de 5 minutos. Mais alto: mostra menos.")
+G5 = "5. Chance de lá chegar"
+bool   verP = input.bool(true, "Mostrar ao lado de cada linha", group = G5, tooltip = "Em quantos casos iguais o preço tocou ali. Conta a distância, as horas que faltam e a velocidade do mercado.")
+string pate = input.string("Às 17:00 e depois às 22:00", "Até", options = ["Às 17:00 e depois às 22:00", "Sempre às 22:00"], group = G5)
+G6 = "6. Quadro"
+bool   verQ = input.bool(true, "Mostrar", group = G6)
+string onde = input.string("Em baixo, à esquerda", "Posição", options = ["Em baixo, à esquerda", "Em cima, à esquerda", "Em cima, à direita", "Em baixo, à direita"], group = G6, tooltip = "Se usares também o IB do dia, põe um dos dois quadros noutro sítio.")
+string tam  = input.string("Normal", "Texto", options = ["Pequeno", "Normal", "Grande"], group = G6, tooltip = "No telemóvel, experimenta Pequeno.")
+bool   l1   = input.bool(true, "Nível a seguir, acima e abaixo", group = G6)
+bool   l2   = input.bool(true, "Velocidade do mercado", group = G6)
+string fuso = input.string("Lisboa", "Horas de", options = ["Lisboa", "Nova Iorque"], group = G6)
+G7 = "7. Aspeto"
+color  cC   = input.color(#2f7f9e, "Casas e barras", group = G7)
+color  cV   = input.color(#d9a441, "Vale", group = G7)
+color  cL   = input.color(#8a8f98, "Limites", group = G7)
+color  cT   = input.color(#e0604f, "Topos", group = G7)
+color  cF   = input.color(#4f7fe8, "Fundos", group = G7)
+bool   verN = input.bool(true, "Nomes", group = G7)
+bool   verNP = input.bool(true, "Preço ao lado do nome", group = G7)
+G8 = "8. Alertas"
+bool   aC   = input.bool(true, "Passou o vale, mudou de casa", group = G8, tooltip = "Cria um alerta no TradingView com este indicador e escolhe «Qualquer chamada da função alert()». Recebes só os que aqui estiverem ligados.")
+bool   aL   = input.bool(true, "Fechou fora dos limites", group = G8)
+bool   aT   = input.bool(true, "Passou o topo ou o fundo mais forte", group = G8)
+
+// ───── Sessão: o minuto 0 são as 18:00 de Nova Iorque ─────
+string NY  = "America/New_York"
+string LX  = fuso == "Lisboa" ? "Europe/Lisbon" : NY
+int  nyT   = time + 21600000
+int  dia   = year(nyT, NY) * 10000 + month(nyT, NY) * 100 + dayofmonth(nyT, NY)
+int  mn    = hour(nyT, NY) * 60 + minute(nyT, NY)
+int  s0    = time - mn * 60000
+int  tfm   = math.max(1, int(timeframe.in_seconds() / 60))
+bool serve = timeframe.isintraday and timeframe.in_seconds() >= 60 and tfm <= 30
+bool nova  = na(dia[1]) or dia != dia[1]
+f_hora(int m) => str.format_time(s0 + m * 60000, "HH:mm", LX)
+var int i0 = 0
+if nova
+    i0 := bar_index
+
+// ───── Quanto anda um dia: média dos últimos 14 já acabados. Dias com menos horas, como a véspera de Natal, não contam ─────
+f_dia() =>
+    var array<float> R = array.new<float>()
+    var float h = na
+    var float l = na
+    var int   k = 0
+    var float a = na
+    if hour(time, NY) == 18
+        if k >= 22
+            R.push(h - l)
+            if R.size() > 14
+                R.shift()
+        a := R.size() >= 10 ? R.avg() : na
+        h := high
+        l := low
+        k := 1
+    else
+        h := math.max(h, high)
+        l := math.min(l, low)
+        k += 1
+    a
+float adr = request.security(syminfo.tickerid, "60", f_dia())
+
+// ───── A conta ─────
+// Parte do movimento de um dia em cada meia hora, desde as 18:00 de Nova Iorque, somada
+f_soma() =>
+    array<float> p = array.from(2.4, 0.7, 1.2, 1.0, 1.6, 1.1, 1.2, 1.1, 0.5, 0.5, 0.3, 0.5, 0.5, 0.4, 0.6, 0.9, 0.9, 0.7, 1.6, 0.9, 1.6, 1.0, 1.0, 0.7, 0.9, 0.9, 1.9, 1.3, 1.6, 3.2, 2.0, 13.5, 8.1, 5.3, 4.5, 3.7, 2.9, 2.2, 3.4, 3.2, 3.0, 3.0, 3.5, 5.3, 2.8, 0.8)
+    array<float> s = array.new<float>(1, 0.0)
+    for x in p
+        s.push(s.last() + x)
+    s
+var array<float> AC  = f_soma()
+// Em quantos casos, em cada 100, o preço toca num nível a esta distância: até às 17:00 e até às 22:00
+var array<float> NZ = array.from(0.0, 0.05, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.25, 1.5, 1.8, 2.2, 2.7, 3.3, 4.0)
+var array<float> NA = array.from(100.0, 95.0, 90.0, 81.0, 73.0, 61.0, 50.0, 37.0, 27.0, 18.0, 12.0, 6.6, 3.0, 1.2, 0.5, 0.2)
+var array<float> ND = array.from(100.0, 94.0, 89.0, 79.0, 70.0, 57.0, 46.0, 33.5, 23.0, 15.0, 9.5, 5.8, 3.0, 1.6, 0.8, 0.4)
+
+f_ate(float m) =>
+    float k = math.max(0.0, math.min(m, 1379.99))
+    int i = int(k / 30)
+    AC.get(i) + (AC.get(i + 1) - AC.get(i)) * (k - i * 30) / 30
+f_entre(array<float> X, array<float> Y, float x) =>
+    float r = Y.last()
+    for i = 1 to X.size() - 1
+        if x <= X.get(i)
+            r := Y.get(i - 1) + (Y.get(i) - Y.get(i - 1)) * (x - X.get(i - 1)) / (X.get(i) - X.get(i - 1))
+            break
+    r
+f_n(float v) => str.replace_all(str.tostring(v, "#,##0"), ",", " ")
+
+// Minutos já passados: na vela a andar conta a hora de agora
+float e    = mn + (barstate.isrealtime ? math.min(tfm, math.max(0.0, (timenow - time) / 60000)) : tfm)
+int   alvo = pate == "Sempre às 22:00" or e >= 1065 ? 1380 : 1080
+f_anda(float a, float b) => adr * 0.686 * math.sqrt(math.max(0.0, f_ate(b) - f_ate(a)) / 100)
+
+// Velocidade: quanto andou nas últimas 2 horas, a dividir pelo normal a esta hora
+float salto = nova ? close - open : close - nz(close[1], open)
+float soma  = ta.cum(salto * salto)
+int   nv    = math.min(bar_index, math.max(int(math.ceil(30 / tfm)), math.min(int(120 / tfm), bar_index - i0 + 1)))
+float nrm   = f_anda(math.max(0.0, e - nv * tfm), e)
+float vel   = e >= 30 and nrm > 0 ? math.sqrt(math.max(0.0, soma - nz(soma[nv]))) / nrm : 1.0
+float raio  = f_anda(e, alvo) * math.sqrt(math.max(0.3, math.min(3.0, vel)))
+f_chance(float y) => na(raio) or raio <= 0 or e >= 1365 ? na : f_entre(NZ, alvo == 1080 ? NA : ND, math.abs(y - close) / raio)
+
+// ───── Onde passou o tempo ─────
+type Nivel
+    float  y
+    string nome
+    color  cor
+    string dica
+    float  forca
+    int    x
+
+// Uma vela normal de 5 minutos, para a força valer o mesmo em todos os timeframes
+float vela = ta.sma(high - low, math.max(10, int(240 / tfm))) * math.sqrt(5.0 / tfm)
+int   viz  = math.max(1, int(15 / tfm))
+// Velas para trás, a mais nova primeiro
+var array<float> MX  = array.new<float>()
+var array<float> MN  = array.new<float>()
+var array<float> P   = array.new<float>()
+var array<float> cas = array.new<float>()
+var array<float> val = array.new<float>()
+var array<Nivel> TF  = array.new<Nivel>()
+var float base = na
+var float pas  = na
+var float corte = na
+var float limU = na
+var float limD = na
+
+f_mapa(int n) =>
+    float mi = low
+    float ma = high
+    float sw = 0.0
+    float sx = 0.0
+    float sy = 0.0
+    float s2 = 0.0
+    for i = 0 to n - 1
+        float w = novo ? math.pow(0.5, 2.0 * i / n) : 1.0
+        float m = (MX.get(i) + MN.get(i)) / 2
+        mi := math.min(mi, MN.get(i))
+        ma := math.max(ma, MX.get(i))
+        sw += w
+        s2 += w * w
+        sx += w * m
+        sy += w * (m - close) * (m - close)
+    float md = sx / sw
+    float sd = math.sqrt(math.max(0.0, sy / sw - (md - close) * (md - close)))
+    float kk = detC == "Poucas casas" ? 1.0 : detC == "Muitas casas" ? 0.45 : 0.7
+    float bw = math.max(kk * sd * math.pow(sw * sw / s2, -0.2), (ma - mi) / 64, syminfo.mintick)
+    float b0 = mi - 2 * bw
+    float st = (ma - mi + 4 * bw) / nB
+    array<float> c = array.new<float>(nB, 0.0)
+    for i = 0 to n - 1
+        float w = novo ? math.pow(0.5, 2.0 * i / n) : 1.0
+        float r = math.max(MX.get(i) - MN.get(i), syminfo.mintick)
+        int a = math.max(0, math.min(nB - 1, int((MN.get(i) - b0) / st)))
+        int b = math.max(a, math.min(nB - 1, int((MX.get(i) - b0) / st)))
+        for j = a to b
+            float parte = a == b ? 1.0 : math.max(0.0, math.min(MX.get(i), b0 + (j + 1) * st) - math.max(MN.get(i), b0 + j * st)) / r
+            c.set(j, c.get(j) + w * parte)
+    P.clear()
+    float tot = 0.0
+    for j = 0 to nB - 1
+        float s = 0.0
+        for k = 0 to nB - 1
+            float z = (j - k) * st / bw
+            if math.abs(z) < 4
+                s += c.get(k) * math.exp(-0.5 * z * z)
+        P.push(s)
+        tot += s
+    for j = 0 to nB - 1
+        P.set(j, P.get(j) / tot)
+    [b0, st]
+
+// Casas: os montes que têm um vale a sério entre eles, do maior para o mais pequeno. Devolve-as por ordem de preço
+f_casas() =>
+    array<int> ok = array.new<int>()
+    array<int> pk = array.new<int>()
+    for j = 1 to nB - 2
+        if P.get(j) > P.get(j - 1) and P.get(j) >= P.get(j + 1)
+            pk.push(j)
+    while pk.size() > 0 and ok.size() < 4
+        int im = 0
+        for i = 0 to pk.size() - 1
+            if P.get(pk.get(i)) > P.get(pk.get(im))
+                im := i
+        int cand = pk.remove(im)
+        bool bom = true
+        if ok.size() > 0
+            for o in ok
+                float mn2 = P.get(cand)
+                for k = math.min(o, cand) to math.max(o, cand)
+                    mn2 := math.min(mn2, P.get(k))
+                if P.get(cand) < 1.284 * mn2
+                    bom := false
+        if bom
+            ok.push(cand)
+    ok
+
+// Onde a soma do tempo, de baixo para cima, chega a esta parte
+f_parte(float q, float b0, float st) =>
+    float s = 0.0
+    float r = b0 + nB * st
+    for j = 0 to nB - 1
+        float p = P.get(j)
+        if s + p >= q
+            r := b0 + (j + (q - s) / p) * st
+            break
+        s += p
+    r
+
+// Topos ou fundos ainda por passar. A força é quanto o preço teve de fugir dali, antes e depois: conta o lado onde fugiu menos
+f_extremos(int n, bool topo) =>
+    array<Nivel> r = array.new<Nivel>()
+    float mx = topo ? -1e10 : 1e10
+    float lo = topo ? 1e10 : -1e10
+    for j = 0 to n - 1 - viz
+        float a = topo ? MX.get(j) : MN.get(j)
+        lo := topo ? math.min(lo, MN.get(j)) : math.max(lo, MX.get(j))
+        if topo ? a > mx : a < mx
+            mx := a
+            bool pico = j >= viz
+            if pico
+                for k = 1 to viz
+                    if topo ? MX.get(j + k) > a : MN.get(j + k) < a
+                        pico := false
+            if pico
+                float la = topo ? 1e10 : -1e10
+                for k = j + 1 to n - 1
+                    if topo ? MX.get(k) > a : MN.get(k) < a
+                        break
+                    la := topo ? math.min(la, MN.get(k)) : math.max(la, MX.get(k))
+                float f = math.min(math.abs(a - lo), math.abs(a - la))
+                if f >= fT * vela
+                    r.push(Nivel.new(a, topo ? "topo" : "fundo", topo ? cT : cF, "", f, bar_index - j))
+    array<Nivel> m = array.new<Nivel>()
+    while r.size() > 0 and m.size() < nT
+        int im = 0
+        for i = 0 to r.size() - 1
+            if r.get(i).forca > r.get(im).forca
+                im := i
+        m.push(r.remove(im))
+    m
+
+// ───── Alertas: com a vela fechada, contra o mapa que estava feito antes dela ─────
+string quem = syminfo.ticker + ": "
+if barstate.isrealtime and barstate.isconfirmed and P.size() > 0
+    if aC and val.size() > 0
+        for v in val
+            if close > v and close[1] <= v or close < v and close[1] >= v
+                alert(quem + "passou o vale em " + f_n(v) + (close > v ? " para cima" : " para baixo") + ". Mudou de casa.", alert.freq_once_per_bar_close)
+    if aL and close > limU and close[1] <= limU
+        alert(quem + "fechou acima do limite, " + f_n(limU) + ". Quase não esteve aqui nas últimas horas.", alert.freq_once_per_bar_close)
+    if aL and close < limD and close[1] >= limD
+        alert(quem + "fechou abaixo do limite, " + f_n(limD) + ". Quase não esteve aqui nas últimas horas.", alert.freq_once_per_bar_close)
+    if aT and TF.size() > 0
+        for t in TF
+            if t.nome == "topo" ? close > t.y and close[1] <= t.y : close < t.y and close[1] >= t.y
+                alert(quem + "passou o " + t.nome + " de " + f_n(t.y) + ".", alert.freq_once_per_bar_close)
+
+// ───── Contas, só na última vela ─────
+int nM = math.min(bar_index, math.min(1500, math.max(20, desde == "Últimas horas" ? int(horas * 60 / tfm) : bar_index - i0 + 1)))
+int nX = math.min(bar_index, math.min(1500, int(hT * 60 / tfm)))
+bool faz = barstate.islast and serve and nM >= 20
+if faz
+    MX.clear()
+    MN.clear()
+    for i = 0 to math.max(nM, nX) - 1
+        MX.push(high[i])
+        MN.push(low[i])
+    [b0, st] = f_mapa(nM)
+    base := b0
+    pas  := st
+    array<float> o = P.copy()
+    o.sort(order.descending)
+    float s = 0.0
+    for x in o
+        s += x
+        corte := x
+        if s >= den / 100.0
+            break
+    limU := f_parte(0.5 + pL / 200.0, b0, st)
+    limD := f_parte(0.5 - pL / 200.0, b0, st)
+    array<int> k = f_casas()
+    cas.clear()
+    val.clear()
+    for c in k
+        cas.push(b0 + (c + 0.5) * st)
+    if k.size() > 1
+        array<int> z = k.copy()
+        z.sort(order.ascending)
+        for i = 1 to z.size() - 1
+            int im = z.get(i - 1)
+            for j = z.get(i - 1) to z.get(i)
+                if P.get(j) < P.get(im)
+                    im := j
+            val.push(b0 + (im + 0.5) * st)
+    TF.clear()
+    if verT and nX > 2 * viz + 2
+        TF.concat(f_extremos(nX, true))
+        TF.concat(f_extremos(nX, false))
+plot(barstate.islast and cas.size() > 0 ? cas.first() : na, "Casa", cC, display = display.data_window)
+plot(barstate.islast ? limU : na, "Limite de cima", cL, display = display.data_window)
+plot(barstate.islast ? limD : na, "Limite de baixo", cL, display = display.data_window)
+plot(barstate.islast ? vel : na, "Velocidade", cV, display = display.data_window)
+
+// ───── Desenho ─────
+var array<box>   BX = array.new<box>()
+var array<line>  LN = array.new<line>()
+var array<label> NM = array.new<label>()
+var array<Nivel> NV = array.new<Nivel>()
+int x0 = bar_index + sep
+int x1 = x0 + lg
+f_pc(float p) => p >= 99 ? "mais de 99%" : p < 1 ? "menos de 1%" : str.tostring(math.round(p)) + "%"
+f_linha(float y, color c, int w, string s, int de) =>
+    LN.push(line.new(de, y, x1, y, color = c, width = w, style = s))
+f_poe(float y, string nome, color c, string dica) =>
+    NV.push(Nivel.new(y, nome, c, dica, 0.0, 0))
+
+if faz
+    while BX.size() > 0
+        box.delete(BX.pop())
+    while LN.size() > 0
+        line.delete(LN.pop())
+    while NM.size() > 0
+        label.delete(NM.pop())
+    NV.clear()
+    float mx = P.max()
+    if verB
+        for j = 0 to nB - 1
+            int w = int(math.round(lg * P.get(j) / mx))
+            if w > 0
+                BX.push(box.new(x0, base + (j + 0.94) * pas, x0 + w, base + (j + 0.06) * pas, border_color = color(na), bgcolor = color.new(cC, P.get(j) >= corte ? 55 : 85)))
+    int de = bar_index - math.min(bar_index, tras)
+    if TF.size() > 0
+        float fm = 0.0
+        for t in TF
+            fm := math.max(fm, t.forca)
+        int  ja = 0
+        for t in TF
+            bool um = ja == 0 or t.nome != TF.get(ja - 1).nome
+            ja += 1
+            f_linha(t.y, color.new(t.cor, um ? 0 : 35), um ? 2 : 1, um ? line.style_solid : line.style_dashed, t.x)
+            if verB
+                BX.push(box.new(x0, t.y + 0.3 * pas, x0 + math.max(1, int(math.round(lg * t.forca / fm))), t.y - 0.3 * pas, border_color = color(na), bgcolor = color.new(t.cor, 45)))
+            f_poe(t.y, t.nome, t.cor, (t.nome == "topo" ? "Topo" : "Fundo") + " que ainda não foi passado. O preço já fugiu daqui " + f_n(t.forca) + " pontos. Quando lá volta, segura tanto como outro preço qualquer: espera pela confirmação.")
+    if verC and cas.size() > 0
+        for [i, y] in cas
+            f_linha(y, color.new(cC, i == 0 ? 0 : 25), i == 0 ? 3 : 1, line.style_solid, de)
+            f_poe(y, i == 0 ? "casa" : "casa " + str.tostring(i + 1), cC, i == 0 ? "O preço onde passou mais tempo. Não é um íman: chegar aqui antes de andar o mesmo para o outro lado dá 50%." : "Outro preço onde passou muito tempo.")
+    if verV and val.size() > 0
+        for y in val
+            f_linha(y, cV, 1, line.style_dotted, de)
+            f_poe(y, "vale", cV, "Entre duas casas. O preço passou aqui pouco tempo. Do outro lado já é a outra casa.")
+    if verL
+        f_linha(limU, cL, 1, line.style_dashed, de)
+        f_linha(limD, cL, 1, line.style_dashed, de)
+        f_poe(limU, "limite", cL, "Acima daqui o preço quase não esteve. Não é uma parede: vira tanto como outro preço qualquer.")
+        f_poe(limD, "limite", cL, "Abaixo daqui o preço quase não esteve. Não é uma parede: vira tanto como outro preço qualquer.")
+    // Nomes muito juntos ficam na mesma linha
+    if verN and NV.size() > 0
+        array<bool> usado = array.new<bool>(NV.size(), false)
+        for i = 0 to NV.size() - 1
+            if not usado.get(i)
+                Nivel a = NV.get(i)
+                string t = a.nome
+                string d = a.dica
+                if i < NV.size() - 1
+                    for j = i + 1 to NV.size() - 1
+                        if not usado.get(j) and math.abs(NV.get(j).y - a.y) < 1.1 * pas
+                            usado.set(j, true)
+                            t += " e " + NV.get(j).nome
+                            d += "\n" + NV.get(j).dica
+                float ch = f_chance(a.y)
+                NM.push(label.new(x1 + 1, a.y, t + (verNP ? " " + f_n(a.y) : "") + (verP and not na(ch) ? "  " + f_pc(ch) : ""), color = color(na), textcolor = a.cor, style = label.style_label_left, size = size.small, tooltip = d + (na(ch) ? "" : "\nTocar aqui até às " + f_hora(alvo) + ": " + f_pc(ch) + ".")))
+
+// ───── Quadro ─────
+string pos = onde == "Em cima, à direita" ? position.top_right : onde == "Em cima, à esquerda" ? position.top_left : onde == "Em baixo, à direita" ? position.bottom_right : position.bottom_left
+string t1  = tam == "Pequeno" ? size.normal : tam == "Normal" ? size.large : size.huge
+string t2  = tam == "Pequeno" ? size.small : tam == "Normal" ? size.normal : size.large
+var table q = table.new(pos, 1, 5, bgcolor = color.new(chart.bg_color, 8), border_width = 0)
+f_l(int i, string t, color c, string s, string dica) => q.cell(0, i, t, text_color = c, text_size = s, text_halign = text.align_left, tooltip = dica)
+
+f_seg(int i, string l) =>
+    string r = ""
+    if i >= 0
+        Nivel n = NV.get(i)
+        float ch = f_chance(n.y)
+        r := l + n.nome + " " + f_n(n.y) + (na(ch) ? "" : ", " + f_pc(ch))
+    r
+
+if barstate.islast and verQ
+    q.clear(0, 0, 0, 4)
+    color f = chart.fg_color
+    color g = color.new(chart.fg_color, 30)
+    if not serve
+        f_l(0, "Mapa do preço: usa de 1 a 30 minutos", f, t2, "")
+    else if not faz or cas.size() == 0
+        f_l(0, "Mapa do preço: faltam velas", f, t2, "")
+    else
+        int jp = math.max(0, math.min(nB - 1, int((close - base) / pas)))
+        bool em = P.get(jp) >= corte
+        float pc = cas.first()
+        float mnC = cas.min()
+        float mxC = cas.max()
+        // A casa de agora é a do lado do vale onde o preço está
+        float vb = -1e10
+        float va = 1e10
+        if val.size() > 0
+            for v in val
+                if v <= close
+                    vb := math.max(vb, v)
+                else
+                    va := math.min(va, v)
+        for c in cas
+            if c > vb and c < va
+                pc := c
+        string sit = em ? "Em casa" : cas.size() > 1 and close > mnC and close < mxC ? "Entre duas casas" : "Fora de casa"
+        f_l(0, sit, f, t1, "Em casa: está na parte escura, onde passou " + str.tostring(den) + "% do tempo. Não diz para que lado vai.")
+        f_l(1, "Casa em " + f_n(pc) + ", " + f_n(math.abs(close - pc)) + " pontos " + (pc > close ? "acima" : "abaixo"), g, t2, "O preço onde passou mais tempo deste lado.")
+        if l1 and NV.size() > 0
+            int iu = -1
+            int id = -1
+            for [i, n] in NV
+                if n.y > close and (iu < 0 or n.y < NV.get(math.max(0, iu)).y)
+                    iu := i
+                if n.y < close and (id < 0 or n.y > NV.get(math.max(0, id)).y)
+                    id := i
+            string su = f_seg(iu, "Acima: ")
+            string sd = f_seg(id, "Abaixo: ")
+            f_l(2, (na(f_chance(close)) ? "A seguir" : "Tocar até às " + f_hora(alvo)) + (su == "" ? "" : "\n" + su) + (sd == "" ? "" : "\n" + sd), g, t2, "Em quantos casos com a mesma distância, a mesma hora e a mesma velocidade o preço tocou ali.")
+        if l2 and not na(vel)
+            f_l(3, "Velocidade: " + str.replace_all(str.tostring(vel, "0.0"), ".", ",") + "x o normal" + (vel >= 1.3 ? ", rápido" : vel <= 0.7 ? ", parado" : ""), g, t2, "Quanto o preço andou nas últimas 2 horas, comparado com o normal a esta hora. Mais rápido: os níveis longe ficam mais perto de ser tocados.")
