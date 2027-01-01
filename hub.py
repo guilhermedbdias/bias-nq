@@ -492,7 +492,7 @@ def main():
         traceback.print_exc()
     try:                                # dias passados para treinar, com os preços tal como foram
         import treino
-        treino.run(d5, day, OUT)
+        treino.run(d5, day, OUT, n5)
     except Exception as e:
         print("treino:", repr(e)[:160])
     d5, base, rolls = unroll(d5, n5)

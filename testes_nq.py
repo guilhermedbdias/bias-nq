@@ -372,6 +372,12 @@ def t_treino():
     d = passeio()
     if "Volume" not in d:
         d["Volume"] = 100.0
+    x = d[d.day == sorted(d.day.unique())[3]]
+    n, t, y = x[["Close"]] / 1.002, x.index[(x.index.hour == 11) & (x.index.minute == 30)][0], x.copy()
+    assert treino.contrato(x, n) is x                                                       # sem troca não mexe
+    y.loc[y.index > t, ["Open", "High", "Low", "Close"]] *= 1.0104
+    y.loc[t, ["High", "Close"]] *= 1.0104
+    assert float((treino.contrato(y, n)[["Open", "High", "Low", "Close"]] - x[["Open", "High", "Low", "Close"]]).abs().max().max()) < 3
     D = sorted(d.day.unique())
     with tempfile.TemporaryDirectory() as o:
         L = treino.run(d, pd.Timestamp(D[-1]), o)
