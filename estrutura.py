@@ -5,7 +5,7 @@ import json
 import os
 import numpy as np
 import pandas as pd
-from vp import profile, value_area
+from vp import profile, value_area, nos
 
 # sessões, vela, tamanho mínimo de um swing (em dias médios)
 VISTAS = {"mes": (20, "1h", .85), "semana": (5, "15min", .32)}
@@ -118,7 +118,8 @@ def opcoes(q, f, primeiro):
 def run(d5, px, now, day, out, q=None, f=None):
     D = d5[d5.day < day].groupby("day").agg({"High": "max", "Low": "min"})
     R = float((D.High - D.Low).tail(20).mean())            # tamanho médio de uma sessão inteira
-    r = {"updated": now.isoformat(), "day": str(day.date()), "px": round(px * 4) / 4, "R": round(R), "v": {k: vista(d5, day, px, R, *a) for k, a in VISTAS.items()}, "liq": liquidez(d5, day, R)}
+    r = {"updated": now.isoformat(), "day": str(day.date()), "px": round(px * 4) / 4, "R": round(R), "v": {k: vista(d5, day, px, R, *a) for k, a in VISTAS.items()}, "liq": liquidez(d5, day, R),
+         "hvn": nos(d5[d5.day.isin(sorted(d5.day[d5.day < day].unique())[-5:])])}
     try:
         r["op"] = opcoes(q, f, str(day.date()))
     except Exception as e:

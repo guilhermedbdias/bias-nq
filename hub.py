@@ -490,6 +490,11 @@ def main():
         d5 = aberturas(d5, yf_bars("NQ=F", "60d", "1d"))
     except Exception:
         traceback.print_exc()
+    try:                                # dias passados para treinar, com os preços tal como foram
+        import treino
+        treino.run(d5, day, OUT)
+    except Exception as e:
+        print("treino:", repr(e)[:160])
     d5, base, rolls = unroll(d5, n5)
     if rolls:
         k = pd.Timestamp(rolls[-1]["d"])

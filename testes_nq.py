@@ -365,6 +365,26 @@ def t_maximos_pelo_qqq():
     assert direto.bolsa(e, 1, real, q * np.linspace(1, 1.02, len(q))[:, None])[1] == 0      # não andam juntos: não mexe
 
 
+def t_treino():
+    import shutil, subprocess, tempfile
+    import treino
+    from vp import nos
+    d = passeio()
+    if "Volume" not in d:
+        d["Volume"] = 100.0
+    D = sorted(d.day.unique())
+    with tempfile.TemporaryDirectory() as o:
+        L = treino.run(d, pd.Timestamp(D[-1]), o)
+        assert L and L == sorted(L) and str(pd.Timestamp(D[-1]).date()) not in L            # a sessão aberta nunca entra
+        if len(L) < 2 or not shutil.which("node"):
+            return
+        js = open("docs/treino.js", encoding="utf8").read() + """;var J=d=>JSON.parse(require('fs').readFileSync('%s/treino/'+d+'.json')),L=%s,H=L.map(J),D=H.pop(),o=tPacote(H,D,tMin('09:15'),{},'x');
+        var A=D.v.filter(b=>b[0]+5<=915);console.log(JSON.stringify([o.preco===A[A.length-1][4],o.velas_15m_ny.length+o.depois.length,o.velas_15m_ny.at(-1)[0],o.depois[0][0],tNos(H[H.length-1].v),tPacote(H,D,5,{},''),tLx('2026-12-18','09:15'),tLx('2026-10-28','09:15')]))""" % (o, json.dumps(L))
+        r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r[0] and r[2] < "09:15" <= r[3] and r[5] is None and r[6:] == ["14:15", "13:15"], r   # nada de depois da hora em que se parou
+    assert r[4] == nos(d[d.day == pd.Timestamp(L[-2])]), "HVN do site e do Python diferentes"
+
+
 def t_ficheiros_do_site():
     for f in ("hub", "rails", "mercado", "calendar", "horas", "escada", "quando", "quando_base", "estrutura", "dias"):
         json.load(open(f"docs/data/{f}.json"))
