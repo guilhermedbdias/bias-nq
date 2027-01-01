@@ -378,6 +378,12 @@ def t_entrar():
     js = open("docs/entrar.js", encoding="utf8").read() + f";var x=o=>{{var r=eExame(Object.assign({c},o));return [r.v,r.c.map(k=>k.n).join('/')].join(' ')}};console.log(JSON.stringify([x({{}}),x({{bias:'Baixa'}}),x({{idm:0}}),x({{bos:0}}),x({{ext:0}}),x({{not:'CPI'}}),x({{hoje:{{stop:true,L:2,m:['2 perdas']}}}}),x({{s:27100}}),x({{a:27300}}),x({{pct:8}})]))"
     r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert r == ["sim 4/2", "metade 2/1"] + ["nao 0/0"] * 6 + ["falta ", "sim 1/0"], r
+    L = [{"k": k, "name": k, "v": v, "p": p, "taken": False} for k, v, p in (("PDH", 27787.5, 23), ("PDL", 27267., 45), ("PWL", 27267., 45), ("ONH", 27500., 90), ("CW", 27600., 50))]
+    js = "var W={},localStorage={getItem:k=>W[k]||null,setItem:(k,v)=>W[k]=v,removeItem:k=>delete W[k]},LIQ=['ONH','PDH','PDL','PWL'],pt=v=>String(Math.round(v)),dKey=()=>'2027-01-04';" + open("docs/plano.js", encoding="utf8").read() + ";" + open("docs/entrar.js", encoding="utf8").read() + """
+;var c=cenarios({px:27471,stop:73,levels:%s}),x={e:27400,s:27440,a:27280,idm:1,bos:1,ext:1},j=eRegista(x,{c:[{nome:'A',n:3}],st:40,lado:'Short',v:'sim',av:[]}),f=eFecha(j,27441),D=JSON.parse(W.nqj).days;
+console.log(JSON.stringify([c.map(q=>[q.bias,q.v.v,q.a.v]),c[0].v.n,f,eFalta({nome:'A',falta:2000,d:'2027-01-04',h:'00:00'},D),eFalta({nome:'B',falta:2000,d:'2027-01-04'},D).v,eFalta({nome:'A',falta:2000,d:'2027-01-05'},D).v,eFecha(['x','y'],1)]))""" % json.dumps(L)
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r == [[["Alta", 27267, 27787.5], ["Baixa", 27500, 27267]], ["PDL", "PWL"], {"p": -41, "pnl": -246}, {"v": 1754, "p": 246}, 2000, 2000, None], r
 
 
 if __name__ == "__main__":

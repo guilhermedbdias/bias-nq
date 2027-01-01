@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=50" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=50"><link rel="manifest" href="app.webmanifest?v=50"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=50"><meta name="twitter:card" content="summary">
-<title>Plano · Strikeboard</title><link rel="stylesheet" href="app.css?v=50"></head><body data-p="plano">
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=51" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=51"><link rel="manifest" href="app.webmanifest?v=51"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=51"><meta name="twitter:card" content="summary">
+<title>Plano · Strikeboard</title><link rel="stylesheet" href="app.css?v=51"></head><body data-p="plano">
 <main id="app"><p class="n">A carregar…</p></main>
-<script src="app.js?v=50"></script><script src="sync.js?v=50"></script><script src="plano.js?v=50"></script>
+<script src="app.js?v=51"></script><script src="sync.js?v=51"></script><script src="plano.js?v=51"></script><script src="risco.js?v=51"></script>
 <script>
 function hubTxt(h){var b=h.bias;return !b?'sem lado':b.side==='dividido'?'dividido, sem bias':ld(b.side)+', '+b.p+'% de '+SHORT[b.side==='cima'?b.up.k:b.dn.k]+' '+pt(b.side==='cima'?b.up.v:b.dn.v)+' primeiro'}
+var DIA=null,EV=[],CN=[];
+function vDia(){
+  var h=DIA;if(!h)return '';CN=cenarios(h);var zg=(h.levels||[]).filter(function(l){return l.k==='ZG'})[0],c=rCfg(),ev=EV.filter(function(e){return e.imp>=3&&lx(e.t)===h.day}),mx=h.mexe?h.mexe.exp[2]:h.range&&h.range.exp[2],L=[];
+  if(h.bias&&h.bias.side)L.push(['Bias do site',hubTxt(h)]);if(mx)L.push(['Deve andar','uns '+pt(mx)+' pontos']);if(zg)L.push(['Gamma',h.px<zg.v?'abaixo do zero gamma ('+pt(zg.v)+'): os movimentos costumam correr mais':'acima do zero gamma ('+pt(zg.v)+'): o preço costuma ir e voltar']);
+  L.push(['Notícias fortes',ev.length?ev.map(function(e){return esc(e.name)+' às '+hm(e.t)}).join(', '):'nenhuma']);if(c.maxL||c.maxT)L.push(['Paras',[c.maxL?'às '+c.maxL+' perdas':'',c.maxT?'às '+c.maxT+' trades':''].filter(Boolean).join(' ou ')]);
+  return '<section><h2>'+(h.day===lx(Date.now())?'O dia já preparado':'Já preparado para '+dday(h.day))+'</h2><dl>'+L.map(function(l){return '<div><dt>'+l[0]+'</dt><dd style="font-weight:500">'+l[1]+'</dd></div>'}).join('')+'</dl>'+(CN.length?'<div class="half" style="margin-top:18px">'+CN.map(function(c,i){return '<div><h3>'+ld(c.bias)+'</h3><p>'+esc(c.que)+'</p><p class="n">Hipótese de chegar hoje: '+pt(c.v.v)+' em '+c.v.p+'% dos dias, '+pt(c.a.v)+' em '+c.a.p+'%. '+c.nao+'</p><p><button class="sm" data-cn="'+i+'">Usar este no meu plano</button></p></div>'}).join('')+'</div>':'')+'</section>'}
 function vPlano(b){
   var key=todayKey(),p=loadPlan(key);p.c=p.c||{};
   var done=Object.keys(p.c).filter(function(k){return p.c[k]}).length;
-  var h='<h1>Plano de hoje</h1><p class="mut">'+cap(new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+'. Fica guardado neste browser. Para o Notion, usa "Copiar resumo".</p><div class="half"><div>';
+  var h='<h1>Plano de hoje</h1><p class="mut">'+cap(new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))+'. Fica guardado neste browser. Para o Notion, usa "Copiar resumo".</p>'+vDia()+'<div class="half"><div>';
   h+='<section class="card"><h2>A tua leitura</h2><label>O meu bias</label><div class="btns seg" id="bb">';
   ['Alta','Baixa','Neutro'].forEach(function(x){h+='<button data-b="'+x+'" class="'+(p.bias===x?'sel '+(x==='Alta'?'go':x==='Baixa'?'no':''):'')+'">'+ld(x)+'</button>'});
   h+='</div>'+(b?'<p class="n" style="margin:8px 0 0">Hub: '+hubTxt(b)+'</p>':'')+
@@ -18,10 +24,11 @@ function vPlano(b){
    '<label for="nota">Notas / POI (OB, IDM, BOS)</label><textarea id="nota">'+esc(p.nota||'')+'</textarea></section>';
   h+='</div><div><section class="card"><h2>Checklist: <span id="cnt">'+done+' / '+CHK_TOTAL+'</span></h2><div class="prog"><i id="pb" style="width:'+(done/CHK_TOTAL*100)+'%"></i></div>';
   CHK.forEach(function(g,gi){h+='<h3 style="margin:18px 0 6px">'+g[0]+'</h3>';g[1].forEach(function(t,i){var k=gi+'-'+i;h+='<label class="chk'+(p.c[k]?' done':'')+'"><input type="checkbox" data-k="'+k+'"'+(p.c[k]?' checked':'')+'><span>'+t+'</span></label>'})});
-  h+='</section><section class="card"><h2>Decisão de hoje</h2><div class="btns seg" id="dd"><button data-d="TRADE" class="'+(p.dec==='TRADE'?'sel go':'')+'">TRADE</button><button data-d="NO TRADE" class="'+(p.dec==='NO TRADE'?'sel no':'')+'">NO TRADE</button></div><p class="mut" style="margin:12px 0">Se a checklist não está completa ou o preço está no meio do range, a tua regra diz NO TRADE.</p><p><a href="entrar.html?v=50">Antes de entrar: confirmar a trade e os contratos</a></p><p><button id="cp">Copiar resumo</button> <span class="n" id="ok" role="status"></span></p></section></div></div>';
+  h+='</section><section class="card"><h2>Decisão de hoje</h2><div class="btns seg" id="dd"><button data-d="TRADE" class="'+(p.dec==='TRADE'?'sel go':'')+'">TRADE</button><button data-d="NO TRADE" class="'+(p.dec==='NO TRADE'?'sel no':'')+'">NO TRADE</button></div><p class="mut" style="margin:12px 0">Se a checklist não está completa ou o preço está no meio do range, a tua regra diz NO TRADE.</p><p><a href="entrar.html?v=51">Antes de entrar: confirmar a trade e os contratos</a></p><p><button id="cp">Copiar resumo</button> <span class="n" id="ok" role="status"></span></p></section></div></div>';
   setTimeout(function(){
     function upd(){savePlan(p,key);var n=Object.keys(p.c).filter(function(k){return p.c[k]}).length;var e=document.getElementById('cnt');if(e){e.textContent=n+' / '+CHK_TOTAL;document.getElementById('pb').style.width=(n/CHK_TOTAL*100)+'%'}}
     document.querySelectorAll('input[data-k]').forEach(function(el){el.onchange=function(){p.c[el.dataset.k]=el.checked;el.parentNode.classList.toggle('done',el.checked);upd()}});
+    document.querySelectorAll('[data-cn]').forEach(function(el){el.onclick=function(){var c=CN[+el.dataset.cn];if((p.dol&&p.dol!==c.dol||p.que&&p.que!==c.que)&&!confirm('Substituir o bias, o DOL e o que escreveste?'))return;p.bias=c.bias;p.dol=c.dol;p.que=c.que;upd();show();var e=$('bb');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}});
     document.querySelectorAll('#bb button').forEach(function(el){el.onclick=function(){p.bias=el.dataset.b;upd();show()}});
     document.querySelectorAll('#dd button').forEach(function(el){el.onclick=function(){p.dec=el.dataset.d;upd();show()}});
     ['dol','que','nota'].forEach(function(id){var e=document.getElementById(id);e.oninput=function(){p[id]=e.value;upd()}});
@@ -34,6 +41,6 @@ function vPlano(b){
 var HUB=null,shown='';
 function show(){shown=todayKey();$('app').innerHTML=vPlano(HUB)}
 show();
-J('hub.json').then(function(h){HUB=lx(h.updated)===lx(Date.now())?h:null;tick(h);var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))show()}).catch(function(){});
+Promise.all([J('hub.json'),J('calendar.json').catch(function(){return []})]).then(function(r){var h=r[0];EV=r[1];HUB=lx(h.updated)===lx(Date.now())?h:null;DIA=h.day>=lx(Date.now())?h:null;tick(h);var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))show()}).catch(function(){});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&shown!==todayKey())show()});
 </script></body></html>

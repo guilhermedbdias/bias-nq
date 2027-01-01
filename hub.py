@@ -514,7 +514,9 @@ def main():
         ev = calendar()
         wr("calendar.json", ev)
     except Exception as e:
-        warn.append("Calendário económico não atualizado: " + str(e)[:80])
+        print("calendário:", repr(e)[:120])
+        if max((pd.Timestamp(x["t"]) for x in ev), default=pd.Timestamp(0, tz="UTC")) < pd.Timestamp.now(tz="UTC"):   # o que está guardado já acabou
+            warn.append("Calendário económico não atualizado: " + str(e)[:80])
     saidas, sessoes = mexe.eventos(ev, MODEL["mexe"]), T.index.union(closes.index)
     vclose = lambda s: float(s[s.index < day].iloc[-1])
     vagora = vol_agora({"vix": vclose(vix), "vxn": vclose(vxn)})

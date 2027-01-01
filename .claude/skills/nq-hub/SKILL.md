@@ -89,6 +89,7 @@ Dizer sempre a amostra. Não prometer mais do que isto. Os números de agora est
 
 - Em contas de prop firm, a perda máxima manda mais do que o acerto. Antes de falar de alvos, falar de quanto se arrisca.
 - `docs/entrar.html` (menu: Antes de entrar) examina a trade pelas regras da pessoa (IDM, BOS, extremidade), limite do dia, notícia e bias do Plano, e dá os MNQ por conta. Guarda no Journal com `ex`, e a Risco compara as que cumpriam com as que não cumpriam. As contas estão em `docs/entrar.js`, testadas em `testes_nq.py`; os saldos ficam só no browser (`plano-contas`).
+- `docs/trade.js` (Ao vivo) desenha a trade e os avisos da pessoa no gráfico, arrastados com o dedo; `nqtrade` guarda a trade marcada e é a mesma em Antes de entrar. "Entrei" abre-a no Journal e "Fechar" escreve a saída e o PnL. `cenarios()` em `docs/plano.js` faz os dois cenários do Plano a partir da liquidez por tirar. A Hoje começa por "O teu dia" (`meuDia`). Uma conta com o mesmo nome da firma do Journal desconta sozinha as perdas (`eFalta`).
 - `docs/risco.html` faz o tamanho, o ruído por hora, a simulação da conta e as estatísticas do Journal.
 - Se já bateu no limite do dia, dizer para parar.
 - Avisar quando há uma notícia forte por perto (`docs/data/calendar.json`, `imp` 3).

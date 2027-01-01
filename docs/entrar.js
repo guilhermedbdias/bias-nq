@@ -23,3 +23,21 @@ function eExame(x){
   return {v:v,lado:up?'Long':'Short',st:st,rr:rr,empate:temA?(1+ENT.custo/(st*2))/(1+rr):null,nao:nao,av:av,m:nao.concat(av),c:c}}
 /* níveis entre a entrada e o alvo, do mais perto para o mais longe */
 function eCaminho(L,e,a){return (L||[]).filter(function(l){return l.v>Math.min(e,a)&&l.v<Math.max(e,a)}).sort(function(p,q){return Math.abs(p.v-e)-Math.abs(q.v-e)})}
+/* ---- o que as páginas Antes de entrar e Ao vivo partilham ---- */
+function eContas(){var o={};try{o=JSON.parse(localStorage.getItem('plano-contas'))||{}}catch(e){}return {pct:o.pct>0?+o.pct:ENT.pct,l:Array.isArray(o.l)?o.l:[]}}
+/* o que falta até a conta acabar, menos as perdas do Journal depois de o número ter sido escrito. Os ganhos não contam, porque em muitas firmas o limite sobe com eles */
+function eFalta(c,dias){var p=0;if(!(c.falta>0)||!c.nome)return {v:c.falta||0,p:0};Object.keys(dias||{}).forEach(function(k){if(c.d&&k<c.d)return;((dias[k]||{}).trades||[]).forEach(function(t){var v=parseFloat(t.pnl);if((t.firm||'')!==c.nome||!(v<0)||k===c.d&&c.h&&String(t.hora2||t.hora||'')<c.h)return;p-=v})});return {v:Math.max(0,c.falta-p),p:p}}
+function eHora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function eNoticia(ev){var now=Date.now(),e=(ev||[]).filter(function(e){var t=new Date(e.t)-now;return e.imp>=3&&t<20*6e4&&t>-5*6e4})[0];return e?e.name+' às '+hm(e.t):''}
+function eTudo(x,ev,ho){var K=eContas(),D=jDays(),st=Math.abs(x.e-x.s),n=nyMin(new Date()).m,b=ho&&st?ho.horas.filter(function(h){return h.m<=n&&n<h.m+30})[0]:null;
+  return eExame({e:x.e,s:x.s,a:x.a,idm:x.idm,bos:x.bos,ext:x.ext,bias:loadPlan(todayKey()).bias,hoje:rHoje(rCfg(),D,dKey()),not:eNoticia(ev),ruido:b?rNoise(ho,b,st):null,contas:K.l.map(function(c){return {nome:c.nome,fase:c.fase,falta:eFalta(c,D).v}}),pct:K.pct})}
+/* a trade que está marcada, igual nas duas páginas */
+function eLe(){try{var t=JSON.parse(localStorage.getItem('nqtrade'));return t&&t.e>0&&t.s>0?t:null}catch(e){return null}}
+function eGuarda(t){try{if(t)localStorage.setItem('nqtrade',JSON.stringify(t));else localStorage.removeItem('nqtrade')}catch(e){}}
+function eDias(f){var D={days:{}};try{D=JSON.parse(localStorage.getItem('nqj'))||D}catch(e){}D.days=D.days||{};var r=f(D);localStorage.setItem('nqj',JSON.stringify(D));return r}
+/* abre a trade no Journal e devolve [dia, id, contratos] */
+function eRegista(x,r){var c=r.c.filter(function(c){return c.n>0}),c0=c[0]||r.c[0]||{},k=dKey(),id='e'+Date.now().toString(36);
+  eDias(function(D){var d=D.days[k]=D.days[k]||{trades:[]};d.trades=d.trades||[];d.trades.push({id:id,hora:eHora(),hora2:'',sl:String(r.st),dir:r.lado,inst:'MNQ',qty:c0.n?String(c0.n):'',entry:String(x.e),exit:'',pnl:'',firm:c0.nome||'',phase:c0.fase||'',mult:Math.max(1,c.filter(function(z){return z.n===c0.n}).length),grade:'',tf:'',setup:'',notes:'',photos:[],ex:{v:r.v,idm:x.idm?1:0,bos:x.bos?1:0,ext:x.ext?1:0,contra:r.av.some(function(a){return /contra o bias/.test(a)})?1:0}})});
+  return [k,id,c0.n||0]}
+/* fecha-a com o preço de saída. Sem contratos escritos não inventa o resultado */
+function eFecha(j,px){return eDias(function(D){var t=(((D.days[j[0]]||{}).trades)||[]).filter(function(t){return t.id===j[1]})[0];if(!t)return null;var q=parseFloat(t.qty),p=(px-parseFloat(t.entry))*(t.dir==='Short'?-1:1);t.exit=String(px);t.hora2=eHora();if(q>0)t.pnl=String(Math.round(p*q*(t.inst==='NQ'?20:2)*100)/100);return {p:p,pnl:q>0?+t.pnl:null}})}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=50" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=50"><link rel="manifest" href="app.webmanifest?v=50"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=50"><meta name="twitter:card" content="summary">
-<title>IB de Nova Iorque · Strikeboard</title><link rel="stylesheet" href="app.css?v=50"><style>
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=51" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=51"><link rel="manifest" href="app.webmanifest?v=51"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=51"><meta name="twitter:card" content="summary">
+<title>IB de Nova Iorque · Strikeboard</title><link rel="stylesheet" href="app.css?v=51"><style>
 main{max-width:1180px}.abas{max-width:380px;margin:0 0 12px}.abas a{flex:1;display:grid;place-items:center;min-height:38px;padding:4px 12px;border-radius:6px;color:var(--mut);font-size:13.5px;text-decoration:none;white-space:nowrap}.abas a.sel{background:var(--ink);color:var(--p1)}.vd h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.04em;line-height:1.04;font-weight:800;margin:0 0 8px}
 .vd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:center}.vd .lead{margin:0}.vd .n{margin:8px 0 0}
 .md{display:grid;gap:16px}.md p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px}.md p b{font-size:24px;letter-spacing:-.03em;font-weight:800;line-height:1}
@@ -14,7 +14,7 @@ main{max-width:1180px}.abas{max-width:380px;margin:0 0 12px}.abas a{flex:1;displ
 @media(max-width:520px){.ds td small{display:block}.mt th{font-size:12px}}
 </style></head><body data-p="ib">
 <main id="app"><p class="n">A carregar os dados…</p></main>
-<script src="app.js?v=50"></script><script src="terminal.js?v=50"></script><script src="ib.js?v=50"></script><script src="sync.js?v=50"></script>
+<script src="app.js?v=51"></script><script src="terminal.js?v=51"></script><script src="ib.js?v=51"></script><script src="sync.js?v=51"></script>
 <script>
 (function(){
 var Y=null,O=null,UL={};
@@ -62,7 +62,7 @@ function conta(){O=IBX.le(Y,IBX.junta(Y,vivo()?DIR.P.m:[]),vivo()?agora():Math.m
 var ug=0,un=0;function tudo(novo){if(!Y)return;conta();topo();sinais();matriz();var t=agora();if(novo||O.B.length!==un||t-ug>5){ug=t;un=O.B.length;if(novo||!$('gf').querySelector('svg:hover'))grafico()}}
 function dados(){return J('ib.json').then(function(y){if(Y&&y.updated===Y.updated)return;Y=y;if($('vd')){tudo(1);dias()}})}
 dados().then(function(){
-  $('app').innerHTML='<nav class="btns seg abas"><a class="" href="ib.html?v=50">Abertura do dia</a><a class="sel" href="ibny.html?v=50">Nova Iorque</a></nav><section class="vd" id="vd"></section><section><h2>Hoje, desde a abertura</h2><p class="n" id="gi" style="margin:-6px 0 10px"></p><div class="chart" id="gf"></div></section>'+
+  $('app').innerHTML='<nav class="btns seg abas"><a class="" href="ib.html?v=51">Abertura do dia</a><a class="sel" href="ibny.html?v=51">Nova Iorque</a></nav><section class="vd" id="vd"></section><section><h2>Hoje, desde a abertura</h2><p class="n" id="gi" style="margin:-6px 0 10px"></p><div class="chart" id="gf"></div></section>'+
   '<div class="half"><section><h2>Quantos dias iguais estavam fora do IB às '+H(150)+'</h2><div id="mt"></div><p class="n" style="margin:12px 0 0">Azul é trend, amarelo é chop. A caixa marca o momento de agora.</p></section><section><h2>Os sinais da manhã</h2><div id="sg"></div></section></div>'+
   '<section><h2>Últimos dias</h2><div id="ds"></div></section>'+
   '<section><h2>O que isto vale</h2><p>O IB é o máximo e o mínimo da primeira hora de Nova Iorque. Chop, aqui, é o preço estar dentro do IB às '+H(150)+'. Medi mais de 720 dias inteiros do NQ, de janeiro de 2024 a dezembro de 2026.</p>'+
