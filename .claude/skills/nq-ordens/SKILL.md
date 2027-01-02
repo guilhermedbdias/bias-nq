@@ -16,7 +16,7 @@ Dizer numa linha: ferramenta, instrumento, timeframe, hora e preço. Depois sepa
 | **À espera** (ainda pode ser retirado) | heatmap, DOM | paredes falsas |
 | **Já aconteceu** | footprint, delta, CVD, bolas de volume | muito volume não diz quem ganhou; isso vê-se no preço a seguir |
 
-Se for do TradingView sem footprint, a compra e a venda são **estimadas** pelas velas pequenas. Dizer isso. Se a imagem não deixa ler os números, dizer qual falta e não a adivinhar.
+Se for do TradingView sem footprint, a compra e a venda são **estimadas** pelas velas pequenas. Dizer isso. Contra negócios verdadeiros do QQQ, em velas de 5 minutos, a estimativa por segundos acerta no lado em 82% e a por minuto em 64 a 66%. O footprint do TradingView no NQ é esta mesma estimativa: por segundos nos últimos dias, por minuto para trás. Os ticks com bid e ask só no plano Expert ou acima. Se a imagem não deixa ler os números, dizer qual falta e não a adivinhar.
 
 ## 2. Como ler cada sinal
 

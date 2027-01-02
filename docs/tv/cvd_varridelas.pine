@@ -1,0 +1,247 @@
+//@version=6
+// Strikeboard · CVD nas varridelas
+// Em baixo, o CVD: compras menos vendas, a somar. No gráfico, marca quando o preço tira um high ou low importante de 1H ou 4H e fecha de volta:
+// "sem força" = foi mais longe com o CVD mais atrás do que na vela que fez esse high ou low · "com força" = o CVD acompanhou.
+// O TradingView não diz quem atacou (só nos planos Expert para cima). Aqui conta-se por velas de 1 segundo: subiu, é compra; desceu, é venda.
+// Medido contra negócios verdadeiros de um contrato do QQQ (abril a dezembro de 2026), em velas de 5 minutos na sessão de Nova Iorque:
+// por segundos acerta no lado em 82%, por minuto em 64 a 66%. Os segundos só chegam a uns 2 dias para trás; antes disso usa velas de 1 minuto (linha cinzenta).
+// Teste no mesmo contrato, 195 sessões, alvo de 2 vezes o stop: o CVD como gatilho perdeu (-0,17R em 139 entradas).
+// Sem força deu +0,11R em 162 e com força -0,10R em 193: aponta para o lado certo, mas ainda pode ser sorte. É um filtro, não é uma entrada.
+indicator("Strikeboard · CVD nas varridelas", "CVD", overlay = false, max_lines_count = 100, max_labels_count = 100)
+
+G1 = "O que mostrar"
+bool   on4   = input.bool(true, "Highs e lows de 4H", group = G1)
+bool   on1   = input.bool(true, "Highs e lows de 1H", group = G1)
+bool   todos = input.bool(false, "Todos, não só os importantes", group = G1, tooltip = "Importantes: o preço fugiu dali a sério, ou foi o extremo do dia (1H) ou da semana (4H).")
+bool   verC  = input.bool(true, "Marcar também quando o CVD vem com força", group = G1)
+int    maxM  = input.int(6, "Quantas marcas guardar", minval = 1, maxval = 40, group = G1)
+string prec  = input.string("1 segundo", "Contar as ordens por velas de", options = ["1 segundo", "15 segundos", "1 minuto"], group = G1, tooltip = "1 segundo é o mais certo. Se der erro no teu plano, muda para 15 segundos ou 1 minuto.")
+G2 = "Aspeto"
+color  cHigh = input.color(#e0604f, "Tirou um high", group = G2)
+color  cLow  = input.color(#4f7fe8, "Tirou um low", group = G2)
+color  cFino = input.color(#4f7fe8, "Linha do CVD", group = G2)
+string tam   = input.string("Pequeno", "Texto", options = ["Muito pequeno", "Pequeno", "Normal"], group = G2)
+G3 = "Alertas"
+bool   avisa = input.bool(true, "Tirou, fechou de volta e o CVD está sem força", group = G3)
+
+string letra = tam == "Muito pequeno" ? size.tiny : tam == "Pequeno" ? size.small : size.normal
+int    minG  = todos ? 0 : 1
+int    seg   = timeframe.in_seconds()
+bool   ok1   = on1 and seg <= 3600
+bool   ok4   = on4 and seg <= 14400
+int    jan   = math.max(1, int(math.round(1200 / seg)))   // 20 minutos para fechar de volta, como no teste
+
+// ───── CVD ─────
+f_delta() =>
+    var float u = 1.0
+    u := close > open ? 1.0 : close < open ? -1.0 : close > nz(close[1], close) ? 1.0 : close < nz(close[1], close) ? -1.0 : u
+    u * volume
+string pq  = prec == "1 segundo" ? "1S" : prec == "15 segundos" ? "15S" : "1"
+string tfP = seg > timeframe.in_seconds(pq) ? pq : timeframe.period
+string tfM = seg > 60 ? "1" : timeframe.period
+array<float> dP = request.security_lower_tf(syminfo.tickerid, tfP, f_delta())
+array<float> dM = request.security_lower_tf(syminfo.tickerid, tfM, f_delta())
+bool  fino = dP.size() > 0 and pq != "1"
+float dl   = dP.size() > 0 ? dP.sum() : dM.size() > 0 ? dM.sum() : na
+var float cv = na
+if not na(dl)
+    cv := nz(cv) + dl
+plot(cv, "CVD", color = fino ? cFino : color.new(color.gray, 20), linewidth = 2)
+
+// ───── Highs e lows por tirar, dentro do timeframe pedido. Tudo com [1]: só conta o que já fechou. ─────
+f_niveis(int n, int esq) =>
+    var array<float> P = array.new<float>()
+    var array<int>   S = array.new<int>()
+    var array<int>   T = array.new<int>()
+    var array<float> D = array.new<float>()
+    var array<float> A = array.new<float>()
+    var array<int>   E = array.new<int>()
+    float atr = ta.atr(14)
+    float ph0 = ta.pivothigh(high, n, n)
+    float pl0 = ta.pivotlow(low, n, n)
+    float mx0 = ta.highest(high, esq)
+    float mn0 = ta.lowest(low, esq)
+    float ll0 = ta.lowest(low, n)
+    float hh0 = ta.highest(high, n)
+    float h1 = high[1]
+    float l1 = low[1]
+    float ph = ph0[1]
+    float pl = pl0[1]
+    float a1 = atr[n + 1]
+    float mx = mx0[n + 1]
+    float mn = mn0[n + 1]
+    float ll = ll0[1]
+    float hh = hh0[1]
+    int   tp = time[n + 1]
+    if P.size() > 0
+        for i = P.size() - 1 to 0
+            int   s = S.get(i)
+            float p = P.get(i)
+            if s > 0 ? h1 > p : l1 < p
+                P.remove(i)
+                S.remove(i)
+                T.remove(i)
+                D.remove(i)
+                A.remove(i)
+                E.remove(i)
+            else
+                D.set(i, math.max(D.get(i), s > 0 ? p - l1 : h1 - p))
+    if not na(ph) and not na(a1)
+        P.push(ph)
+        S.push(1)
+        T.push(tp)
+        D.push(ph - ll)
+        A.push(a1)
+        E.push(ph >= mx ? 1 : 0)
+    if not na(pl) and not na(a1)
+        P.push(pl)
+        S.push(-1)
+        T.push(tp)
+        D.push(hh - pl)
+        A.push(a1)
+        E.push(pl <= mn ? 1 : 0)
+    while P.size() > 60
+        P.shift()
+        S.shift()
+        T.shift()
+        D.shift()
+        A.shift()
+        E.shift()
+    array<int> G = array.new<int>()
+    if P.size() > 0
+        for i = 0 to P.size() - 1
+            G.push((D.get(i) >= 3 * A.get(i) ? 1 : 0) + E.get(i))
+    [P.copy(), S.copy(), T.copy(), G]
+
+[P1, S1, T1, I1] = request.security(syminfo.tickerid, "60", f_niveis(3, 24), lookahead = barmerge.lookahead_on, calc_bars_count = 1200)
+[P4, S4, T4, I4] = request.security(syminfo.tickerid, "240", f_niveis(2, 30), lookahead = barmerge.lookahead_on, calc_bars_count = 1200)
+
+// ───── Para cada vela de 1H e de 4H: quanto estava o CVD na vela do high e na do low ─────
+type Livro
+    array<int>   t
+    array<float> ch
+    array<float> cl
+    array<int>   th
+    array<int>   tl
+    float        hh
+    float        ll
+    float        antesH      // extremos desde que abriu a vela grande, sem contar a vela de agora
+    float        antesL
+
+f_livro(string tf) =>
+    var Livro v = Livro.new(array.new<int>(), array.new<float>(), array.new<float>(), array.new<int>(), array.new<int>(), na, na, na, na)
+    int t = time(tf)
+    if v.t.size() == 0 or timeframe.change(tf)
+        v.t.push(t)
+        v.ch.push(cv)
+        v.cl.push(cv)
+        v.th.push(time)
+        v.tl.push(time)
+        v.antesH := na
+        v.antesL := na
+        v.hh := high
+        v.ll := low
+        if v.t.size() > 1200
+            v.t.shift()
+            v.ch.shift()
+            v.cl.shift()
+            v.th.shift()
+            v.tl.shift()
+    else
+        v.antesH := v.hh
+        v.antesL := v.ll
+        if high > v.hh
+            v.hh := high
+            v.ch.set(v.ch.size() - 1, cv)
+            v.th.set(v.th.size() - 1, time)
+        if low < v.ll
+            v.ll := low
+            v.cl.set(v.cl.size() - 1, cv)
+            v.tl.set(v.tl.size() - 1, time)
+    v
+Livro L1 = f_livro("60")
+Livro L4 = f_livro("240")
+
+// ───── Varridelas à espera de fechar de volta ─────
+type Varre
+    string tf
+    int    s       // 1 tirou um high, -1 tirou um low
+    float  p
+    int    t0      // vela que fez o high ou low
+    float  c0      // CVD nessa vela
+    int    b       // vela em que foi tirado
+    float  cx      // CVD mais longe desde aí
+    int    tx
+    float  ext     // até onde foi o preço
+
+var array<Varre> V = array.new<Varre>()
+
+f_tira(string tf, array<float> P, array<int> S, array<int> T, array<int> I, Livro v) =>
+    if not na(P) and not na(cv)
+        if P.size() > 0
+            for i = 0 to P.size() - 1
+                float p = P.get(i)
+                int   s = S.get(i)
+                if I.get(i) >= minG and (s > 0 ? high > p and nz(v.antesH, p) <= p : low < p and nz(v.antesL, p) >= p)
+                    int k = v.t.lastindexof(T.get(i))
+                    if k >= 0
+                        float c0 = s > 0 ? v.ch.get(k) : v.cl.get(k)
+                        if not na(c0)
+                            V.push(Varre.new(tf, s, p, s > 0 ? v.th.get(k) : v.tl.get(k), c0, bar_index, cv, time, s > 0 ? high : low))
+
+var array<line>  ln = array.new<line>()
+var array<line>  lp = array.new<line>()
+var array<label> lb = array.new<label>()
+
+f_marca(Varre x, bool fraco) =>
+    color  cor = x.s > 0 ? cHigh : cLow
+    color  c2  = fraco ? cor : color.new(color.gray, 20)
+    string o   = x.s > 0 ? "high" : "low"
+    string tip = "Tirou o " + o + " de " + x.tf + " de " + str.format_time(x.t0, "dd/MM HH:mm", "Europe/Lisbon") + " e fechou de volta.\n"
+    tip += fraco ? (x.s > 0 ? "Sem força: foi mais alto com menos compras do que nesse high." : "Sem força: foi mais baixo com menos vendas do que nesse low.") + "\nSozinho não é entrada. Falta o teu BOS." : (x.s > 0 ? "Com força: o CVD também foi mais alto. Ainda há quem compre." : "Com força: o CVD também foi mais baixo. Ainda há quem venda.") + "\nÉ caso para ficar de fora."
+    tip += "\nOrdens contadas por velas de " + (fino ? prec : "1 minuto, menos certo") + "."
+    ln.push(line.new(x.t0, x.p, time, x.p, xloc = xloc.bar_time, color = color.new(c2, 50), style = line.style_dotted, force_overlay = true))
+    lb.push(label.new(bar_index, x.ext, fraco ? "sem força" : "com força", style = x.s > 0 ? label.style_label_down : label.style_label_up, color = color.new(cor, 100), textcolor = c2, size = letra, tooltip = tip, force_overlay = true))
+    // no painel de baixo só se liga ao high ou low se ele for das últimas 24 horas: os mais antigos enchiam tudo de riscos
+    lp.push(time - x.t0 <= 86400000 ? line.new(x.t0, x.c0, x.tx, x.cx, xloc = xloc.bar_time, color = c2, width = fraco ? 2 : 1, style = fraco ? line.style_solid : line.style_dotted) : na)
+    while lb.size() > maxM
+        line.delete(ln.shift())
+        line.delete(lp.shift())
+        label.delete(lb.shift())
+
+if barstate.isconfirmed
+    if ok4
+        f_tira("4H", P4, S4, T4, I4, L4)
+    if ok1
+        f_tira("1H", P1, S1, T1, I1, L1)
+    Varre melhorH = na
+    Varre melhorL = na
+    if V.size() > 0
+        for i = V.size() - 1 to 0
+            Varre x = V.get(i)
+            if x.s > 0 ? cv > x.cx : cv < x.cx
+                x.cx := cv
+                x.tx := time
+            x.ext := x.s > 0 ? math.max(x.ext, high) : math.min(x.ext, low)
+            if x.s > 0 ? close < x.p : close > x.p
+                // vários ao mesmo tempo: fica o de 4H, e entre iguais o mais longe
+                Varre m = x.s > 0 ? melhorH : melhorL
+                bool troca = na(m) ? true : x.tf != m.tf ? x.tf == "4H" : x.s > 0 ? x.p > m.p : x.p < m.p
+                if troca and x.s > 0
+                    melhorH := x
+                if troca and x.s < 0
+                    melhorL := x
+                V.remove(i)
+            else if bar_index - x.b >= jan - 1
+                V.remove(i)
+    for x in array.from(melhorH, melhorL)
+        if not na(x)
+            bool fraco = x.s > 0 ? x.cx < x.c0 : x.cx > x.c0
+            if fraco or verC
+                f_marca(x, fraco)
+            if fraco and avisa
+                alert(syminfo.ticker + ": tirou um " + (x.s > 0 ? "high" : "low") + " de " + x.tf + " e fechou de volta com o CVD sem força. Falta o BOS.", alert.freq_once_per_bar_close)
+
+if barstate.islast and not ok1 and not ok4
+    var table av = table.new(position.top_right, 1, 1)
+    av.cell(0, 0, "CVD nas varridelas: usa um gráfico de 1H ou menos", text_color = chart.fg_color)
