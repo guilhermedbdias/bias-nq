@@ -24,7 +24,7 @@ function Trade(G,o){
     $('vv').classList.toggle('tr',!!t||L.length>0);$('tb1').setAttribute('aria-pressed',!!t);var h='';
     if(t){var r=eTudo(t,EV,HO),st=r.st,ok=r.c.filter(function(c){return c.n>0});
       if(t.j){var p=(G.px-t.e)*(up()?1:-1);h='<div class="tl1"><b class="'+(p<0?'dn':'up')+'">'+(p<0?'−':'+')+nf(Math.abs(p)/st,1)+'R</b><span>'+sgn(p)+' pontos'+(t.j[2]?' · '+usd(p*t.j[2]*2)+' com '+t.j[2]+' MNQ':'')+'</span></div><p class="n">'+ld(up()?'Long':'Short')+' desde '+nf(t.e,2)+'. Confirma o preço na tua plataforma.</p><div class="tb2"><button type="button" data-f>Fechar a '+nf(G.px,2)+'</button><button type="button" class="c" data-x>Tirar do gráfico</button></div>'}
-      else h='<div class="tl1"><b>'+(r.v==='nao'?'Não cumpre':r.v==='metade'?'Cumpre, mais pequena':'Cumpre as regras')+'</b><span>'+ld(r.lado)+' · stop '+nf(st,st%1?2:0)+' · '+nf(r.rr,1)+'R'+(ok.length?' · '+ok.map(function(c){return esc(c.nome||'Conta')+': '+c.n+' MNQ'}).join(', '):r.c.length?'':' · <a class="lnk" href="entrar.html?v=52">põe a tua conta</a>')+'</span></div>'+
+      else h='<div class="tl1"><b>'+(r.v==='nao'?'Não cumpre':r.v==='metade'?'Cumpre, mais pequena':'Cumpre as regras')+'</b><span>'+ld(r.lado)+' · stop '+nf(st,st%1?2:0)+' · '+nf(r.rr,1)+'R'+(ok.length?' · '+ok.map(function(c){return esc(c.nome||'Conta')+': '+c.n+' MNQ'}).join(', '):r.c.length?'':' · <a class="lnk" href="entrar.html?v=53">põe a tua conta</a>')+'</span></div>'+
         '<div class="tb2">'+chip('idm','Varreu (IDM)')+chip('bos','BOS fechado')+chip('ext','Extremidade')+'</div>'+(r.m.length?'<p class="n">'+esc(r.m.filter(function(m){return !/IDM|BOS|extremidade/.test(m)}).join(' ')||'Marca em cima o que já aconteceu.')+'</p>':'')+
         '<div class="tb2"><button type="button" data-r>'+(r.v==='nao'?'Entrei na mesma':'Entrei')+'</button><button type="button" class="c" data-i>Inverter</button><button type="button" class="c" data-x>Tirar</button></div>'}
     if(msg)h+='<p class="n" role="status">'+msg+'</p>';
@@ -35,7 +35,7 @@ function Trade(G,o){
     else if('i' in d){var a=Math.abs(t.a-t.e),s=Math.abs(t.s-t.e),n=up()?-1:1;t.a=q4(t.e+n*a);t.s=q4(t.e-n*s)}
     else if('x' in d){t=null;msg=''}
     else if('r' in d){try{t.j=eRegista(t,eTudo(t,EV,HO));msg='Aberta no Journal.'}catch(x){msg='Sem espaço para guardar.'}if(window.rAviso)rAviso()}
-    else if('f' in d){var f=null;try{f=eFecha(t.j,q4(G.px))}catch(x){}msg=f?'Fechada com '+sgn(f.p)+' pontos'+(f.pnl!=null?' ('+usd(f.pnl)+')':'. Põe os contratos')+' no <a class="lnk" href="journal.html?v=52#hoje">Journal</a>.'+' Corrige lá a saída se a tua foi outra.':'Já não encontro esta trade no Journal.';t=null;if(window.rAviso)rAviso()}
+    else if('f' in d){var f=null;try{f=eFecha(t.j,q4(G.px))}catch(x){}msg=f?'Fechada com '+sgn(f.p)+' pontos'+(f.pnl!=null?' ('+usd(f.pnl)+')':'. Põe os contratos')+' no <a class="lnk" href="journal.html?v=53#hoje">Journal</a>.'+' Corrige lá a saída se a tua foi outra.':'Já não encontro esta trade no Journal.';t=null;if(window.rAviso)rAviso()}
     eGuarda(t);risca();pinta()});
   $('tb1').onclick=function(){if(t){if(t.j)return pn.scrollIntoView({block:'nearest'});t=null}else{var b=loadPlan(todayKey()).bias,n=b==='Baixa'?-1:b==='Alta'?1:(G.S.h.bias||{}).side==='baixo'?-1:1,s=Math.max(20,Math.round(G.S.h.stop||40)),p=q4(G.px);t={e:p,s:p-n*s,a:p+n*2*s,idm:0,bos:0,ext:0};o.som()}msg='';eGuarda(t);risca();pinta()};
   $('tb2').onclick=function(){L.push(q4(G.px+Math.max(10,(G.S.h.stop||40)/3)));guardaL();o.som();risca();pinta()};

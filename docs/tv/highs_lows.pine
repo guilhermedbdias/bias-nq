@@ -1,0 +1,231 @@
+//@version=6
+// Strikeboard · Highs e lows importantes de 4H e 1H
+// Linhas nos highs e lows que o preço ainda não tirou, só com "4H" ou "1H" na ponta. Quando são tirados, a linha desaparece.
+// Importante = o preço fugiu dali 3 ATR ou mais, ou foi o extremo das últimas 24 velas de 1H (30 no de 4H).
+// Só usa velas de 1H e 4H já fechadas: um high só aparece 3 velas de 1H (ou 2 de 4H) depois de feito, e depois não muda de sítio.
+// Medido no NQ de janeiro de 2023 a dezembro de 2026: tocar num destes, ou tirar e voltar, deu o mesmo que o acaso.
+// São sítios para procurar o IDM e o BOS, não entradas.
+indicator("Strikeboard · Highs e lows 4H e 1H", "Highs e lows", overlay = true, max_lines_count = 50, max_labels_count = 50)
+
+G1 = "O que mostrar"
+bool   on4   = input.bool(true, "4H", group = G1)
+bool   on1   = input.bool(true, "1H", group = G1)
+string quais = input.string("Importantes", "Quais", options = ["Só os mais importantes", "Importantes", "Todos"], group = G1, tooltip = "Importantes: o preço fugiu dali a sério, ou foi o extremo do dia (1H) ou da semana (4H). Só os mais importantes: as duas coisas.")
+int    maxN  = input.int(2, "Quantos de cada lado, por timeframe", minval = 1, maxval = 8, group = G1, tooltip = "Os mais perto do preço.")
+G2 = "Aspeto"
+color  cHigh = input.color(#e0604f, "Highs", group = G2)
+color  cLow  = input.color(#4f7fe8, "Lows", group = G2)
+string tam   = input.string("Pequeno", "Texto", options = ["Muito pequeno", "Pequeno", "Normal"], group = G2)
+G3 = "Alertas"
+bool   aTira = input.bool(true, "O preço está a tirar um high ou low", group = G3)
+bool   aVolt = input.bool(true, "Tirou e a vela fechou de volta", group = G3)
+
+string letra = tam == "Muito pequeno" ? size.tiny : tam == "Pequeno" ? size.small : size.normal
+int    minG  = quais == "Todos" ? 0 : quais == "Importantes" ? 1 : 2
+int    seg   = timeframe.in_seconds()
+bool   ok1   = on1 and seg <= 3600
+bool   ok4   = on4 and seg <= 14400
+
+// Um high ou low por tirar, já escolhido para o gráfico
+type Nivel
+    string tf
+    int    s
+    float  p
+    int    x
+    bool   agora
+
+// ───── Dentro do timeframe pedido. Tudo com [1]: só conta o que já fechou. ─────
+// S: 1 high, -1 low · D: quanto o preço fugiu dali · E: foi o extremo de `esq` velas · G: importância, de 0 a 2
+// voltaH, voltaL: a última vela fechada tirou um high (low) e fechou de volta
+f_niveis(int n, int esq) =>
+    var array<float> P = array.new<float>()
+    var array<int>   S = array.new<int>()
+    var array<int>   T = array.new<int>()
+    var array<float> D = array.new<float>()
+    var array<float> A = array.new<float>()
+    var array<int>   E = array.new<int>()
+    float atr = ta.atr(14)
+    float ph0 = ta.pivothigh(high, n, n)
+    float pl0 = ta.pivotlow(low, n, n)
+    float mx0 = ta.highest(high, esq)
+    float mn0 = ta.lowest(low, esq)
+    float ll0 = ta.lowest(low, n)
+    float hh0 = ta.highest(high, n)
+    float h1 = high[1]
+    float l1 = low[1]
+    float c1 = close[1]
+    float ph = ph0[1]
+    float pl = pl0[1]
+    float a1 = atr[n + 1]
+    float mx = mx0[n + 1]
+    float mn = mn0[n + 1]
+    float ll = ll0[1]
+    float hh = hh0[1]
+    int   tp = time[n + 1]
+    bool voltaH = false
+    bool voltaL = false
+    if P.size() > 0
+        for i = P.size() - 1 to 0
+            int   s = S.get(i)
+            float p = P.get(i)
+            if s > 0 ? h1 > p : l1 < p
+                if (D.get(i) >= 3 * A.get(i) ? 1 : 0) + E.get(i) >= minG
+                    if s > 0 and c1 <= p
+                        voltaH := true
+                    if s < 0 and c1 >= p
+                        voltaL := true
+                P.remove(i)
+                S.remove(i)
+                T.remove(i)
+                D.remove(i)
+                A.remove(i)
+                E.remove(i)
+            else
+                D.set(i, math.max(D.get(i), s > 0 ? p - l1 : h1 - p))
+    if not na(ph) and not na(a1)
+        P.push(ph)
+        S.push(1)
+        T.push(tp)
+        D.push(ph - ll)
+        A.push(a1)
+        E.push(ph >= mx ? 1 : 0)
+    if not na(pl) and not na(a1)
+        P.push(pl)
+        S.push(-1)
+        T.push(tp)
+        D.push(hh - pl)
+        A.push(a1)
+        E.push(pl <= mn ? 1 : 0)
+    while P.size() > 60
+        P.shift()
+        S.shift()
+        T.shift()
+        D.shift()
+        A.shift()
+        E.shift()
+    array<int> G = array.new<int>()
+    if P.size() > 0
+        for i = 0 to P.size() - 1
+            G.push((D.get(i) >= 3 * A.get(i) ? 1 : 0) + E.get(i))
+    [P.copy(), S.copy(), T.copy(), G, voltaH, voltaL, atr[1]]
+
+[P1, S1, T1, G1a, vH1, vL1, v1] = request.security(syminfo.tickerid, "60", f_niveis(3, 24), lookahead = barmerge.lookahead_on, calc_bars_count = 1200)
+[P4, S4, T4, G4a, vH4, vL4, v4] = request.security(syminfo.tickerid, "240", f_niveis(2, 30), lookahead = barmerge.lookahead_on, calc_bars_count = 1200)
+
+// até onde o preço já foi desde que abriu a vela de 1H e a de 4H que estão a decorrer
+bool n1 = timeframe.change("60")
+bool n4 = timeframe.change("240")
+var float hi1 = high
+var float lo1 = low
+var float hi4 = high
+var float lo4 = low
+float hiA1 = n1 ? na : hi1
+float loA1 = n1 ? na : lo1
+float hiA4 = n4 ? na : hi4
+float loA4 = n4 ? na : lo4
+hi1 := n1 ? high : math.max(hi1, high)
+lo1 := n1 ? low : math.min(lo1, low)
+hi4 := n4 ? high : math.max(hi4, high)
+lo4 := n4 ? low : math.min(lo4, low)
+
+// Junta a L os `maxN` mais perto do preço de um lado. O mesmo sítio em 4H e 1H fica só como 4H.
+f_escolhe(array<Nivel> L, string tf, int lado, array<float> P, array<int> S, array<int> T, array<int> G, float hi, float lo, float perto) =>
+    if not na(P)
+        array<int> usados = array.new<int>()
+        int postos = 0
+        for k = 1 to math.max(1, P.size())
+            if postos >= maxN
+                break
+            int   m = -1
+            float dist = na
+            if P.size() > 0
+                for i = 0 to P.size() - 1
+                    if S.get(i) == lado and G.get(i) >= minG and not usados.includes(i)
+                        float d = math.abs(P.get(i) - close)
+                        if na(dist) or d < dist
+                            dist := d
+                            m := i
+            if m < 0
+                break
+            usados.push(m)
+            float p = P.get(m)
+            bool repetido = false
+            for z in L
+                if z.s == lado and math.abs(z.p - p) <= perto
+                    repetido := true
+                    // dois highs à mesma altura: fica uma linha só, no mais longe
+                    z.p := lado > 0 ? math.max(z.p, p) : math.min(z.p, p)
+                    z.x := math.min(z.x, T.get(m))
+            if not repetido
+                bool agora = lado > 0 ? hi > p : lo < p
+                L.push(Nivel.new(tf, lado, p, T.get(m), agora))
+                // o que está a ser tirado nesta vela aparece a mais: não ocupa o lugar do seguinte
+                postos += agora ? 0 : 1
+
+var int t0 = time
+var array<line>  ln = array.new<line>()
+var array<label> lb = array.new<label>()
+float atr = ta.atr(14)
+
+if barstate.islast
+    while ln.size() > 0
+        line.delete(ln.pop())
+    while lb.size() > 0
+        label.delete(lb.pop())
+    array<Nivel> L = array.new<Nivel>()
+    float perto = nz(0.1 * v1, syminfo.mintick)
+    for lado in array.from(1, -1)
+        if ok4
+            f_escolhe(L, "4H", lado, P4, S4, T4, G4a, hi4, lo4, perto)
+        if ok1
+            f_escolhe(L, "1H", lado, P1, S1, T1, G1a, hi1, lo1, perto)
+    int fim = time + 12 * seg * 1000
+    array<float> ys = array.new<float>()
+    float folga = 0.45 * atr
+    for z in L
+        color cor = z.s > 0 ? cHigh : cLow
+        // tracejada enquanto está a ser tirada nesta vela: se a vela fechar, desaparece
+        ln.push(line.new(math.max(z.x, t0), z.p, fim, z.p, xloc = xloc.bar_time, color = cor, style = z.agora ? line.style_dashed : line.style_solid, width = z.tf == "4H" ? 2 : 1))
+        float y = z.p
+        for k = 1 to 8
+            bool bate = false
+            for o in ys
+                if math.abs(o - y) < folga - syminfo.mintick / 2
+                    y := y >= o ? o + folga : o - folga
+                    bate := true
+            if not bate
+                break
+        ys.push(y)
+        string dica = (z.s > 0 ? "High" : "Low") + " de " + z.tf + ", feito a " + str.format_time(z.x, "dd/MM HH:mm", "Europe/Lisbon") + ". " + (z.agora ? "Está a ser tirado nesta vela." : "Ainda por tirar.") + "\nEspera que o preço o tire, feche de volta e faça BOS. Se fechar para lá e ficar, já não serve."
+        lb.push(label.new(fim, y, z.tf, xloc = xloc.bar_time, style = label.style_label_left, color = color.new(cor, 100), textcolor = cor, size = letra, tooltip = dica))
+
+// ───── Alertas ─────
+f_tira(array<float> P, array<int> S, array<int> G, int lado, float antes) =>
+    bool r = false
+    if not na(P)
+        if P.size() > 0
+            for i = 0 to P.size() - 1
+                float p = P.get(i)
+                if S.get(i) == lado and G.get(i) >= minG and (lado > 0 ? high > p and nz(antes, p) <= p : low < p and nz(antes, p) >= p)
+                    r := true
+    r
+
+f_alerta(string tf, bool tH, bool tL, bool vH, bool vL, bool nova) =>
+    if aTira and tH
+        alert(syminfo.ticker + ": está a tirar um high de " + tf + ".", alert.freq_once_per_bar)
+    if aTira and tL
+        alert(syminfo.ticker + ": está a tirar um low de " + tf + ".", alert.freq_once_per_bar)
+    if aVolt and nova and vH
+        alert(syminfo.ticker + ": tirou um high de " + tf + " e a vela fechou de volta. Procura o BOS.", alert.freq_once_per_bar)
+    if aVolt and nova and vL
+        alert(syminfo.ticker + ": tirou um low de " + tf + " e a vela fechou de volta. Procura o BOS.", alert.freq_once_per_bar)
+
+if barstate.isrealtime
+    if ok4
+        f_alerta("4H", f_tira(P4, S4, G4a, 1, hiA4), f_tira(P4, S4, G4a, -1, loA4), vH4, vL4, n4)
+    if ok1
+        f_alerta("1H", f_tira(P1, S1, G1a, 1, hiA1), f_tira(P1, S1, G1a, -1, loA1), vH1, vL1, n1)
+
+if barstate.islast and not ok1 and not ok4
+    var table av = table.new(position.top_right, 1, 1)
+    av.cell(0, 0, "Highs e lows: usa um gráfico de 4H ou menos", text_color = chart.fg_color)

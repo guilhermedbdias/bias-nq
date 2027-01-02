@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=52" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=52"><link rel="manifest" href="app.webmanifest?v=52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=52"><meta name="twitter:card" content="summary">
-<title>Antes de entrar · Strikeboard</title><link rel="stylesheet" href="app.css?v=52"><link rel="stylesheet" href="journal.css?v=52"><style>
+<meta name="theme-color" content="#09090a"><link rel="icon" href="icone.svg?v=53" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png?v=53"><link rel="manifest" href="app.webmanifest?v=53"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strikeboard"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta property="og:site_name" content="Strikeboard"><meta property="og:image" content="https://guilhermedbdias.github.io/bias-nq/icone-512.png?v=53"><meta name="twitter:card" content="summary">
+<title>Antes de entrar · Strikeboard</title><link rel="stylesheet" href="app.css?v=53"><link rel="stylesheet" href="journal.css?v=53"><style>
 #res{border-left:4px solid var(--line);padding:2px 0 2px 16px;margin:0 0 26px}#res.sim{border-color:var(--bull)}#res.metade{border-color:var(--amb)}#res.nao{border-color:var(--bear)}#res h1{margin:0 0 6px}#res ul{margin:8px 0 0;padding-left:18px}#res li{margin:4px 0}
 .ct{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:10px}.ct input{width:100%}.ct button{min-height:44px}</style></head><body data-p="entrar">
 <main id="app"></main>
-<script src="app.js?v=52"></script><script src="sync.js?v=52"></script><script src="plano.js?v=52"></script><script src="risco.js?v=52"></script><script src="entrar.js?v=52"></script>
+<script src="app.js?v=53"></script><script src="sync.js?v=53"></script><script src="plano.js?v=53"></script><script src="risco.js?v=53"></script><script src="entrar.js?v=53"></script>
 <script>
 var KC='plano-contas',HV=[],HB=null,HO=null,EV=[],X={idm:0,bos:0,ext:0},feito='';(function(){var t=eLe();if(t&&!t.j)X={e:t.e,s:t.s,a:t.a,idm:t.idm||0,bos:t.bos||0,ext:t.ext||0}})();
 var K=eContas();function gravaC(){try{localStorage.setItem(KC,JSON.stringify(K))}catch(e){}}
@@ -23,14 +23,14 @@ function vConta(r){
   if(r.v==='falta')return '';
   var h='<dl><div><dt>Lado</dt><dd>'+ld(r.lado)+'</dd></div><div><dt>Stop</dt><dd>'+nf(r.st,r.st%1?2:0)+' pontos</dd></div>'+(r.rr!==null?'<div><dt>Alvo</dt><dd>'+nf(r.rr,1)+'R</dd></div><div><dt>Acerto para não perder</dt><dd>'+Math.ceil(r.empate*100)+'%</dd></div>':'')+'</dl>';
   if(r.rr!==null&&HB){var L=eCaminho(HB.levels.concat(HV),X.e,X.a);h+='<p>'+(L.length?'No caminho até ao alvo: '+L.slice(0,4).map(function(l){return '<b>'+esc(l.name)+'</b> '+pt(l.v)}).join(', ')+(L.length>4?' e mais '+(L.length-4):'')+'.':'Não há níveis marcados entre a entrada e o alvo.')+'</p>'}
-  if(!/^(Alta|Baixa|Neutro)$/.test(loadPlan(todayKey()).bias||''))h+='<p class="n">Ainda não puseste o bias de hoje no <a href="plano.html?v=52">Plano</a>: não sei se esta trade é contra ele.</p>';
+  if(!/^(Alta|Baixa|Neutro)$/.test(loadPlan(todayKey()).bias||''))h+='<p class="n">Ainda não puseste o bias de hoje no <a href="plano.html?v=53">Plano</a>: não sei se esta trade é contra ele.</p>';
   return h}
 function up(){
   var r=exame(),e=$('res');e.className=r.v;e.innerHTML=vRes(r);$('det').innerHTML=vConta(r);
   var b=$('reg');b.style.display=r.v==='falta'?'none':'';b.textContent=r.v==='nao'?'Entrei na mesma: guardar no Journal':'Entrei: guardar no Journal';$('ok').innerHTML=feito}
 function regista(){
   var r=exame();if(r.v==='falta')return;try{var j=eRegista(X,r);eGuarda({e:X.e,s:X.s,a:X.a||X.e+(X.e-X.s)*2,j:j})}catch(e){feito='Sem espaço para guardar.';return up()}
-  feito='Guardada. Acompanha-a e fecha-a em <a href="vivo.html?v=52">Ao vivo</a>, ou põe a saída no <a href="journal.html?v=52#hoje">Journal</a>.';X={idm:0,bos:0,ext:0};show();if(window.rAviso)rAviso()}
+  feito='Guardada. Acompanha-a e fecha-a em <a href="vivo.html?v=53">Ao vivo</a>, ou põe a saída no <a href="journal.html?v=53#hoje">Journal</a>.';X={idm:0,bos:0,ext:0};show();if(window.rAviso)rAviso()}
 function marca(){if(!(eLe()||{}).j)eGuarda(X.e>0&&X.s>0&&X.a>0?{e:X.e,s:X.s,a:X.a,idm:X.idm,bos:X.bos,ext:X.ext}:null)}
 function campo(k,l){return '<div><label for="x_'+k+'">'+l+'</label><input id="x_'+k+'" data-x="'+k+'" type="text" inputmode="decimal" autocomplete="off" value="'+(X[k]||'')+'"></div>'}
 function chk(k,t){return '<label class="chk"><input type="checkbox" data-c="'+k+'"'+(X[k]?' checked':'')+'><span>'+t+'</span></label>'}
@@ -40,7 +40,7 @@ function show(){
    '<div class="half"><section><h2>A entrada</h2><div class="f">'+campo('e','Entrada')+campo('s','Stop')+campo('a','Alvo')+'</div><div id="det"></div></section>'+
    '<section><h2>O que já aconteceu</h2>'+chk('idm','Varreu liquidez (IDM)')+chk('bos','BOS com a vela fechada')+chk('ext','Estou numa extremidade ou numa zona que marquei antes')+'<p style="margin-top:16px"><button id="reg"></button></p><p class="n" id="ok" role="status"></p></section></div>'+
    '<section><h2>As tuas contas</h2><div id="cts">'+vContas()+'</div><p><button class="sm" id="mais">Juntar conta</button></p><div class="f"><div><label for="pct">Risco por trade (% do que falta)</label><input id="pct" type="text" inputmode="decimal" value="'+K.pct+'"></div></div><p class="n">"Falta até acabar" é o que podes perder até a firma fechar a conta. Está no painel dela. As perdas que puseres no Journal com o mesmo nome de firma são descontadas sozinhas; os ganhos não, porque em muitas firmas o limite sobe com eles. Com 40% de acerto e 2R, já com custos e contratos inteiros, arriscar perto de 8% do que falta passou 80% das contas simuladas e arriscar 20% passou 55%. Com menos acerto passam muito menos.</p></section>'+
-   '<section><h2>Porque é que isto pede mais do que varrer e BOS</h2><p>Testei 291 entradas ao minuto em 194 dias de 2026: varrer um nível, BOS e entrar, sem escolher mais nada. Com 8 saídas diferentes, nenhuma ganhou dinheiro: ficaram entre −0,01R e −0,17R por trade. O gatilho sozinho não chega. O que pode fazer a diferença é o que escolhes, e cada trade que guardas aqui mede isso na página <a href="risco.html?v=52#onde">Risco</a>.</p></section>';
+   '<section><h2>Porque é que isto pede mais do que varrer e BOS</h2><p>Testei 291 entradas ao minuto em 194 dias de 2026: varrer um nível, BOS e entrar, sem escolher mais nada. Com 8 saídas diferentes, nenhuma ganhou dinheiro: ficaram entre −0,01R e −0,17R por trade. O gatilho sozinho não chega. O que pode fazer a diferença é o que escolhes, e cada trade que guardas aqui mede isso na página <a href="risco.html?v=53#onde">Risco</a>.</p></section>';
   document.querySelectorAll('[data-x]').forEach(function(e){e.oninput=function(){X[e.dataset.x]=num(e.value);feito='';marca();up()}});
   document.querySelectorAll('[data-c]').forEach(function(e){e.onchange=function(){X[e.dataset.c]=e.checked?1:0;feito='';marca();up()}});
   document.querySelectorAll('[data-i]').forEach(function(e){e.oninput=function(){var c=K.l[+e.dataset.i];if(e.dataset.f==='falta'){c.falta=num(e.value);c.d=dKey();c.h=eHora()}else c.nome=e.value;gravaC();up()}});
